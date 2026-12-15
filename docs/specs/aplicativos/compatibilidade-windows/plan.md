@@ -4,7 +4,7 @@
 - **Escada:** o fluxo de decisão fica na estação (serviço local `beta-compat`) e na loja interna. Ele lê a `compat-db` e escolhe o degrau mais baixo que seja "suportado e válido" e que o hardware aguente.
 - **Degrau 0 e 1 (nativo e web):** pacote do repositório da Beta ou web app no Chromium gerenciado (`estacao/navegador-gerenciado`). Java por OpenWebStart ou IcedTea-Web.
 - **Degrau 2 (Wine):** pipeline próprio de Wine (11 ou 12 estável), com um prefixo por aplicativo e receita versionada, criado pelo agente de gestão. A escolha entre Bottles e receita própria sai da PoC. A regra é manter o mínimo de manutenção.
-- **Degrau 3 (ReactOS):** laboratório em estágio alfa. VM KVM de laboratório, sem rede, fora de qualquer perfil. A Beta acompanha o projeto, abre issues reproduzíveis e ajuda com testes.
+- **Degrau 3 (ReactOS):** laboratório em estágio alfa. VM KVM de laboratório, sem rede, fora de qualquer perfil. A Beta só acompanha as versões e testa internamente; não abre issues nem faz contato com o projeto (decisão do dono).
 - **Degrau 4 (convivência):** máquinas que não serão migradas continuam em Windows e são gerenciadas pelo BETA Control (`gestao/beta-control-uem`, UEM de 5 plataformas). Elas entram no inventário e na política. **Não há Windows remoto nem VM.**
 - **compat-db:** repositório Git com um arquivo por aplicativo, validado por esquema, empacotado e assinado pelo pipeline de `seguranca/cadeia-de-software-segura`, com espelho por órgão.
 - **Exec Guard adaptado:** intercepta `.exe` e `.msi`, consulta a `compat-db` e mostra o fluxo guiado (nativo, alternativa, Wine ou manter na máquina Windows em convivência).
@@ -55,7 +55,7 @@
 | Fornecedor sem suporte a Linux e aplicativo sem caminho no Wine | O aplicativo fica na máquina Windows em convivência, gerenciada pelo BETA Control. [humano] negociação com fornecedor ou pressão via consórcio |
 | Sistema depende do modo IE do Edge até 2029 | Mapear no inventário, migrar com o fornecedor ou manter na máquina Windows em convivência |
 | Reuso do Exec Guard (GPL-3.0+) | Parecer jurídico antes de copiar código. Estudar e reimplementar é alternativa |
-| Segurança do ReactOS desconhecida e projeto em alfa | Sem rede, só laboratório. Acompanhar o projeto e ajudar com issues |
+| Segurança do ReactOS desconhecida e projeto em alfa | Sem rede, só laboratório. Acompanhar as versões, sem contato com o projeto |
 | Matriz com requisito de portal desatualizado | Teste antes de cada prazo crítico |
 
 ## 6. Estratégia de teste

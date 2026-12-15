@@ -6,7 +6,7 @@ Legenda: `[humano]` exige pessoa (aprovação, campo, jurídico, compra, hardwar
 - [ ] T1 Levantar os sistemas dos fornecedores IPM, Betha, Fiorilli, Governa e Elotech: categoria (web puro, web com Java ou ActiveX, cliente Windows). Resultado: lista com pelo menos 10 sistemas e portais. Campo e entrevista com o órgão: [humano].
 - [ ] T2 Montar 3 máquinas de teste (4 GB, 8 GB, nova). Resultado: laboratório pronto. [humano]
 - [ ] T3 PoC do Wine 11 e do 12 (quando estável) com os 10 aplicativos, um prefixo por aplicativo. Resultado: tabela de resultado por aplicativo e máquina.
-- [ ] T4 PoC do ReactOS (versão atual, alfa) em KVM de laboratório, sem rede, com os mesmos 10. Resultado: tabela, e issues reproduzíveis para o projeto ReactOS (publicação com aprovação do dono [humano]).
+- [ ] T4 PoC do ReactOS (versão atual, alfa) em KVM de laboratório, sem rede, com os mesmos 10. Resultado: tabela interna. Sem issues nem contato com o projeto ReactOS (decisão do dono).
 - [ ] T5 Levantar as máquinas Windows que não serão migradas no piloto (inventário e função) e confirmar que o BETA Control as gerencia. Resultado: lista de máquinas em convivência com dono e motivo. Campo: [humano].
 - [ ] T6 Testar 3 modelos de token (nativo e Wine). Resultado: tabela entregue a `aplicativos/certificados-e-assinatura`. Tokens físicos: [humano].
 - [ ] T7 Prototipar a política `WebAppInstallForceList` do Chromium com 3 web apps em Plasma e Xfce. Resultado: atalhos no menu e janela própria.
@@ -38,7 +38,7 @@ Legenda: `[humano]` exige pessoa (aprovação, campo, jurídico, compra, hardwar
 
 ## Fase 4: operação
 - [ ] T27 Pedir proposta à CodeWeavers sobre suporte para órgão público. [humano]
-- [ ] T28 Acompanhar o roadmap e o rastreador do ReactOS a cada versão e registrar o que mudou para a matriz. Resultado: nota por versão. Contato e apoio financeiro ao projeto, se houver: [humano].
+- [ ] T28 Acompanhar o roadmap e o rastreador do ReactOS a cada versão e registrar o que mudou para a matriz. Resultado: nota interna por versão. Sem contato com o projeto (decisão do dono).
 - [ ] T29 Aprovar a política de contribuição à matriz e o processo de assinatura pela Fundação. [humano]
 - [ ] T30 Telemetria opt-in de compatibilidade, após a spec de LGPD. Resultado: falhas voltam à matriz sem dado pessoal.
 - [ ] T31 Revalidação periódica: toda versão nova do Wine ou do aplicativo reabre o teste dos registros afetados. Resultado: CI que sinaliza validade vencida.

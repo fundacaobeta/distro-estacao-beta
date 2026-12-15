@@ -9,7 +9,7 @@ Dar à Beta uma promessa comercial limitada e verificável: **"lista fechada e p
 ## 3. Requisitos
 - **R1.** A escada tem cinco degraus: 0 nativo, 1 web, 2 Wine, 3 ReactOS (só laboratório) e 4 **convivência** (máquina Windows que não migra, gerenciada pelo BETA Control). Um aplicativo só sobe de degrau quando o inferior falha, e a razão é registrada. Windows remoto e VM não são degraus.
 - **R2.** O **Wine está sempre disponível** na estação, com pipeline próprio de versão (Wine 11 ou 12 estável) em qualquer base, com um prefixo por aplicativo e receitas versionadas. Winetricks só roda por receita versionada, nunca por usuário final.
-- **R3.** O ReactOS é **laboratório em estágio alfa**: desligado por padrão, sem rede, testado a cada versão. Não é degrau de produção. A Beta acompanha o projeto, abre issues reproduzíveis e ajuda com testes e, quando possível, código.
+- **R3.** O ReactOS é **laboratório em estágio alfa**: desligado por padrão, sem rede, testado a cada versão. Não é degrau de produção. A Beta acompanha as versões e testa internamente. **Não abre issues nem faz contato com o projeto ReactOS** (decisão do dono).
 - **R4.** A Beta **não usa nem oferece Windows remoto (RDS, VDI, RemoteApp) nem VM Windows**, mesmo quando o órgão tem licença. Nenhum registro da `compat-db` pode apontar para esses caminhos. A Beta não compra nem revende licença Windows.
 - **R5.** Existe a `compat-db`: um registro por aplicativo e versão, com identificadores (nome do instalador, SHA-256, ProductCode do MSI, assinatura de código), fornecedor, categoria, degrau recomendado e alternativos, receita, requisitos mínimos, flag `exige_licenca_windows`, evidência, dono e validade. O pacote é assinado.
 - **R6.** Um `.exe` ou `.msi` sem registro na `compat-db` é bloqueado e abre pedido de homologação. Nada roda "para ver se funciona".
@@ -28,7 +28,7 @@ Dar à Beta uma promessa comercial limitada e verificável: **"lista fechada e p
 ## 4. Critérios de aceite
 - **CA1 (R1, R7):** a escada está em ADR e cada degrau tem critério de entrada e de saída. Um aplicativo de exemplo percorre a escada e o registro mostra o motivo de cada subida.
 - **CA2 (R2):** Wine 11 (e 12, quando estável) roda **10 aplicativos reais** em 3 máquinas (4 GB, 8 GB e nova). A tabela mostra resultado por degrau.
-- **CA3 (R3):** ReactOS 0.4.16 (ou a versão atual) roda em KVM de laboratório com os mesmos 10 aplicativos, sem rede, com resultado registrado. Ao menos uma issue reproduzível foi aberta no projeto (com aprovação do dono) e o acompanhamento do roadmap do ReactOS tem data da última verificação.
+- **CA3 (R3):** ReactOS 0.4.16 (ou a versão atual) roda em KVM de laboratório com os mesmos 10 aplicativos, sem rede, com resultado registrado internamente, e o acompanhamento das versões do ReactOS tem data da última verificação.
 - **CA4 (R4):** a CI falha se um registro da `compat-db` usar degrau de Windows remoto ou VM, ou se um perfil instalar FreeRDP/RemoteApp, WinBoat ou WinApps. Nenhum cenário da matriz exige licença Windows nova.
 - **CA5 (R5, R6):** o esquema da `compat-db` valida na CI, o pacote é assinado e verificado na estação, e um `.exe` sem registro é bloqueado em teste.
 - **CA6 (R8):** a matriz inicial lista ao menos 10 sistemas com categoria (web puro, web com Java, ActiveX ou extensão, cliente Windows) e estratégia.
@@ -54,7 +54,7 @@ Dar à Beta uma promessa comercial limitada e verificável: **"lista fechada e p
 ## 7. Perguntas em aberto
 - **Convivência com máquinas Windows:** o BETA Control (UEM) gerencia as máquinas que não migram. Falta definir o que a Beta promete sobre elas (inventário, política, atualização) e o prazo de saída, com `gestao/beta-control-uem` (#37).
 - **Quem levanta os fornecedores e mantém a matriz.** Sugestão: Fundação nos 5 fornecedores iniciais, com contribuição aberta depois, assinada pela Fundação (#37, P4; #25, P2). Sem decisão registrada.
-- **Suporte comercial CodeWeavers** (#37, P5) e o valor ou forma de apoio ao ReactOS, que o dono decidiu acompanhar e ajudar com issues (#37, P2).
+- **Suporte comercial CodeWeavers** (#37, P5) (o apoio ao ReactOS está descartado: só teste interno, #37).
 - **Macros VBA:** a política sugerida em #35 (converter as simples e manter as complexas fora) segue sem decisão do dono (#35, P1). Sem Windows remoto, as complexas ficam na máquina Windows em convivência ou em Excel online. O que o GridCraft executa não foi medido.
 - **Postura diante de M365/Google:** conviver por navegador é sugestão (#35, P2). Falta decidir se a política de web apps é só opcional por órgão ou ligada por padrão onde há contrato (#58).
 - **Formato padrão interno** (#35, P3): ODF por padrão não é viável hoje, porque o GridCraft só importa ODS e o DeckCraft não tem ODP (#58).
