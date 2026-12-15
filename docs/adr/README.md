@@ -1,0 +1,90 @@
+# Decisões arquiteturais (ADRs)
+
+Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisão por arquivo, organizada por domínio e **sem numeração sequencial**. A ordem cronológica vem do campo `Data`.
+
+**Status:** *Aceito* é decisão do dono do produto. *Proposto* é recomendação que ainda depende de confirmação ou de medição.
+
+
+## produto
+
+| ADR | Status |
+|---|---|
+| [Produto nacional com Betim como ambiente de homologação](produto/produto-nacional-betim-homologacao.md) | Aceito |
+| [Equipe mínima: uma IA, uma ou duas pessoas e a comunidade](produto/equipe-ia-e-comunidade.md) | Aceito |
+| [Custo zero de licença, com custos obrigatórios de plataforma aceitos](produto/custo-zero-de-licenca.md) | Aceito |
+| [Desenvolver o mínimo e integrar projetos existentes](produto/desenvolver-o-minimo.md) | Aceito |
+| [Modelo comercial: software aberto e operação gerenciada a 20% da nuvem](produto/modelo-comercial-aberto-20-por-cento.md) | Aceito |
+| [Componentes críticos só com licença OSI ou FSF](produto/politica-de-licencas-osi-fsf.md) | Proposto |
+| [Upstream first com o ArtCraft](produto/contribuicao-upstream-artcraft.md) | Aceito |
+
+## estacao
+
+| ADR | Status |
+|---|---|
+| [Três edições client: Lite, Comum e Escolar](estacao/edicoes-lite-comum-escolar.md) | Aceito |
+| [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |
+| [Nenhuma instalação pelo usuário sem aprovação da TI](estacao/nenhuma-instalacao-sem-ti.md) | Aceito |
+| [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Proposto |
+| [Base da distro](estacao/base-da-distro.md) | Proposto |
+| [Chromium como navegador padrão](estacao/chromium-navegador-padrao.md) | Aceito |
+| [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
+| [Visual inspirado no Zorin, sem derivar do Zorin](estacao/visual-inspirado-no-zorin.md) | Proposto |
+
+## identidade
+
+| ADR | Status |
+|---|---|
+| [Identidade multiprovedor com Keycloak como broker](identidade/identidade-multiprovedor-keycloak.md) | Aceito |
+
+## gestao
+
+| ADR | Status |
+|---|---|
+| [BETA Control: UEM multiplataforma sobre componentes livres](gestao/beta-control-uem-multiplataforma.md) | Aceito |
+| [Toda a configuração como código](gestao/tudo-como-codigo.md) | Aceito |
+| [Git: GitHub por padrão ou Git próprio da prefeitura](gestao/git-github-ou-git-da-prefeitura.md) | Aceito |
+| [OpenTofu em vez de Terraform](gestao/opentofu-em-vez-de-terraform.md) | Proposto |
+
+## aplicativos
+
+| ADR | Status |
+|---|---|
+| [Escritório somente com ArtCraft](aplicativos/escritorio-somente-artcraft.md) | Aceito |
+| [Compatibilidade com Windows: Wine ao máximo, ReactOS em alfa e convivência com Windows](aplicativos/compatibilidade-windows-wine.md) | Aceito |
+
+## servidores
+
+| ADR | Status |
+|---|---|
+| [Edições servidor com Keycloak e Dokploy no núcleo Apache](servidores/edicoes-servidor-keycloak-dokploy.md) | Aceito |
+| [Cloudflare somente para Workers e Access](servidores/cloudflare-somente-workers-e-access.md) | Aceito |
+
+## estacao
+
+| ADR | Status |
+|---|---|
+| [Chromium personalizado para a Beta, sem fork](estacao/navegador-personalizado-sem-fork.md) | Aceito |
+
+## identidade
+
+| ADR | Status |
+|---|---|
+| [Servidor de domínio: UCS como primeira opção](identidade/servidor-de-dominio-ucs.md) | Aceito (escolha delegada pelo dono; sujeita à prova de conceito) |
+
+## servidores
+
+| ADR | Status |
+|---|---|
+| [BETA Workspace na versão 1.0, com a edição servidor e os módulos OpenTofu](servidores/workspace-na-versao-1.md) | Aceito |
+
+## produto
+
+| ADR | Status |
+|---|---|
+| [Nome da distro e do ecossistema: Estação Beta e BETA Alicerce](produto/nome-do-ecossistema.md) | Aceito |
+
+## estacao
+
+| ADR | Status |
+|---|---|
+| [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
