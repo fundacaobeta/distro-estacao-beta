@@ -1,0 +1,66 @@
+{
+  "esquema": "beta.inventario/v1",
+  "id_maquina": "f4bf5ee974e90c70",
+  "id_origem": "machine-id",
+  "coletado_em": "2026-12-16T00:03:45Z",
+  "coletor": {
+    "nome": "coletar.ps1",
+    "versao": "1.0.0",
+    "plataforma": "windows",
+    "executou_como_admin": null
+  },
+  "hostname": "5510b3d75918",
+  "fabricante": null,
+  "modelo": null,
+  "serial": null,
+  "cpu": {
+    "modelo": null,
+    "fabricante": null,
+    "nucleos_fisicos": null,
+    "nucleos_logicos": null,
+    "arquitetura": null,
+    "cpu_64bits": null,
+    "nivel_x86_64": null,
+    "nivel_metodo": "indisponivel",
+    "flags_nivel": {
+      "v1": null,
+      "v2": null,
+      "v3": null,
+      "v4": null
+    }
+  },
+  "ram_mb": null,
+  "discos": [],
+  "gpus": [],
+  "tpm": {
+    "presente": null,
+    "versao": null,
+    "metodo": null
+  },
+  "firmware": null,
+  "secure_boot": null,
+  "so": {
+    "familia": "windows",
+    "nome": null,
+    "versao": null,
+    "versao_exibida": null,
+    "build": null,
+    "arquitetura": null
+  },
+  "impressoras": [],
+  "rede": [],
+  "avisos": [
+    "falha_computersystem",
+    "falha_bios",
+    "falha_computersystemproduct",
+    "serial_indisponivel",
+    "falha_cpu",
+    "falha_discos",
+    "falha_gpu",
+    "falha_tpm",
+    "falha_so",
+    "falha_impressoras",
+    "falha_rede",
+    "id_aleatorio_sem_serial_uuid_mac"
+  ]
+}

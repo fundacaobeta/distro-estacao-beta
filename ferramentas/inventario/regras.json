@@ -1,0 +1,19 @@
+{
+  "_comentario": "Regras parametrizaveis do inventario. Os limites da regra de decisao da base sao PROPOSTA da issue #53 (P3), ainda nao confirmados pelo dono [humano].",
+  "ram_tolerancia": 0.85,
+  "faixas_ram_gb": [4, 8],
+  "estratos_ram_gb": [2, 4],
+  "edicoes": {
+    "ram_min_lite_gb": 2,
+    "ram_min_comum_gb": 4,
+    "nivel_cpu_min_lite": 1,
+    "nivel_cpu_min_comum": 1,
+    "comum_exige_ssd": false
+  },
+  "decisao_base": {
+    "limite_pct": 10.0,
+    "nivel_cpu_minimo": 2,
+    "ram_minima_gb": 4,
+    "sensibilidade_desconhecidos_pct": 5.0
+  }
+}

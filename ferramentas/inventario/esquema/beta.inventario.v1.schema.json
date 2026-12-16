@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fundacaobeta/distro-estacao-beta/ferramentas/inventario/esquema/beta.inventario.v1.schema.json",
+  "title": "beta.inventario/v1",
+  "description": "Inventario de hardware de uma maquina (uma maquina por arquivo). Sem nome de usuario. hostname so existe se a coleta usou a opcao propria. Campo novo nunca muda o significado de campo existente; mudanca incompativel vira beta.inventario/v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "esquema", "id_maquina", "id_origem", "coletado_em", "coletor", "fabricante", "modelo",
+    "serial", "cpu", "ram_mb", "discos", "gpus", "tpm", "firmware", "secure_boot", "so",
+    "impressoras", "rede", "avisos"
+  ],
+  "properties": {
+    "esquema": { "const": "beta.inventario/v1" },
+    "id_maquina": {
+      "description": "Pseudonimo estavel: 16 primeiros hex do SHA-256 de id_origem (minusculo).",
+      "type": "string", "pattern": "^[0-9a-f]{16}$"
+    },
+    "id_origem": {
+      "description": "De onde veio o texto que gerou id_maquina.",
+      "enum": ["serial", "uuid", "mac", "machine-id"]
+    },
+    "coletado_em": { "type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "coletor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nome", "versao", "plataforma"],
+      "properties": {
+        "nome": { "type": "string" },
+        "versao": { "type": "string" },
+        "plataforma": { "enum": ["windows", "linux"] },
+        "executou_como_admin": { "type": ["boolean", "null"] }
+      }
+    },
+    "hostname": { "description": "Opcional (coleta com a opcao de hostname).", "type": ["string", "null"] },
+    "fabricante": { "type": ["string", "null"] },
+    "modelo": { "type": ["string", "null"] },
+    "serial": { "type": ["string", "null"] },
+    "cpu": {
+      "type": "object", "additionalProperties": false,
+      "required": ["modelo", "fabricante", "nucleos_fisicos", "nucleos_logicos", "arquitetura", "cpu_64bits", "nivel_x86_64", "nivel_metodo", "flags_nivel"],
+      "properties": {
+        "modelo": { "type": ["string", "null"] },
+        "fabricante": { "type": ["string", "null"] },
+        "nucleos_fisicos": { "type": ["integer", "null"], "minimum": 1 },
+        "nucleos_logicos": { "type": ["integer", "null"], "minimum": 1 },
+        "arquitetura": { "type": ["string", "null"], "description": "x86_64, x86, aarch64, ..." },
+        "cpu_64bits": { "type": ["boolean", "null"] },
+        "nivel_x86_64": {
+          "description": "Maior nivel suportado: 0 = sem 64 bits; 1..4 = x86-64-v1..v4; null = desconhecido ou nao x86.",
+          "type": ["integer", "null"], "minimum": 0, "maximum": 4
+        },
+        "nivel_metodo": { "enum": ["ld.so", "flags", "IsProcessorFeaturePresent", "indisponivel"] },
+        "flags_nivel": {
+          "type": "object", "additionalProperties": false,
+          "required": ["v1", "v2", "v3", "v4"],
+          "properties": {
+            "v1": { "type": ["boolean", "null"] },
+            "v2": { "type": ["boolean", "null"] },
+            "v3": { "type": ["boolean", "null"] },
+            "v4": { "type": ["boolean", "null"] }
+          }
+        }
+      }
+    },
+    "ram_mb": { "type": ["integer", "null"], "minimum": 0 },
+    "discos": {
+      "description": "Discos internos (USB e removiveis ficam de fora).",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["tipo", "barramento", "tamanho_gb"],
+        "properties": {
+          "tipo": { "enum": ["SSD", "HDD", "desconhecido"] },
+          "barramento": { "enum": ["nvme", "sata", "mmc", "virtio", "scsi", "outro", "desconhecido"] },
+          "tamanho_gb": { "type": ["integer", "null"], "minimum": 0 }
+        }
+      }
+    },
+    "gpus": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["fabricante", "modelo", "driver", "driver_versao"],
+        "properties": {
+          "fabricante": { "type": ["string", "null"] },
+          "modelo": { "type": ["string", "null"] },
+          "driver": { "type": ["string", "null"] },
+          "driver_versao": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "tpm": {
+      "type": "object", "additionalProperties": false,
+      "required": ["presente", "versao", "metodo"],
+      "properties": {
+        "presente": { "type": ["boolean", "null"] },
+        "versao": { "enum": ["1.2", "2.0", null] },
+        "metodo": { "type": ["string", "null"] }
+      }
+    },
+    "firmware": { "enum": ["UEFI", "BIOS", null] },
+    "secure_boot": { "description": "null em BIOS legado ou quando nao foi possivel ler.", "type": ["boolean", "null"] },
+    "so": {
+      "type": "object", "additionalProperties": false,
+      "required": ["familia", "nome", "versao", "build", "arquitetura"],
+      "properties": {
+        "familia": { "enum": ["windows", "linux"] },
+        "nome": { "type": ["string", "null"] },
+        "versao": { "type": ["string", "null"] },
+        "versao_exibida": { "type": ["string", "null"], "description": "Ex.: 22H2 (Windows)." },
+        "build": { "type": ["string", "null"], "description": "Windows: numero da build. Linux: release do kernel." },
+        "arquitetura": { "type": ["string", "null"] }
+      }
+    },
+    "impressoras": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["nome", "driver", "porta", "virtual"],
+        "properties": {
+          "nome": { "type": ["string", "null"] },
+          "driver": { "type": ["string", "null"] },
+          "porta": { "type": ["string", "null"] },
+          "virtual": { "type": "boolean", "description": "PDF, XPS, fax e similares." }
+        }
+      }
+    },
+    "rede": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["tipo", "mac"],
+        "properties": {
+          "tipo": { "enum": ["ethernet", "wifi", "outro"] },
+          "mac": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$" }
+        }
+      }
+    },
+    "avisos": {
+      "description": "Secoes que falharam ou dados com confianca reduzida. Texto curto, sem dado pessoal.",
+      "type": "array", "items": { "type": "string" }
+    }
+  }
+}
