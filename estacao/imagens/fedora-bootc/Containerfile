@@ -1,0 +1,29 @@
+# Estacao Beta, prototipo da base Fedora bootc, edicao Lite.
+# Contexto de build: o diretorio imagens/ (use: -f fedora-bootc/Containerfile .)
+ARG BASE=quay.io/fedora/fedora-bootc:43
+FROM ${BASE}
+
+# Edicao Lite: Xfce minimo (sem pacotes recomendados), Chromium, token/cartao, fontes metricas.
+# Camada comum: fapolicyd, usbguard (so instalados), polkit.
+# O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do remove.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        xorg-x11-server-Xorg xorg-x11-drv-libinput mesa-dri-drivers \
+        lightdm lightdm-gtk \
+        xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings Thunar xfce4-terminal \
+        chromium \
+        pcsc-lite pcsc-lite-ccid opensc \
+        google-carlito-fonts google-crosextra-caladea-fonts liberation-fonts fontconfig \
+        fapolicyd usbguard polkit \
+    && dnf remove -y flatpak 2>/dev/null || true \
+    && dnf clean all
+
+# Ponto de variacao da medicao de atualizacao incremental (um pacote a mais).
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then dnf install -y --setopt=install_weak_deps=False ${PACOTE_EXTRA} && dnf clean all; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable lightdm.service pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum \
+    && bootc container lint

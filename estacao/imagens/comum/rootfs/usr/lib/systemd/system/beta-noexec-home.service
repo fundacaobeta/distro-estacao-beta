@@ -1,0 +1,13 @@
+[Unit]
+Description=Estacao Beta: /home sem execucao (noexec,nosuid,nodev)
+DefaultDependencies=no
+After=local-fs.target
+Before=systemd-user-sessions.service display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/beta/noexec-home
+
+[Install]
+WantedBy=local-fs.target

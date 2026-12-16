@@ -1,0 +1,19 @@
+// Estacao Beta: usuario comum nao instala nem remove software.
+// Quem pertence ao grupo beta-ti segue o fluxo normal (autenticacao de administrador).
+polkit.addRule(function(action, subject) {
+    var bloqueadas = [
+        "org.freedesktop.packagekit.",
+        "org.freedesktop.Flatpak.",
+        "org.freedesktop.flatpak.",
+        "org.freedesktop.systemd1.manage-unit-files",
+        "com.redhat.RHSM1."
+    ];
+    for (var i = 0; i < bloqueadas.length; i++) {
+        if (action.id.indexOf(bloqueadas[i]) === 0) {
+            if (subject.isInGroup("beta-ti")) {
+                return polkit.Result.AUTH_ADMIN;
+            }
+            return polkit.Result.NO;
+        }
+    }
+});

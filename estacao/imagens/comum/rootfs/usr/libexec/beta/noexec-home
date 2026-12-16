@@ -1,0 +1,8 @@
+#!/bin/sh
+# Remonta o diretorio de homes com noexec,nosuid,nodev.
+# Em imagens bootc /home e um link para /var/home; no Debian e um diretorio.
+set -eu
+alvo=$(realpath /home)
+[ -d "$alvo" ] || exit 0
+mountpoint -q "$alvo" || mount --bind "$alvo" "$alvo"
+mount -o remount,bind,noexec,nosuid,nodev "$alvo"

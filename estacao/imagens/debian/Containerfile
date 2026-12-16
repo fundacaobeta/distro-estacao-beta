@@ -1,0 +1,33 @@
+# Estacao Beta, prototipo da base Debian 13 (trixie), edicao Lite.
+# Contexto de build: o diretorio imagens/ (use: -f debian/Containerfile .)
+#
+# Esta NAO e uma imagem bootc. Bootc em Debian e experimental em 2026 e fica fora de escopo
+# (docs/specs/estacao/base-e-build, secao 5). A imagem e um rootfs OCI tradicional, que
+# serve de insumo para live-build ou mkosi (exportar o rootfs e gerar disco/ISO) e para
+# comparar tamanho, pacotes e camadas com as outras duas bases.
+# Nao contem kernel, init de boot nem carregador: nao inicia em maquina sem esses passos.
+ARG BASE=debian:13-slim
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+
+# O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do purge.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        systemd systemd-sysv dbus polkitd pkexec \
+        xorg xserver-xorg-input-libinput lightdm lightdm-gtk-greeter \
+        xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar xfce4-terminal \
+        chromium \
+        pcscd libccid opensc \
+        fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \
+        fapolicyd usbguard \
+    && apt-get purge -y flatpak 2>/dev/null || true \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then apt-get update && apt-get install -y --no-install-recommends ${PACOTE_EXTRA} \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable lightdm.service pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum

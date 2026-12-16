@@ -1,0 +1,32 @@
+# Estacao Beta, prototipo da base AlmaLinux 10 (bootc, "Atomic"), edicao Lite.
+# Contexto de build: o diretorio imagens/ (use: -f alma-atomic/Containerfile .)
+# Imagem oficial: quay.io/almalinuxorg/almalinux-bootc:10 (manifesto com amd64, amd64/v2 e arm64).
+# Para x86-64-v2 use --platform linux/amd64/v2.
+ARG BASE=quay.io/almalinuxorg/almalinux-bootc:10
+FROM ${BASE}
+
+# LIMITACAO ENCONTRADA (rodada 1): o AlmaLinux 10 e o EPEL 10 nao trazem Xfce, LXQt, LightDM
+# nem servidor Xorg (so Xwayland). Para manter o prototipo comparavel, a Lite usa aqui o
+# Weston (Wayland, com painel proprio) no lugar do Xfce. Chromium, fontes e token vem do EPEL 10 / CRB.
+# A cadeia "dnf install && dnf remove || true" pode mascarar falha de install; o portao e o
+# verificar-camada-comum no fim, que reprova se algo faltar.
+RUN dnf install -y epel-release && /usr/bin/crb enable \
+    && dnf install -y --setopt=install_weak_deps=False \
+        mesa-dri-drivers libinput \
+        weston xorg-x11-server-Xwayland \
+        chromium \
+        pcsc-lite pcsc-lite-ccid opensc \
+        google-carlito-fonts google-crosextra-caladea-fonts liberation-fonts fontconfig \
+        fapolicyd usbguard polkit \
+    && dnf remove -y flatpak 2>/dev/null || true \
+    && dnf clean all
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then dnf install -y --setopt=install_weak_deps=False ${PACOTE_EXTRA} && dnf clean all; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum \
+    && bootc container lint

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Verificacao estatica da camada comum dentro da imagem. Sai com 1 se algo faltar.
+falhou=0
+ok() { echo "ok   $1"; }
+nok() { echo "FALHA $1"; falhou=1; }
+[ -x /usr/libexec/beta/noexec-home ] && ok noexec-home || nok noexec-home
+grep -q noexec /usr/lib/systemd/system/tmp.mount.d/10-beta-noexec.conf && ok tmp-noexec || nok tmp-noexec
+[ -f /etc/polkit-1/rules.d/49-beta-sem-instalacao.rules ] && ok polkit-regra || nok polkit-regra
+grep -Eq '^permissive *= *1' /etc/fapolicyd/fapolicyd.conf && ok fapolicyd-permissivo || nok fapolicyd-permissivo
+command -v fapolicyd >/dev/null && ok fapolicyd-instalado || nok fapolicyd-instalado
+command -v usbguard >/dev/null && ok usbguard-instalado || nok usbguard-instalado
+command -v flatpak >/dev/null && nok flatpak-presente || ok flatpak-ausente
+[ -f /etc/profile.d/beta-flatpak.sh ] && ok flatpak-aviso || nok flatpak-aviso
+command -v chromium >/dev/null || command -v chromium-browser >/dev/null && ok chromium || nok chromium
+command -v pcscd >/dev/null && ok pcscd || nok pcscd
+command -v pkcs11-tool >/dev/null && ok opensc || nok opensc
+for f in Carlito Caladea Liberation; do fc-list | grep -qi "$f" && ok "fonte-$f" || nok "fonte-$f"; done
+if command -v xfce4-session >/dev/null; then ok desktop-xfce; elif command -v weston >/dev/null; then ok desktop-weston-substituto-do-xfce; else nok desktop; fi
+exit $falhou
