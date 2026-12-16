@@ -38,7 +38,7 @@ Servidor de implantação local do órgão: PXE/HTTP boot, espelho de pacotes e 
 | `systemd-repart` e `mkosi` | Particionamento no primeiro boot e construção de imagem | LGPL-2.1+ | Peças de provisionamento, não substituem a interface |
 | iPXE ou PXE do firmware | Boot por rede | GPL-2.0 (iPXE) | UEFI HTTP boot onde houver |
 | `beta-probe`, `beta-enroll`, `beta-plan`, `beta-firstboot` | Lógica da Beta | A definir pela Fundação, aberta | Código novo mínimo, em linguagem já usada no repositório. Cada função usa `lscpu`, `/proc`, `/sys`, `glxinfo`, `vulkaninfo`, `mokutil` |
-| DHCP e DNS do órgão | Localizar servidor de implantação | Conforme o serviço | Opção privada (224–254) ou DNS SRV |
+| DHCP e DNS do órgão | Localizar servidor de implantação | Conforme o serviço | Opção de site 128–254 (RFC 2132), gravada em `origem.dhcp_opcao`, ou DNS SRV |
 
 Fora: Ubuntu ubuntu-desktop-provision como base do instalador (preso ao ecossistema Canonical e a Ubuntu, que saiu das candidatas por RAM).
 
@@ -52,6 +52,16 @@ Este plano **define** o contrato de perfil de uso.
 - **Regra de seleção de edição:** uso escola ou laboratório leva à Escolar (desktop da Lite ou da Comum conforme o hardware). Nos demais usos, `ram < 4 GB` ou `cpu muito antiga` ou `sem GL por hardware` leva à Lite. O resto leva à Comum. Forçar edição exige token de perfil técnico e justificativa. O limiar de "CPU muito antiga" vem do laboratório.
 - **Credencial de ingresso:** de uso único ou prazo curto. O contrato de login e ingresso é de `identidade/servidor-de-identidade`. Aqui só se consome.
 - **Evento de troca de perfil:** vai à auditoria de `gestao/inventario-auditoria-lgpd`. Quem emite a ação é `gestao/beta-control-uem`.
+
+
+### Contrato de entrega ao sistema instalado (protótipo de 16/12, #66)
+- O motor instala a imagem com `bootc install to-disk`. Depois, `estacao/instalador/motor/entregar.sh` monta a implantação com `bootc install mount` e grava só os dados da instância: `/etc/estacao-beta/instalacao.json` (0644), o selo `instalacao.sha256` e `/var/lib/estacao-beta`.
+- A política não é copiada na instalação. Ela vem na imagem, e a unidade `beta-firstboot.service` (em `sysinit.target.wants`) a aplica no primeiro boot depois de validar o selo. Um manifesto adulterado não aplica nada. Uma segunda execução também não faz nada.
+- O firstboot valida o manifesto sem `jsonschema`, com um validador do subconjunto do esquema. Ele deu o mesmo veredito em mais de 500 mutações.
+- O manifesto ganhou `hardware.gpu_tipo` (`integrada`, `dedicada` ou `desconhecida`) e `origem.dhcp_opcao`. O perfil de inventário é `beta.inventario.perfil/v1`.
+- O selo detecta adulteração, mas não impede quem tem root de refazê-lo. Só a assinatura impede. Até ela existir, o firstboot recusa manifesto marcado `assinado`.
+- Arquivos em `/usr` (ex.: `org.estacaobeta.policy` do polkit) precisam vir na imagem (`estacao/instalador/firstboot/Containerfile.trecho`). O firstboot lista o que faltar em `usr_pendente_na_imagem`.
+- Em aberto `[humano]`: o boot real (GRUB, composefs, SELinux, que pode exigir `restorecon` nos arquivos entregues), x86-64, AlmaLinux 10 e a ISO do Debian com o preseed (`motor/preseed.py`).
 
 ## 4. Decisões
 

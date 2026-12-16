@@ -5,8 +5,8 @@
 - [ ] T1 Escrever o `beta-probe` e testar em VMs com hardware simulado. Resultado: JSON de inventário correto em seis perfis de VM.
 - [ ] T2 Especificar o manifesto (campos, assinatura, versionamento). Resultado: documento e JSON Schema no repositório.
 - [ ] T3 Escrever o `beta-plan` com a regra de seleção de edição. Resultado: 2 GB e 3 GB dão Lite, 8 GB com aceleração dá Comum, sem GL por hardware dá Lite.
-- [ ] T4 Protótipo de instalação sem interação com o instalador nativo da base candidata, lendo o manifesto. Resultado: VM instalada sem tocar no teclado.
-- [ ] T5 Protótipo do `beta-firstboot` com ingresso por credencial temporária fictícia. Resultado: VM entra e sai do ambiente de teste de identidade sem segredo na mídia.
+- [ ] T4 Protótipo de instalação sem interação com o instalador nativo da base candidata, lendo o manifesto. Resultado: VM instalada sem tocar no teclado. *Parcial (16/12):* bootc em arquivo de imagem dentro de contêiner e preseed gerado e conferido, sem boot real.
+- [ ] T5 Protótipo do `beta-firstboot` com ingresso por credencial temporária fictícia. Resultado: VM entra e sai do ambiente de teste de identidade sem segredo na mídia. *Parcial (16/12):* o `beta-firstboot` valida o manifesto e aplica a política, mas ainda faltam a identidade e a credencial temporária.
 - [ ] T6 [humano] Dono responde as perguntas do manifesto, do piloto e da forma de entrega da máquina vendida. Resultado: comentário "Decisão do dono" nas #10 e #22.
 
 ## Fase 1: instalador e perfis
