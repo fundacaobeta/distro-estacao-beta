@@ -1,0 +1,9 @@
+body { width: 380px; font: 13px/1.4 system-ui, sans-serif; margin: 12px; color: #202124; }
+h1 { font-size: 16px; margin: 0 0 8px; }
+h2 { font-size: 13px; margin: 14px 0 4px; }
+ul { margin: 4px 0; padding-left: 18px; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+.nota { color: #5f6368; margin: 0; }
+.nao { color: #b06000; }

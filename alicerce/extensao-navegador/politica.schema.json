@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "CatalogoAprovado": {
+      "title": "Catálogo de serviços aprovados",
+      "description": "Lista de domínios registráveis (eTLD+1) aprovados pela TI, por exemplo gov.br ou google.com. Subdomínios valem. Quando definida, prevalece sobre o catálogo enviado pelo BETA Agente.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ColetaSaas": {
+      "title": "Coletar uso de serviços web",
+      "description": "Se false, a extensão não registra nem envia nada (padrão: true).",
+      "type": "boolean"
+    },
+    "AvisoNaoAprovado": {
+      "title": "Avisar o usuário em serviço não aprovado",
+      "description": "Se true, mostra um aviso não bloqueante ao abrir um serviço fora do catálogo (padrão: false).",
+      "type": "boolean"
+    }
+  }
+}

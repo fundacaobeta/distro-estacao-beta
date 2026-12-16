@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "BETA Alicerce: descoberta de serviços web",
+  "short_name": "BETA SaaS",
+  "version": "0.1.0",
+  "description": "Informa à TI da prefeitura quais serviços web são usados (só o domínio e contagens). Não lê páginas, senhas nem textos.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA40ID5Wk5GwAVnSk2nN1wi8rceXea7nl5DDHpwwelLQK6Ix57ChHHaZH8cffns2iGyfetsYjqPQi4L6Ay8BF1dcuDXRL3L+DEUMkvpBdM5oXWeOwScUBbMGxYSnku6WC9vJtFdUuhyBK+EG1cjs9cU7YIyOg1xEgid0QmegDbmHzostW1DYaa3fN2uXjblQWr4w5QLtCK2za+kOnPqf8KH4YiVLkRIppD2j4ukPcifocGoB1lmP3BEzraeUi4zX8JhkdLbpy7ZN5DEqJa2oVft/6CEbP7cZKIeMYT5hSZjn32dur/tS3K4iGd2kUWY1O8xeF9gw+gwXlf3VHvilm4AwIDAQAB",
+  "minimum_chrome_version": "116",
+  "background": {
+    "service_worker": "src/sw.js",
+    "scripts": ["src/sw.js"],
+    "type": "module"
+  },
+  "permissions": ["storage", "alarms", "webNavigation", "webRequest", "nativeMessaging"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["src/conteudo.js"], "run_at": "document_start", "all_frames": true }
+  ],
+  "action": { "default_popup": "popup/popup.html", "default_title": "Transparência: o que a TI vê" },
+  "storage": { "managed_schema": "politica.schema.json" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "saas@beta.alicerce",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["websiteActivity"] }
+    }
+  }
+}

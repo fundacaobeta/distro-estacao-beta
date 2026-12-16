@@ -1,0 +1,20 @@
+{
+  "policies": {
+    "ExtensionSettings": {
+      "saas@beta.alicerce": {
+        "installation_mode": "force_installed",
+        "install_url": "https://extensoes.exemplo.gov.br/beta-saas/beta-saas-0.1.0.xpi",
+        "private_browsing": true
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "saas@beta.alicerce": {
+          "CatalogoAprovado": ["gov.br", "google.com", "microsoft.com"],
+          "ColetaSaas": true,
+          "AvisoNaoAprovado": false
+        }
+      }
+    }
+  }
+}

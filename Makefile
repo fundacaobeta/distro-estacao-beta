@@ -2,7 +2,7 @@
 # Os alvos chamam ci/testar.sh <area>, que roda os testar.sh de cada área. O CI (GitHub Actions ou Forgejo)
 # chama os mesmos alvos, só para as áreas alteradas (ci/areas-alteradas.sh).
 
-AREAS := docs config ferramentas estacao lab pesquisa
+AREAS := docs config ferramentas estacao alicerce lab pesquisa
 
 .PHONY: help test validar docs $(addprefix test-,$(AREAS)) areas-alteradas
 

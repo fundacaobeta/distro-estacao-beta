@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Transparência: o que a TI vê</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>O que esta extensão informa à TI</h1>
+  <p>A TI da sua prefeitura instalou esta extensão para saber <strong>quais serviços da internet são usados</strong> (por exemplo, quais sistemas e aplicativos web), e assim proteger os dados públicos e organizar os acessos. Isto trata dados pessoais e segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+
+  <h2>O que é coletado</h2>
+  <ul>
+    <li>O <strong>domínio</strong> do serviço (por exemplo, <code>exemplo.com.br</code>), sem o que vem depois.</li>
+    <li>Quantas vezes ele foi aberto, somado a cada 15 minutos.</li>
+    <li>Que houve um <strong>login</strong> no serviço e de que tipo: senha, conta Google/Microsoft (OAuth), acesso único da prefeitura (SSO) ou desconhecido.</li>
+    <li>Se o serviço está ou não na lista de serviços aprovados pela TI.</li>
+  </ul>
+
+  <h2>O que nunca é coletado</h2>
+  <ul>
+    <li>Endereço completo da página, caminho, parâmetros ou título.</li>
+    <li>Conteúdo das páginas, textos digitados, senhas ou qualquer campo de formulário.</li>
+    <li>Seu nome, e-mail ou usuário. O login é registrado sem dizer quem entrou.</li>
+    <li>Cookies e histórico do navegador.</li>
+  </ul>
+
+  <h2>Para onde vai</h2>
+  <p>Os dados vão ao programa BETA Agente deste computador, que os envia ao servidor da sua prefeitura. Eles não saem da prefeitura para terceiros por meio desta extensão. Quem acessa os dados, a base legal e o prazo de guarda estão no aviso de privacidade da sua prefeitura. Para exercer seus direitos de titular, procure o encarregado (DPO) da prefeitura.</p>
+
+  <h2>Situação neste computador</h2>
+  <dl id="situacao"><dt>Carregando…</dt></dl>
+
+  <h2>Ainda não enviado</h2>
+  <p class="nota">Exatamente o que está guardado aqui e será enviado:</p>
+  <ul id="pendentes"></ul>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

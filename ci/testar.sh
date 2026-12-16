@@ -13,7 +13,7 @@ rodar() { echo "==> [$AREA] $*"; "$@"; }
 case "$AREA" in
   docs)
     rodar python3 ferramentas/docs/validar.py ;;
-  config|ferramentas|estacao|lab|pesquisa)
+  config|ferramentas|estacao|alicerce|lab|pesquisa)
     # Cada subdiretório pode ter um testar.sh próprio; rodar todos os encontrados.
     achou=0
     for t in $(find "$AREA" -name testar.sh -type f | sort); do

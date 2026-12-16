@@ -1,0 +1,8 @@
+{
+  "name": "beta-extensao-navegador",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Extensao MV3 do BETA Alicerce para descoberta de servicos web (sem dependencias de execucao).",
+  "scripts": { "test": "node --test test/*.test.js" }
+}

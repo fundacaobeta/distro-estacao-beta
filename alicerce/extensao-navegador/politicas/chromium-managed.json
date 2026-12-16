@@ -1,0 +1,18 @@
+{
+  "ExtensionSettings": {
+    "emejdjcechjpoifokdmdhklnlgcjpjjh": {
+      "installation_mode": "force_installed",
+      "update_url": "https://extensoes.exemplo.gov.br/beta-saas/atualizacoes.xml",
+      "toolbar_pin": "force_pinned"
+    }
+  },
+  "3rdparty": {
+    "extensions": {
+      "emejdjcechjpoifokdmdhklnlgcjpjjh": {
+        "CatalogoAprovado": ["gov.br", "google.com", "microsoft.com"],
+        "ColetaSaas": true,
+        "AvisoNaoAprovado": false
+      }
+    }
+  }
+}

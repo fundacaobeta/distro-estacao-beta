@@ -78,9 +78,11 @@ Como o contrato impõe isso: (a) `additionalProperties: false` em todos os níve
 - **Host:** `br.beta.agente`, registrado por manifesto de mensagens nativas do Chromium, Chrome, Edge e Firefox. O manifesto lista só os IDs da extensão da Beta em `allowed_origins` (Chromium) e `allowed_extensions` (Firefox).
 - **Formato:** 4 bytes de tamanho (ordem nativa) + JSON UTF-8. Tamanho máximo de mensagem: 1 MiB para a extensão enviar ao host e 1 MiB do host para a extensão (limites do navegador).
 - **Mensagens:**
-  - `{"v":1,"op":"eventos","eventos":[{"tipo":"saas.uso","dados":{...}}]}`, com no máximo 256 eventos. Resposta: `{"v":1,"aceitos":N,"rejeitados":M}`.
+  - `{"v":1,"op":"eventos","eventos":[{"tipo":"saas.uso","dados":{...}}]}`, com no máximo 256 eventos. Resposta: `{"v":1,"ok":true,"aceitos":N,"rejeitados":M}`. A extensão só retira o lote da fila dela ao receber `ok: true` (ajuste vindo do protótipo da extensão).
   - `{"v":1,"op":"config"}`. Resposta: `{"v":1,"catalogo_aprovado":["dominio",...],"coleta":{"saas":true}}`. A configuração vem do tenant.
   - Erro: `{"v":1,"erro":"<texto sem dado do usuário>"}`.
+- **Campo `aprovado`:** em `saas.uso` e `saas.login`, `dados` aceita o booleano opcional `aprovado`, que a extensão calcula a partir do catálogo aprovado. O backend recalcula e prevalece em caso de divergência.
+- **Deduplicação:** a extensão reenvia se a resposta se perder. Por isso, o agente descarta o repetido pela chave `dominio`+`janela_inicio`+`metodo` em `saas.login` e `dominio`+`janela_inicio` em `saas.uso`, dentro de cada dispositivo.
 - **Regras do agente:** aceita só `tipo` com prefixo `saas.`; completa `id`, `ts`, `tenant`, `dispositivo` e `origem: "extensao"`; ignora qualquer campo de envelope que a extensão envie; rejeita `v` desconhecido, `op` desconhecido e `eventos` em `op: config`. Se `coleta.saas` for `false`, descarta e responde `aceitos: 0`.
 - A extensão agrega por janela de 15 minutos antes de enviar.
 
