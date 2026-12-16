@@ -1,0 +1,6 @@
+# Camada de secretaria: Educacao.
+navegador:
+  sites_liberados:
+    - "*.betim-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "*.edu.br"

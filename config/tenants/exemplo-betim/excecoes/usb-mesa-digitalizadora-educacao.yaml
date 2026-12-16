@@ -1,0 +1,8 @@
+# Excecao e dado: justificativa, dono e vencimento. Excecao vencida reprova a validacao,
+# e a 15 dias do vencimento a validacao emite aviso.
+# Aviso: a Fase 0 so valida o registro. Aplicar a excecao a uma trava ainda nao esta definido na spec.
+alvo: travas.usb
+escopo: { secretaria: educacao }
+justificativa: Mesa digitalizadora de uso pedagogico no laboratorio de arte. Classe HID apenas, sem armazenamento.
+dono: beta-ti
+vencimento: 2099-12-31

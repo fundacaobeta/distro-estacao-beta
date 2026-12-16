@@ -1,0 +1,14 @@
+# Inventario ficticio. Seriais e MAC (faixa 02:..., administrada localmente) nao existem.
+maquinas:
+  - { id: bt-adm-0001, serial: "EXEMPLO-ADM-0001", mac: "02:00:00:00:00:01", secretaria: administracao, sala: "Gabinete 1", funcao: atendimento-interno }
+  - { id: bt-saude-0001, serial: "EXEMPLO-SAU-0001", mac: "02:00:00:00:00:02", secretaria: saude, sala: "UBS 01, recepcao", funcao: recepcao }
+  - id: bt-saude-0002
+    serial: "EXEMPLO-SAU-0002"
+    mac: "02:00:00:00:00:03"
+    secretaria: saude
+    sala: "UBS 01, farmacia"
+    funcao: farmacia
+    config:
+      travas: { usb: bloquear }
+  - { id: bt-edu-0001, serial: "EXEMPLO-EDU-0001", mac: "02:00:00:00:00:04", secretaria: educacao, sala: "Escola exemplo, laboratorio", funcao: laboratorio }
+  - { id: bt-atd-0001, serial: "EXEMPLO-ATD-0001", mac: "02:00:00:00:00:05", secretaria: atendimento, sala: "Balcao 1", funcao: balcao }

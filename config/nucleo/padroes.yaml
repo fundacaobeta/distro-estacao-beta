@@ -1,0 +1,51 @@
+# Padroes do nucleo Beta: valores que qualquer camada inferior PODE substituir.
+# Os valores de trava (inclusive sessao, cache offline e retencao minima) ficam em travas.yaml
+# e nao se repetem aqui.
+edicoes:
+  permitidas: [lite, comum, escolar]
+
+perfis:
+  administrativo:
+    descricao: "Trabalho de escritorio e atendimento interno."
+    edicao_preferida: comum
+  portaria:
+    descricao: "Maquina de recepcao e portaria, uso simples."
+    edicao_preferida: lite
+  arte:
+    descricao: "Design, comunicacao e mesa digitalizadora."
+    edicao_preferida: comum
+  escola:
+    descricao: "Sala de aula e laboratorio de informatica."
+    edicao_preferida: escolar
+  saude:
+    descricao: "Unidade de saude, com sistemas assistenciais."
+    edicao_preferida: comum
+  quiosque:
+    descricao: "Totem ou terminal de autoatendimento."
+    edicao_preferida: lite
+
+navegador:
+  sites_liberados: []
+  sites_bloqueados: []
+
+localizacao:
+  locale: pt_BR.UTF-8
+  fuso: America/Sao_Paulo
+  teclado: br-abnt2
+
+identidade:
+  mfa: { aplicacao: [totp, webauthn] }
+
+agente_pull:
+  intervalo_horas: 1
+  atraso_aleatorio_min: 15
+  apagar_max_itens: 50
+
+atualizacao:
+  ondas_pct: [5, 25, 100]
+  limite_falha_pct: 2
+  pacotes_guardados: 5
+  validade_pacote_dias: 30
+
+backup:
+  habilitado: true

@@ -1,0 +1,105 @@
+# Tenant ficticio de exemplo: homologacao em Betim (MG). Nenhum dado pessoal, nenhum segredo.
+# Segredos aparecem somente como referencia SOPS (sops://...), cifrados em segredos/*.sops.yaml.
+esquema: beta.tenant/v1
+nucleo: { versao: "1.0.0", canal: piloto }
+orgao: prefeitura-betim-exemplo
+ibge: "3106705"
+esfera: municipal
+uf: MG
+porte: G
+topologia: hibrida
+dominio: betim-exemplo.mg.gov.br
+git: { forja: github }
+
+identidade:
+  contrato: beta.identidade/v1
+  realm: beta-3106705
+  maquina:
+    provedor: ucs
+    dominio: ad.betim-exemplo.mg.gov.br
+    kerberos_realm: AD.BETIM-EXEMPLO.MG.GOV.BR
+    login_nuvem: entra
+    replicas: 2
+  aplicacao:
+    keycloak: true
+    provedores:
+      - { tipo: ldap, ref: maquina }
+      - { tipo: entra, tenant_id: "00000000-0000-0000-0000-000000000000", segredo_ref: "sops://identidade/entra-cliente" }
+    govbr: { habilitar: true, cliente_por: tenant }
+  mfa:
+    aplicacao: [totp, webauthn]
+    exigir_para: [beta-ti, beta-admin-tenant, beta-suporte, org-gabinete]
+  mapeamento_grupos:
+    beta-ti: ["TI-Prefeitura"]
+    beta-servidor: ["Servidores"]
+  cache_offline_dias: 14
+
+edicoes:
+  permitidas: [lite, comum, escolar]
+
+perfis:
+  # Perfil proprio do orgao, alem dos seis do nucleo.
+  atendimento-cidadao:
+    descricao: Balcao de atendimento ao cidadao, com navegador restrito.
+    edicao_preferida: lite
+    politicas:
+      - estacao/politicas/perfis/atendimento-cidadao.yaml
+
+politicas:
+  arquivos:
+    - estacao/politicas/navegador/base.yaml
+    - estacao/politicas/travas/base.yaml
+
+navegador:
+  base: chromium
+  pagina_inicial: "https://intranet.betim-exemplo.mg.gov.br/"
+  sites_liberados:
+    - "*.betim-exemplo.mg.gov.br"
+    - "www.gov.br"
+  sites_bloqueados: []
+
+secretarias:
+  administracao: { perfil: administrativo, grupo: sec-administracao }
+  saude:         { perfil: saude,          grupo: sec-saude }
+  educacao:      { perfil: escola,         grupo: sec-educacao }
+  atendimento:   { perfil: atendimento-cidadao, grupo: sec-atendimento }
+
+apps: [glpi, nextcloud]
+
+servicos_base:
+  arquivos:
+    pastas:
+      - { nome: administracao, grupo: sec-administracao, cota_gb: 500 }
+      - { nome: saude, grupo: sec-saude, cota_gb: 1000 }
+  impressao:
+    filas:
+      - { nome: adm-recepcao, modelo: "IPP Everywhere", local: "Predio central, 1o andar", grupo: sec-administracao }
+      - { nome: saude-ubs-01, modelo: "IPP Everywhere", local: "UBS exemplo 01", grupo: sec-saude }
+  dhcp: { modo: proxy }
+  implantacao: { manifesto_url: "https://implantacao.betim-exemplo.mg.gov.br/manifesto.json" }
+  espelho:
+    fontes: ["https://espelho.fundacaobeta.example/estacao"]
+    agenda: "*-*-* 02:00:00"
+  backup:
+    destinos: ["local:///srv/backup", "s3://backup-betim-exemplo/servicos-base"]
+    retencao_dias: 30
+    rpo_horas: 24
+    rto_horas: 8
+
+uem: { painel: fleet-free, wazuh: false }
+
+agente_pull: { intervalo_horas: 2, atraso_aleatorio_min: 30 }
+
+atualizacao: { ondas_pct: [1, 5, 25, 100], limite_falha_pct: 2 }
+
+cloudflare: { workers: [], access: false }
+
+backup:
+  habilitado: true
+  destino: "s3://backup-betim-exemplo/tenant"
+  retencao_dias: 30
+  segredo_ref: "sops://backup/credencial-s3"
+
+travas:
+  usb: bloquear-por-padrao
+  sudo_local: nao

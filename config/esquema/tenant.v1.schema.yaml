@@ -1,0 +1,644 @@
+# Esquema do contrato `beta.tenant/v1` (dono: gestao/configuracao-como-codigo, plan.md secao 3).
+#
+# Formato: JSON Schema 2020-12 escrito em YAML (para aceitar comentarios em portugues).
+# O CUE nao esta instalado neste ambiente e a spec o trata como candidato sujeito a PoC;
+# por isso a Fase 0 usa JSON Schema + regras de trava em Python (ver config/README.md).
+#
+# Cada propriedade leva tres anotacoes usadas pelo painel e pelas regras de aprovacao:
+#   x-descricao : o que o campo faz, em portugues claro
+#   x-impacto   : o que muda na estacao ou no servidor quando o valor muda
+#   x-risco     : "baixo" ou "alto" (alto exige dois aprovadores, plan.md L8)
+# O teste test_esquema.py falha se faltar alguma anotacao.
+#
+# As travas (valores que so podem ser reforcados) NAO ficam aqui: ficam em
+# config/nucleo/travas.yaml, porque pertencem ao nucleo e nao ao formato.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://fundacaobeta.example/esquemas/beta.tenant/v1
+title: Tenant da Estacao Beta (beta.tenant/v1)
+type: object
+additionalProperties: false
+required: [esquema, nucleo, orgao, ibge, esfera, uf, porte, topologia, dominio, git, identidade, secretarias, backup, uem]
+
+$defs:
+  slug:
+    type: string
+    pattern: "^[a-z][a-z0-9-]{1,62}$"
+  grupo_beta:
+    type: string
+    pattern: "^(beta|org|sec)-[a-z0-9-]+$"
+  segredo_ref:
+    type: string
+    pattern: "^sops://[a-z0-9_./-]+$"
+  caminho_politica:
+    type: string
+    pattern: "^estacao/politicas/[A-Za-z0-9_./-]+\\.(yaml|yml|json|rego)$"
+    not:
+      pattern: "\\.\\."
+  nome_dns:
+    type: string
+    pattern: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+
+properties:
+  esquema:
+    const: beta.tenant/v1
+    x-descricao: Versao do contrato do tenant. Mudanca incompativel cria v2.
+    x-impacto: Define qual esquema valida este arquivo.
+    x-risco: alto
+
+  nucleo:
+    type: object
+    additionalProperties: false
+    required: [versao, canal]
+    x-descricao: Versao do nucleo Beta usada pelo orgao e canal de entrega.
+    x-impacto: Troca de versao muda todos os padroes e travas herdados.
+    x-risco: alto
+    properties:
+      versao:
+        type: string
+        pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        x-descricao: Tag assinada do nucleo (semver).
+        x-impacto: Fixa os padroes e travas herdados. Deve coincidir com nucleo.lock.
+        x-risco: alto
+      canal:
+        enum: [dev, piloto, estavel]
+        x-descricao: Canal do qual as estacoes do orgao puxam o pacote.
+        x-impacto: estavel entra em ondas (5%, 25%, 100%).
+        x-risco: alto
+
+  orgao:
+    $ref: "#/$defs/slug"
+    x-descricao: Identificador curto do orgao (slug).
+    x-impacto: Nome do tenant, do realm e dos caminhos do pacote.
+    x-risco: alto
+  ibge:
+    type: string
+    pattern: "^[0-9]{7}$"
+    x-descricao: Codigo IBGE do municipio (7 digitos). Para outras esferas, o do ente sede.
+    x-impacto: Deriva o nome do realm do Keycloak em municipio.
+    x-risco: alto
+  esfera:
+    enum: [municipal, estadual, federal]
+    x-descricao: Esfera de governo do orgao.
+    x-impacto: Escolhe a camada de estado herdada.
+    x-risco: alto
+  uf:
+    type: string
+    pattern: "^[A-Z]{2}$"
+    x-descricao: Sigla da unidade da federacao.
+    x-impacto: Escolhe nucleo/estados/<UF>.yaml.
+    x-risco: baixo
+  consorcio:
+    $ref: "#/$defs/slug"
+    x-descricao: Consorcio ao qual o orgao pertence (opcional).
+    x-impacto: Habilita a camada de consorcio entre estado e orgao.
+    x-risco: alto
+  porte:
+    enum: [P, M, G]
+    x-descricao: Porte do orgao (P, M ou G).
+    x-impacto: Define replicas do diretorio e se o backup pode ser desligado.
+    x-risco: alto
+  topologia:
+    enum: [local, nuvem, hibrida, consorcio]
+    x-descricao: Onde rodam os servidores do orgao.
+    x-impacto: Orienta os modulos OpenTofu e a rede.
+    x-risco: alto
+  dominio:
+    $ref: "#/$defs/nome_dns"
+    x-descricao: Dominio DNS do orgao.
+    x-impacto: Base dos enderecos de identidade, painel e aplicativos.
+    x-risco: alto
+
+  git:
+    type: object
+    additionalProperties: false
+    required: [forja]
+    x-descricao: Forja Git que hospeda o repositorio do tenant.
+    x-impacto: Escolhe o modelo de workflow. Os scripts sao os mesmos em todas.
+    x-risco: baixo
+    properties:
+      forja:
+        enum: [github, forgejo, gitlab, gitea]
+        x-descricao: Forja do repositorio.
+        x-impacto: Muda so o arquivo de workflow que chama os scripts.
+        x-risco: baixo
+
+  identidade:
+    type: object
+    additionalProperties: false
+    required: [contrato, realm, maquina, aplicacao, mfa]
+    x-descricao: Bloco beta.identidade/v1 (dono - identidade/servidor-de-identidade).
+    x-impacto: Define login da maquina, login de aplicacao e MFA.
+    x-risco: alto
+    properties:
+      contrato:
+        const: beta.identidade/v1
+        x-descricao: Versao do contrato de identidade.
+        x-impacto: Define as regras do bloco.
+        x-risco: alto
+      realm:
+        type: string
+        pattern: "^beta-[a-z0-9-]+$"
+        x-descricao: Nome do realm do Keycloak (beta-<ibge> em municipio; beta-<orgao> nas demais esferas).
+        x-impacto: Isola chaves, clientes e usuarios do orgao.
+        x-risco: alto
+      maquina:
+        type: object
+        additionalProperties: false
+        required: [provedor, dominio, kerberos_realm, login_nuvem, replicas]
+        x-descricao: Provedor do login da maquina.
+        x-impacto: Define ingresso, SSSD e Kerberos nas estacoes.
+        x-risco: alto
+        properties:
+          provedor:
+            enum: [ucs, samba-ad, freeipa, openldap, ad-existente]
+            x-descricao: Servidor de dominio.
+            x-impacto: Escolhe o modulo de identidade e o nivel de suporte.
+            x-risco: alto
+          dominio:
+            $ref: "#/$defs/nome_dns"
+            x-descricao: Dominio do diretorio (subdominio dedicado).
+            x-impacto: Registros SRV de Kerberos e LDAP.
+            x-risco: alto
+          kerberos_realm:
+            type: string
+            pattern: "^[A-Z0-9][A-Z0-9.-]+$"
+            x-descricao: Realm Kerberos, o dominio em maiusculas.
+            x-impacto: Login da maquina.
+            x-risco: alto
+          login_nuvem:
+            enum: [nenhum, entra, google, entra+google]
+            x-descricao: Login da maquina com conta de nuvem, via Keycloak.
+            x-impacto: Liga o mecanismo da secao 3.9 de servidor-de-identidade.
+            x-risco: alto
+          nivel_suporte:
+            enum: [suportado, suportado-com-ressalva]
+            x-descricao: Derivado do provedor pela validacao. Nao editavel.
+            x-impacto: Informativo.
+            x-risco: baixo
+          replicas:
+            type: integer
+            minimum: 1
+            maximum: 9
+            x-descricao: Replicas do diretorio (1 no porte P com backup; 2 ou mais em M e G).
+            x-impacto: Disponibilidade do login.
+            x-risco: alto
+      aplicacao:
+        type: object
+        additionalProperties: false
+        required: [provedores]
+        x-descricao: Provedores federados no Keycloak.
+        x-impacto: Login nos aplicativos.
+        x-risco: alto
+        properties:
+          keycloak:
+            const: true
+            x-descricao: Keycloak e sempre instalado. O campo existe so para a regra do gov.br.
+            x-impacto: Nenhum.
+            x-risco: baixo
+          provedores:
+            type: array
+            minItems: 1
+            x-descricao: Lista de provedores federados.
+            x-impacto: Cada item cria um provedor de identidade no realm.
+            x-risco: alto
+            items:
+              type: object
+              required: [tipo]
+              additionalProperties: false
+              properties:
+                tipo: { enum: [ldap, entra, google, saml, oidc], x-descricao: Tipo do provedor., x-impacto: Escolhe o conector., x-risco: alto }
+                ref: { enum: [maquina], x-descricao: Para ldap, aponta para o diretorio da maquina., x-impacto: Reaproveita a federacao LDAP., x-risco: baixo }
+                tenant_id: { type: string, x-descricao: Identificador do tenant Entra (nao e segredo)., x-impacto: Conector do Entra., x-risco: baixo }
+                segredo_ref: { $ref: "#/$defs/segredo_ref", x-descricao: Referencia SOPS ao segredo do cliente. Nunca o valor., x-impacto: O renderizador resolve so no runner., x-risco: alto }
+          govbr:
+            type: object
+            additionalProperties: false
+            required: [habilitar]
+            x-descricao: Login do cidadao com gov.br (somente cidadao).
+            x-impacto: Cria o provedor gov.br no realm.
+            x-risco: alto
+            properties:
+              habilitar: { type: boolean, x-descricao: Liga o gov.br., x-impacto: Exige Keycloak (sempre ligado)., x-risco: alto }
+              cliente_por: { enum: [tenant, intermediario], x-descricao: Quem registra o cliente no gov.br., x-impacto: Cadastro por servico., x-risco: alto }
+      mfa:
+        type: object
+        additionalProperties: false
+        required: [aplicacao, exigir_para]
+        x-descricao: Segundo fator nas aplicacoes.
+        x-impacto: Define quem e obrigado a usar MFA.
+        x-risco: alto
+        properties:
+          aplicacao:
+            type: array
+            uniqueItems: true
+            items: { enum: [totp, webauthn] }
+            x-descricao: Metodos aceitos.
+            x-impacto: Cadastro do segundo fator.
+            x-risco: baixo
+          exigir_para:
+            type: array
+            uniqueItems: true
+            items: { $ref: "#/$defs/grupo_beta" }
+            x-descricao: Grupos beta-* ou org-* obrigados a usar MFA. O nucleo fixa um minimo.
+            x-impacto: Quem nao tem o fator nao entra.
+            x-risco: alto
+      mapeamento_grupos:
+        type: object
+        additionalProperties:
+          type: array
+          items: { type: string }
+        propertyNames: { pattern: "^(beta|org)-[a-z0-9-]+$" }
+        x-descricao: Grupo Beta para grupos do diretorio do orgao.
+        x-impacto: Define papeis a partir do diretorio existente.
+        x-risco: alto
+      cache_offline_dias:
+        type: integer
+        minimum: 0
+        maximum: 90
+        x-descricao: Dias de login offline em cache na estacao.
+        x-impacto: Menos dias e mais seguro; mais dias ajuda maquina sem rede.
+        x-risco: alto
+      sessao:
+        type: object
+        additionalProperties: false
+        x-descricao: Tempos de sessao do Keycloak.
+        x-impacto: Quando o usuario precisa entrar de novo.
+        x-risco: alto
+        properties:
+          maxima_horas: { type: integer, minimum: 1, maximum: 24, x-descricao: Duracao maxima da sessao., x-impacto: Limite do nucleo e reforcavel., x-risco: alto }
+          ociosa_minutos: { type: integer, minimum: 5, maximum: 480, x-descricao: Tempo ocioso antes de expirar., x-impacto: Limite do nucleo e reforcavel., x-risco: alto }
+
+  edicoes:
+    type: object
+    additionalProperties: false
+    x-descricao: Edicoes da estacao permitidas no orgao e requisitos minimos de hardware.
+    x-impacto: Define quais maquinas podem receber a instalacao.
+    x-risco: alto
+    properties:
+      permitidas:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: { enum: [lite, comum, escolar] }
+        x-descricao: Edicoes que o orgao aceita instalar.
+        x-impacto: O instalador so escolhe entre elas.
+        x-risco: baixo
+      requisitos:
+        type: object
+        additionalProperties: false
+        x-descricao: Requisitos minimos de hardware.
+        x-impacto: Maquina abaixo do minimo nao recebe instalacao.
+        x-risco: alto
+        properties:
+          ram_minima_mb: { type: integer, minimum: 1024, x-descricao: RAM minima em MB. O nucleo fixa 2048 como piso., x-impacto: Maquina com menos RAM e recusada., x-risco: alto }
+          arquitetura: { enum: [x86-64, x86-64-v2], x-descricao: Arquitetura minima (somente 64 bits)., x-impacto: Recusa CPU antiga., x-risco: alto }
+
+  perfis:
+    type: object
+    propertyNames: { $ref: "#/$defs/slug" }
+    x-descricao: Perfis de uso (tabela de configuracao, nao de imagem). Contrato de estacao/instalador-e-provisionamento.
+    x-impacto: Um perfil novo e um commit no repositorio do tenant.
+    x-risco: baixo
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [descricao]
+      properties:
+        descricao: { type: string, x-descricao: Para que serve o perfil., x-impacto: Texto do instalador e do painel., x-risco: baixo }
+        edicao_preferida: { enum: [lite, comum, escolar], x-descricao: Edicao sugerida, sujeita a regra de selecao por hardware., x-impacto: Escolha do instalador., x-risco: baixo }
+        politicas:
+          type: array
+          items: { $ref: "#/$defs/caminho_politica" }
+          x-descricao: Arquivos de politica do perfil (referencia por caminho em estacao/politicas/).
+          x-impacto: Entram no pacote.
+          x-risco: alto
+
+  perfil:
+    $ref: "#/$defs/slug"
+    x-descricao: Perfil efetivo (usado em camada de secretaria ou de maquina).
+    x-impacto: Troca o perfil de uso.
+    x-risco: baixo
+  grupos:
+    type: array
+    items: { $ref: "#/$defs/grupo_beta" }
+    x-descricao: Grupos do diretorio que recebem o perfil.
+    x-impacto: O pacote so diz "grupo X recebe perfil Y".
+    x-risco: baixo
+  impressoras:
+    type: array
+    items: { $ref: "#/$defs/slug" }
+    x-descricao: Filas de servicos_base.impressao.filas que a secretaria ou maquina usa.
+    x-impacto: Instala as impressoras listadas.
+    x-risco: baixo
+  contexto:
+    type: object
+    additionalProperties: false
+    x-descricao: Preenchido pela composicao com a secretaria e a maquina de destino. Nao editar.
+    x-impacto: Informativo.
+    x-risco: baixo
+    properties:
+      secretaria: { type: string, x-descricao: Secretaria da composicao., x-impacto: Informativo., x-risco: baixo }
+      maquina: { type: string, x-descricao: Identificador da maquina da composicao., x-impacto: Informativo., x-risco: baixo }
+
+  politicas:
+    type: object
+    additionalProperties: false
+    x-descricao: Referencias aos arquivos de politica do repositorio (pasta estacao/politicas/). So caminhos, nunca conteudo.
+    x-impacto: Os arquivos citados entram no pacote.
+    x-risco: alto
+    properties:
+      arquivos:
+        type: array
+        uniqueItems: true
+        items: { $ref: "#/$defs/caminho_politica" }
+        x-descricao: Caminhos relativos a raiz do repositorio, sempre sob estacao/politicas/.
+        x-impacto: Cada caminho precisa existir quando se usa --raiz-politicas.
+        x-risco: alto
+
+  navegador:
+    type: object
+    additionalProperties: false
+    required: [base]
+    x-descricao: Chromium personalizado sem fork (ADR estacao/chromium-navegador-padrao).
+    x-impacto: Gera a politica gerenciada do Chromium.
+    x-risco: alto
+    properties:
+      base: { const: chromium, x-descricao: Navegador padrao. Travado no nucleo., x-impacto: Nenhum outro navegador e instalado., x-risco: alto }
+      sites_liberados:
+        type: array
+        uniqueItems: true
+        items: { type: string, pattern: "^[a-z0-9*.:/-]+$" }
+        x-descricao: Sites liberados alem do padrao.
+        x-impacto: Lista de permissao do navegador.
+        x-risco: baixo
+      sites_bloqueados:
+        type: array
+        uniqueItems: true
+        items: { type: string, pattern: "^[a-z0-9*.:/-]+$" }
+        x-descricao: Sites bloqueados.
+        x-impacto: Lista de bloqueio do navegador.
+        x-risco: baixo
+      pagina_inicial: { type: string, pattern: "^https://", x-descricao: Pagina inicial., x-impacto: Abertura do navegador., x-risco: baixo }
+      extensoes_permitidas:
+        type: array
+        uniqueItems: true
+        items: { type: string, pattern: "^[a-p]{32}$" }
+        x-descricao: Identificadores de extensoes aprovadas pela TI.
+        x-impacto: Instalacao forcada de extensoes.
+        x-risco: alto
+
+  escritorio:
+    type: object
+    additionalProperties: false
+    x-descricao: Suite de escritorio (ADR aplicativos/escritorio-somente-artcraft).
+    x-impacto: Define o aplicativo de escritorio instalado.
+    x-risco: alto
+    properties:
+      suite: { const: artcraft, x-descricao: Suite de escritorio. Travada no nucleo., x-impacto: LibreOffice so existe como regua de laboratorio., x-risco: alto }
+
+  licencas:
+    type: object
+    additionalProperties: false
+    x-descricao: Politica de licencas (ADR produto/custo-zero-de-licenca).
+    x-impacto: Itens com custo de licenca sao recusados.
+    x-risco: alto
+    properties:
+      custo_zero: { const: true, x-descricao: So componentes sem custo de licenca. Travado no nucleo., x-impacto: Recusa o pacote que declare item pago., x-risco: alto }
+
+  apps:
+    type: array
+    uniqueItems: true
+    items: { $ref: "#/$defs/slug" }
+    x-descricao: Aplicativos de servidor do catalogo (Dokploy).
+    x-impacto: Cada item cria uma aplicacao e um cliente OIDC app-<nome>.
+    x-risco: baixo
+
+  secretarias:
+    type: object
+    minProperties: 1
+    propertyNames: { $ref: "#/$defs/slug" }
+    x-descricao: Secretarias do orgao. A chave e o slug usado em secretarias/<slug>.yaml.
+    x-impacto: Cria uma camada por secretaria.
+    x-risco: baixo
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [perfil, grupo]
+      properties:
+        perfil: { $ref: "#/$defs/slug", x-descricao: Perfil de uso padrao da secretaria., x-impacto: Deve existir em perfis., x-risco: baixo }
+        grupo: { $ref: "#/$defs/grupo_beta", x-descricao: Grupo sec-* do diretorio., x-impacto: Acesso a pastas e filas., x-risco: baixo }
+
+  servicos_base:
+    type: object
+    additionalProperties: false
+    x-descricao: Servicos de base do servidor (arquivos, impressao, DHCP, implantacao, espelho, backup). Consumidor - servidores/servicos-de-base.
+    x-impacto: Configura os servicos do servidor local.
+    x-risco: alto
+    properties:
+      arquivos:
+        type: object
+        additionalProperties: false
+        x-descricao: Pastas, grupos e cotas.
+        x-impacto: Compartilhamentos SMB.
+        x-risco: baixo
+        properties:
+          pastas:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [nome, grupo]
+              properties:
+                nome: { $ref: "#/$defs/slug", x-descricao: Nome da pasta., x-impacto: Nome do compartilhamento., x-risco: baixo }
+                grupo: { $ref: "#/$defs/grupo_beta", x-descricao: Grupo com acesso., x-impacto: Permissao., x-risco: alto }
+                cota_gb: { type: integer, minimum: 1, x-descricao: Cota em GB., x-impacto: Limite de espaco., x-risco: baixo }
+            x-descricao: Lista de pastas.
+            x-impacto: Cada item e um compartilhamento.
+            x-risco: baixo
+      impressao:
+        type: object
+        additionalProperties: false
+        x-descricao: Filas de impressao.
+        x-impacto: Servidor CUPS.
+        x-risco: baixo
+        properties:
+          filas:
+            type: array
+            items:
+              type: object
+              additionalProperties: false
+              required: [nome, modelo]
+              properties:
+                nome: { $ref: "#/$defs/slug", x-descricao: Nome da fila., x-impacto: Nome na estacao., x-risco: baixo }
+                modelo: { type: string, x-descricao: Modelo da impressora (lista homologada em hardware/)., x-impacto: Escolhe o driver no servidor., x-risco: baixo }
+                local: { type: string, x-descricao: Local fisico., x-impacto: Informativo., x-risco: baixo }
+                grupo: { $ref: "#/$defs/grupo_beta", x-descricao: Grupo que pode imprimir., x-impacto: Permissao., x-risco: baixo }
+            x-descricao: Lista de filas.
+            x-impacto: Cada item e uma fila CUPS.
+            x-risco: baixo
+      dhcp:
+        type: object
+        additionalProperties: false
+        required: [modo]
+        x-descricao: DHCP do servidor.
+        x-impacto: Pode conflitar com o DHCP do orgao.
+        x-risco: alto
+        properties:
+          modo: { enum: [desligado, proxy, autoritativo], x-descricao: proxy convive com o DHCP do orgao (padrao)., x-impacto: autoritativo substitui o DHCP do orgao., x-risco: alto }
+          faixas:
+            type: array
+            items: { type: string, pattern: "^[0-9.]+-[0-9.]+$" }
+            x-descricao: Faixas de enderecos (inicio-fim).
+            x-impacto: Enderecos distribuidos.
+            x-risco: alto
+          opcoes:
+            type: object
+            additionalProperties: { type: [string, integer] }
+            x-descricao: Opcoes DHCP (ex. 224 a 254 privadas).
+            x-impacto: Localizacao do servidor de implantacao.
+            x-risco: alto
+      implantacao:
+        type: object
+        additionalProperties: false
+        x-descricao: Servidor de implantacao (PXE e HTTP).
+        x-impacto: Instalacao em massa.
+        x-risco: baixo
+        properties:
+          manifesto_url: { type: string, pattern: "^https://", x-descricao: URL do manifesto de instalacao assinado., x-impacto: O instalador busca aqui., x-risco: alto }
+      espelho:
+        type: object
+        additionalProperties: false
+        x-descricao: Espelho de pacotes e imagens.
+        x-impacto: Cache local.
+        x-risco: baixo
+        properties:
+          fontes: { type: array, items: { type: string, pattern: "^https://" }, x-descricao: Origens do espelho., x-impacto: O que e copiado., x-risco: alto }
+          agenda: { type: string, x-descricao: Agenda em formato OnCalendar do systemd., x-impacto: Quando sincroniza., x-risco: baixo }
+      backup:
+        type: object
+        additionalProperties: false
+        x-descricao: Backup dos servicos de base.
+        x-impacto: Restauracao dos dados.
+        x-risco: alto
+        properties:
+          destinos:
+            type: array
+            minItems: 1
+            items: { type: string, pattern: "^(s3|sftp|local)://" }
+            x-descricao: Destinos (um imutavel e um remoto).
+            x-impacto: Onde ficam as copias.
+            x-risco: alto
+          retencao_dias: { type: integer, minimum: 1, x-descricao: Retencao em dias., x-impacto: Espaco e conformidade., x-risco: alto }
+          rpo_horas: { type: integer, minimum: 1, x-descricao: Perda maxima de dados aceita., x-impacto: Frequencia da copia., x-risco: baixo }
+          rto_horas: { type: integer, minimum: 1, x-descricao: Tempo maximo para restaurar., x-impacto: Meta do teste de restauracao., x-risco: baixo }
+
+  uem:
+    type: object
+    additionalProperties: false
+    required: [painel]
+    x-descricao: Gestao de dispositivos (BETA Control, gestao/beta-control-uem).
+    x-impacto: Instancia do painel UEM do orgao.
+    x-risco: alto
+    properties:
+      painel: { enum: [fleet-free, openuem], x-descricao: Painel UEM (Fleet Free ou OpenUEM)., x-impacto: Escolhe o agente e o painel., x-risco: alto }
+      wazuh: { type: boolean, x-descricao: Liga o agente de deteccao Wazuh., x-impacto: Terceiro agente residente. O limite e de dois., x-risco: alto }
+
+  agente_pull:
+    type: object
+    additionalProperties: false
+    x-descricao: Parametros do agente de pull da estacao (plan.md 3.5).
+    x-impacto: Frequencia e carga de rede.
+    x-risco: baixo
+    properties:
+      intervalo_horas: { type: integer, minimum: 1, maximum: 24, x-descricao: Intervalo entre ciclos., x-impacto: Rapidez de propagacao., x-risco: baixo }
+      atraso_aleatorio_min: { type: integer, minimum: 0, maximum: 120, x-descricao: Atraso aleatorio para evitar pico de rede., x-impacto: Carga no espelho., x-risco: baixo }
+      apagar_max_itens: { type: integer, minimum: 0, x-descricao: Acima disso o agente para e pede aprovacao., x-impacto: Protege contra exclusao em massa., x-risco: alto }
+
+  atualizacao:
+    type: object
+    additionalProperties: false
+    x-descricao: Canais e ondas de atualizacao (plan.md 3.6).
+    x-impacto: Como o pacote chega as estacoes.
+    x-risco: alto
+    properties:
+      ondas_pct:
+        type: array
+        items: { type: integer, minimum: 1, maximum: 100 }
+        x-descricao: Percentuais acumulados do canal estavel (ex. 5, 25, 100).
+        x-impacto: Tamanho de cada onda.
+        x-risco: alto
+      limite_falha_pct: { type: number, minimum: 0, maximum: 100, x-descricao: Falha acima da qual a onda pausa., x-impacto: Pausa automatica., x-risco: alto }
+      pacotes_guardados: { type: integer, minimum: 2, maximum: 50, x-descricao: Quantos pacotes anteriores ficam para rollback., x-impacto: Espaco e capacidade de voltar., x-risco: baixo }
+      validade_pacote_dias: { type: integer, minimum: 1, maximum: 180, x-descricao: Validade curta do pacote assinado., x-impacto: Maquina offline apos esse prazo exige metadados novos., x-risco: alto }
+
+  cloudflare:
+    type: object
+    additionalProperties: false
+    x-descricao: Cloudflare, somente Workers e Access (ADR servidores/cloudflare-somente-workers-e-access).
+    x-impacto: Nenhum outro produto Cloudflare e aceito.
+    x-risco: alto
+    properties:
+      workers: { type: array, items: { $ref: "#/$defs/slug" }, x-descricao: Workers do orgao., x-impacto: Cria cada Worker., x-risco: alto }
+      access: { type: boolean, x-descricao: Liga o Cloudflare Access., x-impacto: Protege aplicativos., x-risco: alto }
+
+  backup:
+    type: object
+    additionalProperties: false
+    required: [habilitado, destino, retencao_dias]
+    x-descricao: Backup do tenant (porte P nao pode desligar).
+    x-impacto: Restauracao do diretorio e dos aplicativos.
+    x-risco: alto
+    properties:
+      habilitado: { type: boolean, x-descricao: Liga o backup., x-impacto: No porte P deve ficar true., x-risco: alto }
+      destino: { type: string, pattern: "^(s3|sftp|local)://", x-descricao: Destino principal. Credencial vai por segredo_ref, nunca na URL., x-impacto: Onde ficam as copias., x-risco: alto }
+      retencao_dias: { type: integer, minimum: 1, x-descricao: Retencao em dias. O nucleo fixa um minimo., x-impacto: Espaco e conformidade., x-risco: alto }
+      segredo_ref: { $ref: "#/$defs/segredo_ref", x-descricao: Credencial do destino (referencia SOPS)., x-impacto: O runner decifra., x-risco: alto }
+
+  localizacao:
+    type: object
+    additionalProperties: false
+    x-descricao: Idioma, fuso e teclado.
+    x-impacto: Configuracao regional da estacao.
+    x-risco: baixo
+    properties:
+      locale: { type: string, pattern: "^[a-z]{2}_[A-Z]{2}\\.UTF-8$", x-descricao: Locale., x-impacto: Idioma do sistema., x-risco: baixo }
+      fuso: { type: string, pattern: "^[A-Za-z_]+/[A-Za-z_]+$", x-descricao: Fuso horario IANA., x-impacto: Hora do sistema., x-risco: baixo }
+      teclado: { type: string, x-descricao: Layout de teclado., x-impacto: Entrada de texto., x-risco: baixo }
+
+  travas:
+    type: object
+    additionalProperties: false
+    x-descricao: Valores que so podem ser reforcados (regras em nucleo/travas.yaml).
+    x-impacto: Afrouxar uma trava reprova a validacao.
+    x-risco: alto
+    properties:
+      usb:
+        enum: [liberar, alertar, bloquear-por-padrao, bloquear]
+        x-descricao: Dispositivos USB. Do mais frouxo ao mais rigido.
+        x-impacto: USBGuard.
+        x-risco: alto
+      sudo_local:
+        enum: [sim, com-justificativa, nao]
+        x-descricao: Usuario comum com sudo.
+        x-impacto: Elevacao de privilegio local.
+        x-risco: alto
+      instalacao_sem_ti:
+        enum: [permitir, bloquear]
+        x-descricao: Instalacao de software pelo usuario (ADR estacao/nenhuma-instalacao-sem-ti).
+        x-impacto: Bloqueia AppImage, binario em /home e pip/npm.
+        x-risco: alto
+      flatpak_usuario:
+        enum: [permitir, bloquear]
+        x-descricao: Flatpak por usuario (flatpak --user).
+        x-impacto: Fecha o contorno via ~/.local/share/flatpak.
+        x-risco: alto
+      boot_por_pendrive:
+        enum: [permitir, bloquear]
+        x-descricao: Boot por midia removivel.
+        x-impacto: Impede iniciar outro sistema.
+        x-risco: alto
+      ldap_sem_tls:
+        enum: [permitir, bloquear]
+        x-descricao: LDAP sem TLS. O contrato de identidade o proibe.
+        x-impacto: Conexao ao diretorio.
+        x-risco: alto

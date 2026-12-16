@@ -1,0 +1,9 @@
+# Camada de secretaria: Saude. Pode reforcar travas e ajustar navegador, perfil e impressoras.
+impressoras: [saude-ubs-01]
+navegador:
+  sites_liberados:
+    - "*.betim-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "datasus.saude.gov.br"
+travas:
+  usb: bloquear

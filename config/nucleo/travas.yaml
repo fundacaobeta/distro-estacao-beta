@@ -1,0 +1,123 @@
+# Travas do nucleo Beta (beta.travas/v1).
+#
+# Uma trava e um valor que a camada inferior (estado, consorcio, orgao, secretaria, maquina)
+# so pode REFORCAR, nunca afrouxar. O campo `valor` e o piso do nucleo e tambem o valor
+# inicial da trava na composicao. Quem decide o que e "mais rigido" e o campo `regra`:
+#
+#   fixo            o valor nao muda
+#   ordem           lista do mais frouxo ao mais rigido; so se pode manter ou subir
+#   numero_minimo   o numero so pode subir ou ficar igual
+#   numero_maximo   o numero so pode descer ou ficar igual
+#   conjunto_minimo a lista so pode ganhar itens (superconjunto)
+#   conjunto_maximo a lista so pode perder itens (subconjunto)
+#
+# `proposta: true` marca valores numericos que a spec cita como "a validar" e que o dono ainda
+# nao confirmou. Mudar uma trava aqui exige PR com dois aprovadores (plan.md L8).
+esquema: beta.travas/v1
+travas:
+  - caminho: travas.instalacao_sem_ti
+    regra: ordem
+    ordem: [permitir, bloquear]
+    valor: bloquear
+    motivo: Nenhuma instalacao pelo usuario sem a TI.
+    adr: estacao/nenhuma-instalacao-sem-ti
+
+  - caminho: travas.flatpak_usuario
+    regra: ordem
+    ordem: [permitir, bloquear]
+    valor: bloquear
+    motivo: Flatpak por usuario (flatpak --user) e um contorno da instalacao sem TI.
+    adr: estacao/nenhuma-instalacao-sem-ti
+
+  - caminho: travas.usb
+    regra: ordem
+    ordem: [liberar, alertar, bloquear-por-padrao, bloquear]
+    valor: bloquear-por-padrao
+    motivo: USBGuard bloqueia por padrao. Excecao por classe e grupo, com vencimento (arquivo em excecoes/).
+    adr: estacao/nenhuma-instalacao-sem-ti
+
+  - caminho: travas.sudo_local
+    regra: ordem
+    ordem: [sim, com-justificativa, nao]
+    valor: nao
+    motivo: O usuario comum nao tem sudo. Elevacao pontual e por polkit ou pelo diretorio.
+    adr: estacao/nenhuma-instalacao-sem-ti
+
+  - caminho: travas.boot_por_pendrive
+    regra: ordem
+    ordem: [permitir, bloquear]
+    valor: bloquear
+    motivo: Boot por midia removivel contorna as travas da imagem.
+    adr: estacao/nenhuma-instalacao-sem-ti
+
+  - caminho: travas.ldap_sem_tls
+    regra: ordem
+    ordem: [permitir, bloquear]
+    valor: bloquear
+    motivo: O contrato beta.identidade/v1 proibe LDAP sem TLS.
+    adr: identidade/identidade-multiprovedor-keycloak
+
+  - caminho: navegador.base
+    regra: fixo
+    valor: chromium
+    motivo: Chromium personalizado sem fork e o navegador padrao.
+    adr: estacao/chromium-navegador-padrao
+
+  - caminho: escritorio.suite
+    regra: fixo
+    valor: artcraft
+    motivo: O escritorio e so ArtCraft. LibreOffice e apenas regua de laboratorio.
+    adr: aplicativos/escritorio-somente-artcraft
+
+  - caminho: licencas.custo_zero
+    regra: fixo
+    valor: true
+    motivo: Custo zero de licenca. Somente taxas obrigatorias de plataforma sao aceitas.
+    adr: produto/custo-zero-de-licenca
+
+  - caminho: edicoes.requisitos.ram_minima_mb
+    regra: numero_minimo
+    valor: 2048
+    motivo: Minimo de 2 GB de RAM em qualquer edicao.
+    adr: estacao/edicoes-lite-comum-escolar
+
+  - caminho: edicoes.requisitos.arquitetura
+    regra: ordem
+    ordem: [x86-64, x86-64-v2]
+    valor: x86-64-v2
+    motivo: Somente 64 bits. O build das bases finalistas e x86-64-v2.
+    adr: estacao/base-da-distro
+
+  - caminho: identidade.mfa.exigir_para
+    regra: conjunto_minimo
+    valor: [beta-admin-tenant, beta-suporte, beta-ti]
+    motivo: Administradores e suporte sempre usam segundo fator.
+    adr: identidade/identidade-multiprovedor-keycloak
+
+  - caminho: identidade.sessao.maxima_horas
+    regra: numero_maximo
+    valor: 8
+    proposta: true
+    motivo: Padrao proposto em servidor-de-identidade (8 h). A validar com setores/*.
+    adr: identidade/identidade-multiprovedor-keycloak
+
+  - caminho: identidade.sessao.ociosa_minutos
+    regra: numero_maximo
+    valor: 30
+    proposta: true
+    motivo: Padrao proposto em servidor-de-identidade (30 min). A validar com setores/*.
+    adr: identidade/identidade-multiprovedor-keycloak
+
+  - caminho: identidade.cache_offline_dias
+    regra: numero_maximo
+    valor: 30
+    proposta: true
+    motivo: Proposta de identidade-na-estacao (30 dias). A validar.
+    adr: identidade/identidade-multiprovedor-keycloak
+
+  - caminho: backup.retencao_dias
+    regra: numero_minimo
+    valor: 7
+    proposta: true
+    motivo: Piso proposto pela implementacao da Fase 0. Nao consta na spec. A confirmar.
+    adr: gestao/tudo-como-codigo
