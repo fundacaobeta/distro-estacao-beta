@@ -18,6 +18,30 @@ Estação Beta é a distro Linux da Fundação Beta para o setor público, e faz
 - **Status:** ADR *Aceito* é decisão do dono do produto. *Proposto* depende de confirmação ou de medição.
 - **Tarefas:** nos `tasks.md`, as que exigem pessoa levam a marca `[humano]`.
 
+## Monorepo
+Todo o núcleo vive neste repositório ([produto/monorepo](docs/adr/produto/monorepo.md)). Os repositórios de tenant das prefeituras são separados e herdam o núcleo por tag assinada.
+
+| Diretório | O que é | Dono (spec) |
+|---|---|---|
+| `docs/` | Specs e ADRs por domínio | — |
+| `estacao/imagens/` | Imagens da distro por base e edição | `estacao/base-e-build` |
+| `estacao/politicas/` | Chromium, desktop e travas | `estacao/navegador-gerenciado`, `estacao/politicas-da-estacao`, `estacao/travas-shadow-ti` |
+| `estacao/pacotes/` | Pacotes próprios (fontes, tema) | `estacao/edicoes-e-ambiente-grafico` |
+| `estacao/instalador/` | Instalador por uso | `estacao/instalador-e-provisionamento` |
+| `alicerce/` | Componentes de servidor do BETA Alicerce (identidade, control, servidor, dns, workspace, infra) | specs de `identidade/`, `gestao/` e `servidores/` |
+| `config/` | Contrato do tenant: esquema, núcleo, tenant de exemplo e ferramentas de composição e pacote | `gestao/configuracao-como-codigo` |
+| `ferramentas/` | Inventário de hardware, validador de docs e outras ferramentas | `laboratorio/laboratorio-e-benchmarks`, `hardware/hardware-e-obsolescencia` |
+| `lab/` | Laboratório reprodutível (office, desktop, agentes, wine, corpus por manifesto, resultados) | `laboratorio/laboratorio-e-benchmarks` |
+| `pesquisa/` | Pesquisas com dados públicos (compras) | `hardware/hardware-e-obsolescencia` |
+| `modelos/` | Modelos de documentos (termo de referência de compras) | `hardware/hardware-e-obsolescencia` |
+| `ci/` | Scripts portáveis chamados pelo CI de qualquer forja | `gestao/configuracao-como-codigo` |
+
+**Regras do monorepo:**
+- Uma mudança de contrato entra no mesmo PR que os consumidores.
+- Cada área tem um `testar.sh` curto, sem rede e sem benchmark pesado, que roda com `make test-<area>`. `make test` roda todas, e o CI roda só as alteradas (`ci/areas-alteradas.sh`).
+- Caminhos sempre relativos à raiz do repositório. Nunca caminho absoluto de uma máquina.
+- Nada de arquivo grande ou de terceiros: corpus, imagens e dados brutos entram por manifesto (URL + sha256).
+
 ## Regras do produto que valem para qualquer mudança
 - Custo zero de licença. Só se aceitam taxas obrigatórias de plataforma ([produto/custo-zero-de-licenca](docs/adr/produto/custo-zero-de-licenca.md)).
 - Desenvolver o mínimo e integrar o existente ([produto/desenvolver-o-minimo](docs/adr/produto/desenvolver-o-minimo.md)).

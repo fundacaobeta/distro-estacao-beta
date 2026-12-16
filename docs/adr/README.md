@@ -88,3 +88,9 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | ADR | Status |
 |---|---|
 | [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
+
+## produto
+
+| ADR | Status |
+|---|---|
+| [Monorepo para a Estação Beta e o BETA Alicerce](produto/monorepo.md) | Aceito |

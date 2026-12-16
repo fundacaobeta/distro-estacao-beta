@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Corpus e artefatos grandes: entram por manifesto (URL + sha256), nunca como arquivo
+lab/corpus/arquivos/
+lab/**/saida/
+lab/**/plan/
+*.iso
+*.qcow2
+*.img
+*.ppm
+
+# Saídas locais de ferramentas
+ferramentas/inventario/saida/
+config/**/dist/
+imagens-construidas/
+
+# Segredos nunca entram (use SOPS)
+*.key
+*.pem
+.env
+*.age
+!**/*.sops.*
+
+# Sistema
+.DS_Store
