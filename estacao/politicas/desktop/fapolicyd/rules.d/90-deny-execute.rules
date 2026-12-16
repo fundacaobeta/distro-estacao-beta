@@ -1,2 +1,2 @@
 # O que sobrou e executavel e nao e conhecido: negar e auditar.
-deny_audit perm=execute all : all
+deny_log perm=execute all : all

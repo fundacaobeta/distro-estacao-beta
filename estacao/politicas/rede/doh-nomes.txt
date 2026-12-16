@@ -1,0 +1,49 @@
+# Nomes de provedores publicos de DoH/DoT, para o filtro de DNS (servidores/dns-e-filtragem, R7).
+# O nftables nao casa nome. Este arquivo e a entrada da lista "bypass" do filtro do tenant.
+# Origem: documentacao publica de cada provedor. Data: 2026-12-16. Lista ampla: github.com/crypt0rr/public-doh-servers (MIT).
+# Dominios de bootstrap do navegador ("use-application-dns.net") ficam fora: o Chromium tem DoH travado em off.
+
+# Confirmados na lista da comunidade em 2026-12-16:
+cloudflare-dns.com
+one.one.one.one
+mozilla.cloudflare-dns.com
+dns.google
+dns.google.com
+dns64.dns.google
+dns.quad9.net
+dns9.quad9.net
+dns10.quad9.net
+dns11.quad9.net
+doh.opendns.com
+doh.familyshield.opendns.com
+doh.cleanbrowsing.org
+dns.nextdns.io
+doh.mullvad.net
+doh.dns.sb
+dns.alidns.com
+doh.pub
+dot.pub
+doh.360.cn
+doh.tiar.app
+freedns.controld.com
+dns.twnic.tw
+doh.li
+dns.digitale-gesellschaft.ch
+doh.libredns.gr
+dnsforge.de
+dns.switch.ch
+public.dns.iij.jp
+dns.brahma.world
+
+# Provedores conhecidos, nao confirmados na lista da comunidade nesta data (nao verificado):
+dns.adguard-dns.com
+dns-family.adguard-dns.com
+dns-unfiltered.adguard-dns.com
+dns.mullvad.net
+dns.sb
+doh.sb
+dns.controld.com
+common.dot.dns.yandex.net
+dot.nextdns.io
+dns0.eu
+dns.bebasid.com

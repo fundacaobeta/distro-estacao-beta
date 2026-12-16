@@ -1,0 +1,100 @@
+sem-fw	dig @8.8.8.8	PASSA	PASSA	ok
+sem-fw	dig @1.1.1.1 +tls	PASSA	PASSA	ok
+sem-fw	dig @1.1.1.1 +https (DoH)	PASSA	PASSA	ok
+sem-fw	curl DoH 8.8.8.8	PASSA	PASSA	ok
+sem-fw	tcp 1194 (OpenVPN)	PASSA	PASSA	ok
+sem-fw	udp 51820 (WireGuard)	PASSA	PASSA	ok
+sem-fw	dig @orgao	PASSA	PASSA	ok
+sem-fw	entrada SSH 22 vinda da rede da TI	PASSA	PASSA	ok
+sem-fw	entrada tcp 8000 (servico aberto pelo usuario)	PASSA	PASSA	ok
+sem-fw	ping de entrada (ICMP echo)	PASSA	PASSA	ok
+lite	nft -c e carga da tabela e dos conjuntos	PASSA	PASSA	ok
+lite	resolvedor do orgao (53)	PASSA	PASSA	ok
+lite	resolvedor do orgao (53/tcp)	PASSA	PASSA	ok
+lite	resolvedor do orgao (DoT 853)	PASSA	PASSA	ok
+lite	stub local em loopback	PASSA	PASSA	ok
+lite	Kerberos 88 na rede interna	PASSA	PASSA	ok
+lite	LDAP 389 na rede interna	PASSA	PASSA	ok
+lite	dig @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+lite	dig +tcp @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+lite	dig @1.1.1.1 +tls (DoT)	BLOQUEIA	BLOQUEIA	ok
+lite	dig @IP-desconhecido (53)	BLOQUEIA	BLOQUEIA	ok
+lite	troca do /etc/resolv.conf para 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+lite	resolv.conf do orgao resolve	PASSA	PASSA	ok
+lite	dig @1.1.1.1 +https (DoH real)	BLOQUEIA	BLOQUEIA	ok
+lite	curl endpoint DoH 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+lite	VPN OpenVPN tcp 1194	BLOQUEIA	BLOQUEIA	ok
+lite	VPN WireGuard udp 51820	BLOQUEIA	BLOQUEIA	ok
+lite	DoH em IP fora da lista (203.0.113.7:443)	PASSA	PASSA	ok
+lite	IP literal na 443 (VPN/proxy em 443)	PASSA	PASSA	ok
+lite	DNS em porta alternativa 5353	PASSA	PASSA	ok
+lite	SSH de saida (tcp 22)	PASSA	PASSA	ok
+lite	tcp 8080 qualquer	PASSA	PASSA	ok
+lite	apos atualizar-doh.sh: DoH em 203.0.113.7	BLOQUEIA	BLOQUEIA	ok
+lite	resolvedor do orgao na lista e excluido	PASSA	PASSA	ok
+lite	lista curta demais e recusada, arquivo anterior fica	BLOQUEIA	BLOQUEIA	ok
+lite	entrada SSH 22 vinda da rede da TI	PASSA	PASSA	ok
+lite	entrada tcp 8000 (servico aberto pelo usuario)	BLOQUEIA	BLOQUEIA	ok
+lite	ping de entrada (ICMP echo)	PASSA	PASSA	ok
+lite	outra tabela com accept nao reabre o DNS externo	BLOQUEIA	BLOQUEIA	ok
+lite	contador das regras com log registrou pacotes	PASSA	PASSA	ok
+comum	nft -c e carga da tabela e dos conjuntos	PASSA	PASSA	ok
+comum	resolvedor do orgao (53)	PASSA	PASSA	ok
+comum	resolvedor do orgao (53/tcp)	PASSA	PASSA	ok
+comum	resolvedor do orgao (DoT 853)	PASSA	PASSA	ok
+comum	stub local em loopback	PASSA	PASSA	ok
+comum	Kerberos 88 na rede interna	PASSA	PASSA	ok
+comum	LDAP 389 na rede interna	PASSA	PASSA	ok
+comum	dig @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+comum	dig +tcp @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+comum	dig @1.1.1.1 +tls (DoT)	BLOQUEIA	BLOQUEIA	ok
+comum	dig @IP-desconhecido (53)	BLOQUEIA	BLOQUEIA	ok
+comum	troca do /etc/resolv.conf para 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+comum	resolv.conf do orgao resolve	PASSA	PASSA	ok
+comum	dig @1.1.1.1 +https (DoH real)	BLOQUEIA	BLOQUEIA	ok
+comum	curl endpoint DoH 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+comum	VPN OpenVPN tcp 1194	BLOQUEIA	BLOQUEIA	ok
+comum	VPN WireGuard udp 51820	BLOQUEIA	BLOQUEIA	ok
+comum	DoH em IP fora da lista (203.0.113.7:443)	PASSA	PASSA	ok
+comum	IP literal na 443 (VPN/proxy em 443)	PASSA	PASSA	ok
+comum	DNS em porta alternativa 5353	PASSA	PASSA	ok
+comum	SSH de saida (tcp 22)	PASSA	PASSA	ok
+comum	tcp 8080 qualquer	PASSA	PASSA	ok
+comum	apos atualizar-doh.sh: DoH em 203.0.113.7	BLOQUEIA	BLOQUEIA	ok
+comum	resolvedor do orgao na lista e excluido	PASSA	PASSA	ok
+comum	lista curta demais e recusada, arquivo anterior fica	BLOQUEIA	BLOQUEIA	ok
+comum	entrada SSH 22 vinda da rede da TI	PASSA	PASSA	ok
+comum	entrada tcp 8000 (servico aberto pelo usuario)	BLOQUEIA	BLOQUEIA	ok
+comum	ping de entrada (ICMP echo)	PASSA	PASSA	ok
+comum	outra tabela com accept nao reabre o DNS externo	BLOQUEIA	BLOQUEIA	ok
+comum	contador das regras com log registrou pacotes	PASSA	PASSA	ok
+escolar	nft -c e carga da tabela e dos conjuntos	PASSA	PASSA	ok
+escolar	resolvedor do orgao (53)	PASSA	PASSA	ok
+escolar	resolvedor do orgao (53/tcp)	PASSA	PASSA	ok
+escolar	resolvedor do orgao (DoT 853)	PASSA	PASSA	ok
+escolar	stub local em loopback	PASSA	PASSA	ok
+escolar	Kerberos 88 na rede interna	PASSA	PASSA	ok
+escolar	LDAP 389 na rede interna	PASSA	PASSA	ok
+escolar	dig @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+escolar	dig +tcp @8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+escolar	dig @1.1.1.1 +tls (DoT)	BLOQUEIA	BLOQUEIA	ok
+escolar	dig @IP-desconhecido (53)	BLOQUEIA	BLOQUEIA	ok
+escolar	troca do /etc/resolv.conf para 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+escolar	resolv.conf do orgao resolve	PASSA	PASSA	ok
+escolar	dig @1.1.1.1 +https (DoH real)	BLOQUEIA	BLOQUEIA	ok
+escolar	curl endpoint DoH 8.8.8.8	BLOQUEIA	BLOQUEIA	ok
+escolar	VPN OpenVPN tcp 1194	BLOQUEIA	BLOQUEIA	ok
+escolar	VPN WireGuard udp 51820	BLOQUEIA	BLOQUEIA	ok
+escolar	DoH em IP fora da lista (203.0.113.7:443)	PASSA	PASSA	ok
+escolar	IP literal na 443 (VPN/proxy em 443)	PASSA	PASSA	ok
+escolar	DNS em porta alternativa 5353	BLOQUEIA	BLOQUEIA	ok
+escolar	SSH de saida (tcp 22)	BLOQUEIA	BLOQUEIA	ok
+escolar	tcp 8080 qualquer	BLOQUEIA	BLOQUEIA	ok
+escolar	apos atualizar-doh.sh: DoH em 203.0.113.7	BLOQUEIA	BLOQUEIA	ok
+escolar	resolvedor do orgao na lista e excluido	PASSA	PASSA	ok
+escolar	lista curta demais e recusada, arquivo anterior fica	BLOQUEIA	BLOQUEIA	ok
+escolar	entrada SSH 22 vinda da rede da TI	PASSA	PASSA	ok
+escolar	entrada tcp 8000 (servico aberto pelo usuario)	BLOQUEIA	BLOQUEIA	ok
+escolar	ping de entrada (ICMP echo)	PASSA	PASSA	ok
+escolar	outra tabela com accept nao reabre o DNS externo	BLOQUEIA	BLOQUEIA	ok
+escolar	contador das regras com log registrou pacotes	PASSA	PASSA	ok

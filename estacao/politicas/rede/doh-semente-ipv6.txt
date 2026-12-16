@@ -1,0 +1,19 @@
+# Semente de provedores publicos de DoH/DoT/DoQ (so os IPs de resolvedores publicos conhecidos).
+# Origem: enderecos publicados na documentacao de cada provedor (Cloudflare, Google, Quad9, OpenDNS,
+# AdGuard, CleanBrowsing, Mullvad, DNS.SB, Comodo, NextDNS, Yandex, Alibaba), cada um conferido
+# em 2026-12-16 contra a lista da comunidade github.com/dibdot/DoH-IP-blocklists (GPL-3.0; so
+# conferencia, nenhum dado dela foi copiado em bloco).
+# Esta semente e minima de proposito. A lista ampla vem de atualizar-doh.sh (baixada, nunca versionada).
+# Familia: IPv6. Um endereco por linha.
+2606:4700:4700::1111
+2606:4700:4700::1001
+2001:4860:4860::8888
+2001:4860:4860::8844
+2620:fe::fe
+2620:fe::9
+2620:119:35::35
+2620:119:53::53
+2a10:50c0::ad1:ff
+2a10:50c0::ad2:ff
+2a07:a8c0::
+2a07:a8c1::

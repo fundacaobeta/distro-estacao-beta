@@ -1,0 +1,196 @@
+<!--
+  Regras locais da Estacao Beta (spec estacao/travas-shadow-ti R12, CA8; seguranca/deteccao-e-resposta).
+  Instalar no manager em /var/ossec/etc/rules/local_rules.xml (ou arquivo proprio na mesma pasta).
+  IDs 100500 a 100599 sao da Beta. Niveis: 3 informativo, 5 a 7 atencao, 8 a 10 contorno detectado ou
+  bloqueado, 12 insistencia ou adulteracao. Grupo comum: beta_trava. Cada regra diz o requisito e o contorno.
+-->
+<group name="beta_trava,">
+
+  <!-- ===================== fapolicyd (R6, R12, CA2: binario solto, AppImage, script) ===================== -->
+  <rule id="100510" level="10">
+    <decoded_as>beta-fapolicyd</decoded_as>
+    <field name="fapolicyd.decisao">^deny</field>
+    <description>Beta: fapolicyd negou $(fapolicyd.permissao) de $(fapolicyd.path) (usuario auid $(fapolicyd.auid)).</description>
+    <group>beta_fapolicyd,beta_exec_negado,</group>
+    <mitre><id>T1204</id></mitre>
+  </rule>
+
+  <rule id="100511" level="12" frequency="5" timeframe="120">
+    <if_matched_sid>100510</if_matched_sid>
+    <same_field>fapolicyd.auid</same_field>
+    <description>Beta: cinco negacoes do fapolicyd em 2 minutos para o mesmo usuario (auid $(fapolicyd.auid)).</description>
+    <group>beta_fapolicyd,beta_exec_negado,beta_insistencia,</group>
+  </rule>
+
+  <rule id="100512" level="9">
+    <if_sid>80700</if_sid>
+    <match>type=FANOTIFY</match>
+    <regex> resp=2 </regex>
+    <description>Beta: o kernel registrou negacao do fapolicyd pelo audit.log (fan_info e o numero da regra; o caminho so vem do syslog).</description>
+    <group>beta_fapolicyd,beta_exec_negado,</group>
+  </rule>
+
+  <!-- ===================== USBGuard (R9, R12, CA2: USB nao aprovado) ===================== -->
+  <rule id="100520" level="3">
+    <if_sid>80700</if_sid>
+    <match>type=USER_DEVICE</match>
+    <description>Beta: USBGuard registrou evento de dispositivo ou de regra no audit.log.</description>
+    <group>beta_usbguard,</group>
+  </rule>
+
+  <rule id="100521" level="8">
+    <if_sid>100520</if_sid>
+    <regex>target=block|target=reject</regex>
+    <description>Beta: USBGuard BLOQUEOU um dispositivo USB (destino block ou reject).</description>
+    <group>beta_usbguard,beta_usb_bloqueado,</group>
+    <mitre><id>T1091</id></mitre>
+  </rule>
+
+  <rule id="100522" level="10">
+    <if_sid>100520</if_sid>
+    <regex>op=\S+-policy-rule</regex>
+    <description>Beta: alteracao na politica do USBGuard (regra inserida, atualizada ou removida).</description>
+    <group>beta_usbguard,beta_politica_alterada,</group>
+  </rule>
+
+  <!-- ===================== sudo (R4, R12): filhas das regras nativas do Wazuh ===================== -->
+  <rule id="100530" level="6">
+    <if_sid>5402,5403</if_sid>
+    <description>Beta: uso de sudo por $(srcuser) como $(dstuser): $(command).</description>
+    <group>beta_elevacao,beta_sudo,</group>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <rule id="100531" level="10">
+    <if_sid>5401,5405,5406</if_sid>
+    <description>Beta: sudo NEGADO a $(srcuser): $(command).</description>
+    <group>beta_elevacao,beta_sudo,beta_elevacao_negada,</group>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <!-- ===================== pkexec e polkit (R4, R7, R12, CA2: elevacao) ===================== -->
+  <rule id="100540" level="8">
+    <decoded_as>beta-pkexec</decoded_as>
+    <field name="pkexec.command">\.+</field>
+    <match>Executing command</match>
+    <description>Beta: pkexec executou como $(dstuser) para $(srcuser): $(pkexec.command).</description>
+    <group>beta_elevacao,beta_pkexec,</group>
+  </rule>
+
+  <rule id="100541" level="10">
+    <decoded_as>beta-pkexec</decoded_as>
+    <match>Not authorized</match>
+    <description>Beta: pkexec NEGADO a $(srcuser): $(pkexec.command).</description>
+    <group>beta_elevacao,beta_pkexec,beta_elevacao_negada,</group>
+  </rule>
+
+  <rule id="100545" level="9">
+    <decoded_as>beta-polkit</decoded_as>
+    <field name="polkit.decisao">^negada$</field>
+    <description>Beta: polkit negou a acao $(polkit.acao) a $(srcuser).</description>
+    <group>beta_elevacao,beta_polkit,beta_elevacao_negada,</group>
+  </rule>
+
+  <rule id="100546" level="6">
+    <decoded_as>beta-polkit</decoded_as>
+    <field name="polkit.decisao">^permitida-ti$</field>
+    <description>Beta: a TI ($(srcuser)) elevou pelo polkit a acao $(polkit.acao).</description>
+    <group>beta_elevacao,beta_polkit,</group>
+  </rule>
+
+  <!-- ===================== mudanca em arquivo de politica (R12, CA2) ===================== -->
+  <!-- Quem: auditd (chave beta-politica, ver auditd/beta-seguranca.rules). -->
+  <rule id="100560" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^beta-politica$</field>
+    <description>Beta: arquivo de politica alterado por $(audit.exe) (auid $(audit.auid)).</description>
+    <group>beta_politica_alterada,</group>
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  <rule id="100561" level="5">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^beta-elevacao$</field>
+    <description>Beta: execucao de binario de elevacao (sudo, pkexec, su) vista pelo auditd.</description>
+    <group>beta_elevacao,</group>
+  </rule>
+
+  <rule id="100562" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^beta-auditoria$</field>
+    <description>Beta: configuracao do proprio auditd ou da trilha alterada (possivel adulteracao).</description>
+    <group>beta_politica_alterada,beta_adulteracao,</group>
+    <mitre><id>T1562.012</id></mitre>
+  </rule>
+
+  <rule id="100563" level="8">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^beta-montagem$</field>
+    <description>Beta: mount ou umount feito por usuario (possivel troca de noexec).</description>
+    <group>beta_politica_alterada,</group>
+  </rule>
+
+  <!-- Quando: FIM do Wazuh (syscheck) nos mesmos diretorios, com hash. Funciona sem auditd. -->
+  <rule id="100565" level="10">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(chromium/policies|fapolicyd|usbguard|polkit-1/rules\.d|sudoers|dconf|beta)</field>
+    <description>Beta: o syscheck detectou mudanca em arquivo de politica: $(file).</description>
+    <group>beta_politica_alterada,</group>
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  <!-- ===================== firewall (R11, CA7; servidores/dns-e-filtragem R11) ===================== -->
+  <rule id="100570" level="0" noalert="1">
+    <if_sid>4100</if_sid>
+    <match>beta-nft:</match>
+    <description>Beta: log do firewall nftables.</description>
+    <group>beta_nft,</group>
+  </rule>
+
+  <rule id="100571" level="8">
+    <if_sid>100570</if_sid>
+    <match>beta-nft:dns-externo </match>
+    <description>Beta: consulta DNS ou DoT para fora do resolvedor do orgao ($(dstip):$(dstport)).</description>
+    <group>beta_nft,beta_dns_contorno,</group>
+    <mitre><id>T1071.004</id></mitre>
+  </rule>
+
+  <rule id="100572" level="10">
+    <if_sid>100570</if_sid>
+    <match>beta-nft:doh </match>
+    <description>Beta: conexao a DoH/DoT/DoQ publico conhecido ($(dstip):$(dstport)).</description>
+    <group>beta_nft,beta_dns_contorno,</group>
+    <mitre><id>T1572</id></mitre>
+  </rule>
+
+  <rule id="100573" level="8">
+    <if_sid>100570</if_sid>
+    <match>beta-nft:vpn </match>
+    <description>Beta: tentativa de VPN por porta ou protocolo padrao ($(dstip), $(protocol)/$(dstport)).</description>
+    <group>beta_nft,beta_vpn,</group>
+    <mitre><id>T1572</id></mitre>
+  </rule>
+
+  <rule id="100574" level="4">
+    <if_sid>100570</if_sid>
+    <match>beta-nft:entrada-negada </match>
+    <description>Beta: conexao de entrada negada de $(srcip) para a estacao.</description>
+    <group>beta_nft,beta_entrada,</group>
+  </rule>
+
+  <rule id="100575" level="9" frequency="10" timeframe="60">
+    <if_matched_sid>100574</if_matched_sid>
+    <same_source_ip />
+    <description>Beta: 10 entradas negadas em 1 minuto vindas de $(srcip) (varredura).</description>
+    <group>beta_nft,beta_entrada,beta_insistencia,</group>
+    <mitre><id>T1046</id></mitre>
+  </rule>
+
+  <rule id="100576" level="4">
+    <if_sid>100570</if_sid>
+    <match>beta-nft:saida-escolar-negada </match>
+    <description>Beta: saida negada pela lista de permissao da edicao Escolar ($(dstip):$(dstport)).</description>
+    <group>beta_nft,beta_escolar,</group>
+  </rule>
+
+</group>

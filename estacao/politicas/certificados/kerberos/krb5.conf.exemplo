@@ -1,0 +1,25 @@
+# Exemplo de /etc/krb5.conf de uma estacao do tenant, SO para navegador e curl.
+# O arquivo de producao e renderizado pelo pacote do tenant a partir do bloco "identidade"
+# (contrato de identidade/servidor-de-identidade, renderizador de identidade/identidade-na-estacao).
+# Este exemplo existe para o teste em conteiner e para explicar as duas opcoes que importam
+# ao Chromium. Troque BETA.EXEMPLO.GOV.BR e o KDC pelos valores do tenant.
+[libdefaults]
+    default_realm = BETA.EXEMPLO.GOV.BR
+    # O SPN do site e HTTP/<nome digitado na barra de endereco>. Sem canonicalizar por DNS,
+    # o nome digitado e o que vai ao KDC (ver ESTUDO.md 3.2).
+    dns_canonicalize_hostname = false
+    rdns = false
+    forwardable = true
+    # Sem cache em arquivo de area gravavel: o SSSD/PAM grava o cache do usuario.
+    dns_lookup_kdc = true
+    dns_lookup_realm = false
+
+[realms]
+    BETA.EXEMPLO.GOV.BR = {
+        # Sem kdc/admin_server: o DNS SRV (_kerberos._udp) descobre. Para fixar, descomente:
+        # kdc = kdc.beta.exemplo.gov.br
+    }
+
+[domain_realm]
+    .beta.exemplo.gov.br = BETA.EXEMPLO.GOV.BR
+    beta.exemplo.gov.br = BETA.EXEMPLO.GOV.BR

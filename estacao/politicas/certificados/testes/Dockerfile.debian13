@@ -1,0 +1,14 @@
+# Imagem de teste de certificados, token e Kerberos (Debian 13, mesma base finalista).
+# Nao e a imagem da distro: so reune as ferramentas para validar os arquivos.
+# Tag: beta-certificados-teste:debian13 (cerca de 1,5 GB).
+FROM debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+      softhsm2 opensc opensc-pkcs11 libnss3-tools openssl pkcs11-provider p11-kit \
+      krb5-kdc krb5-admin-server krb5-user libsasl2-modules-gssapi-mit \
+      apache2 libapache2-mod-auth-gssapi curl ca-certificates unzip jq procps util-linux \
+      chromium chromium-common fonts-liberation \
+      fapolicyd usbguard udev python3 python3-venv \
+    && python3 -m venv /opt/pyhanko \
+    && /opt/pyhanko/bin/pip install --no-cache-dir -q 'pyhanko[pkcs11,opentype]' pyhanko-certvalidator reportlab \
+    && rm -rf /var/lib/apt/lists/*

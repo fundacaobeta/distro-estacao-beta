@@ -1,0 +1,11 @@
+# Wazuh manager (GPL-2.0) so para rodar wazuh-logtest-legacy contra decoders e regras locais.
+# Pacote oficial do repositorio apt da Wazuh. Nao sobe o manager completo: logtest-legacy
+# executa o motor de decoders e regras sozinho.
+FROM debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+ARG WAZUH_VERSAO=4.14.11-1
+RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps \
+ && curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg \
+ && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
+ && apt-get update -qq && apt-get install -y --no-install-recommends wazuh-manager=${WAZUH_VERSAO} \
+ && rm -rf /var/lib/apt/lists/*

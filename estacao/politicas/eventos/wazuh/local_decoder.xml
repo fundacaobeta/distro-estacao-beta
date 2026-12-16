@@ -1,0 +1,82 @@
+<!--
+  Decoders locais da Estacao Beta (spec estacao/travas-shadow-ti R12, CA8).
+  Instalar no manager em /var/ossec/etc/decoders/local_decoder.xml (ou num arquivo proprio na mesma pasta).
+  Cada decoder traz um exemplo do log real ou, quando nao foi possivel gerar o real, o formato da fonte
+  (ver eventos/README.md, coluna "origem da amostra").
+  Nomes de campo seguem o padrao do Wazuh: srcuser e dstuser para pessoas; o resto leva prefixo da ferramenta.
+  Nenhum decoder extrai URL, conteudo de arquivo ou dado de tela (R14).
+-->
+
+<!-- ========== fapolicyd, saida de syslog (decisoes deny_syslog e deny_log) ==========
+  Formato definido por syslog_format em fapolicyd.conf (desktop/fapolicyd/fapolicyd.conf.parte):
+  Dec 16 22:41:42 estacao-01 fapolicyd[812]: rule=9 dec=deny_log perm=execute auid=2001 pid=4311 exe=/usr/bin/bash : path=/home/comum/solto ftype=application/x-executable trust=0
+-->
+<decoder name="beta-fapolicyd">
+  <program_name>^fapolicyd</program_name>
+</decoder>
+
+<decoder name="beta-fapolicyd-decisao">
+  <parent>beta-fapolicyd</parent>
+  <regex>^rule=(\d+) dec=(\S+) perm=(\S+) auid=(\d+) pid=(\d+) exe=(\S+) : path=(\S+) ftype=(\S+) trust=(\d)</regex>
+  <order>fapolicyd.rule,fapolicyd.decisao,fapolicyd.permissao,fapolicyd.auid,fapolicyd.pid,fapolicyd.exe,fapolicyd.path,fapolicyd.ftype,fapolicyd.trust</order>
+</decoder>
+
+<!-- ========== fapolicyd, registro de auditoria (decisao deny_audit e deny_log) ==========
+  Vem do audit.log (log_format audit). O kernel grava so a regra e o resultado, sem o caminho do arquivo:
+  type=FANOTIFY msg=audit(1766000000.123:789): resp=2 fan_type=1 fan_info=9 subj_trust=2 obj_trust=2
+  resp=2 e negado. fan_info e o numero da regra do fapolicyd.
+-->
+<!-- Sem decoder proprio: o decoder nativo "auditd" ja le type e id, e como ele casa primeiro nenhum filho nosso
+     seria usado. As regras 100512 e 100520 a 100522 casam o texto do registro (match/regex). -->
+
+<!-- ========== USBGuard com AuditBackend=LinuxAudit (desktop/usbguard/usbguard-daemon.conf) ==========
+  Registro USER_DEVICE (AUDIT_USER_DEVICE) gravado pelo usbguard-daemon no audit.log. O valor device_rule vai
+  codificado em hexadecimal quando tem espaco ou aspas (audit_encode_nv_string), por isso nao e decodificado aqui.
+  type=USER_DEVICE msg=audit(1766000000.456:790): pid=812 uid=0 auid=4294967295 ses=4294967295 msg='op=inserted-device device=/sys/devices/pci0000:00/0000:00:14.0/usb1/1-2 target=block device_rule=626C6F636B... exe="/usr/sbin/usbguard-daemon" hostname=? addr=? terminal=? res=success'
+-->
+<!-- Idem: sem decoder proprio para USER_DEVICE (regras 100520 a 100522). -->
+
+<!-- ========== pkexec ==========
+  Dec 16 22:41:01 estacao-01 pkexec[62]: comum: Error executing command as another user: Not authorized [USER=root] [TTY=unknown] [CWD=/] [COMMAND=/bin/true]
+  Dec 16 22:41:01 estacao-01 pkexec[63]: ti: Executing command [USER=root] [TTY=unknown] [CWD=/] [COMMAND=/usr/bin/id]
+-->
+<decoder name="beta-pkexec">
+  <program_name>^pkexec</program_name>
+</decoder>
+
+<decoder name="beta-pkexec-negado">
+  <parent>beta-pkexec</parent>
+  <prematch>^\S+: Error executing command as another user: Not authorized</prematch>
+  <regex>^(\S+): Error executing command as another user: Not authorized [USER=(\S+)] [TTY=(\S+)] [CWD=(\S+)] [COMMAND=(\.+)]</regex>
+  <order>srcuser,dstuser,pkexec.tty,pkexec.cwd,pkexec.command</order>
+</decoder>
+
+<decoder name="beta-pkexec-executou">
+  <parent>beta-pkexec</parent>
+  <prematch>^\S+: Executing command</prematch>
+  <regex>^(\S+): Executing command [USER=(\S+)] [TTY=(\S+)] [CWD=(\S+)] [COMMAND=(\.+)]</regex>
+  <order>srcuser,dstuser,pkexec.tty,pkexec.cwd,pkexec.command</order>
+</decoder>
+
+<!-- ========== polkit: regras da Beta (desktop/polkit/camada-comum/49-beta-travas.rules) ==========
+  polkit.log() escreve na saida padrao do polkitd, que o systemd manda ao journal com o identificador polkitd.
+  Dec 16 22:41:47 estacao-01 polkitd[39]: beta-trava negada acao=org.estacaobeta.rede.configurar usuario=comum
+  Dec 16 22:41:47 estacao-01 polkitd[39]: beta-trava permitida-ti acao=org.estacaobeta.rede.configurar usuario=ti
+-->
+<decoder name="beta-polkit">
+  <program_name>^polkitd</program_name>
+  <prematch>^beta-trava </prematch>
+</decoder>
+
+<decoder name="beta-polkit-campos">
+  <parent>beta-polkit</parent>
+  <regex>^beta-trava (\S+) acao=(\S+) usuario=(\S+)</regex>
+  <order>polkit.decisao,polkit.acao,srcuser</order>
+</decoder>
+
+<!-- ========== nftables (rede/nftables/beta.nft.modelo): prefixo "beta-nft:" no log do kernel ==========
+  Sem decoder proprio. O decoder nativo "kernel" do Wazuh ja le linhas de log do netfilter e extrai srcip, dstip,
+  protocol, srcport e dstport. O prefixo cai no campo "action" (beta-nft:dns-externo, beta-nft:doh ...), que as
+  regras 100570 a 100576 usam. Exemplo (formato do kernel; amostra escrita a mao, ver README):
+  Dec 16 22:50:01 estacao-01 kernel: beta-nft:dns-externo IN= OUT=enp1s0 SRC=10.20.3.14 DST=8.8.8.8 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=4231 DF PROTO=UDP SPT=40000 DPT=53 LEN=40
+-->

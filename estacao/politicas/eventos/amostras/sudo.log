@@ -1,0 +1,3 @@
+Dec 16 22:41:42 estacao-01 sudo:    comum : user NOT in sudoers ; PWD=/ ; USER=root ; COMMAND=/usr/bin/id
+Dec 16 22:41:43 estacao-01 sudo:    comum : user NOT in sudoers ; PWD=/ ; USER=root ; COMMAND=/usr/bin/apt update
+Dec 16 22:41:44 estacao-01 sudo:       ti : PWD=/ ; USER=root ; COMMAND=/usr/bin/id

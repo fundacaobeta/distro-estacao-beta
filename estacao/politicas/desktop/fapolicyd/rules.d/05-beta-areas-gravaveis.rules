@@ -1,19 +1,19 @@
 # Estacao Beta: nada executa nem carrega biblioteca de area gravavel pelo usuario
 # (spec estacao/travas-shadow-ti R6). Vem antes de qualquer permissao.
 # Cada negacao e auditada e vai ao journal e ao Wazuh (R12).
-deny_audit perm=execute all : dir=/home/
-deny_audit perm=execute all : dir=/tmp/
-deny_audit perm=execute all : dir=/var/tmp/
-deny_audit perm=execute all : dir=/dev/shm/
-deny_audit perm=execute all : dir=/run/user/
-deny_audit perm=open all : dir=/home/ ftype=application/x-sharedlib
-deny_audit perm=open all : dir=/tmp/ ftype=application/x-sharedlib
-deny_audit perm=open all : dir=/var/tmp/ ftype=application/x-sharedlib
-deny_audit perm=open all : dir=/dev/shm/ ftype=application/x-sharedlib
+deny_log perm=execute all : dir=/home/
+deny_log perm=execute all : dir=/tmp/
+deny_log perm=execute all : dir=/var/tmp/
+deny_log perm=execute all : dir=/dev/shm/
+deny_log perm=execute all : dir=/run/user/
+deny_log perm=open all : dir=/home/ ftype=application/x-sharedlib
+deny_log perm=open all : dir=/tmp/ ftype=application/x-sharedlib
+deny_log perm=open all : dir=/var/tmp/ ftype=application/x-sharedlib
+deny_log perm=open all : dir=/dev/shm/ ftype=application/x-sharedlib
 # Script de shell lido por um shell a partir dessas areas (sh script.sh) tambem e negado.
-deny_audit perm=open exe=/usr/bin/bash : dir=/home/ ftype=text/x-shellscript
-deny_audit perm=open exe=/usr/bin/dash : dir=/home/ ftype=text/x-shellscript
-deny_audit perm=open exe=/usr/bin/bash : dir=/tmp/ ftype=text/x-shellscript
-deny_audit perm=open exe=/usr/bin/dash : dir=/tmp/ ftype=text/x-shellscript
-deny_audit perm=open exe=/usr/bin/bash : dir=/var/tmp/ ftype=text/x-shellscript
-deny_audit perm=open exe=/usr/bin/dash : dir=/var/tmp/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/bash : dir=/home/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/dash : dir=/home/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/bash : dir=/tmp/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/dash : dir=/tmp/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/bash : dir=/var/tmp/ ftype=text/x-shellscript
+deny_log perm=open exe=/usr/bin/dash : dir=/var/tmp/ ftype=text/x-shellscript

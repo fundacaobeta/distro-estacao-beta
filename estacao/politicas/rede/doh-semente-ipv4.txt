@@ -1,0 +1,53 @@
+# Semente de provedores publicos de DoH/DoT/DoQ (so os IPs de resolvedores publicos conhecidos).
+# Origem: enderecos publicados na documentacao de cada provedor (Cloudflare, Google, Quad9, OpenDNS,
+# AdGuard, CleanBrowsing, Mullvad, DNS.SB, Comodo, NextDNS, Yandex, Alibaba), cada um conferido
+# em 2026-12-16 contra a lista da comunidade github.com/dibdot/DoH-IP-blocklists (GPL-3.0; so
+# conferencia, nenhum dado dela foi copiado em bloco).
+# Esta semente e minima de proposito. A lista ampla vem de atualizar-doh.sh (baixada, nunca versionada).
+# Familia: IPv4. Um endereco por linha.
+1.1.1.1
+1.0.0.1
+1.1.1.2
+1.0.0.2
+1.1.1.3
+1.0.0.3
+8.8.8.8
+8.8.4.4
+9.9.9.9
+9.9.9.10
+9.9.9.11
+9.9.9.12
+149.112.112.112
+149.112.112.10
+149.112.112.11
+149.112.112.9
+208.67.222.222
+208.67.220.220
+208.67.222.123
+208.67.220.123
+94.140.14.14
+94.140.15.15
+94.140.14.140
+94.140.14.141
+94.140.15.16
+185.228.168.9
+185.228.168.10
+185.228.168.168
+194.242.2.2
+194.242.2.3
+194.242.2.4
+194.242.2.5
+194.242.2.9
+185.222.222.222
+45.11.45.11
+76.76.2.11
+8.26.56.26
+8.20.247.20
+45.90.28.0
+45.90.30.0
+77.88.8.8
+77.88.8.1
+91.239.100.100
+89.233.43.71
+223.5.5.5
+223.6.6.6

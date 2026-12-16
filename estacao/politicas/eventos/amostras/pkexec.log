@@ -1,0 +1,1 @@
+Dec 16 22:41:44 estacao-01 pkexec[72]: comum: Error executing command as another user: Not authorized [USER=root] [TTY=unknown] [CWD=/] [COMMAND=/bin/true]

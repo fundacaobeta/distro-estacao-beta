@@ -1,0 +1,5 @@
+# OPCIONAL: so para token que NAO usa o pcscd (modulo que abre o dispositivo USB direto).
+# Token CCID (a maioria: SafeNet eToken 5110, IDPrime, Starsign) passa pelo pcscd, que roda
+# como servico e dispensa esta regra. Esta regra da acesso ao usuario da sessao ativa; so
+# instale se o guia do fabricante exigir. Nao e instalada por padrao.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:0b0000:*", TAG+="uaccess", ENV{ID_BETA_TOKEN}="1"

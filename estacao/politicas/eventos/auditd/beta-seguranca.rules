@@ -1,0 +1,45 @@
+## Estacao Beta: regras do auditd para eventos de seguranca (spec estacao/travas-shadow-ti R12).
+## Instalar em /etc/audit/rules.d/50-beta-seguranca.rules e rodar "augenrules --load".
+## So observa: nao bloqueia nada. O Wazuh le /var/log/audit/audit.log (wazuh/ossec-localfile.conf).
+## Chaves: beta-politica, beta-elevacao, beta-auditoria, beta-montagem (regras 1005xx do Wazuh).
+## Sem registro de "execve" geral e sem conteudo de arquivo: so o que a lista abaixo diz (R14).
+## Estas regras so valem em maquina de verdade: contêiner nao consegue carregar regra de auditoria.
+
+# Apaga regras anteriores e fixa o tamanho do buffer. -f 1 = em caso de falha, so registra (nao derruba a estacao).
+-D
+-b 8192
+-f 1
+
+## 1. Mudanca em arquivo de politica (quem, quando, com qual programa).
+-w /etc/chromium/policies/ -p wa -k beta-politica
+-w /etc/fapolicyd/ -p wa -k beta-politica
+-w /etc/usbguard/ -p wa -k beta-politica
+-w /etc/polkit-1/rules.d/ -p wa -k beta-politica
+-w /usr/share/polkit-1/actions/ -p wa -k beta-politica
+-w /etc/sudoers -p wa -k beta-politica
+-w /etc/sudoers.d/ -p wa -k beta-politica
+-w /etc/dconf/ -p wa -k beta-politica
+-w /etc/xdg/xfce4/ -p wa -k beta-politica
+-w /etc/beta/ -p wa -k beta-politica
+-w /etc/fstab -p wa -k beta-politica
+-w /etc/systemd/system/ -p wa -k beta-politica
+
+## 2. Execucao de binario de elevacao. O sudo tambem grava no syslog; aqui fica a copia da trilha de auditoria.
+-w /usr/bin/sudo -p x -k beta-elevacao
+-w /usr/bin/pkexec -p x -k beta-elevacao
+-w /usr/bin/su -p x -k beta-elevacao
+
+## 3. Adulteracao da propria trilha.
+-w /etc/audit/ -p wa -k beta-auditoria
+-w /etc/libaudit.conf -p wa -k beta-auditoria
+-w /var/log/audit/ -p wa -k beta-auditoria
+
+## 4. mount e umount por usuario comum (tentativa de tirar o noexec). auid >= 1000 e auid definido.
+-a always,exit -F arch=b64 -S mount,umount2 -F auid>=1000 -F auid!=4294967295 -k beta-montagem
+
+## 5. Pre-requisito do fapolicyd: "You must have at least one audit rule loaded to generate an audit event"
+##    (fapolicyd.rules(5)). Este arquivo cumpre isso, e as decisoes deny_audit/deny_log geram o registro FANOTIFY.
+
+## Fecha a configuracao ate o proximo boot (impede um root comprometido de apagar as regras).
+## Deixe comentado em homologacao. Em producao com imagem imutavel, descomente.
+#-e 2

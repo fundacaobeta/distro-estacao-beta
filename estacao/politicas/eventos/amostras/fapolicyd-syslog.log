@@ -1,0 +1,3 @@
+Dec 16 22:41:42 estacao-01 fapolicyd[812]: rule=1 dec=deny_log perm=execute auid=2001 pid=4311 exe=/usr/bin/bash : path=/home/comum/Downloads/app.AppImage ftype=application/x-executable trust=0
+Dec 16 22:41:43 estacao-01 fapolicyd[812]: rule=6 dec=deny_log perm=open auid=2001 pid=4320 exe=/usr/bin/python3.13 : path=/home/comum/.local/lib/python3.13/site-packages/nativo.so ftype=application/x-sharedlib trust=0
+Dec 16 22:41:44 estacao-01 fapolicyd[812]: rule=10 dec=deny_log perm=open auid=2001 pid=4333 exe=/usr/bin/bash : path=/tmp/instala.sh ftype=text/x-shellscript trust=0

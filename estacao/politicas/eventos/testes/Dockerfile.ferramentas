@@ -1,0 +1,8 @@
+# Ferramentas de seguranca da estacao (Debian 13) para gerar logs reais e rodar a bateria de contornos.
+# Nao e a imagem da distro.
+FROM debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+      auditd fapolicyd usbguard sudo polkitd pkexec dbus rsyslog systemd util-linux procps \
+      python3 python3-pip python3-venv nodejs npm curl ca-certificates iproute2 nftables file \
+    && rm -rf /var/lib/apt/lists/*
