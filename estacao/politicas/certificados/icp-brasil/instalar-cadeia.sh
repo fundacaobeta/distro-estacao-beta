@@ -54,19 +54,23 @@ nss() { # nss DIR
   command -v certutil >/dev/null 2>&1 || { echo "erro: falta certutil (libnss3-tools / nss-tools)" >&2; exit 69; }
   mkdir -p "$db"
   [ -f "$db/cert9.db" ] || certutil -N -d "sql:$db" --empty-password
-  novos=0
+  novos=0; ignoradas=0
   for f in $(raizes_identidade); do
     nome="ICP-Brasil $(basename "$f" .crt | sed 's/^icp-brasil-//')"
     if certutil -L -d "sql:$db" -n "$nome" >/dev/null 2>&1; then continue; fi
-    certutil -A -d "sql:$db" -n "$nome" -t "T,," -i "$f"; novos=$((novos+1))
+    # O NSS recusa raiz ECDSA com curva brainpool (v4, v6, v7, v13); so avisa e segue (ESTUDO.md 1.6).
+    if certutil -A -d "sql:$db" -n "$nome" -t "T,," -i "$f" 2>"$db/.erro"; then novos=$((novos+1))
+    else echo "aviso: raiz $nome nao importada no NSS ($(tr -d '\n' < "$db/.erro" | cut -c1-70))" >&2; ignoradas=$((ignoradas+1)); fi
   done
   for f in "$ORIGEM"/intermediarias/*.crt; do
     [ -f "$f" ] || continue
     nome="ICP-Brasil AC $(basename "$f" .crt)"
     if certutil -L -d "sql:$db" -n "$nome" >/dev/null 2>&1; then continue; fi
-    certutil -A -d "sql:$db" -n "$nome" -t ",," -i "$f"; novos=$((novos+1))
+    if certutil -A -d "sql:$db" -n "$nome" -t ",," -i "$f" 2>"$db/.erro"; then novos=$((novos+1))
+    else echo "aviso: $nome nao importada ($(tr -d '\n' < "$db/.erro" | cut -c1-80))" >&2; ignoradas=$((ignoradas+1)); fi
   done
-  echo "nss: $db ($novos certificados novos)"
+  rm -f "$db/.erro"
+  echo "nss: $db ($novos certificados novos, $ignoradas ignorados)"
 }
 
 escopo() {

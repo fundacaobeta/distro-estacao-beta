@@ -74,11 +74,12 @@ BETA_PIN=$PIN espera "PDF assinado em PAdES com a chave do token (pyHanko + PKCS
 espera "assinatura PAdES valida, integra e confiavel na AC de teste" /opt/pyhanko/bin/python "$RAIZ/assinatura/pades_pkcs11.py" validar --entrada "$T/doc-assinado.pdf" --confianca "$T/pki/cadeia.pem"
 python3 - "$T/doc-assinado.pdf" "$T/doc-adulterado.pdf" <<'PY'
 import sys
-d = bytearray(open(sys.argv[1], "rb").read()); i = d.index(b"Documento de teste")
-d[i] = ord("d"); open(sys.argv[2], "wb").write(d)
+d = bytearray(open(sys.argv[1], "rb").read()); i = d.index(b"ReportLab")
+d[i] = ord("r"); open(sys.argv[2], "wb").write(d)   # 1 byte dentro da faixa assinada
 PY
 nega "PDF adulterado depois de assinado e recusado" /opt/pyhanko/bin/python "$RAIZ/assinatura/pades_pkcs11.py" validar --entrada "$T/doc-adulterado.pdf" --confianca "$T/pki/cadeia.pem"
-nega "PAdES sem a AC na confianca nao e confiavel" /opt/pyhanko/bin/python "$RAIZ/assinatura/pades_pkcs11.py" validar --entrada "$T/doc-assinado.pdf" --confianca "$T/pki/servidor-cadeia.pem"
+sh "$RAIZ/testes/pki-teste.sh" "$T/pki-intrusa"
+nega "PAdES sem a AC na confianca nao e confiavel" /opt/pyhanko/bin/python "$RAIZ/assinatura/pades_pkcs11.py" validar --entrada "$T/doc-assinado.pdf" --confianca "$T/pki-intrusa/raiz.crt"
 # CMS destacado (S/MIME-like) com a chave do token, via provider pkcs11 do openssl
 espera "CMS destacado assinado pelo token (openssl cms -sign com provider pkcs11)" bash -c "OPENSSL_CONF=$T/openssl-pkcs11.cnf openssl cms -sign -binary -in $T/doc.pdf -signer $T/usuario.crt -inkey '$URI' -outform DER -out $T/doc.p7s -md sha256 >/dev/null 2>&1; openssl cms -verify -binary -inform DER -in $T/doc.p7s -content $T/doc.pdf -CAfile $T/pki/cadeia.pem -purpose any -out /dev/null"
 

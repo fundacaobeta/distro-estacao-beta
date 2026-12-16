@@ -9,7 +9,7 @@
 #   BETA_ICP_PROTO=file   permite URL file:// (so para teste; padrao: apenas https)
 #   BETA_ICP_ZIP_ESTRITO=1  falha se o ZIP do ITI for diferente do conferido no manifesto
 #
-# Modelo de confianca (ver ESTUDO.md 1.2):
+# Modelo de confianca (ver ESTUDO.md 1.2; BETA_ICP_HASH_OBRIGATORIO=1 exige o SHA-512 do ITI):
 #   1. Cada RAIZ baixada precisa ter o sha256 fixado no manifesto. Raiz diferente = erro.
 #   2. O ZIP precisa bater com o SHA-512 que o ITI publica (pega corrupcao e cache velho).
 #   3. Cada AC do ZIP so e aceita se a assinatura levar a uma raiz fixada e ainda estiver
@@ -42,7 +42,7 @@ sha512_de() {
   if command -v sha512sum >/dev/null 2>&1; then sha512sum "$1" | cut -d' ' -f1
   else shasum -a 512 "$1" | cut -d' ' -f1; fi
 }
-baixar() { # baixar URL ARQUIVO
+baixar() { # baixar URL ARQUIVO (sem -L: o ITI redireciona para pagina HTML quando limita)
   curl -fsS --proto "=$PROTO" --max-time 120 --retry 2 -o "$2" "$1"
 }
 # Normaliza um certificado (PEM ou DER) para PEM; falha se nao for X.509.
@@ -58,6 +58,32 @@ mkdir -p "$DESTINO/raizes" "$DESTINO/intermediarias" "$TMP/zip" "$TMP/ok"
 REL="$DESTINO/relatorio.txt"
 : > "$REL"
 
+# 0. ZIP e SHA-512 publicado pelo ITI. O hash vem PRIMEIRO: o servidor do ITI limita rajadas
+# e passa a responder 302 no arquivo de hash depois de varias requisicoes seguidas.
+zurl=$(jq -r '.zip.url' "$MANIFESTO"); hurl=$(jq -r '.zip.sha512_url' "$MANIFESTO")
+# O servidor do ITI passa a responder 302 (pagina HTML) no arquivo de hash depois de poucas
+# requisicoes seguidas e fica assim por minutos (medido: 2 respostas 200 e depois so 302 durante
+# 50 s de insistencia). Por isso o hash do ITI e um conferidor de corrupcao "se disponivel":
+# a autenticidade nao depende dele (raizes fixadas + verificacao de cada AC). Com
+# BETA_ICP_HASH_OBRIGATORIO=1 a falta do hash e erro.
+tent=0
+while :; do
+  baixar "$hurl" "$TMP/ac.sha512" 2>/dev/null || true
+  grep -Eiq '^[0-9a-f]{128}' "$TMP/ac.sha512" 2>/dev/null && break
+  tent=$((tent+1)); [ "$tent" -lt "${BETA_ICP_TENTATIVAS:-3}" ] || break
+  sleep "${BETA_ICP_ESPERA:-5}"
+done
+baixar "$zurl" "$TMP/ac.zip"
+pub=$(grep -Eio '^[0-9a-f]{128}' "$TMP/ac.sha512" 2>/dev/null | head -n 1 | tr 'A-F' 'a-f' || true)
+if [ -n "$pub" ]; then
+  [ "$(sha512_de "$TMP/ac.zip")" = "$pub" ] || { echo "erro: ZIP nao confere com o SHA-512 do ITI" >&2; exit 2; }
+  echo "zip: sha512 confere com o publicado pelo ITI" >> "$REL"
+elif [ "${BETA_ICP_HASH_OBRIGATORIO:-0}" = 1 ]; then
+  echo "erro: SHA-512 do ITI indisponivel e BETA_ICP_HASH_OBRIGATORIO=1" >&2; exit 2
+else
+  echo "zip: AVISO: SHA-512 do ITI indisponivel (o servidor limita requisicoes). Valem so as raizes fixadas e a verificacao de cada AC." >> "$REL"
+  echo "aviso: SHA-512 do ITI indisponivel; seguindo pela cadeia das raizes fixadas" >&2
+fi
 # 1. Raizes: sha256 fixado no manifesto.
 for id in $(jq -r '.raizes[].id' "$MANIFESTO"); do
   url=$(jq -r --arg i "$id" '.raizes[]|select(.id==$i)|.url' "$MANIFESTO")
@@ -77,13 +103,6 @@ for id in $(jq -r '.raizes[].id' "$MANIFESTO"); do
   echo "raiz $id: sha256 confere com o manifesto" >> "$REL"
 done
 
-# 2. ZIP: SHA-512 publicado pelo ITI.
-zurl=$(jq -r '.zip.url' "$MANIFESTO"); hurl=$(jq -r '.zip.sha512_url' "$MANIFESTO")
-baixar "$zurl" "$TMP/ac.zip"; baixar "$hurl" "$TMP/ac.sha512"
-pub=$(grep -Eio '^[0-9a-f]{128}' "$TMP/ac.sha512" | head -n 1 | tr 'A-F' 'a-f')
-[ -n "$pub" ] || { echo "erro: nao achei SHA-512 no arquivo publicado pelo ITI" >&2; exit 2; }
-[ "$(sha512_de "$TMP/ac.zip")" = "$pub" ] || { echo "erro: ZIP nao confere com o SHA-512 do ITI" >&2; exit 2; }
-echo "zip: sha512 confere com o publicado pelo ITI" >> "$REL"
 zref=$(jq -r '.zip.sha256_conferido' "$MANIFESTO")
 if [ "$(sha256_de "$TMP/ac.zip")" != "$zref" ]; then
   echo "zip: diferente do conferido no manifesto (o ITI publicou versao nova). Seguindo pela cadeia das raizes." >> "$REL"

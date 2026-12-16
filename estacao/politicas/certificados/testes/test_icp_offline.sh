@@ -69,7 +69,7 @@ if command -v certutil >/dev/null 2>&1; then
   certutil -L -d "sql:$T/nss" | grep "ICP-Brasil v5" | grep -q "^ICP-Brasil v5 *T,," && ok "NSS: raiz de identidade com confianca T,, (so certificado de cliente)" || falha "NSS: flags da raiz"
   certutil -L -d "sql:$T/nss" | grep -q "AC ac_oficial" && ok "NSS: AC intermediaria importada sem confianca propria" || falha "NSS: AC ausente"
   certutil -L -d "sql:$T/nss" | grep -q "v10" && falha "NSS: raiz SSL entrou" || ok "NSS: raiz SSL (v10) nao entra"
-  sh "$RAIZ/icp-brasil/instalar-cadeia.sh" "$T/saida" --modo nss-usuario --nssdb "$T/nss" --manifesto "$T/m.json" 2>&1 | grep -q "0 certificados novos" && ok "NSS: segunda execucao nao duplica" || falha "NSS: duplicou"
+  sh "$RAIZ/icp-brasil/instalar-cadeia.sh" "$T/saida" --modo nss-usuario --nssdb "$T/nss" --manifesto "$T/m.json" 2>&1 | grep -q "(0 certificados novos" && ok "NSS: segunda execucao nao duplica" || falha "NSS: duplicou"
 else
   echo "PULADO NSS (sem certutil)"
 fi
