@@ -1,0 +1,25 @@
+[Unit]
+Description=BETA Agente (inventario, saude e telemetria)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=beta-agente
+Group=beta-agente
+ExecStart=/usr/libexec/beta-agente/beta-agente --config /etc/beta-agente/agente.toml
+Restart=on-failure
+RestartSec=30
+# Endurecimento
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/beta-agente
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[package]
+name = "nativo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Host de mensagens nativas (br.beta.agente) para Chromium e Firefox"
+
+[dependencies]
+contrato = { path = "../contrato" }
+serde_json = "1"

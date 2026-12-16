@@ -1,0 +1,7 @@
+# /usr/lib/tmpfiles.d/beta-agente.conf
+# dir_dados legivel por todos (o host de mensagens nativas, que roda como o usuario do navegador, le o id do dispositivo).
+d /var/lib/beta-agente         0755 beta-agente beta-agente -
+d /var/lib/beta-agente/fila    0700 beta-agente beta-agente -
+# Spool da extensao: o host roda como o usuario do navegador e precisa criar arquivos aqui.
+# Sticky (1777): cada usuario so apaga o que criou. O daemon valida cada evento antes de enfileirar.
+d /var/lib/beta-agente/entrada 1777 beta-agente beta-agente -

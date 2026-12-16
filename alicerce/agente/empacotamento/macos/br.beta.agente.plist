@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Instalar em /Library/LaunchDaemons/br.beta.agente.plist (dono root:wheel, modo 0644) e carregar com:
+     launchctl bootstrap system /Library/LaunchDaemons/br.beta.agente.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>br.beta.agente</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Library/Application Support/BetaAgente/bin/beta-agente</string>
+    <string>--config</string>
+    <string>/Library/Application Support/BetaAgente/agente.toml</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardErrorPath</key>
+  <string>/var/log/beta-agente.log</string>
+</dict>
+</plist>

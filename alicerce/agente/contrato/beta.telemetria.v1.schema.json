@@ -1,0 +1,691 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beta.org.br/contratos/beta.telemetria.v1.schema.json",
+  "title": "beta.telemetria/v1: envelope de evento (uma linha NDJSON por evento)",
+  "description": "Dono: gestao/agente-beta. Privacidade: dados nao aceita url, titulo, email nem usuario (additionalProperties false em todos os niveis). As definicoes mensagem_nativa e resposta_* descrevem o protocolo br.beta.agente.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "ts",
+    "tenant",
+    "dispositivo",
+    "origem",
+    "tipo",
+    "dados"
+  ],
+  "properties": {
+    "schema": {
+      "const": "beta.telemetria/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenant": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "dispositivo": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "origem": {
+      "enum": [
+        "agente",
+        "extensao"
+      ]
+    },
+    "tipo": {
+      "enum": [
+        "inventario.hardware",
+        "inventario.software",
+        "saude.recursos",
+        "conformidade.politica",
+        "saas.uso",
+        "saas.login",
+        "agente.estado"
+      ]
+    },
+    "dados": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "inventario.hardware"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/inventario_hardware"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "inventario.software"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/inventario_software"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "saude.recursos"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/saude_recursos"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "conformidade.politica"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/conformidade_politica"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "saas.uso"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/saas_uso"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "saas.login"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/saas_login"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "agente.estado"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/agente_estado"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "pattern": "^saas\\."
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "origem": {
+            "const": "extensao"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "origem": {
+            "const": "agente"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "inventario_hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "modelo": {
+              "type": "string"
+            },
+            "nucleos_fisicos": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "nucleos_logicos": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "arquitetura": {
+              "type": "string"
+            },
+            "nivel_x86_64": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 4
+            }
+          },
+          "required": [
+            "modelo",
+            "nucleos_logicos",
+            "arquitetura"
+          ]
+        },
+        "ram_total_mb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "ssd",
+                  "hdd",
+                  "desconhecido"
+                ]
+              },
+              "total_mb": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "tipo",
+              "total_mb"
+            ]
+          }
+        },
+        "so": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "familia": {
+              "enum": [
+                "linux",
+                "windows",
+                "macos"
+              ]
+            },
+            "nome": {
+              "type": "string"
+            },
+            "versao": {
+              "type": "string"
+            },
+            "kernel": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "familia",
+            "nome",
+            "versao"
+          ]
+        }
+      },
+      "required": [
+        "cpu",
+        "ram_total_mb",
+        "discos",
+        "so"
+      ]
+    },
+    "inventario_software": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "versao": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "origem": {
+                "enum": [
+                  "dpkg",
+                  "rpm",
+                  "registro",
+                  "aplicativos"
+                ]
+              }
+            },
+            "required": [
+              "nome",
+              "origem"
+            ]
+          }
+        }
+      },
+      "required": [
+        "itens"
+      ]
+    },
+    "saude_recursos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "janela_inicio": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "janela_fim": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "amostras": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cpu_pct_media": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cpu_pct_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ram_pct_media": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ram_pct_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "disco_pct_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "janela_inicio",
+        "janela_fim",
+        "amostras",
+        "cpu_pct_media",
+        "cpu_pct_max",
+        "ram_pct_media",
+        "ram_pct_max",
+        "disco_pct_max"
+      ]
+    },
+    "conformidade_politica": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "politica": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estado": {
+          "enum": [
+            "aplicada",
+            "divergente"
+          ]
+        },
+        "codigo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "politica",
+        "estado"
+      ]
+    },
+    "saas_uso": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dominio": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+          "maxLength": 253,
+          "description": "eTLD+1 em minusculas. Nunca URL."
+        },
+        "contagem": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "janela_inicio": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "janela_fim": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aprovado": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dominio",
+        "contagem",
+        "janela_inicio",
+        "janela_fim"
+      ]
+    },
+    "saas_login": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dominio": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+          "maxLength": 253,
+          "description": "eTLD+1 em minusculas. Nunca URL."
+        },
+        "contagem": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "janela_inicio": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "janela_fim": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "metodo": {
+          "enum": [
+            "senha",
+            "oauth",
+            "sso",
+            "desconhecido"
+          ]
+        },
+        "aprovado": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "dominio",
+        "contagem",
+        "janela_inicio",
+        "janela_fim",
+        "metodo"
+      ]
+    },
+    "agente_estado": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "versao": {
+          "type": "string"
+        },
+        "fila_eventos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fila_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "erros_envio": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "descartados": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uptime_s": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "versao",
+        "fila_eventos",
+        "fila_bytes",
+        "erros_envio",
+        "descartados",
+        "uptime_s"
+      ]
+    },
+    "mensagem_nativa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "op": {
+          "enum": [
+            "eventos",
+            "config"
+          ]
+        },
+        "eventos": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tipo": {
+                "pattern": "^saas\\.",
+                "type": "string"
+              },
+              "dados": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "tipo",
+              "dados"
+            ]
+          }
+        }
+      },
+      "required": [
+        "v",
+        "op"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "eventos"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "eventos"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "eventos"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "resposta_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "catalogo_aprovado": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$",
+            "maxLength": 253,
+            "description": "eTLD+1 em minusculas. Nunca URL."
+          }
+        },
+        "coleta": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "saas": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "saas"
+          ]
+        }
+      },
+      "required": [
+        "v",
+        "catalogo_aprovado",
+        "coleta"
+      ]
+    },
+    "resposta_eventos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "ok": {
+          "const": true
+        }
+      },
+      "required": [
+        "v",
+        "ok"
+      ]
+    },
+    "resposta_erro": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "erro": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "v",
+        "erro"
+      ]
+    }
+  }
+}

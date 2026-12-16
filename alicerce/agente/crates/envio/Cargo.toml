@@ -1,0 +1,22 @@
+[package]
+name = "envio"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Cliente HTTPS (rustls, mTLS opcional) com backoff, e receptor de teste local"
+
+[dependencies]
+contrato = { path = "../contrato" }
+flate2 = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+webpki-roots = "1"
+
+[dev-dependencies]
+rcgen = "0.13"
+serde_json = "1"
+tempfile = "3"
+
+[[bin]]
+name = "receptor-teste"
+path = "src/bin/receptor-teste.rs"

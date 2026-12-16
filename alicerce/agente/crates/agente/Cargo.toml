@@ -1,0 +1,35 @@
+[package]
+name = "agente"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "BETA Agente: daemon de coleta, fila e envio, e host de mensagens nativas"
+
+[lib]
+name = "agente"
+
+[[bin]]
+name = "beta-agente"
+path = "src/main.rs"
+
+[[bin]]
+name = "beta-agente-host"
+path = "src/host.rs"
+
+[dependencies]
+coletores = { path = "../coletores" }
+contrato = { path = "../contrato" }
+envio = { path = "../envio" }
+fila = { path = "../fila" }
+nativo = { path = "../nativo" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+uuid = { version = "1", features = ["v4", "v7"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8"
+
+[dev-dependencies]
+rcgen = "0.13"
+tempfile = "3"

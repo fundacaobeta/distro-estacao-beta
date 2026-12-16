@@ -1,0 +1,9 @@
+[package]
+name = "fila"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Fila local duravel em NDJSON rotativo, com limite de tamanho"
+
+[dev-dependencies]
+tempfile = "3"

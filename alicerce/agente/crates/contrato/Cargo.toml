@@ -1,0 +1,15 @@
+[package]
+name = "contrato"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Tipos do contrato beta.telemetria/v1 e das mensagens nativas"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v7"] }
+time = { version = "0.3", features = ["formatting", "parsing"] }
+
+[dev-dependencies]
+jsonschema = { version = "0.30", default-features = false }

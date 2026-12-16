@@ -1,0 +1,32 @@
+# Exemplo de configuracao do BETA Agente. Copie para o caminho padrao do sistema:
+#   Linux:   /etc/beta-agente/agente.toml
+#   Windows: C:\ProgramData\BetaAgente\agente.toml
+#   macOS:   /Library/Application Support/BetaAgente/agente.toml
+# O arquivo nao deve conter segredos: so os caminhos das chaves. Mantenha as chaves com acesso restrito.
+tenant = "exemplo-betim"
+# dispositivo = "id-estavel"   # opcional; se faltar, o agente gera um UUID e o guarda em dir_dados
+# dir_dados = "/var/lib/beta-agente"   # padrao por sistema
+
+[envio]
+endpoint = "https://control.exemplo.invalid"
+ca = "/etc/beta-agente/pki/ca.pem"
+cert_cliente = "/etc/beta-agente/pki/dispositivo.pem"
+chave_cliente = "/etc/beta-agente/pki/dispositivo.key"
+timeout_s = 15
+backoff_min_s = 5
+backoff_max_s = 900
+
+[intervalos]
+amostra_s = 60
+janela_saude_s = 300
+envio_s = 60
+inventario_s = 3600
+estado_s = 3600
+
+[fila]
+limite_mb = 50
+segmento_kb = 256
+
+[extensao]
+coleta_saas = true
+catalogo_aprovado = ["exemplo.com.br"]

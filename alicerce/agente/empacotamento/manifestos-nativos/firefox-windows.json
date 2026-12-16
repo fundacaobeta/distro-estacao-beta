@@ -1,0 +1,9 @@
+{
+  "name": "br.beta.agente",
+  "description": "BETA Agente: ponte de mensagens nativas",
+  "path": "C:\\Program Files\\BetaAgente\\beta-agente-host.exe",
+  "type": "stdio",
+  "allowed_extensions": [
+    "SUBSTITUIR_ID_DA_EXTENSAO@beta.org.br"
+  ]
+}

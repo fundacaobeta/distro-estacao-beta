@@ -1,0 +1,2 @@
+# /usr/lib/sysusers.d/beta-agente.conf
+u beta-agente - "BETA Agente" /var/lib/beta-agente -
