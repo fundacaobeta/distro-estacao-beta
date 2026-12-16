@@ -10,8 +10,8 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 
 ## Requisitos
 
-- **R1. Manifest V3.** A extensão é MV3, com service worker, sem código remoto e sem `eval`. Funciona em Chromium e Chrome e Edge (Chromium 116 ou mais) e em Firefox ESR 128 ou mais (a exceção por perfil de `estacao/navegador-gerenciado`).
-- **R2. Instalação forçada por política.** A extensão é instalada por política de cada navegador: `ExtensionInstallForcelist` no Chromium, Chrome e Edge, e `ExtensionSettings` no Firefox. O usuário não consegue desativá-la nem removê-la. A política vem do repositório do tenant (`estacao/navegador-gerenciado` R3 e R6).
+- **R1. Manifest V3.** A extensão é MV3, com service worker, sem código remoto e sem `eval`. Funciona em Chromium, Chrome e Edge (Chromium 116 ou mais). O Firefox não é alvo, porque a Estação não o usa.
+- **R2. Instalação forçada por política.** A extensão é instalada por `ExtensionInstallForcelist` no Chromium, Chrome e Edge. O usuário não consegue desativá-la nem removê-la. A política vem do repositório do tenant (`gestao/configuracao-como-codigo`).
 - **R3. Coleta mínima.** A extensão registra apenas: `dominio` (eTLD+1, minúsculas), `contagem`, `janela_inicio`, `janela_fim` e, em login, `metodo` (`senha`, `oauth`, `sso`, `desconhecido`). Não coleta nem guarda URL completa, caminho, parâmetros, título, conteúdo, texto digitado, valor de formulário, senha, cookie, usuário ou e-mail.
 - **R4. eTLD+1 local.** O domínio registrável é calculado na própria extensão com a Public Suffix List embarcada e versionada. A URL original nunca sai do contexto da aba e não é persistida.
 - **R5. Detecção de login por método.** A extensão infere `metodo` por sinais estruturais (presença de campo de senha, redirecionamento OAuth/OIDC ou SAML conhecido), sem ler o valor do campo e sem registrar quem entrou. Quando não consegue, usa `desconhecido`.
@@ -25,11 +25,11 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 - **R13. Navegação privada.** Em janela anônima ou privada a extensão não coleta (comportamento padrão: ela não é habilitada nesses modos).
 - **R14. Privacidade testada.** Testes automáticos provam que nenhum evento contém campo proibido, mesmo com entradas hostis (URL com credenciais, `@`, porta, IP, domínio interno sem sufixo público, IDN).
 - **R15. Permissões mínimas.** O manifesto pede só as permissões necessárias e cada uma tem justificativa escrita. A revisão rejeita permissão nova sem justificativa.
-- **R16. Assinatura e distribuição.** O pacote é assinado. O Chromium e o Edge recebem por URL de atualização própria da prefeitura ou da Beta (sem loja), o Chrome recebe pela forma que a política permitir em cada plataforma, e o Firefox recebe XPI assinado pela Mozilla (assinatura gratuita, canal não listado) ou por política.
+- **R16. Assinatura e distribuição.** O pacote é assinado. O Chromium e o Edge recebem por URL de atualização própria da prefeitura ou da Beta (sem loja), e o Chrome pela forma que a política permitir em cada plataforma.
 
 ## Critérios de aceite
 
-- **CA1 (R1, R16).** O mesmo pacote carrega em Chromium (via política, em contêiner) e em Firefox ESR e troca mensagens com o host falso e com o agente real.
+- **CA1 (R1, R16).** O mesmo pacote carrega em Chromium (via política, em contêiner) e troca mensagens com o host falso e com o agente real.
 - **CA2 (R2).** Com a política aplicada, a extensão aparece instalada e sem botão de remover nos navegadores. Em Windows com Edge e Chrome, a instalação é verificada em máquina real `[humano]`.
 - **CA3 (R3, R4, R14).** O teste de privacidade alimenta URLs como `https://user:senha@intranet.exemplo.gov.br:8443/a/b?token=x#f` e `http://10.0.0.5/login` e confirma que os eventos têm só `dominio` válido. Domínio sem eTLD+1 válido (IP, `localhost`, nome interno) é descartado ou marcado conforme o contrato, e nunca vai com caminho.
 - **CA4 (R5).** Páginas de teste com formulário de senha, OAuth e SSO produzem `senha`, `oauth` e `sso`. Página sem sinal produz `desconhecido`. O valor digitado não aparece em nenhum evento nem em armazenamento.
@@ -39,7 +39,7 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 - **CA8 (R10).** Com `ColetaSaas` falso, zero mensagens `eventos` chegam ao agente em um teste de 1.000 acessos.
 - **CA9 (R11).** O popup mostra o texto de transparência, o estado e o contato do encarregado do tenant, e o teste de interface confirma que o estado muda com a política.
 - **CA10 (R12).** O repositório do tenant só ativa `ColetaSaas` se o campo `ripd_aprovado` estiver preenchido (referência ao documento), e um teste de configuração falha caso contrário. A aprovação do RIPD em si é `[humano]`.
-- **CA11 (R13).** Em janela privada de Chromium e Firefox, zero eventos.
+- **CA11 (R13).** Em janela anônima do Chromium, zero eventos.
 - **CA12 (R15).** Cada permissão do manifesto tem uma linha de justificativa no `plan.md`, e o CI falha se uma permissão nova aparecer sem ela.
 - **CA13 (R1).** O CI procura `eval`, `new Function` e `import()` remoto e falha se encontrar.
 
@@ -56,7 +56,7 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 ## Dependências
 
 - `gestao/agente-beta`: contrato `beta.telemetria/v1` e host `br.beta.agente`.
-- `estacao/navegador-gerenciado`: políticas, lista de extensões e Firefox como exceção.
+- `estacao/navegador-gerenciado`: políticas e lista de extensões.
 - `gestao/inventario-auditoria-lgpd`: política de dados, retenção e aviso de transparência.
 - `gestao/configuracao-como-codigo`: onde a política e o catálogo do tenant vivem.
 - `gestao/beta-control-uem`: recebe e exibe os eventos.

@@ -21,8 +21,8 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 - **R9. DNS.** `DnsOverHttpsMode` fica `off` e travado, para o resolvedor do órgão valer. O filtro é de `servidores/dns-e-filtragem`.
 - **R10. Proxy.** PAC explícito por política, ou nenhum, conforme o perfil. Proxy transparente não é padrão.
 - **R11. Edição Escolar.** A Escolar aplica política mais restrita (modo anônimo bloqueado, lista de sites e de extensões mais curta), em conjunto com o filtro de DNS mais restrito.
-- **R12. Firefox ESR como exceção.** Quando instalado para sistema legado, o Firefox ESR vem do pacote deb ou do tarball, nunca de Snap ou Flatpak, e recebe `policies.json` em `/etc/firefox/policies`, com DoH desligado e travado.
-- **R13. Sistema legado.** Java e web antigo vão para um navegador dedicado (perfil Firefox ESR com `URLAllowlist` dos endereços necessários). IE e ActiveX vão para VM, contêiner ou acesso remoto, definido em `aplicativos/compatibilidade-windows`. Cada exceção tem prazo.
+- **R12. Sem Firefox ESR.** O Firefox ESR não é instalado em nenhuma edição (decisão do dono). O Chromium é o único navegador da Estação.
+- **R13. Sistema legado.** Java e web antigo seguem `aplicativos/compatibilidade-windows` (Wine ou convivência com máquina Windows), sem navegador alternativo. IE e ActiveX só em máquina Windows em convivência. Cada exceção tem prazo.
 - **R14. Máquina compartilhada.** Vale a interseção das políticas da máquina e do usuário (a mais restritiva). Exceção por prazo libera caso legítimo.
 - **R15. Rastreabilidade.** Um arquivo `/etc/estacao-beta/navegador.origem.json` diz de qual camada veio cada valor. O estado de `chrome://policy` entra no relatório de conformidade.
 - **R16. Permissões.** Arquivos de política `root:root 0644`, pastas `0755`. Usuário comum não grava.
@@ -37,7 +37,7 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 - **CA6 (R6, R7).** A instalação de extensão fora do catálogo e de PWA fora da lista é bloqueada.
 - **CA7 (R8).** AC interna e AC ICP-Brasil comprovadas em VM. Acesso Kerberos a site de teste concluído. Token de teste reconhecido pelo navegador.
 - **CA8 (R11).** Em VM da edição Escolar, o modo anônimo está bloqueado e um site fora da lista falha. Na Comum, o mesmo site abre.
-- **CA9 (R12, R13).** Firefox ESR, quando instalado, lê `/etc/firefox/policies/policies.json` (`about:policies` sem erro). Um site fora de `URLAllowlist` no perfil legado não abre.
+- **CA9 (R12, R13).** Nenhuma imagem das três edições contém o pacote do Firefox. Um site legado fora do catálogo de compatibilidade aparece como pendência, e não como exceção de navegador.
 - **CA10 (R14).** Máquina compartilhada entre duas secretarias aplica a interseção em teste.
 - **CA11 (R15, R16).** O arquivo de origem existe e lista a camada de cada chave. Usuário comum não consegue gravar nos arquivos de política.
 - **CA12 (R1, R2).** Teste de comportamento automatizado tenta (a) abrir página de configuração restrita, (b) instalar extensão fora da lista, (c) mudar a página inicial, (d) abrir site fora da lista do perfil legado e (e) acessar site interno com Kerberos. Cada tentativa é bloqueada ou funciona conforme a variante.

@@ -75,7 +75,7 @@ Como o contrato impõe isso: (a) `additionalProperties: false` em todos os níve
 
 ### 3.4 Mensagens nativas (extensão → agente)
 
-- **Host:** `br.beta.agente`, registrado por manifesto de mensagens nativas do Chromium, Chrome, Edge e Firefox. O manifesto lista só os IDs da extensão da Beta em `allowed_origins` (Chromium) e `allowed_extensions` (Firefox).
+- **Host:** `br.beta.agente`, registrado por manifesto de mensagens nativas do Chromium, Chrome e Edge. O manifesto lista só os IDs da extensão da Beta em `allowed_origins`. O Firefox não é alvo.
 - **Formato:** 4 bytes de tamanho (ordem nativa) + JSON UTF-8. Tamanho máximo de mensagem: 1 MiB para a extensão enviar ao host e 1 MiB do host para a extensão (limites do navegador).
 - **Mensagens:**
   - `{"v":1,"op":"eventos","eventos":[{"tipo":"saas.uso","dados":{...}}]}`, com no máximo 256 eventos. Resposta: `{"v":1,"ok":true,"aceitos":N,"rejeitados":M}`. A extensão só retira o lote da fila dela ao receber `ok: true` (ajuste vindo do protótipo da extensão).
@@ -159,7 +159,7 @@ Builds reprodutíveis quando possível, com SBOM publicado por release.
 ## 6. Estratégia de teste
 
 - **Unidade:** validação de contrato (válidos e inválidos), fila (corte de energia simulado, limite, ordem de descarte), backoff, parser de mensagens nativas (fuzz), verificação de assinatura.
-- **Integração:** `envio` contra o receptor de teste com PKI de teste (aceita, recusa expirado, outro tenant e sem certificado). Teste ponta a ponta de `alicerce/agente/crates/agente/tests/ponta_a_ponta.rs`. Teste com host falso e, depois, com Chromium e Firefox reais (contêiner), compartilhado com `gestao/extensao-navegador`.
+- **Integração:** `envio` contra o receptor de teste com PKI de teste (aceita, recusa expirado, outro tenant e sem certificado). Teste ponta a ponta de `alicerce/agente/crates/agente/tests/ponta_a_ponta.rs`. Teste com host falso e, depois, com Chromium real (contêiner), compartilhado com `gestao/extensao-navegador`.
 - **Privacidade:** conjunto de eventos com campos proibidos que o contrato deve rejeitar.
 - **Recursos:** `lab/` mede PSS e CPU por 30 minutos em contêiner e em VM de 2 GB, em Linux, e em VM Windows e macOS quando houver máquina `[humano]`.
 - **Multiplataforma:** CI com matriz Linux, Windows e macOS (unidade e geração de `inventario.hardware`).

@@ -23,7 +23,7 @@
 - [ ] T13 Implementar a camada da edição Escolar (anônimo bloqueado, lista curta). Resultado: CA8 passa em VM.
 - [ ] T14 Implementar certificados: AC interna, ACs ICP-Brasil e registro do módulo PKCS#11 no NSS. Resultado: VM acessa um site com AC interna e reconhece um token de teste.
 - [ ] T15 [humano] Fornecer um token ICP-Brasil e um site de teste com Kerberos. Resultado: ambiente de teste funcionando.
-- [ ] T16 Implementar o perfil legado (Firefox ESR com `URLAllowlist`) e o `policies.json`. Resultado: site fora da lista não abre.
+- [ ] T16 Verificar que nenhuma edição instala o Firefox e que a lista de sistemas legados aponta para `aplicativos/compatibilidade-windows`. Resultado: CA9.
 - [ ] T17 Implementar a regra de interseção em máquina compartilhada. Resultado: CA10 passa.
 - [ ] T18 Implementar a lista de web apps de M365 e Google, condicionada ao órgão ter a licença, com dono e teste periódico. Resultado: atalhos criados em VM de órgão de teste.
 - [ ] T19 Escrever a automação de comportamento (cinco tentativas). Resultado: relatório por variante.

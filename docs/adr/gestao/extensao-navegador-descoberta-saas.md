@@ -17,4 +17,4 @@ Aceito (existência); Proposto (escopo de coleta).
 ## Consequências
 - Exige Relatório de Impacto à Proteção de Dados (RIPD), base legal, aviso aos servidores e definição de quem acessa os dados por prefeitura `[humano]`.
 - Com a coleta mínima, a extensão já serve para shadow TI (catálogo aprovado contra o uso real) sem virar vigilância de navegação.
-- Funciona no Chromium e no Firefox ESR da exceção. Edge e Chrome nas máquinas Windows em convivência podem receber a mesma extensão por política.
+- Funciona no Chromium (Estação Beta), no Chrome e no Edge (máquinas Windows em convivência). O Firefox não é alvo, porque a Estação não o usa (`estacao/chromium-navegador-padrao`).

@@ -22,8 +22,8 @@
 - [ ] T12 Coletores e serviço para Windows 10/11 (serviço do Windows, registro, WMI mínimo). Resultado: CA2 e CA7 no Windows.
 - [ ] T13 Coletores e serviço para macOS (launchd). Resultado: CA2 e CA7 no macOS.
 - [ ] T14 CI com matriz Linux, Windows e macOS. Resultado: unidade e `inventario.hardware` válido nos três.
-- [ ] T15 Teste com Chromium e Firefox reais (contêiner) trocando `config` e `eventos`, em conjunto com `gestao/extensao-navegador`. Resultado: CA3 com navegador real.
-- [ ] T16 Registrar o manifesto de mensagens nativas por sistema e por navegador (Chromium, Chrome, Edge, Firefox). Resultado: extensão encontra o host em cada combinação, ou a lacuna fica documentada.
+- [ ] T15 Teste com Chromium real (contêiner) trocando `config` e `eventos`, em conjunto com `gestao/extensao-navegador`. Resultado: CA3 com navegador real.
+- [ ] T16 Registrar o manifesto de mensagens nativas por sistema e por navegador (Chromium, Chrome, Edge). Resultado: extensão encontra o host em cada combinação, ou a lacuna fica documentada.
 
 ## Fase 3: atualização, segurança e empacotamento
 

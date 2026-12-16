@@ -18,7 +18,7 @@ extensão de tema (ExtensionInstallForcelist) + ManagedBookmarks + HomepageLocat
 Chromium upstream da base (sem patch, sem rebuild), atualizado pelo canal da Beta
 ```
 
-Firefox ESR, quando existir, recebe um `policies.json` único em `/etc/firefox/policies`, renderizado pelo mesmo gerador.
+Firefox ESR **não é usado** (decisão do dono, 16/12/2026). Não há `policies.json` nem exceção por perfil.
 
 O gerador, o catálogo de extensões e o teste de comportamento são código novo mínimo. Tudo o mais é configuração sobre o pacote existente.
 
@@ -30,7 +30,7 @@ O gerador, o catálogo de extensões e o teste de comportamento são código nov
 | Políticas gerenciadas do Chromium | Travas e personalização | n/a (formato do upstream) | Lista oficial em chromeenterprise.google/policies |
 | `initial_preferences` | Preferências na primeira execução | n/a | Caminho e nome a verificar no pacote da base |
 | Extensão de tema da Beta | Identidade visual | A definir pela Fundação, aberta | Instalada à força. Hospedagem a decidir |
-| Firefox ESR (exceção) | Sistema legado | MPL-2.0 | Deb ou tarball. Não Snap nem Flatpak |
+| Firefox ESR | Não usado | — | Fora do escopo por decisão do dono |
 | Conftest (regras Rego) | Teste estático de duplicidade | Apache-2.0 | Lê JSON |
 | Selenium ou Playwright | Teste de `chrome://policy` e `about:policies` | Apache-2.0 | Automação |
 | Gerador da Beta | Renderização | Aberta, definida pela Fundação | Código novo mínimo |
@@ -51,7 +51,7 @@ navegador:
   proxy: { modo: pac, url: "https://.../proxy.pac" }
   legado: { navegador: perfil-legado, sites: ["sistema.exemplo.gov.br"] }
 ```
-- **Arquivos gerados:** `/etc/chromium/policies/managed/<conjunto>.json` (uma política só em um arquivo), `/etc/firefox/policies/policies.json`, `/etc/estacao-beta/navegador.origem.json`.
+- **Arquivos gerados:** `/etc/chromium/policies/managed/<conjunto>.json` (uma política só em um arquivo) e `/etc/estacao-beta/navegador.origem.json`.
 - **Edição Escolar:** o gerador recebe `edicao: escolar` do manifesto (contrato de `estacao/instalador-e-provisionamento`) e aplica a camada mais restrita.
 - **Relatório de conformidade:** estado de `chrome://policy` e `about:policies`, no formato de `gestao/inventario-auditoria-lgpd`.
 
@@ -63,7 +63,7 @@ Escolhas locais:
 1. **Gerador único.** O JSON não aceita comentários e o Chromium avisa que política repetida em dois arquivos tem prevalência indefinida. O gerador resolve os dois problemas e grava a origem em arquivo separado.
 2. **Tema por extensão forçada e não por patch.** É o que o "sem fork e sem rebuild" permite. Limite: o Chromium upstream mantém seu nome e ícone na barra de tarefas. A personalização cobre tema, página inicial, favoritos e preferências iniciais.
 3. **Pacote da base como única origem.** Se o repositório da base atrasar uma correção de segurança, o plano de contingência é decisão do dono (pergunta em aberto), e não um rebuild automático.
-4. **Navegador legado separado.** Perfil Firefox ESR com `URLAllowlist` para Java e web antigo. VM ou acesso remoto para IE e ActiveX.
+4. **Sistema legado.** Sem navegador alternativo. Java e web antigo seguem `aplicativos/compatibilidade-windows` (Wine ou convivência com máquina Windows). IE e ActiveX só em máquina Windows em convivência. Windows remoto e VM não são usados.
 5. **Interseção em máquina compartilhada.** É segura por padrão e simples de explicar. A exceção com prazo cobre o usuário legítimo bloqueado.
 
 ## 5. Riscos e mitigação
@@ -75,7 +75,7 @@ Escolhas locais:
 | Tema por extensão some se a hospedagem cair | Navegador sem identidade | Hospedagem em espelho do tenant, `update_url` redundante, sem impacto de segurança |
 | Extensão forçada com `update_url` externa não é aceita no Linux | Tema não instala | Verificar no laboratório antes de fixar a hospedagem |
 | Duas políticas duplicadas | Comportamento indefinido | Gerador e teste Conftest |
-| Firefox em Snap ou Flatpak ignora `/etc/firefox/policies` | Política não vale | Só deb ou tarball na imagem |
+| Chromium em Snap ou Flatpak ignora `/etc/chromium/policies` | Política não vale | Só deb ou imagem do sistema |
 | DoH ligado pelo usuário | Filtro de DNS contornado | `DnsOverHttpsMode` off e travado |
 | Endereços do Microsoft 365 mudam | Web app quebra | Lista com dono e teste periódico |
 
