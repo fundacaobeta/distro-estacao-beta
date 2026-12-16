@@ -42,19 +42,21 @@ Os DCs encaminham o que não é do AD ao Unbound, não ao filtro.
 
 Nota de equipe mínima: um filtro, um recursivo e um conjunto de listas bastam no MVP. Só se admite uma segunda peça de backend se a prova de conceito de R4 exigir.
 
-### Dimensionamento por porte (a preencher)
+### Dimensionamento por porte
 
-O estudo aprofundado do dono está em andamento e será anexado. A tabela fica pronta para receber os valores. Entradas já conhecidas da #51: Pi-hole pede 512 MB de RAM, Blocky roda em Raspberry, Technitium passa de 100 mil consultas por segundo num i7-8700 (teste do autor), FreeIPA pede 1,2 GB de RAM com CA. Nenhum desses valores é medição da Beta.
+Os valores vêm do estudo da #51 e das medições em `lab/dns/` (contêineres arm64 com 2 CPUs e lista de 1,08 milhão de domínios). As premissas são **estimativas da Beta**: 10 mil consultas por estação por dia e 3 consultas por segundo (QPS) de pico por estação. Elas precisam ser confirmadas por tráfego real de uma onda piloto em Betim `[humano]`.
 
-| Item | P (até ~50 PCs) | M (50 a ~1.000) | G (estado, consórcio) | Escolar |
+| Item | P (até 100 PCs) | M (até 2 mil) | G (Betim, 7 mil) | Escolar |
 |---|---|---|---|---|
-| Estações atendidas | a preencher | a preencher | a preencher | a preencher |
-| Consultas por segundo (média e pico) | a preencher | a preencher | a preencher | a preencher |
-| Nós de filtro e de Unbound | a preencher | a preencher | a preencher | a preencher |
-| CPU e RAM por nó | a preencher | a preencher | a preencher | a preencher |
-| Disco e log (30 dias identificável) | a preencher | a preencher | a preencher | a preencher |
-| Cache e `serve-expired` | a preencher | a preencher | a preencher | a preencher |
-| Fonte do número | estudo ou medição | estudo ou medição | estudo ou medição | estudo ou medição |
+| Consultas por dia | 1 milhão | 20 milhões | 70 milhões | por escola, ver #51 |
+| QPS de pico | 300 | 6.000 | 21.000 | qualquer nó de 2 vCPU e 2 GiB atende |
+| Nós de filtro e de Unbound | 1 na caixa do órgão e um segundo leve | 2 nós | 2 nós centrais e um par por local grande | 1 nó, ou o cache da unidade |
+| CPU e RAM por nó (com Blocky) | 2 vCPU, 2 GiB | 2 vCPU, 2 GiB | 4 vCPU, 4 GiB | 2 vCPU, 2 GiB |
+| Log por 30 dias identificável (VictoriaLogs) | 0,8 GB | 16 GB | 55 GB | pequeno |
+| Cache e `serve-expired` | a medir com cache frio | a medir com cache frio | a medir com cache frio | a medir com cache frio |
+| Fonte do número | medição e estimativa (#51) | medição e estimativa (#51) | medição e estimativa (#51) | medição e estimativa (#51) |
+
+**Capacidade medida de cada filtro** (QPS máximo e RAM com a lista carregada): Blocky 48 mil e cerca de 100 MiB; Pi-hole 20 mil e 450 a 500 MiB; Technitium 29 mil e 650 a 700 MiB; AdGuard Home de 3,2 mil a 8,3 mil, instável, e 1,1 a 1,3 GiB; PowerDNS/RPZ 130 mil e 297 MiB; Unbound/RPZ 162 mil e 1,2 GiB. A recomendação de filtro padrão continua em aberto (pergunta 10 do dono): ver o comentário na #51.
 
 ## 3. Contratos
 

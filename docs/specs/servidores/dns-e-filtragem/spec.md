@@ -22,7 +22,7 @@ Entregar uma arquitetura de DNS em camadas, com política de filtragem escrita c
 - **R10.** Sem internet por 72 h, a estação resolve nomes internos e externos em cache, e o filtro volta a atualizar listas sozinho.
 - **R11.** Os logs do filtro vão ao SIEM, com ao menos 4 regras: 5 ou mais bloqueios de malware em 10 minutos por estação, pico de NXDOMAIN, consulta a VPN ou DoH não aprovado, consulta direta à porta 53 externa registrada no firewall.
 - **R12.** Escola: perfis `alunos`, `professores` e `administrativo` por VLAN, faixa de IP ou laboratório. **Decisão do dono (pergunta 11): o padrão da escola é mais restrito que o conservador, e haverá uma edição Escolar.** O perfil base cobre malware, phishing, adulto, apostas, bypass e SafeSearch, mais as categorias restritivas a definir (interpretação desta spec: redes sociais, vídeo e jogos bloqueados para `alunos`, liberados por exceção pedagógica com prazo). A secretaria pode afrouxar por exceção, sempre via repositório do tenant.
-- **R15.** Dimensionamento: a spec e o plano têm uma tabela de dimensionamento por porte (P, M, G e Escolar) com CPU, RAM, disco, consultas por segundo e número de nós. Os valores vêm do estudo aprofundado em andamento e da medição do laboratório. Até lá a tabela do plano fica com os campos vazios e a marca "a preencher".
+- **R15.** Dimensionamento: a spec e o plano têm uma tabela de dimensionamento por porte (P, M, G e Escolar) com CPU, RAM, disco, consultas por segundo e número de nós. Os valores vêm do estudo da #51 e da medição em `lab/dns/`. O que depende de tráfego real fica marcado como estimativa.
 - **R13.** Custo zero: todos os componentes têm licença aberta e uso gratuito. Resolvedores públicos usados como upstream são gratuitos.
 
 ## 4. Critérios de aceite

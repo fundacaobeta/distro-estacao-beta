@@ -27,7 +27,7 @@
 ## Fase 3 — Aprovações e jurídico
 
 - [ ] T17 `[humano]` Dono decide a pergunta em aberto 1 (filtro padrão) com T1 a T3 e com o estudo de dimensionamento. Responde também a pergunta 2 (detalhe da edição Escolar).
-- [ ] T17a `[humano]` Anexar o estudo aprofundado do dono e passar os valores para a tabela de dimensionamento do plano (R15, CA12).
+- [x] T17a Passar os valores do estudo da #51 para a tabela de dimensionamento do plano (R15, CA12). Falta `[humano]`: confirmar as premissas com tráfego real de uma onda piloto em Betim.
 - [ ] T17b Preencher a tabela de dimensionamento P, M, G e Escolar com o estudo e confirmar por teste de carga (CA12).
 - [ ] T18 `[humano]` Encarregado de dados ratifica retenção, anonimização e o texto da política de uso aceitável (CA5).
 - [ ] T19 `[humano]` Parecer jurídico sobre: ECA Digital e o escopo da Estação Beta; guarda de registros DNS em consórcio com rede e AS próprios.
