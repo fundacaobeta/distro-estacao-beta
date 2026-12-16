@@ -24,6 +24,7 @@ Borda (M e G) ──► Suricata IDS (ET Open) [IPS inline só depois de 60 a 90
 
 - O piso é o host. Bloqueio automático é local e reversível. Rede inline é a última camada.
 - Em P, sem IDS de rede, o DNS controlado e o firewall no host compensam.
+- **IDs do Wazuh:** a faixa 100500 a 100599 é reservada às regras locais da Beta (`estacao/politicas/eventos/wazuh/`).
 - A escolha de uma pilha de logs única reduz peças a manter, mas só depois da comparação pedida pelo dono.
 - Uma única fonte de inventário na frota (osquery com Fleet ou o syscollector do Wazuh), definida por `gestao/inventario-auditoria-lgpd`. Uma única fonte de CVE na frota: o detector do Wazuh.
 

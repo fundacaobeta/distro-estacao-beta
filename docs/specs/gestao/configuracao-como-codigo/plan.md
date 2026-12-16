@@ -112,6 +112,12 @@ Cada campo é `padrao` ou `trava` no esquema do núcleo. A combinação usa CUE 
 - **Revogação e validade curta:** lista de revogação assinada, estilo TUF, com validade curta. A máquina offline por muito tempo busca primeiro os metadados de confiança e depois o pacote.
 - **O pacote não contém segredo.**
 
+**Formato e regras da assinatura (prototipado em `config/assinatura/`, ver [gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md)):**
+- Assinatura `.minisig` (minisign, Ed25519). O tenant só vale com uma **autorização** assinada pela Fundação, e a **lista de revogação** tem `serial` monotônico e comentário assinado que amarra tenant e hash ou canal.
+- O **ponteiro do canal** só avança (`emitido_em`) e tem `valido_ate`. Rollback é um ponteiro novo apontando para o hash antigo. Sem `valido_ate`, um espelho malicioso congelaria a estação até o `valido_ate` do pacote.
+- O núcleo usa tag `v<versao>`, verificada com `git tag -v` contra o `allowed_signers` da Fundação presente na imagem.
+- **Lacunas conhecidas:** o agente de pull de referência não retira um pacote já aplicado que uma revogação nova proíba (só recusa os próximos), e o esquema do tenant ainda não tem nome legível do órgão, ID e URL do tema do Chromium, proxy, modo de aplicar `sites_bloqueados`, domínio hospedado do Google nem o bloco `dns`.
+
 ### 3.5 Agente de pull (ciclo)
 
 1. Disparo: boot, a cada N horas com atraso aleatório, e login. N e o atraso são parâmetros (proposta: 1 h, validar).

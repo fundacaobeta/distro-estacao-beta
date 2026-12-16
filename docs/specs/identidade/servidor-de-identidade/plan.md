@@ -35,7 +35,7 @@
 | OpenLDAP / 389-ds | Só legado a federar | OpenLDAP Public License / GPL-3.0 | Baixa, porque a Beta não opera | Sem Kerberos por padrão |
 | Keycloak | SSO, corretor, federação | Apache-2.0 | Média. Atualizações de versão | Um por tenant ou um mínimo como corretor |
 | keycloak-config-cli | Aplicar realm declarativo | Apache-2.0 | Baixa | Substituição de variáveis (`$(env:...)`) mantém segredo fora do Git |
-| Provider OpenTofu `keycloak/keycloak` | Alternativa ao config-cli para realm | MPL-2.0 (a confirmar) | Baixa | Comunitário. Escolher um dos dois no PoC |
+| Provider OpenTofu `keycloak/keycloak` | Alternativa ao config-cli para realm | Apache-2.0 (confirmado em 16/12/2026; v5.11.0, mantido pela organização Keycloak) | Baixa | Provado no laboratório de `alicerce/infra`. O config-cli segue como alternativa |
 | Himmelblau | Candidato de apoio ao login de máquina com Entra (§3.9) | GPL-3.0 | Alta (projeto pequeno) | Só entra se a PoC o escolher. Sem apoio oficial da Microsoft |
 | Google Secure LDAP | Candidato de apoio ao login de máquina com Google (§3.9) | Serviço do Google | Baixa | Só nas edições do Google que o incluem |
 | FreeIPA com IdP externo (OAuth 2.0, fluxo de dispositivo) | Candidato ao login de máquina com Entra e Google via Keycloak (§3.9) | GPL-3.0 | Média | Suporte do SSSD e do FreeIPA a Keycloak como IdP **não verificado**. Só no cenário FreeIPA |
