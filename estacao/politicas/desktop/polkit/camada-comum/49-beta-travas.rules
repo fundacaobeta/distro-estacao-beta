@@ -1,0 +1,47 @@
+// Travas de privilegio da Estacao Beta (spec estacao/travas-shadow-ti, R4 e R7).
+// Instalado em /etc/polkit-1/rules.d/. Grupo da TI: beta-ti.
+//
+// Regra geral: so a TI (grupo beta-ti) instala pacote, instala Flatpak de sistema,
+// muda repositorio, executa pkexec ou configura rede e autoridade certificadora.
+// Para os demais o resultado e NO, e cada negacao vai ao journal (polkit.log),
+// de onde o agente Wazuh a coleta (R12). O Flatpak de usuario (--user) nao passa
+// pelo polkit; ele e fechado por noexec e fapolicyd.
+
+var NEGADAS_SE_NAO_TI = [
+  "org.freedesktop.packagekit.",        // PackageKit: instalar, remover, atualizar
+  "org.freedesktop.Flatpak.",           // Flatpak de sistema: app-install, runtime-install, modify-repo...
+  "org.debian.apt.",                    // aptdaemon, se existir
+  "org.freedesktop.policykit.exec",     // pkexec
+  "org.freedesktop.systemd1.manage-unit-files",
+  "org.freedesktop.systemd1.reload-daemon",
+  "org.freedesktop.systemd1.set-environment",
+  "org.freedesktop.NetworkManager.settings.modify.system",
+  "org.freedesktop.NetworkManager.settings.modify.global-dns",
+  "org.freedesktop.NetworkManager.settings.modify.hostname",
+  "org.freedesktop.NetworkManager.wifi.share.",
+  "org.freedesktop.hostname1.set-",
+  "org.freedesktop.timedate1.set-",
+  "org.freedesktop.locale1.set-",
+  "org.estacaobeta.rede.configurar",
+  "org.estacaobeta.certificado.instalar-ac"
+];
+
+function comecaCom(texto, prefixo) {
+  return texto.indexOf(prefixo) === 0;
+}
+
+polkit.addRule(function (action, subject) {
+  var id = action.id;
+  for (var i = 0; i < NEGADAS_SE_NAO_TI.length; i++) {
+    if (comecaCom(id, NEGADAS_SE_NAO_TI[i])) {
+      if (subject.isInGroup("beta-ti")) {
+        // A TI reautentica com a propria senha e a elevacao fica registrada.
+        polkit.log("beta-trava permitida-ti acao=" + id + " usuario=" + subject.user);
+        return polkit.Result.AUTH_SELF_KEEP;
+      }
+      polkit.log("beta-trava negada acao=" + id + " usuario=" + subject.user);
+      return polkit.Result.NO;
+    }
+  }
+  return polkit.Result.NOT_HANDLED;
+});

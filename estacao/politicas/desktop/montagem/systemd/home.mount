@@ -1,0 +1,15 @@
+# /home sem execucao quando nao ha particao propria (a particao propria usa o fstab, ver README).
+# Em imagem ostree/bootc /home e link para /var/home: use var-home.mount com Where=/var/home.
+# Instalado em /etc/systemd/system/home.mount e habilitado em local-fs.target.
+[Unit]
+Description=/home sem execucao (Estacao Beta)
+Before=local-fs.target
+
+[Mount]
+What=/home
+Where=/home
+Type=none
+Options=bind,nosuid,nodev,noexec
+
+[Install]
+WantedBy=local-fs.target

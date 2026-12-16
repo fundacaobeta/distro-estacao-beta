@@ -1,0 +1,10 @@
+{
+  "DownloadRestrictions": 1,
+  "AllowFileSelectionDialogs": true,
+  "PromptForDownloadLocation": false,
+  "ImportBookmarks": false,
+  "ImportHistory": false,
+  "ImportSavedPasswords": false,
+  "ImportSearchEngine": false,
+  "DownloadDirectory": "${user_home}/Downloads"
+}

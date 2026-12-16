@@ -1,0 +1,25 @@
+{
+  "DnsOverHttpsMode": "off",
+  "BuiltInDnsClientEnabled": false,
+  "ProxyPacUrl": "{{?BETA_PROXY_PAC_URL}}",
+  "MetricsReportingEnabled": false,
+  "UrlKeyedAnonymizedDataCollectionEnabled": false,
+  "SafeBrowsingProtectionLevel": 1,
+  "SyncDisabled": true,
+  "BrowserSignin": 0,
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "BackgroundModeEnabled": false,
+  "ChromeVariations": 2,
+  "SpellCheckServiceEnabled": false,
+  "SearchSuggestEnabled": false,
+  "UserFeedbackAllowed": false,
+  "PasswordLeakDetectionEnabled": false,
+  "PasswordSharingEnabled": false,
+  "AuthServerAllowlist": "{{?BETA_KERBEROS_AUTH_SERVERS}}",
+  "AuthNegotiateDelegateAllowlist": "{{?BETA_KERBEROS_DELEGACAO}}",
+  "ProxySettings": {
+    "ProxyMode": "{{BETA_PROXY_MODO}}",
+    "ProxyPacUrl": "{{?BETA_PROXY_PAC_URL}}"
+  }
+}

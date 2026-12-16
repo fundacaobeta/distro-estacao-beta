@@ -1,0 +1,16 @@
+# KDE Kiosk. Instalado em /etc/xdg/kdeglobals. O sufixo [$i] torna a chave imutavel
+# (o arquivo do usuario nao a sobrescreve). A sintaxe e a lista de acoes devem ser
+# confirmadas na versao do Plasma adotada pela edicao (spec politicas-da-estacao, plano 2).
+[KDE Action Restrictions][$i]
+action/shell_access=false
+action/run_command=false
+action/switch_user=false
+plasma/plasmashell/unlockedDesktop=false
+plasma/allow_configure_when_locked=false
+action/lock_screen=true
+
+[KDE Control Module Restrictions][$i]
+kcm_desktoptheme.desktop=false
+kcm_wallpaper.desktop=false
+kcm_lookandfeel.desktop=false
+kcm_kded.desktop=false

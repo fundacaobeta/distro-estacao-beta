@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bloqueio de tela por inatividade (politica de prova 2): 10 minutos, travado. -->
+<channel name="xfce4-screensaver" version="1.0" unlocked="root;@beta-ti">
+  <property name="lock" type="empty">
+    <property name="enabled" type="bool" value="true"/>
+    <property name="saver-activation" type="empty">
+      <property name="enabled" type="bool" value="true"/>
+      <property name="delay" type="int" value="0"/>
+    </property>
+  </property>
+  <property name="saver" type="empty">
+    <property name="enabled" type="bool" value="true"/>
+    <property name="idle-activation" type="empty">
+      <property name="enabled" type="bool" value="true"/>
+      <property name="delay" type="int" value="10"/>
+    </property>
+  </property>
+</channel>

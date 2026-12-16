@@ -1,0 +1,14 @@
+# /home em imagem ostree/bootc (Fedora bootc, AlmaLinux Atomic): /home e link para /var/home.
+# Instalado em /etc/systemd/system/var-home.mount e habilitado em local-fs.target.
+[Unit]
+Description=/var/home sem execucao (Estacao Beta)
+Before=local-fs.target
+
+[Mount]
+What=/var/home
+Where=/var/home
+Type=none
+Options=bind,nosuid,nodev,noexec
+
+[Install]
+WantedBy=local-fs.target

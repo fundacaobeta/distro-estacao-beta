@@ -1,0 +1,6 @@
+# Caminhos do sistema, que so root grava: /usr (somente leitura em imagem imutavel), /opt
+# (pacotes da base, como o ArtCraft) e o Flatpak de sistema (so a TI instala; polkit).
+# O Flatpak de usuario (~/.local/share/flatpak) fica em /home e continua negado.
+allow perm=any all : dir=/usr/
+allow perm=any all : dir=/opt/
+allow perm=any all : dir=/var/lib/flatpak/

@@ -1,0 +1,7 @@
+# Trechos de /etc/fapolicyd/fapolicyd.conf que a Beta define (o resto fica como no pacote).
+# Debian 13: trust = debdb (dpkg). Fedora e Alma: trust = rpmdb,file.
+# permissive = 0 e o modo que nega. Em homologacao inicial use permissive = 1 e leia o log.
+permissive = 0
+trust = debdb
+integrity = none
+syslog_format = rule,dec,perm,auid,pid,exe,:,path,ftype,trust

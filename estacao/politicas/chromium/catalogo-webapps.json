@@ -1,0 +1,11 @@
+{
+  "_aviso": "So entra em orgao que ja tem a licenca (spec navegador-gerenciado R7). Cada entrada tem dono e teste periodico (tasks T18). Enderecos sao de terceiros e podem mudar.",
+  "m365": [
+    {"url": "https://outlook.office.com/mail/", "default_launch_container": "window", "fallback_app_name": "Correio (Microsoft 365)", "create_desktop_shortcut": false},
+    {"url": "https://www.office.com/", "default_launch_container": "window", "fallback_app_name": "Microsoft 365", "create_desktop_shortcut": false}
+  ],
+  "google": [
+    {"url": "https://mail.google.com/mail/", "default_launch_container": "window", "fallback_app_name": "Correio (Google)", "create_desktop_shortcut": false},
+    {"url": "https://drive.google.com/", "default_launch_container": "window", "fallback_app_name": "Drive (Google)", "create_desktop_shortcut": false}
+  ]
+}

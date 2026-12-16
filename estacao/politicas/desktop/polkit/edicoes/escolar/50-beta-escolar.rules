@@ -1,0 +1,25 @@
+// Camada da edicao Escolar (soma-se a 49-beta-travas.rules; nao repete acao dela).
+// Aluno nao cria conexao propria, nao monta disco e nao desliga a maquina do laboratorio.
+// Instalado em /etc/polkit-1/rules.d/ somente na edicao Escolar.
+
+var NEGADAS_ESCOLAR = [
+  "org.freedesktop.NetworkManager.settings.modify.own",
+  "org.freedesktop.udisks2.",
+  "org.freedesktop.login1.power-off",
+  "org.freedesktop.login1.reboot",
+  "org.freedesktop.login1.hibernate",
+  "org.freedesktop.login1.suspend"
+];
+
+polkit.addRule(function (action, subject) {
+  if (subject.isInGroup("beta-ti")) {
+    return polkit.Result.NOT_HANDLED;
+  }
+  for (var i = 0; i < NEGADAS_ESCOLAR.length; i++) {
+    if (action.id.indexOf(NEGADAS_ESCOLAR[i]) === 0) {
+      polkit.log("beta-trava negada acao=" + action.id + " usuario=" + subject.user + " edicao=escolar");
+      return polkit.Result.NO;
+    }
+  }
+  return polkit.Result.NOT_HANDLED;
+});

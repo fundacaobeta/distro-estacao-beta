@@ -1,0 +1,20 @@
+# Valores de GTK/GNOME usados por aplicativos na estacao (papel de parede, bloqueio de tela).
+# Instalado em /etc/dconf/db/beta.d/. Rode `dconf update` depois de instalar.
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/estacao-beta/padrao.png'
+picture-uri-dark='file:///usr/share/backgrounds/estacao-beta/padrao.png'
+picture-options='zoom'
+
+[org/gnome/desktop/session]
+idle-delay=uint32 600
+
+[org/gnome/desktop/screensaver]
+lock-enabled=true
+lock-delay=uint32 0
+
+[org/gnome/desktop/lockdown]
+disable-user-switching=true
+
+[org/gnome/desktop/privacy]
+report-technical-problems=false
+send-software-usage-stats=false

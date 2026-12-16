@@ -1,0 +1,12 @@
+# Estacao Beta: nenhum usuario comum tem sudo (spec estacao/travas-shadow-ti R4).
+# Somente o grupo da TI, e cada uso e registrado no syslog. O arquivo principal nao pode
+# conceder sudo ao primeiro usuario nem ao grupo "sudo": o instalador nao cria usuario comum
+# nesses grupos. Elevacao pontual do usuario comum e por acao via polkit.
+# Instalado em /etc/sudoers.d/ com modo 0440 e dono root:root.
+Defaults use_pty
+Defaults !visiblepw
+Defaults timestamp_timeout=5
+Defaults syslog=authpriv
+Defaults log_subcmds
+
+%beta-ti ALL=(ALL:ALL) ALL

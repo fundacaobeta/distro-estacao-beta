@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Tema Estacao Beta",
+  "version": "1.0.0",
+  "description": "Tema visual da Estacao Beta. Somente cores e imagens, sem codigo.",
+  "theme": {
+    "images": {
+      "theme_frame": "imagens/theme_frame.png",
+      "theme_ntp_background": "imagens/theme_ntp_background.png"
+    },
+    "colors": {
+      "frame": [11, 60, 93],
+      "frame_inactive": [58, 88, 108],
+      "toolbar": [244, 247, 246],
+      "tab_text": [255, 255, 255],
+      "tab_background_text": [220, 235, 232],
+      "bookmark_text": [20, 40, 50],
+      "ntp_background": [244, 247, 246],
+      "ntp_text": [20, 40, 50],
+      "button_background": [27, 127, 107]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "repeat-x"
+    }
+  }
+}

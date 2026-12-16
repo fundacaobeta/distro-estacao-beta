@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Acoes proprias da Estacao Beta, para os assistentes da TI (rede e AC interna).
+     Instalado em /usr/share/polkit-1/actions/. A regra 49-beta-travas.rules decide quem pode. -->
+<policyconfig>
+  <vendor>Fundacao Beta</vendor>
+  <vendor_url>https://github.com/fundacaobeta</vendor_url>
+  <action id="org.estacaobeta.rede.configurar">
+    <description>Configurar a rede da estacao</description>
+    <message>E necessario autenticar para configurar a rede.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.estacaobeta.certificado.instalar-ac">
+    <description>Instalar certificado de autoridade certificadora interna</description>
+    <message>E necessario autenticar para instalar uma autoridade certificadora.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

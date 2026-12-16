@@ -1,0 +1,2 @@
+# Abrir arquivo de dados continua livre (documentos, imagens).
+allow perm=open all : all

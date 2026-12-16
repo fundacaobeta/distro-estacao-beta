@@ -1,0 +1,8 @@
+{
+  "ExtensionInstallBlocklist": ["*"],
+  "ExtensionInstallForcelist": ["{{BETA_TEMA_ID}};{{BETA_TEMA_UPDATE_URL}}"],
+  "ExtensionAllowedTypes": ["extension", "theme"],
+  "BlockExternalExtensions": true,
+  "DeveloperToolsAvailability": 2,
+  "WebAppInstallForceList": ["{{@?WEBAPPS}}"]
+}

@@ -1,0 +1,2 @@
+# Executavel conhecido pelo gerenciador de pacotes (dpkg ou rpm) pode executar.
+allow perm=execute all : trust=1

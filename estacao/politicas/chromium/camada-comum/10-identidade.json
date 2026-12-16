@@ -1,0 +1,29 @@
+{
+  "HomepageLocation": "{{BETA_HOME_URL}}",
+  "HomepageIsNewTabPage": false,
+  "NewTabPageLocation": "{{BETA_NOVA_ABA_URL}}",
+  "ShowHomeButton": true,
+  "RestoreOnStartup": 4,
+  "RestoreOnStartupURLs": [
+    "{{BETA_HOME_URL}}"
+  ],
+  "BookmarkBarEnabled": true,
+  "DefaultBrowserSettingEnabled": false,
+  "ManagedBookmarks": [
+    {
+      "toplevel_name": "{{BETA_ORGAO_NOME}}"
+    },
+    {
+      "name": "Portal do servidor",
+      "url": "{{BETA_HOME_URL}}"
+    },
+    {
+      "name": "Suporte de TI",
+      "url": "{{BETA_SUPORTE_URL}}"
+    },
+    {
+      "name": "Transparencia",
+      "url": "{{BETA_TRANSPARENCIA_URL}}"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# EXEMPLO de excecao com prazo (nao e lido: a extensao .exemplo nao e .conf).
+# O repositorio do tenant gera o arquivo real em /etc/usbguard/rules.d/70-excecao-<id>.conf
+# com os campos da excecao (spec travas-shadow-ti, contrato "Excecao"). A CI rejeita se faltar "ate".
+# id: arte-2026-001
+# responsavel: coordenacao-de-arte
+# motivo: mesa digitalizadora do laboratorio de arte
+# grupo: beta-arte
+# ate: 2026-12-31
+allow id 056a:0374 with-interface equals { 03:*:* }

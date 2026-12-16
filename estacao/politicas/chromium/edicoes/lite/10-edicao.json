@@ -1,0 +1,15 @@
+{
+  "IncognitoModeAvailability": 0,
+  "PasswordManagerEnabled": true,
+  "ExtensionInstallAllowlist": [
+    "{{@BETA_EXT_PERMITIDAS}}"
+  ],
+  "URLBlocklist": [
+    "chrome://flags",
+    "chrome://inspect",
+    "chrome://net-internals",
+    "chrome://extensions-internals",
+    "chrome://sync-internals",
+    "view-source:*"
+  ]
+}

@@ -1,0 +1,15 @@
+# Xfce Kiosk (mecanismo do xfce4-session e do xfce4-panel).
+# Instalado em /etc/xdg/xfce4/kiosk/kioskrc. Grupo = %nome. ALL, NONE ou lista.
+# Estas chaves travam a interface para o usuario comum; a TI (grupo beta-ti) mantem acesso.
+# Chaves confirmadas na documentacao do Xfce (xfce4-session, advanced).
+[xfce4-session]
+CustomizeSplash=%beta-ti
+CustomizeChooser=%beta-ti
+CustomizeLogout=%beta-ti
+CustomizeCompatibility=%beta-ti
+CustomizeSecurity=NONE
+# Desligar e reiniciar ficam com todos: a estacao e de uso diario.
+Shutdown=ALL
+
+[xfce4-panel]
+CustomizePanel=%beta-ti

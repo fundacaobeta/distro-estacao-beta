@@ -1,0 +1,23 @@
+{
+  "IncognitoModeAvailability": 1,
+  "PasswordManagerEnabled": false,
+  "ExtensionInstallAllowlist": [
+    "{{@BETA_EXT_ESCOLAR}}"
+  ],
+  "URLBlocklist": [
+    "*",
+    "chrome://flags",
+    "chrome://inspect",
+    "chrome://net-internals",
+    "chrome://extensions-internals",
+    "chrome://sync-internals",
+    "view-source:*"
+  ],
+  "URLAllowlist": [
+    "{{BETA_HOME_URL}}",
+    "{{@BETA_SITES_ESCOLAR}}",
+    "chrome://policy",
+    "chrome://version",
+    "chrome://about"
+  ]
+}

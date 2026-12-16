@@ -1,0 +1,12 @@
+# Imagem de teste das politicas da Estacao Beta (Debian 13, mesma base finalista).
+# Nao e a imagem da distro: so reune as ferramentas para validar os arquivos.
+FROM debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+      chromium chromium-common fonts-liberation \
+      python3 python3-jsonschema python3-websocket \
+      fapolicyd usbguard polkitd pkexec dbus dbus-x11 flatpak \
+      dconf-cli xfconf libxfconf-0-3 libkf6config-bin network-manager udisks2 packagekit \
+      sudo systemd util-linux procps jq libnss3-tools opensc openssl \
+      ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,6 @@
+# Bloqueio de tela por inatividade (politica de prova 2), imutavel via [$i].
+# Instalado em /etc/xdg/kscreenlockerrc.
+[Daemon][$i]
+Autolock=true
+LockOnResume=true
+Timeout=10
