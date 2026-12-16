@@ -111,7 +111,9 @@ class Pacote(unittest.TestCase):
 
     def test_pacote_leva_so_referencia_sops(self):
         r = self.gerar()
-        tar = gp._zstd.decompress(Path(r["_saida"]).read_bytes())
+        bruto = Path(r["_saida"]).read_bytes()
+        # zstd embutido so existe no Python 3.14+; antes disso o pacote sai em tar.gz
+        tar = gp._zstd.decompress(bruto) if str(r["_saida"]).endswith(".tar.zst") else bruto
         with tarfile.open(fileobj=io.BytesIO(tar)) as tf:
             orgao = tf.extractfile("orgao.json").read().decode()
         self.assertIn("sops://backup/credencial-s3", orgao)
