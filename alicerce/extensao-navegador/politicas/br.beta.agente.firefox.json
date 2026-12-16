@@ -1,7 +1,7 @@
 {
   "name": "br.beta.agente",
   "description": "BETA Agente (host de mensagens nativas)",
-  "path": "/usr/libexec/beta-agente/beta-agente-nm",
+  "path": "/usr/libexec/beta-agente/beta-agente-host",
   "type": "stdio",
   "allowed_extensions": ["saas@beta.alicerce"]
 }
