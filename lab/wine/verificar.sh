@@ -21,6 +21,6 @@ done
 # sha256 do JSONL x cache (so quando o cache existe)
 for j in resultados/rodada-*.jsonl; do [ -e "$j" ] || continue
   jq -r 'select(.sha256!=null)|[.arquivo,.sha256]|@tsv' "$j" | while IFS=$'\t' read -r a h; do
-    [ -f "cache/$a" ] && { [ "$(shasum -a 256 "cache/$a" | cut -d' ' -f1)" = "$h" ] || { echo "sha256 diverge: $a"; exit 1; }; }; done
+    if [ -f "cache/$a" ]; then [ "$(shasum -a 256 "cache/$a" | cut -d' ' -f1)" = "$h" ] || { echo "sha256 diverge: $a"; exit 1; }; fi; done
 done
 echo "lab/wine: verificacao ok"
