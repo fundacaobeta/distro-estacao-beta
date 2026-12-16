@@ -1,0 +1,17 @@
+recursor:
+  threads: 2
+  lua_config_file: /etc/powerdns/recursor.lua
+  forward_zones_recurse:
+  - zone: .
+    forwarders:
+    - 172.29.0.2
+incoming:
+  listen: [0.0.0.0]
+  allow_from: [0.0.0.0/0]
+webservice:
+  webserver: true
+  address: 0.0.0.0
+  allow_from: [0.0.0.0/0]
+  api_key: lab
+dnssec:
+  validation: off

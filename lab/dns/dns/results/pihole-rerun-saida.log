@@ -1,0 +1,55 @@
+v6.9
+## pihole: RAM ociosa sem lista: stats=140.9MiB anon_MiB=137.0
+{"lists":[{"address":"http://172.29.0.3/blocklist.txt","comment":"hagezi","groups":[0],"enabled":true,"id":2,"date_added":1797425443,"date_modified":1797425443,"type":"block","date_updated":0,"number":0,"invalid_domains":0,"abp_entries":0,"status":0}],"processed":{"errors":[],"success":[{"item":"htt
+  [i] Number of regex allowed filters: 0
+
+  [i] Optimizing database...[K  [✓] Optimizing database
+  [i] Swapping databases...[K  [✓] Swapping databases
+  [✓] The old database remains available
+  [i] Cleaning up stray matter...[K  [✓] Cleaning up stray matter
+
+  [✓] Done.
+## pihole: gravity em 2 s
+-rw-rw-r-- 1 pihole pihole 66252800 Dec 16 12:50 /etc/pihole/gravity.db
+## pihole: RAM ociosa com lista: stats=144.5MiB anon_MiB=137.3
+bloqueado: 0.0.0.0 
+permitido: 10.9.9.9 
+## pihole: RAM após aquecimento: stats=287.5MiB anon_MiB=229.7
+## pihole: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         612875
+  Queries completed:    609664 (99.48%)
+  Queries lost:         3211 (0.52%)
+  Response codes:       NOERROR 609664 (100.00%)
+  Run time (s):         30.016780
+  Queries per second:   20310.772841
+  Average Latency (s):  0.008266 (min 0.000044, max 0.198501)
+cpu_usec_container=51027040
+## pihole: RAM após carga: stats=451.1MiB anon_MiB=349.8
+## pihole: 5000 QPS fixos (20 s)
+  Queries sent:         100000
+  Queries completed:    99962 (99.96%)
+  Queries lost:         38 (0.04%)
+  Response codes:       NOERROR 99962 (100.00%)
+  Run time (s):         20.000185
+  Queries per second:   4998.053768
+  Average Latency (s):  0.000613 (min 0.000028, max 0.053162)
+## pihole: RAM final: stats=488.1MiB anon_MiB=378.4
+-rw-r----- 1 pihole pihole 64159744 Dec 16 12:52 /etc/pihole/pihole-FTL.db
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sqlite3": executable file not found in $PATH
+estado=running oom=false exit=0 fim=0001-01-01T00:00:00Z
+2026-12-16 12:47:11.803 UTC [185M] WARNING: Linux capability CAP_SYS_NICE is not available, needed for raising the process priority set in misc.nice
+2026-12-16 12:47:11.803 UTC [185M] WARNING: Linux capability CAP_SYS_TIME is not available, needed for setting the system time from the NTP client
+2026-12-16 12:47:11.803 UTC [185M] INFO: Blocking status is enabled
+2026-12-16 12:47:11.811 UTC [185/T194] INFO: Created SSL/TLS certificate for pi.hole at /etc/pihole/tls.pem
+2026-12-16 12:47:11.811 UTC [185/T194] INFO: Reading certificate from /etc/pihole/tls.pem ...
+2026-12-16 12:47:11.811 UTC [185/T194] INFO: Using SSL/TLS certificate file /etc/pihole/tls.pem
+2026-12-16 12:47:11.812 UTC [185/T194] INFO: Web server ports:
+2026-12-16 12:47:11.812 UTC [185/T194] INFO:   - 0.0.0.0:80 (HTTP, IPv4, optional, OK)
+2026-12-16 12:47:11.812 UTC [185/T194] INFO:   - 0.0.0.0:443 (HTTPS, IPv4, optional, OK)
+2026-12-16 12:47:11.812 UTC [185/T194] INFO:   - [::]:80 (HTTP, IPv6, optional, OK)
+2026-12-16 12:47:11.812 UTC [185/T194] INFO:   - [::]:443 (HTTPS, IPv6, optional, OK)
+2026-12-16 12:47:11.909 UTC [185/T190] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.1 msec
+2026-12-16 12:50:43.449 UTC [185/T190] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.1 msec
+2026-12-16 12:50:45.897 UTC [185/T190] INFO: Gravity database has been replaced, reloading now
+2026-12-16 12:50:45.899 UTC [185/T190] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.1 msec
+done

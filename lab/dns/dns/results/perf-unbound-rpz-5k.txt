@@ -1,0 +1,23 @@
+DNS Performance Testing Tool
+Version 2.10.0
+
+[Status] Command line: dnsperf -s 172.29.0.11 -d /q/queries.txt -t 3 -c 100 -q 500 -T 2 -Q 5000 -l 20
+[Status] Sending queries (to 172.29.0.11:53)
+[Status] Started at: Tue Dec 15 23:48:35 2026
+[Status] Stopping after 20.000000 seconds
+[Status] Testing complete (time limit)
+
+Statistics:
+
+  Queries sent:         100000
+  Queries completed:    100000 (100.00%)
+  Queries lost:         0 (0.00%)
+
+  Response codes:       NOERROR 84952 (84.95%), NXDOMAIN 15048 (15.05%)
+  Average packet size:  request 46, response 60
+  Run time (s):         20.000226
+  Queries per second:   4999.943501
+
+  Average Latency (s):  0.000138 (min 0.000037, max 0.017980)
+  Latency StdDev (s):   0.000304
+

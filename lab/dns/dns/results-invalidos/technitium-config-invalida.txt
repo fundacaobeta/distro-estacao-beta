@@ -1,0 +1,37 @@
+## technitium: RAM ociosa sem lista: stats=46.91MiB anon_MiB=19.6
+## technitium: bloqueio ativo após 355 s (r=)
+## technitium: RAM ociosa com lista: stats=252.7MiB anon_MiB=219.1
+bloqueado: 
+permitido: 10.9.9.9 
+## technitium: RAM após aquecimento: stats=306.3MiB anon_MiB=269.6
+## technitium: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         10099
+  Queries completed:    5099 (50.49%)
+  Queries lost:         5000 (49.51%)
+  Response codes:       NOERROR 5099 (100.00%)
+  Run time (s):         30.000473
+  Queries per second:   169.963987
+  Average Latency (s):  0.001650 (min 0.000018, max 0.024913)
+cpu_usec_container=1038958
+## technitium: RAM após carga: stats=315.6MiB anon_MiB=284.3
+## technitium: 5000 QPS fixos (20 s)
+  Queries sent:         7072
+  Queries completed:    3572 (50.51%)
+  Queries lost:         3500 (49.49%)
+  Response codes:       NOERROR 3572 (100.00%)
+  Run time (s):         20.001005
+  Queries per second:   178.591026
+  Average Latency (s):  0.005804 (min 0.000031, max 0.112504)
+## technitium: RAM final: stats=323.1MiB anon_MiB=286.6
+4.0K	/etc/dns/allowed.config
+4.0K	/etc/dns/apps
+4.0K	/etc/dns/auth.config
+4.0K	/etc/dns/blocked.config
+4.0K	/etc/dns/blocklist.config
+20M	/etc/dns/blocklists
+4.0K	/etc/dns/dns.config
+4.0K	/etc/dns/log.config
+8.0K	/etc/dns/scopes
+1.4M	/etc/dns/stats
+4.0K	/etc/dns/webservice.config
+4.0K	/etc/dns/zones

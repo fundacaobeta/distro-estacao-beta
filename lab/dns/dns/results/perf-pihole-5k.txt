@@ -1,0 +1,61 @@
+DNS Performance Testing Tool
+Version 2.10.0
+
+[Status] Command line: dnsperf -s 172.29.0.15 -d /q/queries.txt -t 3 -c 100 -q 500 -T 2 -Q 5000 -l 20
+[Status] Sending queries (to 172.29.0.15:53)
+[Status] Started at: Wed Dec 16 12:51:53 2026
+[Status] Stopping after 20.000000 seconds
+[Timeout] Query timed out: msg id 38067
+[Timeout] Query timed out: msg id 38068
+[Timeout] Query timed out: msg id 38069
+[Timeout] Query timed out: msg id 38070
+[Timeout] Query timed out: msg id 38069
+[Timeout] Query timed out: msg id 38070
+[Timeout] Query timed out: msg id 38071
+[Timeout] Query timed out: msg id 38072
+[Timeout] Query timed out: msg id 38073
+[Timeout] Query timed out: msg id 38071
+[Timeout] Query timed out: msg id 38072
+[Timeout] Query timed out: msg id 38073
+[Timeout] Query timed out: msg id 38074
+[Timeout] Query timed out: msg id 38075
+[Timeout] Query timed out: msg id 38076
+[Timeout] Query timed out: msg id 38074
+[Timeout] Query timed out: msg id 38075
+[Timeout] Query timed out: msg id 38076
+[Timeout] Query timed out: msg id 38077
+[Timeout] Query timed out: msg id 38077
+[Timeout] Query timed out: msg id 38078
+[Timeout] Query timed out: msg id 38079
+[Timeout] Query timed out: msg id 38080
+[Timeout] Query timed out: msg id 38081
+[Timeout] Query timed out: msg id 38082
+[Timeout] Query timed out: msg id 38083
+[Timeout] Query timed out: msg id 38084
+[Timeout] Query timed out: msg id 38085
+[Timeout] Query timed out: msg id 38086
+[Timeout] Query timed out: msg id 38078
+[Timeout] Query timed out: msg id 38079
+[Timeout] Query timed out: msg id 38080
+[Timeout] Query timed out: msg id 38081
+[Timeout] Query timed out: msg id 38082
+[Timeout] Query timed out: msg id 38083
+[Timeout] Query timed out: msg id 38084
+[Timeout] Query timed out: msg id 38085
+[Timeout] Query timed out: msg id 38086
+[Status] Testing complete (time limit)
+
+Statistics:
+
+  Queries sent:         100000
+  Queries completed:    99962 (99.96%)
+  Queries lost:         38 (0.04%)
+
+  Response codes:       NOERROR 99962 (100.00%)
+  Average packet size:  request 46, response 62
+  Run time (s):         20.000185
+  Queries per second:   4998.053768
+
+  Average Latency (s):  0.000613 (min 0.000028, max 0.053162)
+  Latency StdDev (s):   0.002014
+

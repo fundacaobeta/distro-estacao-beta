@@ -1,0 +1,28 @@
+upstreams:
+  groups:
+    default:
+      - 172.29.0.2
+connectIPVersion: v4
+blocking:
+  denylists:
+    ads:
+      - http://172.29.0.3/blocklist.txt
+  clientGroupsBlock:
+    default:
+      - ads
+  blockType: zeroIp
+  loading:
+    strategy: blocking
+    downloads:
+      timeout: 120s
+caching:
+  minTime: 5m
+  maxItemsCount: 0
+prometheus:
+  enable: true
+  path: /metrics
+ports:
+  dns: 53
+  http: 4000
+log:
+  level: warn

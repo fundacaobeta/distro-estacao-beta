@@ -1,0 +1,14 @@
+upstreams:
+  groups:
+    default:
+      - 172.29.0.2
+connectIPVersion: v4
+caching:
+  minTime: 5m
+prometheus:
+  enable: true
+ports:
+  dns: 53
+  http: 4000
+log:
+  level: warn

@@ -1,0 +1,2 @@
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends dnsperf unbound curl ca-certificates python3 sqlite3 dnsutils procps && rm -rf /var/lib/apt/lists/*

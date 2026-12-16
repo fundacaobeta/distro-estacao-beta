@@ -32,3 +32,5 @@ imagens-construidas/
 lab/corpus/dados/
 pesquisa/compras/dados/
 lab/wine/cache/
+lab/dns/**/_loki-data/
+lab/dns/**/*.ndjson

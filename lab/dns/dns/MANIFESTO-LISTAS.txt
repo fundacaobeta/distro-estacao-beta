@@ -1,0 +1,6 @@
+Listas usadas nas medicoes (HaGeZi, GPL-3.0; https://github.com/hagezi/dns-blocklists). Baixadas em 15/12/2026.
+URL base: https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/
+1400819fd2fecac96f0709794f47e175b0e03365ce17a59a7138cc15a374c97a  tif-onlydomains.txt
+3e4899a5ce82c9bef92d7edfc34c21de888995a75485f509c1adce74762c939e  ultimate-onlydomains.txt
+Uniao das duas: 1.083.584 dominios unicos (saida do gen-data.py) (AdGuard Home carregou 1.289.849 regras, Pi-hole 1.174.339 entradas com a lista padrao).
+As listas mudam todo dia: o sha256 de um novo download vai diferir. Para reproduzir exatamente, use o arquivo arquivado pelo manifesto de lab/.

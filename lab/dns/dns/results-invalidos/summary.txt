@@ -1,0 +1,24 @@
+## blocky-semlista: RAM ociosa: stats=14.33MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+## blocky: RAM ociosa: stats=29.55MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+## blocky: RAM ociosa com lista: stats=29.61MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+bloqueado: 0.0.0.0 
+permitido: 10.9.9.9 
+## blocky: RAM após aquecimento: stats=98.27MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+## blocky: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         1304282
+  Queries completed:    1301651 (99.80%)
+  Queries lost:         2631 (0.20%)
+  Response codes:       NOERROR 1301651 (100.00%)
+  Run time (s):         30.005675
+  Queries per second:   43380.160586
+  Average Latency (s):  0.005449 (min 0.000025, max 0.142781)
+## blocky: RAM após carga: stats=120.3MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+## blocky: 5000 QPS fixos (20 s)
+  Queries sent:         100000
+  Queries completed:    100000 (100.00%)
+  Queries lost:         0 (0.00%)
+  Response codes:       NOERROR 100000 (100.00%)
+  Run time (s):         20.000165
+  Queries per second:   4999.958750
+  Average Latency (s):  0.000170 (min 0.000034, max 0.030487)
+## blocky: RAM final: stats=106.8MiB anon_MiB=OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH

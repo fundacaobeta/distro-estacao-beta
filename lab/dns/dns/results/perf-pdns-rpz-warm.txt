@@ -1,0 +1,52 @@
+DNS Performance Testing Tool
+Version 2.10.0
+
+[Status] Command line: dnsperf -s 172.29.0.12 -d /q/queries.txt -t 3 -c 100 -q 500 -T 4 -l 20
+[Status] Sending queries (to 172.29.0.12:53)
+[Status] Started at: Wed Dec 16 00:04:30 2026
+[Status] Stopping after 20.000000 seconds
+[Timeout] Query timed out: msg id 13822
+[Timeout] Query timed out: msg id 13386
+[Timeout] Query timed out: msg id 13834
+[Timeout] Query timed out: msg id 13394
+[Timeout] Query timed out: msg id 23127
+[Timeout] Query timed out: msg id 31134
+[Timeout] Query timed out: msg id 31084
+[Timeout] Query timed out: msg id 31205
+[Timeout] Query timed out: msg id 31124
+[Timeout] Query timed out: msg id 31144
+[Timeout] Query timed out: msg id 30895
+[Timeout] Query timed out: msg id 30888
+[Timeout] Query timed out: msg id 31159
+[Timeout] Query timed out: msg id 31160
+[Timeout] Query timed out: msg id 31156
+[Timeout] Query timed out: msg id 31169
+[Timeout] Query timed out: msg id 31253
+[Timeout] Query timed out: msg id 31179
+[Timeout] Query timed out: msg id 46653
+[Timeout] Query timed out: msg id 30579
+[Timeout] Query timed out: msg id 30406
+[Timeout] Query timed out: msg id 29841
+[Timeout] Query timed out: msg id 29658
+[Timeout] Query timed out: msg id 29696
+[Timeout] Query timed out: msg id 21658
+[Timeout] Query timed out: msg id 21665
+[Timeout] Query timed out: msg id 21667
+[Timeout] Query timed out: msg id 21671
+[Timeout] Query timed out: msg id 21673
+[Status] Testing complete (time limit)
+
+Statistics:
+
+  Queries sent:         593700
+  Queries completed:    593671 (100.00%)
+  Queries lost:         29 (0.00%)
+
+  Response codes:       NOERROR 504799 (85.03%), NXDOMAIN 88872 (14.97%)
+  Average packet size:  request 46, response 60
+  Run time (s):         20.206350
+  Queries per second:   29380.417542
+
+  Average Latency (s):  0.016511 (min 0.000013, max 0.478619)
+  Latency StdDev (s):   0.030741
+

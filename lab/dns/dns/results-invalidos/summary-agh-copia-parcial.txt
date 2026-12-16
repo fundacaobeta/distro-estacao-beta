@@ -1,0 +1,110 @@
+## blocky: RAM ociosa: stats=27.01MiB anon_MiB=n/d
+## blocky: RAM ociosa com lista: stats=27.93MiB anon_MiB=n/d
+bloqueado: 0.0.0.0 
+permitido: 10.9.9.9 
+## blocky: RAM após aquecimento: stats=90.56MiB anon_MiB=n/d
+## blocky: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         1452793
+  Queries completed:    1450165 (99.82%)
+  Queries lost:         2628 (0.18%)
+  Response codes:       NOERROR 1450165 (100.00%)
+  Run time (s):         30.007326
+  Queries per second:   48327.031872
+  Average Latency (s):  0.004872 (min 0.000025, max 0.086479)
+cpu_usec_container=0
+## blocky: RAM após carga: stats=103.5MiB anon_MiB=n/d
+## blocky: 5000 QPS fixos (20 s)
+  Queries sent:         100000
+  Queries completed:    100000 (100.00%)
+  Queries lost:         0 (0.00%)
+  Response codes:       NOERROR 100000 (100.00%)
+  Run time (s):         20.000186
+  Queries per second:   4999.953500
+  Average Latency (s):  0.000146 (min 0.000023, max 0.006738)
+## blocky: RAM final: stats=88.16MiB anon_MiB=n/d
+## unbound-semlista: tempo até responder: 0 s
+## unbound-semlista: RAM ociosa: stats=12.22MiB anon_MiB=17.8
+## unbound-rpz: tempo até responder: 24 s
+## unbound-rpz: RAM ociosa: stats=1.241GiB anon_MiB=1273.7
+## unbound-rpz: RAM ociosa com lista: stats=1.242GiB anon_MiB=1273.8
+bloqueado: 
+permitido: 10.9.9.9 
+## unbound-rpz: RAM após aquecimento: stats=1.313GiB anon_MiB=1347.4
+## unbound-rpz: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         4868609
+  Queries completed:    4865528 (99.94%)
+  Queries lost:         3081 (0.06%)
+  Response codes:       NOERROR 4135914 (85.00%), NXDOMAIN 729614 (15.00%)
+  Run time (s):         30.001194
+  Queries per second:   162177.811990
+  Average Latency (s):  0.001163 (min 0.000014, max 0.047233)
+cpu_usec_container=57004846
+## unbound-rpz: RAM após carga: stats=1.314GiB anon_MiB=1345.6
+## unbound-rpz: 5000 QPS fixos (20 s)
+  Queries sent:         100000
+  Queries completed:    100000 (100.00%)
+  Queries lost:         0 (0.00%)
+  Response codes:       NOERROR 84952 (84.95%), NXDOMAIN 15048 (15.05%)
+  Run time (s):         20.000226
+  Queries per second:   4999.943501
+  Average Latency (s):  0.000138 (min 0.000037, max 0.017980)
+## unbound-rpz: RAM final: stats=1.313GiB anon_MiB=1347.4
+## pdns-semlista: tempo até responder: 448 s
+## pdns-semlista: RAM ociosa: stats=8.824MiB anon_MiB=11.8
+## pdns-rpz: tempo até responder: 11 s
+## pdns-rpz: RAM ociosa: stats=296.4MiB anon_MiB=271.1
+## pdns-rpz: RAM ociosa com lista: stats=297.2MiB anon_MiB=277.2
+bloqueado: 
+permitido: 10.9.9.9 
+## pdns-rpz: RAM após aquecimento: stats=402.3MiB anon_MiB=406.2
+## pdns-rpz: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         3912524
+  Queries completed:    3912062 (99.99%)
+  Queries lost:         462 (0.01%)
+  Response codes:       NOERROR 3325428 (85.00%), NXDOMAIN 586634 (15.00%)
+  Run time (s):         30.001187
+  Queries per second:   130396.907296
+  Average Latency (s):  0.003223 (min 0.000011, max 0.342309)
+cpu_usec_container=55340885
+## pdns-rpz: RAM após carga: stats=446.2MiB anon_MiB=449.2
+## pdns-rpz: 5000 QPS fixos (20 s)
+  Queries sent:         99974
+  Queries completed:    99974 (100.00%)
+  Queries lost:         0 (0.00%)
+  Response codes:       NOERROR 84933 (84.96%), NXDOMAIN 15041 (15.04%)
+  Run time (s):         20.010789
+  Queries per second:   4996.004905
+  Average Latency (s):  0.000179 (min 0.000037, max 0.025832)
+## pdns-rpz: RAM final: stats=445.5MiB anon_MiB=449.3
+## agh: RAM ociosa sem lista: stats=65.13MiB anon_MiB=49.6
+## agh: regras carregadas=1289849 em 4 s
+## agh: RAM ociosa com lista: stats=269.3MiB anon_MiB=212.3
+bloqueado: 0.0.0.0 
+permitido: 10.9.9.9 
+## agh: RAM após aquecimento: stats=936.6MiB anon_MiB=879.2
+## agh: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         253355
+  Queries completed:    250959 (99.05%)
+  Queries lost:         2396 (0.95%)
+  Response codes:       NOERROR 250959 (100.00%)
+  Run time (s):         30.103938
+  Queries per second:   8336.417647
+  Average Latency (s):  0.034232 (min 0.000099, max 1.003493)
+cpu_usec_container=61588071
+## agh: RAM após carga: stats=1.15GiB anon_MiB=1119.9
+## agh: 5000 QPS fixos (20 s)
+  Queries sent:         100000
+  Queries completed:    99366 (99.37%)
+  Queries lost:         634 (0.63%)
+  Response codes:       NOERROR 99366 (100.00%)
+  Run time (s):         20.000260
+  Queries per second:   4968.235413
+  Average Latency (s):  0.041988 (min 0.000084, max 1.049445)
+## agh: RAM final: stats=1.247GiB anon_MiB=1220.8
+tamanho querylog:
+total 141744
+drwx------    2 root     root          4096 Dec 16 00:06 filters
+-rw-------    1 root     root     145102521 Dec 16 00:07 querylog.json
+-rw-------    1 root     root         16384 Dec 16 00:06 sessions.db
+-rw-------    1 root     root         16384 Dec 16 00:06 stats.db
+497000 /opt/adguardhome/work/data/querylog.json

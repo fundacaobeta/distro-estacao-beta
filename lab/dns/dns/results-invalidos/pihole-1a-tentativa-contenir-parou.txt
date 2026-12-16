@@ -1,0 +1,27 @@
+## pihole: RAM ociosa sem lista: stats=146.1MiB anon_MiB=140.0
+## pihole: gravity em 4 s
+-rw-rw-r-- 1 pihole pihole 66252800 Dec 16 00:30 /etc/pihole/gravity.db
+## pihole: RAM ociosa com lista: stats=149.5MiB anon_MiB=139.8
+bloqueado: 0.0.0.0 
+permitido: 10.9.9.9 
+## pihole: RAM após aquecimento: stats=242.5MiB anon_MiB=196.7
+## pihole: carga máxima (30 s, 200 clientes, 4 threads)
+  Queries sent:         446640
+  Queries completed:    442714 (99.12%)
+  Queries lost:         3926 (0.88%)
+  Response codes:       NOERROR 442714 (100.00%)
+  Run time (s):         30.004589
+  Queries per second:   14754.876329
+  Average Latency (s):  0.007916 (min 0.000054, max 0.246852)
+cpu_usec_container=-48038608
+## pihole: RAM após carga: stats=0B anon_MiB=n/d
+## pihole: 5000 QPS fixos (20 s)
+  Queries sent:         3500
+  Queries completed:    0 (0.00%)
+  Queries lost:         3500 (100.00%)
+  Response codes:       
+  Run time (s):         20.000297
+  Queries per second:   0.000000
+  Average Latency (s):  0.000000 (min 0.000000, max 0.000000)
+## pihole: RAM final: stats=0B anon_MiB=n/d
+Error response from daemon: container 5011d520c9a8d3987dd2e3c6a2d1fee4e7771ef81ff8c3a62198bfc5921ac0b3 is not running

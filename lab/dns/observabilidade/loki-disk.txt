@@ -1,0 +1,7 @@
+36616	_loki-data/chunks
+0	_loki-data/compactor
+0	_loki-data/rules
+0	_loki-data/rules-temp
+8	_loki-data/tsdb-shipper-active
+0	_loki-data/tsdb-shipper-cache
+290720	_loki-data/wal

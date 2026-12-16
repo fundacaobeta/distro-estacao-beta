@@ -1,0 +1,341 @@
+  [i] Setting up user & group for the pihole user
+  [i] PIHOLE_UID not set in environment, using default (1000)
+  [i] PIHOLE_GID not set in environment, using default (1000)
+
+  [i] Starting FTL configuration
+  [i] Assigning password defined by Environment Variable
+  [i] Starting crond for scheduled scripts. Randomizing times for gravity and update checker
+
+  [i] Gravity migration checks
+2026-12-16 00:32:26.565 UTC crond: crond (busybox 1.37.0) started, log level 6
+  [i] No adlist file found, creating one with a default blocklist
+  [i] /etc/pihole/gravity.db does not exist (Likely due to a fresh volume). This is a required file for Pi-hole to operate.
+  [i] Gravity will now be run to create the database
+[K  [✓] DNS resolution is available
+
+  [i] Migrating the list's cache directory to new location...[K  [✗] Migrating the list's cache directory to new location
+  [i] Creating new gravity database
+  [i] Migrating content of /etc/pihole/adlists.list into new database
+  [i] Neutrino emissions detected...
+
+  [i] Preparing new gravity database...[K  [✓] Preparing new gravity database
+  [i] Creating new gravity databases...[K  [✓] Creating new gravity databases
+[K  [✓] Pulling blocklist source list into range
+  [i] Using libz compression
+
+  [i] Target: https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  [i] Status: Pending...[K  [✓] Status: Retrieval successful
+  [✓] Parsed 90755 exact domains and 0 ABP-style domains (blocking, ignored 1 non-domain entries)
+      Sample of non-domain entries:
+        - fe80::1%lo0
+
+  [i] Building gravity tree...[K  [✓] Building gravity tree
+  [i] Building antigravity tree...[K  [✓] Building antigravity tree
+
+  [i] Number of gravity domains: 90755 (90755 unique domains)
+  [i] Number of antigravity domains: 0 (0 unique domains)
+  [i] Number of exact denied domains: 0
+  [i] Number of regex denied filters: 0
+  [i] Number of exact allowed domains: 0
+  [i] Number of regex allowed filters: 0
+
+  [i] Optimizing database...[K  [✓] Optimizing database
+  [i] Swapping databases...[K  [✓] Swapping databases
+  [✓] The old database remains available
+  [i] Cleaning up stray matter...[K  [✓] Cleaning up stray matter
+
+  [✓] Done.
+
+  [i] pihole-FTL pre-start checks
+  [i] Setting capabilities on pihole-FTL where possible
+  [i] Applying the following caps to pihole-FTL:
+        * CAP_CHOWN
+        * CAP_NET_BIND_SERVICE
+        * CAP_NET_RAW
+
+  [i] Starting pihole-FTL (no-daemon) as pihole
+
+  [i] Version info:
+      Core version is v6.6 (Latest: v6.6)
+      Web version is v6.6.1 (Latest: v6.6.1)
+      FTL version is v6.9 (Latest: v6.9)
+
+2026-12-16 00:32:30.547 UTC [186M] INFO: ########## FTL started on ad1991aa27ac! ##########
+2026-12-16 00:32:30.547 UTC [186M] INFO: FTL branch: master
+2026-12-16 00:32:30.547 UTC [186M] INFO: FTL version: v6.9
+2026-12-16 00:32:30.547 UTC [186M] INFO: FTL commit: 2a0fcb74
+2026-12-16 00:32:30.547 UTC [186M] INFO: FTL date: 2026-11-11 18:30:30 +0000
+2026-12-16 00:32:30.547 UTC [186M] INFO: FTL user: pihole
+2026-12-16 00:32:30.547 UTC [186M] INFO: Compiled for linux/arm64/v8 (compiled on CI) using cc (Alpine 15.2.0) 15.2.0
+2026-12-16 00:32:30.547 UTC [186M] INFO: PID file does not exist or not readable
+2026-12-16 00:32:30.547 UTC [186M] INFO: No other running FTL process found.
+2026-12-16 00:32:30.551 UTC [186M] WARNING: Trying to free NULL pointer in readEnvValue() (/app/src/config/env.c:283)
+2026-12-16 00:32:31.261 UTC [186M] INFO: 5 FTLCONF environment variables found (5 used, 0 invalid, 0 ignored)
+2026-12-16 00:32:31.261 UTC [186M] INFO:    [✓] FTLCONF_dns_listeningMode is used
+2026-12-16 00:32:31.261 UTC [186M] INFO:    [✓] FTLCONF_webserver_api_password is used
+2026-12-16 00:32:31.261 UTC [186M] INFO:    [✓] FTLCONF_dns_upstreams is used
+2026-12-16 00:32:31.261 UTC [186M] INFO:    [✓] FTLCONF_dns_cache_size is used
+2026-12-16 00:32:31.261 UTC [186M] INFO:    [✓] FTLCONF_dns_rateLimit_count is used
+2026-12-16 00:32:31.265 UTC [186M] INFO: Wrote config file:
+2026-12-16 00:32:31.265 UTC [186M] INFO:  - 167 total entries
+2026-12-16 00:32:31.265 UTC [186M] INFO:  - 161 entries are default
+2026-12-16 00:32:31.265 UTC [186M] INFO:  - 6 entries are modified
+2026-12-16 00:32:31.265 UTC [186M] INFO:  - 4 entries are forced through environment
+2026-12-16 00:32:31.314 UTC [186M] INFO: Config file written to /etc/pihole/pihole.toml
+2026-12-16 00:32:31.330 UTC [186M] INFO: Parsed config file /etc/pihole/pihole.toml successfully
+2026-12-16 00:32:31.331 UTC [186M] WARNING: Insufficient permissions to set process priority to -10 (CAP_SYS_NICE required), process priority remains at 0
+2026-12-16 00:32:31.342 UTC [186M] INFO: PID of FTL process: 186
+2026-12-16 00:32:31.342 UTC [186M] WARNING: Linux capability CAP_SYS_NICE is not available, needed for raising the process priority set in misc.nice
+2026-12-16 00:32:31.342 UTC [186M] WARNING: Linux capability CAP_SYS_TIME is not available, needed for setting the system time from the NTP client
+2026-12-16 00:32:31.354 UTC [186M] INFO: listening on 0.0.0.0 port 53
+2026-12-16 00:32:31.355 UTC [186M] INFO: listening on :: port 53
+2026-12-16 00:32:31.756 UTC [186M] WARNING: No database file found, creating new (empty) database at /etc/pihole/pihole-FTL.db
+2026-12-16 00:32:31.881 UTC [186M] INFO: Database version is 1
+2026-12-16 00:32:31.882 UTC [186M] INFO: Updating long-term database to version 2
+2026-12-16 00:32:31.892 UTC [186M] INFO: Updating long-term database to version 3
+2026-12-16 00:32:31.903 UTC [186M] INFO: Updating long-term database to version 4
+2026-12-16 00:32:31.913 UTC [186M] INFO: Updating long-term database to version 5
+2026-12-16 00:32:31.966 UTC [186M] INFO: Updating long-term database to version 6
+2026-12-16 00:32:32.034 UTC [186M] INFO: Updating long-term database to version 7
+2026-12-16 00:32:32.069 UTC [186M] INFO: Updating long-term database to version 8
+2026-12-16 00:32:32.099 UTC [186M] INFO: Updating long-term database to version 9
+2026-12-16 00:32:32.111 UTC [186M] INFO: Updating long-term database to version 10
+2026-12-16 00:32:32.126 UTC [186M] INFO: Updating long-term database to version 11
+2026-12-16 00:32:32.187 UTC [186M] INFO: Updating long-term database to version 12
+2026-12-16 00:32:32.200 UTC [186M] INFO: Updating long-term database to version 13
+2026-12-16 00:32:32.237 UTC [186M] INFO: Updating long-term database to version 14
+2026-12-16 00:32:32.298 UTC [186M] INFO: Updating long-term database to version 15
+2026-12-16 00:32:32.351 UTC [186M] INFO: Updating long-term database to version 16
+2026-12-16 00:32:32.395 UTC [186M] INFO: Updating long-term database to version 17
+2026-12-16 00:32:32.428 UTC [186M] INFO: Updating long-term database to version 18
+2026-12-16 00:32:32.465 UTC [186M] INFO: Updating long-term database to version 19
+2026-12-16 00:32:32.513 UTC [186M] INFO: Updating long-term database to version 20
+2026-12-16 00:32:32.627 UTC [186M] INFO: Updating long-term database to version 21
+2026-12-16 00:32:32.653 UTC [186M] INFO: Updating long-term database to version 22
+2026-12-16 00:32:32.730 UTC [186M] INFO: Database successfully initialized
+2026-12-16 00:32:33.130 UTC [186M] WARNING: Insufficient permissions to set system time (CAP_SYS_TIME required), NTP client not available
+2026-12-16 00:32:33.130 UTC [186M] INFO: Restored 0 API sessions from the database
+2026-12-16 00:32:33.131 UTC [186/T226] INFO: NTP server listening on :::123 (IPv6)
+2026-12-16 00:32:33.134 UTC [186/T225] INFO: NTP server listening on 0.0.0.0:123 (IPv4)
+2026-12-16 00:32:33.169 UTC [186M] INFO: FTL is running as user pihole (UID 1000)
+2026-12-16 00:32:33.170 UTC [186/T227] INFO: Imported 0 queries from the on-disk database (it has 0 rows)
+2026-12-16 00:32:33.170 UTC [186/T227] INFO: Parsing queries in database
+2026-12-16 00:32:33.170 UTC [186M] WARNING: dnsmasq: cache size greater than 10000 may cause performance issues, and is unlikely to be useful.
+2026-12-16 00:32:33.171 UTC [186/T227] INFO: Imported 0 queries from the long-term database
+2026-12-16 00:32:33.171 UTC [186/T227] INFO:  -> Total DNS queries: 0
+2026-12-16 00:32:33.171 UTC [186/T227] INFO:  -> Cached DNS queries: 0
+2026-12-16 00:32:33.171 UTC [186/T227] INFO:  -> Forwarded DNS queries: 0
+2026-12-16 00:32:33.171 UTC [186/T227] INFO:  -> Blocked DNS queries: 0
+2026-12-16 00:32:33.172 UTC [186/T227] INFO:  -> Unknown DNS queries: 0
+2026-12-16 00:32:33.172 UTC [186/T227] INFO:  -> Unique domains: 0
+2026-12-16 00:32:33.172 UTC [186/T227] INFO:  -> Unique clients: 0
+2026-12-16 00:32:33.172 UTC [186/T227] INFO:  -> DNS cache records: 0
+2026-12-16 00:32:33.172 UTC [186/T227] INFO:  -> Known forward destinations: 0
+2026-12-16 00:32:33.178 UTC [186M] WARNING: Linux capability CAP_SYS_NICE is not available, needed for raising the process priority set in misc.nice
+2026-12-16 00:32:33.178 UTC [186M] WARNING: Linux capability CAP_SYS_TIME is not available, needed for setting the system time from the NTP client
+2026-12-16 00:32:33.178 UTC [186M] INFO: Blocking status is enabled
+2026-12-16 00:32:33.216 UTC [186/T231] INFO: Created SSL/TLS certificate for pi.hole at /etc/pihole/tls.pem
+2026-12-16 00:32:33.219 UTC [186/T231] INFO: Reading certificate from /etc/pihole/tls.pem ...
+2026-12-16 00:32:33.221 UTC [186/T231] INFO: Using SSL/TLS certificate file /etc/pihole/tls.pem
+2026-12-16 00:32:33.222 UTC [186/T231] INFO: Web server ports:
+2026-12-16 00:32:33.222 UTC [186/T231] INFO:   - 0.0.0.0:80 (HTTP, IPv4, optional, OK)
+2026-12-16 00:32:33.222 UTC [186/T231] INFO:   - 0.0.0.0:443 (HTTPS, IPv4, optional, OK)
+2026-12-16 00:32:33.222 UTC [186/T231] INFO:   - [::]:80 (HTTP, IPv6, optional, OK)
+2026-12-16 00:32:33.222 UTC [186/T231] INFO:   - [::]:443 (HTTPS, IPv6, optional, OK)
+2026-12-16 00:32:33.285 UTC [186/T227] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.3 msec
+2026-12-16 00:54:06.206 UTC [186/T227] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.1 msec
+2026-12-16 00:54:14.909 UTC [186/T227] INFO: Gravity database has been replaced, reloading now
+2026-12-16 00:54:14.910 UTC [186/T227] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.2 msec
+2026-12-16 00:54:22.808 UTC [186/T227] INFO: Gravity database has been replaced, reloading now
+2026-12-16 00:54:22.811 UTC [186/T227] INFO: Compiled 0 allow and 0 deny regex for 0 client in 0.3 msec
+2026-12-16 00:55:16.757 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.2MB)
+2026-12-16 00:55:16.765 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.766 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.768 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.769 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.843 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.908 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.3MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.909 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.4MB used, 64.0MB total, FTL uses 58.3MB)
+2026-12-16 00:55:16.909 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.4MB used, 64.0MB total, FTL uses 58.4MB)
+2026-12-16 00:55:16.909 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.4MB used, 64.0MB total, FTL uses 58.4MB)
+2026-12-16 00:55:16.970 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.4MB used, 64.0MB total, FTL uses 58.4MB)
+2026-12-16 00:55:17.011 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.4MB used, 64.0MB total, FTL uses 58.4MB)
+2026-12-16 00:55:17.035 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.6MB used, 64.0MB total, FTL uses 58.6MB)
+2026-12-16 00:55:17.036 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.6MB)
+2026-12-16 00:55:17.037 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.037 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.140 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.240 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.242 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.243 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.244 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.272 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.7MB used, 64.0MB total, FTL uses 58.7MB)
+2026-12-16 00:55:17.338 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.8MB used, 64.0MB total, FTL uses 58.8MB)
+2026-12-16 00:55:17.410 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 91% is used (58.8MB used, 64.0MB total, FTL uses 58.8MB)
+2026-12-16 00:55:17.438 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.0MB used, 64.0MB total, FTL uses 59.0MB)
+2026-12-16 00:55:17.440 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.0MB used, 64.0MB total, FTL uses 59.0MB)
+2026-12-16 00:55:17.442 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.443 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.531 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.593 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.594 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.594 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.595 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.648 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.685 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.1MB used, 64.0MB total, FTL uses 59.1MB)
+2026-12-16 00:55:17.708 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.4MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.709 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.4MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.709 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.4MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.710 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.4MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.746 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.4MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.768 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.4MB)
+2026-12-16 00:55:17.828 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.828 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.829 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.829 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.891 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 92% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.928 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.5MB used, 64.0MB total, FTL uses 59.5MB)
+2026-12-16 00:55:17.953 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:17.953 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:17.954 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:17.954 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.016 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.077 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.078 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.8MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.078 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.9MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.078 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.9MB used, 64.0MB total, FTL uses 59.8MB)
+2026-12-16 00:55:18.187 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.9MB used, 64.0MB total, FTL uses 59.9MB)
+2026-12-16 00:55:18.191 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.9MB used, 64.0MB total, FTL uses 59.9MB)
+2026-12-16 00:55:18.222 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 93% is used (59.9MB used, 64.0MB total, FTL uses 59.9MB)
+2026-12-16 00:55:18.258 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.259 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.260 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.261 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.360 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.487 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.489 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.491 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.2MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.492 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.3MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.581 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.3MB used, 64.0MB total, FTL uses 60.2MB)
+2026-12-16 00:55:18.605 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.3MB used, 64.0MB total, FTL uses 60.3MB)
+2026-12-16 00:55:18.668 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.5MB used, 64.0MB total, FTL uses 60.5MB)
+2026-12-16 00:55:18.670 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.5MB used, 64.0MB total, FTL uses 60.5MB)
+2026-12-16 00:55:18.671 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.5MB)
+2026-12-16 00:55:18.671 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.5MB)
+2026-12-16 00:55:18.747 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.5MB)
+2026-12-16 00:55:18.778 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.813 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.814 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.814 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.814 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.876 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.6MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.890 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 94% is used (60.7MB used, 64.0MB total, FTL uses 60.6MB)
+2026-12-16 00:55:18.945 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (60.9MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:18.946 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (60.9MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:18.947 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (60.9MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:18.947 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (60.9MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:19.014 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (60.9MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:19.103 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 60.9MB)
+2026-12-16 00:55:19.104 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 61.0MB)
+2026-12-16 00:55:19.105 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 61.0MB)
+2026-12-16 00:55:19.105 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 61.0MB)
+2026-12-16 00:55:19.166 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 61.0MB)
+2026-12-16 00:55:19.168 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.0MB used, 64.0MB total, FTL uses 61.0MB)
+2026-12-16 00:55:19.216 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.2MB)
+2026-12-16 00:55:19.232 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.233 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.234 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.234 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.302 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.3MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.369 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.4MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.370 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.4MB used, 64.0MB total, FTL uses 61.3MB)
+2026-12-16 00:55:19.370 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.4MB used, 64.0MB total, FTL uses 61.4MB)
+2026-12-16 00:55:19.371 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.4MB used, 64.0MB total, FTL uses 61.4MB)
+2026-12-16 00:55:19.422 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 95% is used (61.4MB used, 64.0MB total, FTL uses 61.4MB)
+2026-12-16 00:55:19.442 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.6MB used, 64.0MB total, FTL uses 61.6MB)
+2026-12-16 00:55:19.508 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.6MB)
+2026-12-16 00:55:19.509 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.6MB)
+2026-12-16 00:55:19.510 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.510 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.566 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.617 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.618 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.619 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.619 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.633 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.7MB used, 64.0MB total, FTL uses 61.7MB)
+2026-12-16 00:55:19.657 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (61.8MB used, 64.0MB total, FTL uses 61.8MB)
+2026-12-16 00:55:19.674 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (62.0MB used, 64.0MB total, FTL uses 62.0MB)
+2026-12-16 00:55:19.727 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (62.0MB used, 64.0MB total, FTL uses 62.0MB)
+2026-12-16 00:55:19.728 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (62.1MB used, 64.0MB total, FTL uses 62.0MB)
+2026-12-16 00:55:19.729 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.729 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 96% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.784 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.839 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.840 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.840 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.841 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.888 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.1MB used, 64.0MB total, FTL uses 62.1MB)
+2026-12-16 00:55:19.898 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:19.954 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:19.955 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:19.956 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:19.956 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:19.990 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.4MB used, 64.0MB total, FTL uses 62.4MB)
+2026-12-16 00:55:20.015 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.070 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.070 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.071 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.071 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.135 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 97% is used (62.5MB used, 64.0MB total, FTL uses 62.5MB)
+2026-12-16 00:55:20.150 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.214 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.215 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.216 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.217 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.302 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.387 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.389 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.8MB used, 64.0MB total, FTL uses 62.8MB)
+2026-12-16 00:55:20.389 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.9MB used, 64.0MB total, FTL uses 62.9MB)
+2026-12-16 00:55:20.390 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.9MB used, 64.0MB total, FTL uses 62.9MB)
+2026-12-16 00:55:20.435 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (62.9MB used, 64.0MB total, FTL uses 62.9MB)
+2026-12-16 00:55:20.465 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.1MB used, 64.0MB total, FTL uses 63.1MB)
+2026-12-16 00:55:20.475 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.1MB used, 64.0MB total, FTL uses 63.1MB)
+2026-12-16 00:55:20.553 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.555 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.557 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.559 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.664 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.752 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.754 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.2MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.755 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.3MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.756 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.3MB used, 64.0MB total, FTL uses 63.2MB)
+2026-12-16 00:55:20.777 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 98% is used (63.3MB used, 64.0MB total, FTL uses 63.3MB)
+2026-12-16 00:55:20.826 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.5MB used, 64.0MB total, FTL uses 63.5MB)
+2026-12-16 00:55:20.891 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.5MB used, 64.0MB total, FTL uses 63.5MB)
+2026-12-16 00:55:20.892 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.5MB used, 64.0MB total, FTL uses 63.5MB)
+2026-12-16 00:55:20.893 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.5MB)
+2026-12-16 00:55:20.893 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.5MB)
+2026-12-16 00:55:20.948 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:20.976 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:20.999 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:21.000 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:21.001 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.6MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:21.001 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.7MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:21.014 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.7MB used, 64.0MB total, FTL uses 63.6MB)
+2026-12-16 00:55:21.059 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.9MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.154 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.9MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.155 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.9MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.156 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (63.9MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.157 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (64.0MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.234 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (64.0MB used, 64.0MB total, FTL uses 63.9MB)
+2026-12-16 00:55:21.310 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (64.0MB used, 64.0MB total, FTL uses 64.0MB)
+2026-12-16 00:55:21.312 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 99% is used (64.0MB used, 64.0MB total, FTL uses 64.0MB)
+2026-12-16 00:55:21.313 UTC [186M] WARNING: Shared memory shortage (/dev/shm) ahead: 100% is used (64.0MB used, 64.0MB total, FTL uses 64.0MB)
+2026-12-16 00:55:21.314 UTC [186M] WARNING: Could not fallocate() in realloc_shm() (/app/src/shmem.c:1267): No space left on device
+2026-12-16 00:55:21.314 UTC [186M] CRIT: realloc_shm(): Failed to resize "/FTL-186-domains-lookup" (18) to 1196032: No space left on device (28)
+
+  [i] pihole-FTL exited with status 1
+
+  [i] Container will now stop or restart depending on your restart policy
+      https://docs.docker.com/engine/containers/start-containers-automatically/#use-a-restart-policy
+
