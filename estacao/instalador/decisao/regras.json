@@ -1,0 +1,31 @@
+{
+  "_comentario": "Regras parametrizaveis da decisao do instalador. Limiares marcados como PROPOSTA dependem de medicao do laboratorio (tasks T23) ou de confirmacao do dono [humano]. RAM nominal e tolerancia 0,85 vem de ferramentas/inventario/regras.json (nao duplicados aqui). bases.*.cpu_nivel_min: alma-atomic = v2 porque a imagem oficial e publicada como amd64/v2 (estacao/imagens/alma-atomic/Containerfile); fedora-bootc = v2 e a PROPOSTA da issue #53 (decisao_base.nivel_cpu_minimo), nao um requisito conferido do Fedora.",
+  "edicao": {
+    "lite_se_ram_nominal_abaixo_gb": 4,
+    "cpu_nivel_min_comum": 2,
+    "lite_sem_gl_por_hardware": true,
+    "respeitar_preferencia_lite": true
+  },
+  "minimos": {
+    "ram_nominal_gb": 2,
+    "cpu_nivel": 1,
+    "disco_gb": 32
+  },
+  "bases": {
+    "fedora-bootc": { "motor": "bootc", "cpu_nivel_min": 2, "imutavel": true },
+    "alma-atomic":  { "motor": "bootc", "cpu_nivel_min": 2, "imutavel": true },
+    "debian":       { "motor": "preseed", "cpu_nivel_min": 1, "imutavel": false }
+  },
+  "base_padrao": "fedora-bootc",
+  "imagem_modelo": "registro.exemplo.invalid/estacao-beta/{base}:{edicao_desktop}",
+  "disco": { "esquema": "gpt", "sistema_arquivos": "xfs" },
+  "seriais_invalidos": ["", "0", "none", "null", "unknown", "default string", "to be filled by o.e.m.", "system serial number", "123456789", "n/a"],
+  "perifericos": [
+    { "casa": { "usb_classe": "0b" }, "modulo": "token-icp" },
+    { "casa": { "usb_vid": "056a" }, "modulo": "mesa-digitalizadora" },
+    { "casa": { "usb_vid": "256c" }, "modulo": "mesa-digitalizadora" },
+    { "casa": { "usb_vid": "28bd" }, "modulo": "mesa-digitalizadora" },
+    { "casa": { "usb_vid": "0a5f" }, "modulo": "impressora-etiqueta" }
+  ],
+  "monitores_multimonitor": 2
+}

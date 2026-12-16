@@ -1,0 +1,89 @@
+{
+  "assinatura": {
+    "estado": "nao-assinado",
+    "prevista": {
+      "algoritmo": "minisign (Ed25519)",
+      "chave": "publica do tenant (ou da Beta), fixada no nucleo.lock do tenant; nunca na midia",
+      "escopo": "bytes canonicos de `configuracao` (JSON com chaves ordenadas, sem espacos) e hash_configuracao",
+      "verificador": "o motor recusa manifesto com assinatura invalida antes de tocar no disco"
+    },
+    "valor": null
+  },
+  "configuracao": {
+    "avisos": [],
+    "base": "fedora-bootc",
+    "catalogo_sha256": "93db36a27c4d4133709a41b6b540b95e5149c44f02637e9f6ad55185b0aa81b0",
+    "disco": {
+      "alvo": "auto",
+      "apagar": true,
+      "esquema": "gpt",
+      "sistema_arquivos": "xfs"
+    },
+    "edicao": "escolar",
+    "edicao_desktop": "lite",
+    "edicao_sugerida_hardware": "lite",
+    "hardware": {
+      "cpu_nivel": 2,
+      "disco_tipo": "ssd",
+      "disco_total_gb": 256,
+      "firmware": "UEFI",
+      "gl_por_hardware": true,
+      "gpu_classe": "intel",
+      "ram_nominal_gb": 2,
+      "secure_boot": "sim",
+      "tpm": "2.0"
+    },
+    "imagem": {
+      "ref": "registro.exemplo.invalid/estacao-beta/fedora-bootc:lite"
+    },
+    "modulos": [
+      "dados-sensiveis",
+      "sessao-efemera"
+    ],
+    "modulos_sugeridos": [],
+    "motivos_edicao_hardware": [
+      "ram_abaixo_de_4gb"
+    ],
+    "motor": "bootc",
+    "perfil": {
+      "apps": [
+        "artcraft-wordcraft",
+        "artcraft-gridcraft",
+        "artcraft-deckcraft",
+        "artcraft-photocraft"
+      ],
+      "dados": "sensivel",
+      "familia": "educacao",
+      "gpu": "integrada",
+      "id": "escola",
+      "modulos": [
+        "sessao-efemera",
+        "dados-sensiveis"
+      ],
+      "ram_min_gb": 2,
+      "rede": "restrita",
+      "sessao": "efemera"
+    },
+    "politica": {
+      "desktop": "lite",
+      "edicao": "escolar"
+    },
+    "tenant": {
+      "canal": "piloto",
+      "endpoint_implantacao": "https://implantacao.betim-exemplo.mg.gov.br",
+      "ibge": "3106705",
+      "nucleo_versao": "1.0.0",
+      "orgao": "prefeitura-betim-exemplo"
+    }
+  },
+  "esquema": "beta.instalacao/v1",
+  "hash_configuracao": "0149ef2eb2c9b4fc7f4fe44f8fd7da8f9228bc3239472e051d06f5dc8a5fc591",
+  "origem": {
+    "descoberta": "serie",
+    "edicao_forcada": null,
+    "gerado_em": "2026-01-15T12:00:00Z",
+    "id_maquina": "d9a8353621fc7c67",
+    "operador": "precadastro",
+    "via": "precadastro"
+  }
+}

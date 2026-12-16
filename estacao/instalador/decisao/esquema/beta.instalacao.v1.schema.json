@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beta.instalacao/v1",
+  "title": "Manifesto de instalacao da Estacao Beta (beta.instalacao/v1)",
+  "description": "Saida da decisao e entrada do motor de instalacao. Dono do contrato: estacao/instalador-e-provisionamento. `configuracao` e o que se instala e entra em hash_configuracao; `origem` e auditoria (como e quando) e fica fora do hash, para que pergunta e pre-cadastro gerem o mesmo hash. Sem segredos, sem dado pessoal, sem numero de serie.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["esquema", "configuracao", "hash_configuracao", "origem", "assinatura"],
+  "properties": {
+    "esquema": { "const": "beta.instalacao/v1" },
+    "hash_configuracao": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 do JSON canonico de `configuracao` (chaves ordenadas, separadores , e :, UTF-8)." },
+    "configuracao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edicao", "edicao_desktop", "edicao_sugerida_hardware", "motivos_edicao_hardware", "base", "motor", "imagem", "perfil", "modulos", "modulos_sugeridos", "disco", "tenant", "politica", "catalogo_sha256", "hardware", "avisos"],
+      "properties": {
+        "edicao": { "enum": ["lite", "comum", "escolar"] },
+        "edicao_desktop": { "enum": ["lite", "comum"], "description": "Desktop e imagem usados. A Escolar usa o desktop da Lite ou da Comum conforme o hardware." },
+        "edicao_sugerida_hardware": { "enum": ["lite", "comum"] },
+        "motivos_edicao_hardware": { "type": "array", "items": { "type": "string" } },
+        "base": { "enum": ["fedora-bootc", "alma-atomic", "debian"] },
+        "motor": { "enum": ["bootc", "preseed"] },
+        "imagem": { "type": "object", "additionalProperties": false, "required": ["ref"], "properties": { "ref": { "type": "string", "minLength": 1 } } },
+        "perfil": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "familia", "ram_min_gb", "gpu", "sessao", "dados", "rede", "modulos", "apps"],
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+            "familia": { "type": "string" },
+            "ram_min_gb": { "type": "integer", "minimum": 1 },
+            "gpu": { "enum": ["nenhuma", "integrada", "dedicada"] },
+            "sessao": { "enum": ["pessoal", "compartilhada", "efemera", "quiosque"] },
+            "dados": { "enum": ["comum", "sensivel", "sigiloso"] },
+            "rede": { "enum": ["padrao", "restrita", "isolada"] },
+            "modulos": { "type": "array", "items": { "type": "string" } },
+            "apps": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "modulos": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "Modulos do perfil mais os extras confirmados pela TI, em ordem alfabetica." },
+        "modulos_sugeridos": { "type": "array", "items": { "type": "string" }, "description": "Detectados por periferico e NAO aplicados." },
+        "disco": {
+          "type": "object", "additionalProperties": false, "required": ["alvo", "esquema", "sistema_arquivos", "apagar"],
+          "properties": {
+            "alvo": { "type": "string", "pattern": "^(auto|/dev/[A-Za-z0-9/_.-]+)$" },
+            "esquema": { "enum": ["gpt"] },
+            "sistema_arquivos": { "enum": ["xfs", "ext4", "btrfs"] },
+            "apagar": { "const": true }
+          }
+        },
+        "tenant": {
+          "type": "object", "additionalProperties": false, "required": ["orgao", "ibge", "endpoint_implantacao", "canal", "nucleo_versao"],
+          "properties": {
+            "orgao": { "type": "string", "minLength": 1 },
+            "ibge": { "type": "string" },
+            "endpoint_implantacao": { "type": ["string", "null"], "pattern": "^https://[^\\s]+$" },
+            "canal": { "type": ["string", "null"] },
+            "nucleo_versao": { "type": "string" }
+          }
+        },
+        "politica": { "type": "object", "additionalProperties": false, "required": ["edicao", "desktop"], "properties": { "edicao": { "enum": ["lite", "comum", "escolar"] }, "desktop": { "enum": ["lite", "comum"] } } },
+        "catalogo_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "hardware": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ram_nominal_gb", "cpu_nivel", "gpu_classe", "gl_por_hardware", "disco_tipo", "disco_total_gb", "firmware", "tpm", "secure_boot"],
+          "properties": {
+            "ram_nominal_gb": { "type": ["integer", "null"] },
+            "cpu_nivel": { "type": ["integer", "null"], "minimum": 0, "maximum": 4 },
+            "gpu_classe": { "type": "string" },
+            "gl_por_hardware": { "type": ["boolean", "null"] },
+            "disco_tipo": { "enum": ["ssd", "hdd", "desconhecido"] },
+            "disco_total_gb": { "type": ["number", "null"] },
+            "firmware": { "type": "string" },
+            "tpm": { "type": "string" },
+            "secure_boot": { "type": "string" }
+          }
+        },
+        "avisos": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["codigo", "gravidade", "mensagem"],
+            "properties": {
+              "codigo": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "gravidade": { "enum": ["bloqueio", "aviso", "info"] },
+              "mensagem": { "type": "string" }
+            }
+          },
+          "description": "Qualquer item com gravidade `bloqueio` impede o motor de instalar."
+        }
+      }
+    },
+    "origem": {
+      "type": "object", "additionalProperties": false, "required": ["via", "descoberta", "operador", "id_maquina", "gerado_em", "edicao_forcada"],
+      "properties": {
+        "via": { "enum": ["pergunta", "precadastro"], "description": "Quem responde: a TI (pergunta, com PIN) ou o pre-cadastro. Nunca o servidor publico." },
+        "descoberta": { "enum": ["serie", "token", "dhcp", "manual"], "description": "Como o orgao foi achado (R8)." },
+        "operador": { "enum": ["ti-pin", "precadastro"] },
+        "id_maquina": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Pseudonimo do inventario (sha256 do serial/uuid/mac, 16 hex); nao e o serial." },
+        "gerado_em": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+        "edicao_forcada": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "additionalProperties": false, "required": ["de", "para", "justificativa"],
+              "properties": { "de": { "enum": ["lite", "comum", "escolar"] }, "para": { "enum": ["lite", "comum", "escolar"] }, "justificativa": { "type": "string", "minLength": 1 } } }
+          ]
+        }
+      }
+    },
+    "assinatura": {
+      "type": "object", "additionalProperties": false, "required": ["estado", "prevista", "valor"],
+      "properties": {
+        "estado": { "enum": ["nao-assinado", "assinado"] },
+        "prevista": { "type": "object", "description": "Descricao do esquema de assinatura previsto (algoritmo, escopo, chave, verificador)." },
+        "valor": { "type": ["string", "null"], "description": "Assinatura (base64) quando estado=assinado." }
+      },
+      "if": { "properties": { "estado": { "const": "assinado" } } },
+      "then": { "properties": { "valor": { "type": "string", "minLength": 1 } } }
+    }
+  }
+}
