@@ -28,6 +28,8 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | [identidade/identidade-na-estacao](identidade/identidade-na-estacao/spec.md) | servidor-de-identidade (contrato), base-e-build |
 | [gestao/configuracao-como-codigo](gestao/configuracao-como-codigo/spec.md) | — (é dona do contrato do tenant) |
 | [gestao/beta-control-uem](gestao/beta-control-uem/spec.md) | identidade-na-estacao, configuracao-como-codigo |
+| [gestao/agente-beta](gestao/agente-beta/spec.md) | configuracao-como-codigo. É dona do contrato `beta.telemetria/v1` |
+| [gestao/extensao-navegador](gestao/extensao-navegador/spec.md) | agente-beta (contrato), estacao/navegador-gerenciado |
 | [gestao/inventario-auditoria-lgpd](gestao/inventario-auditoria-lgpd/spec.md) | beta-control-uem |
 
 ## Onda 3: Servidores e segurança
