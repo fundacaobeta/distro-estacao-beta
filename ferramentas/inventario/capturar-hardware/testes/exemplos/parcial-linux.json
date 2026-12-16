@@ -1,0 +1,109 @@
+{
+  "esquema": "beta.hardware/v1",
+  "id_captura": "9f605c7e",
+  "coletado_em": "2026-12-16T23:44:50Z",
+  "coletor": {
+    "nome": "capturar-hardware.ps1",
+    "versao": "1.0.0",
+    "powershell": "7.4.7",
+    "edicao_ps": "Core",
+    "plataforma": "outro",
+    "executou_como_admin": null
+  },
+  "sistema": null,
+  "firmware": null,
+  "secure_boot": null,
+  "tpm": null,
+  "cpu": null,
+  "virtualizacao": null,
+  "ram": null,
+  "discos": [],
+  "usb": null,
+  "gpus": [],
+  "telas": [],
+  "rede": [],
+  "windows": null,
+  "bitlocker": null,
+  "recomendacoes": {
+    "veredito": "indeterminado",
+    "boot_pendrive_uefi": {
+      "serve": "indeterminado",
+      "motivos": [
+        "Arquitetura da CPU nao foi lida.",
+        "Nao foi possivel saber se o boot e UEFI ou BIOS legado.",
+        "RAM nao foi lida."
+      ],
+      "antes": [
+        "Nao deu para saber se o BitLocker esta ligado. Se estiver, tenha a chave de recuperacao antes de mexer no firmware.",
+        "Entre no menu de boot (F12, Esc, F10 ou F2, conforme o fabricante) e escolha o pendrive; se nao aparecer, ajuste a ordem de boot.",
+        "Reinicie pelo Windows (\"Reiniciar\", nao \"Desligar\") para evitar a inicializacao rapida, que atrapalha o menu de boot.",
+        "Teste so pelo pendrive: nao instale, particione nem formate o disco interno (o Windows fica intacto)."
+      ],
+      "riscos": []
+    },
+    "vm_kvm": {
+      "serve": "indeterminado",
+      "motivos": [
+        "Nao foi possivel saber se a virtualizacao esta ligada.",
+        "SLAT nao foi lido."
+      ],
+      "antes": [],
+      "riscos": [
+        "Se o notebook for corporativo, a TI pode ter bloqueado a virtualizacao no firmware por senha."
+      ]
+    },
+    "teste_secure_boot": {
+      "serve": "indeterminado",
+      "motivos": [
+        "Modo de boot desconhecido."
+      ],
+      "antes": [],
+      "riscos": [
+        "Chaves personalizadas (MOK/db) podem ser mexidas so em maquina de teste."
+      ]
+    },
+    "desenho_pendrive": {
+      "firmware_alvo": "hibrido",
+      "tabela_particao": "GPT",
+      "esp_fat32": true,
+      "arquivo_efi": "BOOTX64.EFI",
+      "secure_boot_acao": "manter_se_imagem_assinada",
+      "observacoes": [
+        "Modo desconhecido: use pendrive hibrido (GPT com particao ESP FAT32 e particao BIOS boot).",
+        "Um pendrive de 16 GB ou mais (USB 3 de preferencia; use porta USB 2 se a 3.0 nao reconhecer no boot)."
+      ]
+    }
+  },
+  "secoes": {
+    "sistema": "so_windows",
+    "firmware": "so_windows",
+    "secure_boot": "so_windows",
+    "tpm": "so_windows",
+    "cpu": "so_windows",
+    "virtualizacao": "so_windows",
+    "ram": "so_windows",
+    "discos": "so_windows",
+    "usb": "so_windows",
+    "gpu": "so_windows",
+    "rede": "so_windows",
+    "windows": "so_windows",
+    "bitlocker": "so_windows",
+    "bateria": "so_windows"
+  },
+  "exige_admin": [],
+  "avisos": [
+    "secao_so_windows_sistema",
+    "secao_so_windows_firmware",
+    "secao_so_windows_secure_boot",
+    "secao_so_windows_tpm",
+    "secao_so_windows_cpu",
+    "secao_so_windows_virtualizacao",
+    "secao_so_windows_ram",
+    "secao_so_windows_discos",
+    "secao_so_windows_usb",
+    "secao_so_windows_gpu",
+    "secao_so_windows_rede",
+    "secao_so_windows_windows",
+    "secao_so_windows_bitlocker"
+  ]
+}

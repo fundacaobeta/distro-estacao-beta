@@ -1,0 +1,218 @@
+{
+  "esquema": "beta.hardware/v1",
+  "id_captura": "ffc3ae4f",
+  "coletado_em": "2025-01-01T12:00:00Z",
+  "coletor": {
+    "nome": "capturar-hardware.ps1",
+    "versao": "1.0.0",
+    "powershell": "5.1.19041.1",
+    "edicao_ps": "Desktop",
+    "plataforma": "windows",
+    "executou_como_admin": false
+  },
+  "sistema": {
+    "fabricante": "Fabricante Teste",
+    "modelo": "Modelo 1",
+    "tipo_chassi": "notebook",
+    "notebook": true,
+    "bateria_presente": true,
+    "executando_em_vm": false
+  },
+  "firmware": {
+    "modo": "UEFI",
+    "bios_fabricante": "Teste",
+    "bios_versao": "1.0",
+    "bios_data": "2021-05-01"
+  },
+  "secure_boot": {
+    "estado": "ligado",
+    "metodo": "registro"
+  },
+  "tpm": {
+    "presente": true,
+    "versao": "2.0",
+    "metodo": "Win32_Tpm"
+  },
+  "cpu": {
+    "modelo": "CPU Teste",
+    "fabricante": "GenuineIntel",
+    "nucleos": 4,
+    "threads": 8,
+    "mhz_max": 3400,
+    "arquitetura": "x86_64",
+    "cpu_64bits": true,
+    "nivel_x86_64": 3,
+    "nivel_metodo": "IsProcessorFeaturePresent",
+    "flags_nivel": {
+      "v1": true,
+      "v2": true,
+      "v3": true,
+      "v4": false
+    }
+  },
+  "virtualizacao": {
+    "vt_firmware": true,
+    "vt_metodo": "Win32_Processor",
+    "slat": true,
+    "hypervisor_ativo": true,
+    "hyperv_instalado": true,
+    "vbs_ativo": true,
+    "memory_integrity": false
+  },
+  "ram": {
+    "total_mb": 16000,
+    "modulos_total": 1,
+    "modulos": [
+      {
+        "tamanho_gb": 8.0,
+        "tipo": "DDR4",
+        "velocidade_mhz": 3200,
+        "formato": "SODIMM"
+      }
+    ]
+  },
+  "discos": [
+    {
+      "modelo": "Disco Teste",
+      "tipo": "NVMe",
+      "barramento": "nvme",
+      "tamanho_gb": 512.1,
+      "particao": "GPT",
+      "livre_gb": 200.0,
+      "nao_alocado_gb": 1.0
+    }
+  ],
+  "usb": {
+    "controladoras": {
+      "usb1": 0,
+      "usb2": 0,
+      "usb3": 1,
+      "usb4": 0,
+      "desconhecido": 0
+    },
+    "hubs_raiz": {
+      "usb1": 0,
+      "usb2": 1,
+      "usb3": 1,
+      "usb4": 0,
+      "desconhecido": 0
+    },
+    "armazenamento_usb_visto": false,
+    "armazenamento_usb_quantidade": 0
+  },
+  "gpus": [
+    {
+      "modelo": "NVIDIA GeForce GTX 1650",
+      "fabricante": "NVIDIA",
+      "driver_versao": "31.0.15.3623",
+      "vram_mb": 4096,
+      "virtual": false
+    }
+  ],
+  "telas": [
+    {
+      "largura": 1920,
+      "altura": 1080
+    }
+  ],
+  "rede": [
+    {
+      "tipo": "wifi",
+      "modelo": "Intel(R) Wi-Fi 6 AX201 160MHz",
+      "velocidade_mbps": 867
+    }
+  ],
+  "windows": {
+    "nome": "Microsoft Windows 11 Pro",
+    "edicao": "Pro",
+    "versao": "23H2",
+    "build": "22631",
+    "versao_nt": "10.0.22631",
+    "arquitetura": "x86_64"
+  },
+  "bitlocker": {
+    "ligado": true,
+    "volumes": [
+      {
+        "unidade": "C:",
+        "estado": "ligado"
+      }
+    ],
+    "metodo": "Win32_EncryptableVolume"
+  },
+  "recomendacoes": {
+    "veredito": "com_ressalvas",
+    "boot_pendrive_uefi": {
+      "serve": "com_ressalvas",
+      "motivos": [
+        "CPU x86-64, firmware UEFI e RAM suficientes para boot por pendrive."
+      ],
+      "antes": [
+        "Secure Boot esta LIGADO: desligue-o no firmware, ou use so uma imagem com shim assinado.",
+        "BitLocker esta LIGADO: anote e guarde a chave de recuperacao (conta Microsoft ou TI) ANTES de mexer no firmware ou na ordem de boot.",
+        "Entre no menu de boot (F12, Esc, F10 ou F2, conforme o fabricante) e escolha o pendrive; se nao aparecer, ajuste a ordem de boot.",
+        "Reinicie pelo Windows (\"Reiniciar\", nao \"Desligar\") para evitar a inicializacao rapida, que atrapalha o menu de boot.",
+        "Teste so pelo pendrive: nao instale, particione nem formate o disco interno (o Windows fica intacto)."
+      ],
+      "riscos": [
+        "Desligar o Secure Boot pode fazer o BitLocker pedir a chave e e proibido em maquina gerida por outra organizacao.",
+        "Mudar Secure Boot ou a ordem de boot pode exigir a chave de recuperacao; sem ela o Windows nao abre."
+      ]
+    },
+    "vm_kvm": {
+      "serve": "sim",
+      "motivos": [
+        "VT-x/AMD-V, SLAT e RAM adequados para KVM.",
+        "O Windows esta usando o hipervisor dele (Hyper-V, VBS, Memory Integrity, WSL2 ou Sandbox)."
+      ],
+      "antes": [
+        "Para medir KVM, inicie o Linux direto do pendrive: o Hyper-V do Windows nao interfere nesse caso."
+      ],
+      "riscos": [
+        "KVM dentro do Windows nao e possivel com o Hyper-V ativo; VirtualBox e VMware ficam lentos ou nao iniciam. Nao desligue VBS/Memory Integrity so por causa deste teste.",
+        "Se o notebook for corporativo, a TI pode ter bloqueado a virtualizacao no firmware por senha."
+      ]
+    },
+    "teste_secure_boot": {
+      "serve": "sim",
+      "motivos": [
+        "Secure Boot ligado: permite testar shim e a cadeia de assinatura.",
+        "TPM 2.0 presente: da para testar medicao de boot."
+      ],
+      "antes": [],
+      "riscos": [
+        "Com BitLocker ligado, mexer no Secure Boot pede a chave de recuperacao.",
+        "Chaves personalizadas (MOK/db) podem ser mexidas so em maquina de teste."
+      ]
+    },
+    "desenho_pendrive": {
+      "firmware_alvo": "uefi",
+      "tabela_particao": "GPT",
+      "esp_fat32": true,
+      "arquivo_efi": "BOOTX64.EFI",
+      "secure_boot_acao": "desligar_ou_imagem_assinada",
+      "observacoes": [
+        "ESP em FAT32 com EFI/BOOT/BOOTX64.EFI; o restante do pendrive em ext4 ou exFAT.",
+        "Um pendrive de 16 GB ou mais (USB 3 de preferencia; use porta USB 2 se a 3.0 nao reconhecer no boot)."
+      ]
+    }
+  },
+  "secoes": {
+    "firmware": "ok",
+    "sistema": "ok",
+    "secure_boot": "ok",
+    "tpm": "ok",
+    "virtualizacao": "ok",
+    "discos": "ok",
+    "telas": "ok",
+    "usb": "ok",
+    "rede": "ok",
+    "cpu": "ok",
+    "bitlocker": "ok",
+    "gpus": "ok",
+    "ram": "ok",
+    "windows": "ok"
+  },
+  "exige_admin": [],
+  "avisos": []
+}

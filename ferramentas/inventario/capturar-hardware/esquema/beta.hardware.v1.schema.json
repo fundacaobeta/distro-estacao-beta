@@ -1,0 +1,1036 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fundacaobeta/distro-estacao-beta/ferramentas/inventario/capturar-hardware/esquema/beta.hardware.v1.schema.json",
+  "title": "beta.hardware/v1",
+  "description": "Captura de hardware de uma maquina Windows, feita pelo proprio usuario. Sem hostname, usuario, MAC, IP, SSID, serial ou nome de dispositivo USB. Secao que falhou fica nula e entra em avisos. Campo novo nao muda o significado de campo existente; mudanca incompativel vira beta.hardware/v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "esquema",
+    "id_captura",
+    "coletado_em",
+    "coletor",
+    "sistema",
+    "firmware",
+    "secure_boot",
+    "tpm",
+    "cpu",
+    "virtualizacao",
+    "ram",
+    "discos",
+    "usb",
+    "gpus",
+    "telas",
+    "rede",
+    "windows",
+    "bitlocker",
+    "recomendacoes",
+    "secoes",
+    "exige_admin",
+    "avisos"
+  ],
+  "properties": {
+    "esquema": {
+      "const": "beta.hardware/v1"
+    },
+    "id_captura": {
+      "description": "Codigo aleatorio de 8 hex gerado a cada execucao; nao deriva de nada da maquina.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "coletado_em": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "coletor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "versao",
+        "powershell",
+        "edicao_ps",
+        "plataforma",
+        "executou_como_admin"
+      ],
+      "properties": {
+        "nome": {
+          "type": "string"
+        },
+        "versao": {
+          "type": "string"
+        },
+        "powershell": {
+          "type": "string"
+        },
+        "edicao_ps": {
+          "type": "string"
+        },
+        "plataforma": {
+          "enum": [
+            "windows",
+            "outro"
+          ]
+        },
+        "executou_como_admin": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "sistema": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "fabricante",
+        "modelo",
+        "tipo_chassi",
+        "notebook",
+        "bateria_presente",
+        "executando_em_vm"
+      ],
+      "properties": {
+        "fabricante": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modelo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tipo_chassi": {
+          "enum": [
+            "notebook",
+            "desktop",
+            "all-in-one",
+            "servidor",
+            "outro",
+            null
+          ]
+        },
+        "notebook": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bateria_presente": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "executando_em_vm": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "firmware": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "modo",
+        "bios_fabricante",
+        "bios_versao",
+        "bios_data"
+      ],
+      "properties": {
+        "modo": {
+          "enum": [
+            "UEFI",
+            "BIOS",
+            null
+          ]
+        },
+        "bios_fabricante": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bios_versao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bios_data": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "secure_boot": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "estado",
+        "metodo"
+      ],
+      "properties": {
+        "estado": {
+          "enum": [
+            "ligado",
+            "desligado",
+            "nao_suportado",
+            "desconhecido"
+          ]
+        },
+        "metodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "tpm": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "presente",
+        "versao",
+        "metodo"
+      ],
+      "properties": {
+        "presente": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "versao": {
+          "enum": [
+            "1.2",
+            "2.0",
+            null
+          ]
+        },
+        "metodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "cpu": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "modelo",
+        "fabricante",
+        "nucleos",
+        "threads",
+        "mhz_max",
+        "arquitetura",
+        "cpu_64bits",
+        "nivel_x86_64",
+        "nivel_metodo",
+        "flags_nivel"
+      ],
+      "properties": {
+        "modelo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fabricante": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nucleos": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "threads": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mhz_max": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "arquitetura": {
+          "enum": [
+            "x86",
+            "x86_64",
+            "arm",
+            "aarch64",
+            null
+          ]
+        },
+        "cpu_64bits": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "nivel_x86_64": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "nivel_metodo": {
+          "type": "string"
+        },
+        "flags_nivel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "properties": {
+            "v1": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "v2": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "v3": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "v4": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "virtualizacao": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "vt_firmware",
+        "vt_metodo",
+        "slat",
+        "hypervisor_ativo",
+        "hyperv_instalado",
+        "vbs_ativo",
+        "memory_integrity"
+      ],
+      "properties": {
+        "vt_firmware": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vt_metodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slat": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hypervisor_ativo": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hyperv_instalado": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vbs_ativo": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "memory_integrity": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "ram": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "total_mb",
+        "modulos_total",
+        "modulos"
+      ],
+      "properties": {
+        "total_mb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "modulos_total": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "modulos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tamanho_gb",
+              "tipo",
+              "velocidade_mhz",
+              "formato"
+            ],
+            "properties": {
+              "tamanho_gb": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tipo": {
+                "type": "string"
+              },
+              "velocidade_mhz": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "formato": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "discos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modelo",
+          "tipo",
+          "barramento",
+          "tamanho_gb",
+          "particao",
+          "livre_gb",
+          "nao_alocado_gb"
+        ],
+        "properties": {
+          "modelo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tipo": {
+            "enum": [
+              "SSD",
+              "HDD",
+              "NVMe",
+              "desconhecido"
+            ]
+          },
+          "barramento": {
+            "enum": [
+              "nvme",
+              "sata",
+              "mmc",
+              "scsi",
+              "usb",
+              "desconhecido"
+            ]
+          },
+          "tamanho_gb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "particao": {
+            "enum": [
+              "GPT",
+              "MBR",
+              "RAW",
+              "desconhecido"
+            ]
+          },
+          "livre_gb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "nao_alocado_gb": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "usb": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "controladoras",
+        "hubs_raiz",
+        "armazenamento_usb_visto",
+        "armazenamento_usb_quantidade"
+      ],
+      "properties": {
+        "controladoras": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usb1",
+            "usb2",
+            "usb3",
+            "usb4",
+            "desconhecido"
+          ],
+          "properties": {
+            "usb1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb2": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb3": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb4": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "desconhecido": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "hubs_raiz": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usb1",
+            "usb2",
+            "usb3",
+            "usb4",
+            "desconhecido"
+          ],
+          "properties": {
+            "usb1": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb2": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb3": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "usb4": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "desconhecido": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "armazenamento_usb_visto": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "armazenamento_usb_quantidade": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "gpus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modelo",
+          "fabricante",
+          "driver_versao",
+          "vram_mb",
+          "virtual"
+        ],
+        "properties": {
+          "modelo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fabricante": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "driver_versao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vram_mb": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "virtual": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "telas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "largura",
+          "altura"
+        ],
+        "properties": {
+          "largura": {
+            "type": "integer"
+          },
+          "altura": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "rede": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tipo",
+          "modelo",
+          "velocidade_mbps"
+        ],
+        "properties": {
+          "tipo": {
+            "enum": [
+              "ethernet",
+              "wifi",
+              "outro"
+            ]
+          },
+          "modelo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "velocidade_mbps": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "windows": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "edicao",
+        "versao",
+        "build",
+        "versao_nt",
+        "arquitetura"
+      ],
+      "properties": {
+        "nome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "edicao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "versao_nt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "arquitetura": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "bitlocker": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "ligado",
+        "volumes",
+        "metodo"
+      ],
+      "properties": {
+        "ligado": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unidade",
+              "estado"
+            ],
+            "properties": {
+              "unidade": {
+                "type": "string"
+              },
+              "estado": {
+                "enum": [
+                  "ligado",
+                  "desligado",
+                  "desligado_ou_suspenso",
+                  "protecao_suspensa_ou_bloqueado",
+                  "desconhecido"
+                ]
+              }
+            }
+          }
+        },
+        "metodo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "recomendacoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "veredito",
+        "boot_pendrive_uefi",
+        "vm_kvm",
+        "teste_secure_boot",
+        "desenho_pendrive"
+      ],
+      "properties": {
+        "veredito": {
+          "enum": [
+            "sim",
+            "com_ressalvas",
+            "nao",
+            "indeterminado"
+          ]
+        },
+        "boot_pendrive_uefi": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serve",
+            "motivos",
+            "antes",
+            "riscos"
+          ],
+          "properties": {
+            "serve": {
+              "enum": [
+                "sim",
+                "com_ressalvas",
+                "nao",
+                "indeterminado"
+              ]
+            },
+            "motivos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "antes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "riscos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "vm_kvm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serve",
+            "motivos",
+            "antes",
+            "riscos"
+          ],
+          "properties": {
+            "serve": {
+              "enum": [
+                "sim",
+                "com_ressalvas",
+                "nao",
+                "indeterminado"
+              ]
+            },
+            "motivos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "antes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "riscos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "teste_secure_boot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serve",
+            "motivos",
+            "antes",
+            "riscos"
+          ],
+          "properties": {
+            "serve": {
+              "enum": [
+                "sim",
+                "com_ressalvas",
+                "nao",
+                "indeterminado"
+              ]
+            },
+            "motivos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "antes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "riscos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "desenho_pendrive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "firmware_alvo",
+            "tabela_particao",
+            "esp_fat32",
+            "arquivo_efi",
+            "secure_boot_acao",
+            "observacoes"
+          ],
+          "properties": {
+            "firmware_alvo": {
+              "enum": [
+                "uefi",
+                "bios",
+                "hibrido"
+              ]
+            },
+            "tabela_particao": {
+              "enum": [
+                "GPT",
+                "MBR"
+              ]
+            },
+            "esp_fat32": {
+              "type": "boolean"
+            },
+            "arquivo_efi": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secure_boot_acao": {
+              "type": "string"
+            },
+            "observacoes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "secoes": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "ok",
+          "aviso",
+          "exige_admin",
+          "so_windows"
+        ]
+      }
+    },
+    "exige_admin": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "avisos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

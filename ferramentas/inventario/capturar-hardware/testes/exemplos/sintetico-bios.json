@@ -1,0 +1,209 @@
+{
+  "esquema": "beta.hardware/v1",
+  "id_captura": "581e30ab",
+  "coletado_em": "2025-01-01T12:00:00Z",
+  "coletor": {
+    "nome": "capturar-hardware.ps1",
+    "versao": "1.0.0",
+    "powershell": "5.1.19041.1",
+    "edicao_ps": "Desktop",
+    "plataforma": "windows",
+    "executou_como_admin": false
+  },
+  "sistema": {
+    "fabricante": "Fabricante Teste",
+    "modelo": "Modelo 1",
+    "tipo_chassi": "notebook",
+    "notebook": true,
+    "bateria_presente": true,
+    "executando_em_vm": false
+  },
+  "firmware": {
+    "modo": "BIOS",
+    "bios_fabricante": "Teste",
+    "bios_versao": "1.0",
+    "bios_data": "2021-05-01"
+  },
+  "secure_boot": {
+    "estado": "nao_suportado",
+    "metodo": "registro"
+  },
+  "tpm": {
+    "presente": true,
+    "versao": "2.0",
+    "metodo": "Win32_Tpm"
+  },
+  "cpu": {
+    "modelo": "CPU Teste",
+    "fabricante": "GenuineIntel",
+    "nucleos": 4,
+    "threads": 8,
+    "mhz_max": 3400,
+    "arquitetura": "x86_64",
+    "cpu_64bits": true,
+    "nivel_x86_64": 2,
+    "nivel_metodo": "IsProcessorFeaturePresent",
+    "flags_nivel": {
+      "v1": true,
+      "v2": true,
+      "v3": false,
+      "v4": false
+    }
+  },
+  "virtualizacao": {
+    "vt_firmware": false,
+    "vt_metodo": "Win32_Processor",
+    "slat": true,
+    "hypervisor_ativo": false,
+    "hyperv_instalado": false,
+    "vbs_ativo": false,
+    "memory_integrity": false
+  },
+  "ram": {
+    "total_mb": 8000,
+    "modulos_total": 1,
+    "modulos": [
+      {
+        "tamanho_gb": 8.0,
+        "tipo": "DDR4",
+        "velocidade_mhz": 3200,
+        "formato": "SODIMM"
+      }
+    ]
+  },
+  "discos": [
+    {
+      "modelo": "Disco Teste",
+      "tipo": "NVMe",
+      "barramento": "nvme",
+      "tamanho_gb": 512.1,
+      "particao": "GPT",
+      "livre_gb": 200.0,
+      "nao_alocado_gb": 1.0
+    }
+  ],
+  "usb": {
+    "controladoras": {
+      "usb1": 0,
+      "usb2": 0,
+      "usb3": 1,
+      "usb4": 0,
+      "desconhecido": 0
+    },
+    "hubs_raiz": {
+      "usb1": 0,
+      "usb2": 1,
+      "usb3": 1,
+      "usb4": 0,
+      "desconhecido": 0
+    },
+    "armazenamento_usb_visto": false,
+    "armazenamento_usb_quantidade": 0
+  },
+  "gpus": [
+    {
+      "modelo": "NVIDIA GeForce GTX 1650",
+      "fabricante": "NVIDIA",
+      "driver_versao": "31.0.15.3623",
+      "vram_mb": 4096,
+      "virtual": false
+    }
+  ],
+  "telas": [
+    {
+      "largura": 1920,
+      "altura": 1080
+    }
+  ],
+  "rede": [
+    {
+      "tipo": "wifi",
+      "modelo": "Intel(R) Wi-Fi 6 AX201 160MHz",
+      "velocidade_mbps": 867
+    }
+  ],
+  "windows": {
+    "nome": "Microsoft Windows 11 Pro",
+    "edicao": "Pro",
+    "versao": "23H2",
+    "build": "22631",
+    "versao_nt": "10.0.22631",
+    "arquitetura": "x86_64"
+  },
+  "bitlocker": {
+    "ligado": false,
+    "volumes": [
+      {
+        "unidade": "C:",
+        "estado": "desligado"
+      }
+    ],
+    "metodo": "Win32_EncryptableVolume"
+  },
+  "recomendacoes": {
+    "veredito": "nao",
+    "boot_pendrive_uefi": {
+      "serve": "nao",
+      "motivos": [
+        "Firmware em modo BIOS legado: nao ha boot UEFI neste modo. Use o desenho de pendrive bios_mbr."
+      ],
+      "antes": [
+        "Entre no menu de boot (F12, Esc, F10 ou F2, conforme o fabricante) e escolha o pendrive; se nao aparecer, ajuste a ordem de boot.",
+        "Reinicie pelo Windows (\"Reiniciar\", nao \"Desligar\") para evitar a inicializacao rapida, que atrapalha o menu de boot.",
+        "Teste so pelo pendrive: nao instale, particione nem formate o disco interno (o Windows fica intacto)."
+      ],
+      "riscos": []
+    },
+    "vm_kvm": {
+      "serve": "nao",
+      "motivos": [
+        "Virtualizacao (VT-x/AMD-V) esta desligada no firmware."
+      ],
+      "antes": [
+        "Ligue \"Intel Virtualization Technology\" ou \"SVM Mode\" (AMD) no firmware."
+      ],
+      "riscos": [
+        "Se o notebook for corporativo, a TI pode ter bloqueado a virtualizacao no firmware por senha."
+      ]
+    },
+    "teste_secure_boot": {
+      "serve": "nao",
+      "motivos": [
+        "BIOS legado: nao existe Secure Boot."
+      ],
+      "antes": [],
+      "riscos": [
+        "Chaves personalizadas (MOK/db) podem ser mexidas so em maquina de teste."
+      ]
+    },
+    "desenho_pendrive": {
+      "firmware_alvo": "bios",
+      "tabela_particao": "MBR",
+      "esp_fat32": false,
+      "arquivo_efi": null,
+      "secure_boot_acao": "nao_se_aplica",
+      "observacoes": [
+        "Pendrive com tabela MBR e carregador BIOS (syslinux/grub-pc).",
+        "Um pendrive de 16 GB ou mais (USB 3 de preferencia; use porta USB 2 se a 3.0 nao reconhecer no boot)."
+      ]
+    }
+  },
+  "secoes": {
+    "firmware": "ok",
+    "sistema": "ok",
+    "secure_boot": "ok",
+    "tpm": "ok",
+    "virtualizacao": "ok",
+    "discos": "ok",
+    "telas": "ok",
+    "usb": "ok",
+    "rede": "ok",
+    "cpu": "ok",
+    "bitlocker": "ok",
+    "gpus": "ok",
+    "ram": "ok",
+    "windows": "ok"
+  },
+  "exige_admin": [],
+  "avisos": []
+}

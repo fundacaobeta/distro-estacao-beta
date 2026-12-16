@@ -34,6 +34,8 @@ A regra de classificação é um arquivo declarativo lido pelo agente do invent�
 - **Dados de compras:** contrato em `pesquisa/compras/` descrito na spec laboratorio/laboratorio-e-benchmarks, que é a dona. Esta spec só consome `registros_normalizados.json`.
 - **Aviso de fim de suporte:** mensagem gerada com 12 meses de antecedência, entregue pelo BETA Control.
 
+- **`beta.hardware/v1`** (`ferramentas/inventario/capturar-hardware/esquema/beta.hardware.v1.schema.json`): captura de uma máquina Windows para decidir o teste com pendrive. Traz CPU e nível x86-64, firmware UEFI ou BIOS, Secure Boot, TPM, BitLocker, virtualização, discos, vídeo, USB e um bloco de recomendações. Não coleta hostname, usuário, MAC, IP, número de série nem programas. Campos não previstos são rejeitados. É diferente do inventário de parque do `coletar.ps1`.
+
 ## 4. Decisões
 - ADR `docs/adr/estacao/duas-edicoes-lite-e-comum.md`: Lite e Comum, 2 GB, 64 bits.
 - ADR `docs/adr/estacao/base-da-distro.md` (Proposto): o nível de CPU mínimo depende da base escolhida pelo laboratório.
