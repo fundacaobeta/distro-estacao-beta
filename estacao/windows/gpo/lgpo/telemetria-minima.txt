@@ -1,0 +1,44 @@
+; Estacao Beta - telemetria Microsoft minima (Windows 10 e 11).
+; AllowTelemetry=0 (Security) so vale em Enterprise, Education e IoT. Em Pro o Windows trata
+; 0 como 1 (Required). O valor fica 0 para a maquina baixar ao minimo possivel em cada edicao.
+; Referencia: https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\DataCollection
+AllowTelemetry
+DWORD:0
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\DataCollection
+DoNotShowFeedbackNotifications
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\CloudContent
+DisableWindowsConsumerFeatures
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo
+DisabledByGroupPolicy
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\Windows Search
+AllowCortana
+DWORD:0
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\System
+EnableActivityFeed
+DWORD:0
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\System
+PublishUserActivities
+DWORD:0
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\System
+UploadUserActivities
+DWORD:0

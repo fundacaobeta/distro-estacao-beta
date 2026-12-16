@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Estacao Beta - AppLocker em MODO AUDITORIA (Windows 10 e 11 Enterprise ou Education;
+  em Pro as regras nao sao aplicadas: a verificar na documentacao da Microsoft). Nada e bloqueado: os
+  eventos vao ao log "Microsoft-Windows-AppLocker/EXE and DLL" e "MSI and Script".
+  Depois de pelo menos 30 dias de auditoria sem falso positivo, a TI troca
+  EnforcementMode para Enabled, por tarefa [humano] da spec.
+  Regras: todos executam o que esta em %WINDIR% e %PROGRAMFILES%; administradores executam tudo.
+  Aplicar: Set-AppLockerPolicy -XmlPolicy auditoria.xml  (ou GPO: Politicas de Controle de Aplicativo).
+  Servico "Identidade do Aplicativo" (AppIDSvc) precisa estar ativo.
+  Referencia: https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/applocker/applocker-overview
+-->
+<AppLockerPolicy Version="1">
+  <RuleCollection Type="Exe" EnforcementMode="AuditOnly">
+    <FilePathRule Id="921cc481-6e17-4653-8f75-050b80acca20" Name="Todos: Arquivos de Programas" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions><FilePathCondition Path="%PROGRAMFILES%\*" /></Conditions>
+    </FilePathRule>
+    <FilePathRule Id="a61c8b2c-a319-4cd0-9690-d2177cad7b51" Name="Todos: Windows" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions><FilePathCondition Path="%WINDIR%\*" /></Conditions>
+    </FilePathRule>
+    <FilePathRule Id="fd686d83-a829-4351-8ff4-27c7de5755d2" Name="Administradores: tudo" Description="" UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions><FilePathCondition Path="*" /></Conditions>
+    </FilePathRule>
+  </RuleCollection>
+  <RuleCollection Type="Msi" EnforcementMode="AuditOnly">
+    <FilePathRule Id="b7af7102-efde-4369-8a89-7a6a392d1473" Name="Todos: instaladores em %WINDIR%\Installer" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions><FilePathCondition Path="%WINDIR%\Installer\*" /></Conditions>
+    </FilePathRule>
+    <FilePathRule Id="5b290184-345a-4453-b184-45305f6d9a54" Name="Administradores: tudo" Description="" UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions><FilePathCondition Path="*.*" /></Conditions>
+    </FilePathRule>
+  </RuleCollection>
+  <RuleCollection Type="Script" EnforcementMode="AuditOnly">
+    <FilePathRule Id="06dce67b-934c-454f-a263-2515c8796a5d" Name="Todos: scripts em %PROGRAMFILES%" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions><FilePathCondition Path="%PROGRAMFILES%\*" /></Conditions>
+    </FilePathRule>
+    <FilePathRule Id="9428c672-5fc3-47f4-808a-a0011f36dd2c" Name="Todos: scripts em %WINDIR%" Description="" UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions><FilePathCondition Path="%WINDIR%\*" /></Conditions>
+    </FilePathRule>
+    <FilePathRule Id="ed97d0cb-15ff-430f-b82c-8d7832957725" Name="Administradores: tudo" Description="" UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions><FilePathCondition Path="*" /></Conditions>
+    </FilePathRule>
+  </RuleCollection>
+</AppLockerPolicy>

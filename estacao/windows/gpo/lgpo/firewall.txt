@@ -1,0 +1,32 @@
+; Estacao Beta - Firewall do Windows ligado nos tres perfis, entrada bloqueada por padrao.
+; Regras de entrada necessarias (gestao remota, BETA Agente) entram em GPO propria do tenant.
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
+EnableFirewall
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
+DefaultInboundAction
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile
+EnableFirewall
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile
+DefaultInboundAction
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
+EnableFirewall
+DWORD:1
+
+Computer
+SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
+DefaultInboundAction
+DWORD:1

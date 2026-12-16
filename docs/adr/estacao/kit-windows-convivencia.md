@@ -19,3 +19,5 @@ Aceito (existência e versões); Proposto (níveis por versão).
 - GPO como código: as baselines e as políticas ficam versionadas no repositório e são importadas no AD da prefeitura ou no UCS.
 - O XP e o 7 aumentam o risco de ransomware no parque. Cada máquina nesses níveis precisa de justificativa registrada e data de saída.
 - Mídia e chaves Windows são da prefeitura e nunca entram no repositório.
+- **Windows 10 está sem suporte desde outubro de 2025.** O suporte estendido (ESU) é pago e conflita com `produto/custo-zero-de-licenca`. As máquinas Windows 10 precisam de prazo de saída (para Estação Beta ou Windows 11, quando o hardware permitir). Decisão do dono pendente em #62.
+- O Windows 11 exige 4 GB de RAM, TPM 2.0 e UEFI com Secure Boot. Parte do parque não atende, e essas máquinas são candidatas diretas à Estação Beta.

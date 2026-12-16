@@ -1,0 +1,24 @@
+; Estacao Beta - contas locais e senha (modelo de seguranca para LGPO.exe /s).
+; No dominio, politica de senha e bloqueio valem no nivel do dominio (Default Domain Policy
+; ou PSO); aqui valem para a conta local. Convidado desligado, sem enumeracao anonima,
+; NTLMv2 apenas e sem hash LM. Quem entra no grupo local Administradores (grupo de TI do
+; dominio) vem de GPO do tenant, porque depende do SID do dominio.
+[Unicode]
+Unicode=yes
+[Version]
+signature="$CHICAGO$"
+Revision=1
+[System Access]
+MinimumPasswordLength = 12
+PasswordComplexity = 1
+MaximumPasswordAge = 180
+LockoutBadCount = 5
+ResetLockoutCount = 15
+LockoutDuration = 15
+EnableGuestAccount = 0
+LSAAnonymousNameLookup = 0
+[Registry]
+MACHINE\System\CurrentControlSet\Control\Lsa\LmCompatibilityLevel=4,5
+MACHINE\System\CurrentControlSet\Control\Lsa\NoLMHash=4,1
+MACHINE\System\CurrentControlSet\Control\Lsa\RestrictAnonymous=4,1
+MACHINE\System\CurrentControlSet\Control\Lsa\RestrictAnonymousSAM=4,1

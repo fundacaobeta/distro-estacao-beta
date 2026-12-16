@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+; Estacao Beta - nivel ISOLADO, so Windows 7. SMBv1 desligado no servidor.
+; O cliente SMBv1 e desligado por aplicar-isolado.cmd (sc config mrxsmb10).
+; O Windows 7 fala SMB2, por isso o SMBv1 pode sair. No XP isso NAO e possivel.
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters]
+"SMB1"=dword:00000000

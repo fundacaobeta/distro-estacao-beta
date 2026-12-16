@@ -1,0 +1,28 @@
+Windows Registry Editor Version 5.00
+
+; Estacao Beta - nivel ISOLADO. Diretivas de Restricao de Software (SRP), Windows XP e 7.
+; O AppLocker so existe no 7 Enterprise e Ultimate; o SRP vale em qualquer edicao do XP e do 7.
+; ATENCAO: o SRP NAO TEM modo auditoria. Nivel padrao "Nao permitido" com excecoes por
+; caminho. Teste em VM com o sistema legado real ANTES. aplicar-isolado.cmd so importa
+; este arquivo com o argumento /srp.
+;   DefaultLevel 0       = Nao permitido (262144 = 0x40000 e Irrestrito)
+;   PolicyScope 1        = nao se aplica a administradores
+;   Subchave Paths\{...} em 262144 = excecao "Irrestrito" por caminho
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers]
+"DefaultLevel"=dword:00000000
+"TransparentEnabled"=dword:00000001
+"PolicyScope"=dword:00000001
+"AuthenticodeEnabled"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\262144\Paths\{c2d1a0c4-6b3e-4b0e-9a55-0e1b7a4f1001}]
+"ItemData"=hex(2):25,00,53,00,79,00,73,00,74,00,65,00,6d,00,52,00,6f,00,6f,00,74,00,25,00,00,00
+"SaferFlags"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\262144\Paths\{c2d1a0c4-6b3e-4b0e-9a55-0e1b7a4f1002}]
+"ItemData"=hex(2):25,00,50,00,72,00,6f,00,67,00,72,00,61,00,6d,00,46,00,69,00,6c,00,65,00,73,00,25,00,00,00
+"SaferFlags"=dword:00000000
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\safer\codeidentifiers\262144\Paths\{c2d1a0c4-6b3e-4b0e-9a55-0e1b7a4f1003}]
+"ItemData"=hex(2):43,00,3a,00,5c,00,45,00,73,00,74,00,61,00,63,00,61,00,6f,00,42,00,65,00,74,00,61,00,00,00
+"SaferFlags"=dword:00000000

@@ -44,6 +44,7 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | Spec | Depende de |
 |---|---|
 | [aplicativos/compatibilidade-windows](aplicativos/compatibilidade-windows/spec.md) | beta-apps-artcraft, instalador-e-provisionamento |
+| [estacao/kit-windows](estacao/kit-windows/spec.md) | gestao/beta-control-uem, identidade/servidor-de-identidade, estacao/politicas-da-estacao |
 | [aplicativos/certificados-e-assinatura](aplicativos/certificados-e-assinatura/spec.md) | base-e-build, beta-apps-artcraft |
 | [hardware/hardware-e-obsolescencia](hardware/hardware-e-obsolescencia/spec.md) | laboratorio-e-benchmarks |
 | [setores/perfil-escola](setores/perfil-escola/spec.md) | instalador-e-provisionamento, dns-e-filtragem (edição Escolar: [estacao/edicoes-lite-comum-escolar](../adr/estacao/edicoes-lite-comum-escolar.md)) |

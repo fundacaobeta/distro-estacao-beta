@@ -1,0 +1,26 @@
+Windows Registry Editor Version 5.00
+
+; Estacao Beta - nivel ISOLADO (Windows 7 e XP). Endurecimento local por registro, sem GPO
+; nem PowerShell. Idempotente: importar de novo grava os mesmos valores.
+; Depois de importar, reiniciar. Nao substitui o isolamento de rede (VLAN sem internet).
+
+; Sem execucao automatica de midia
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+"NoDriveTypeAutoRun"=dword:000000ff
+
+; Sem armazenamento USB (driver USBSTOR desligado). Teclado e mouse continuam.
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBSTOR]
+"Start"=dword:00000004
+
+; Sem Area de Trabalho Remota e sem Assistencia Remota
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server]
+"fDenyTSConnections"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Remote Assistance]
+"fAllowToGetHelp"=dword:00000000
+
+; Sem enumeracao anonima, sem hash LM, NTLMv2 apenas
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Lsa]
+"RestrictAnonymous"=dword:00000001
+"NoLMHash"=dword:00000001
+"LmCompatibilityLevel"=dword:00000003

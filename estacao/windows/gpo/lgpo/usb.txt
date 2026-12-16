@@ -1,0 +1,20 @@
+; Estacao Beta - USB: bloqueia armazenamento removivel e desliga a execucao automatica.
+; Teclado, mouse e dispositivos HID nao sao afetados. Excecao (ex.: mesa digitalizadora)
+; vem do repositorio do tenant, com prazo, como GPO de escopo menor com Deny_All=0.
+; Referencia: politica "Todas as classes de armazenamento removivel: negar todo o acesso"
+; (Configuracao do Computador > Modelos Administrativos > Sistema > Acesso a armazenamento removivel).
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\RemovableStorageDevices
+Deny_All
+DWORD:1
+
+Computer
+SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
+NoDriveTypeAutoRun
+DWORD:255
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\Explorer
+NoAutoplayfornonVolume
+DWORD:1

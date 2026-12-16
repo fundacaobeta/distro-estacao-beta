@@ -1,0 +1,35 @@
+{
+  "_comentario": "Modelo. O catalogo real fica no repositorio do tenant. So enderecos https e sha256: nenhum binario entra no repositorio. Os enderecos abaixo sao ficticios (dominio .invalid) e o script os recusa ate o dono preencher com a origem oficial de cada projeto.",
+  "pacotes": [
+    {
+      "id": "beta-agente",
+      "nomeExibicao": "BETA Agente*",
+      "tipo": "msi",
+      "url": "https://exemplo.invalid/beta-agente/beta-agente-x64.msi",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "versaoMinima": "0.1.0",
+      "argumentos": "BETA_SERVIDOR=https://control.exemplo.invalid"
+    },
+    {
+      "id": "artcraft",
+      "nomeExibicao": "ArtCraft*",
+      "tipo": "msi",
+      "url": "https://exemplo.invalid/artcraft/artcraft-windows-x64.msi",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "navegador",
+      "nomeExibicao": "Microsoft Edge",
+      "tipo": "msi",
+      "url": "https://exemplo.invalid/navegador/navegador-x64.msi",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "fonte-metrica-exemplo",
+      "nomeExibicao": "Fonte exemplo",
+      "tipo": "fonte",
+      "url": "https://exemplo.invalid/fontes/exemplo.ttf",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+; Estacao Beta - SMBv1 desligado (servidor e cliente) e assinatura SMB exigida.
+; O Security Baseline da Microsoft faz o mesmo para o SMBv1 por template proprio
+; (confira no baseline baixado). Se o valor nao existir no ADMX do tenant, o Registry.pol
+; grava mesmo assim. Referencia:
+; https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3
+; Windows 11 24H2 ja exige assinatura por padrao.
+
+Computer
+SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+SMB1
+DWORD:0
+
+Computer
+SYSTEM\CurrentControlSet\Services\mrxsmb10
+Start
+DWORD:4
+
+Computer
+SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
+RequireSecuritySignature
+DWORD:1
+
+Computer
+SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+RequireSecuritySignature
+DWORD:1

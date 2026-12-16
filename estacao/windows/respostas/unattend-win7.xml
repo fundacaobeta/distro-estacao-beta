@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Estacao Beta - Kit Windows - arquivo de resposta do Windows 7 SP1.
+  NIVEL ISOLADO: so para maquina que nao pode sair do Windows 7 (equipamento ou sistema
+  legado), em VLAN propria, sem internet. Sem BETA Agente, sem navegador atual.
+  O Windows 7 saiu de suporte em janeiro de 2020 (Google, tabela de suporte:
+  https://support.google.com/chrome/a/answer/7100626). Cada maquina precisa de
+  justificativa e data de saida registradas (variaveis abaixo).
+
+  Como usar: gere a copia com respostas/renderizar.py e grave como Autounattend.xml na raiz
+  de um pendrive, ao lado da midia do Windows 7 da prefeitura. Esquema do Windows 7:
+  Windows System Image Manager do WAIK/AIK (Windows Automated Installation Kit):
+  https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-7/dd744344(v=ws.10)
+  (a pagina cobre o OCSetup e cita o OPK com o Windows SIM; a lista completa de
+  componentes esta no catalogo da imagem aberta no Windows SIM).
+  Edicao x64. Para x86, troque processorArchitecture por x86 em todos os componentes.
+
+  Variaveis:
+    @@NOME_IMAGEM@@         nome da imagem (ex.: "Windows 7 PROFESSIONAL")
+    @@NOME_COMPUTADOR@@     nome do computador
+    @@SENHA_ADMIN_LOCAL@@   senha unica desta maquina, gerada na hora e guardada no cofre
+                            da TI. A copia gerada fica fora do repositorio e e apagada
+                            do pendrive depois da instalacao.
+    @@FUSO_HORARIO@@        fuso (Brasilia: E. South America Standard Time)
+    @@JUSTIFICATIVA_ID@@    identificador do registro de justificativa no repositorio do tenant
+    @@DATA_SAIDA@@          data de saida prevista (AAAA-MM-DD), no futuro
+
+  Chave de produto: nao fica aqui (licenca da prefeitura).
+  O ingresso no dominio nao e feito por padrao. Se a VLAN isolada tiver DC proprio, use
+  o ingresso offline (djoin /provision, aceito desde o Windows 7) como nos arquivos do
+  Windows 10 e 11.
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend"
+          xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <SetupUILanguage>
+        <UILanguage>pt-BR</UILanguage>
+      </SetupUILanguage>
+      <InputLocale>0416:00010416</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>pt-BR</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <DiskConfiguration>
+        <WillShowUI>OnError</WillShowUI>
+        <Disk wcm:action="add">
+          <DiskID>0</DiskID>
+          <WillWipeDisk>true</WillWipeDisk>
+          <CreatePartitions>
+            <CreatePartition wcm:action="add">
+              <Order>1</Order>
+              <Type>Primary</Type>
+              <Extend>true</Extend>
+            </CreatePartition>
+          </CreatePartitions>
+          <ModifyPartitions>
+            <ModifyPartition wcm:action="add">
+              <Order>1</Order>
+              <PartitionID>1</PartitionID>
+              <Active>true</Active>
+              <Format>NTFS</Format>
+              <Label>Windows</Label>
+              <Letter>C</Letter>
+            </ModifyPartition>
+          </ModifyPartitions>
+        </Disk>
+      </DiskConfiguration>
+      <ImageInstall>
+        <OSImage>
+          <InstallFrom>
+            <MetaData wcm:action="add">
+              <Key>/IMAGE/NAME</Key>
+              <Value>@@NOME_IMAGEM@@</Value>
+            </MetaData>
+          </InstallFrom>
+          <InstallTo>
+            <DiskID>0</DiskID>
+            <PartitionID>1</PartitionID>
+          </InstallTo>
+        </OSImage>
+      </ImageInstall>
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+    </component>
+  </settings>
+
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <ComputerName>@@NOME_COMPUTADOR@@</ComputerName>
+      <TimeZone>@@FUSO_HORARIO@@</TimeZone>
+    </component>
+  </settings>
+
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <InputLocale>0416:00010416</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>pt-BR</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <NetworkLocation>Work</NetworkLocation>
+        <ProtectYourPC>3</ProtectYourPC>
+      </OOBE>
+      <UserAccounts>
+        <AdministratorPassword>
+          <Value>@@SENHA_ADMIN_LOCAL@@</Value>
+          <PlainText>true</PlainText>
+        </AdministratorPassword>
+      </UserAccounts>
+      <AutoLogon>
+        <Enabled>true</Enabled>
+        <LogonCount>1</LogonCount>
+        <Username>Administrator</Username>
+        <Password>
+          <Value>@@SENHA_ADMIN_LOCAL@@</Value>
+          <PlainText>true</PlainText>
+        </Password>
+      </AutoLogon>
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <CommandLine>cmd /c C:\EstacaoBeta\legado\aplicar-isolado.cmd win7 @@DATA_SAIDA@@ @@JUSTIFICATIVA_ID@@</CommandLine>
+          <Description>Endurecimento do nivel isolado e registro de saida</Description>
+        </SynchronousCommand>
+      </FirstLogonCommands>
+    </component>
+  </settings>
+</unattend>

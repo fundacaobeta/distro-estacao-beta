@@ -1,0 +1,61 @@
+; Estacao Beta - Kit Windows - arquivo de resposta do Windows XP (winnt.sif).
+; NIVEL ISOLADO: so para maquina que nao pode sair do XP (equipamento ou sistema legado),
+; em VLAN propria, sem internet. Sem BETA Agente, sem navegador atual, sem Rust.
+; O XP saiu de suporte em 2014. Cada maquina precisa de justificativa e data de saida.
+;
+; Uso: gere a copia com respostas/renderizar.py e grave como winnt.sif em i386\ da midia
+; (ou na raiz de um disquete/pendrive, no setup por winnt32 /unattend:). Referencia dos
+; parametros: "Automating and Customizing Installations", Windows XP Professional Resource Kit
+; https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb457100(v=technet.10)
+; Os nomes de chave abaixo seguem o unattend.txt do XP; confira cada um em VM (tarefa [humano]).
+;
+; Variaveis:
+;   @@CHAVE_XP@@           chave de produto da prefeitura (nao fica no repositorio)
+;   @@NOME_COMPUTADOR@@    nome do computador
+;   @@SENHA_ADMIN_LOCAL@@  senha unica desta maquina, guardada no cofre da TI
+;   @@JUSTIFICATIVA_ID@@   identificador do registro de justificativa no repositorio do tenant
+;   @@DATA_SAIDA@@         data de saida prevista (AAAA-MM-DD), no futuro
+
+[Data]
+AutoPartition=1
+MsDosInitiated="0"
+UnattendedInstall="Yes"
+
+[Unattended]
+UnattendMode=FullUnattended
+OemSkipEula=Yes
+OemPreinstall=Yes
+TargetPath=\WINDOWS
+FileSystem=ConvertNTFS
+Repartition=Yes
+NtUpgrade=No
+Hibernation=No
+
+[GuiUnattended]
+AdminPassword="@@SENHA_ADMIN_LOCAL@@"
+EncryptedAdminPassword=No
+AutoLogon=Yes
+AutoLogonCount=1
+OEMSkipRegional=1
+OEMSkipWelcome=1
+; 065 = (GMT-03:00) Brasilia na lista do XP. Confirmar em VM.
+TimeZone=065
+
+[UserData]
+ProductKey=@@CHAVE_XP@@
+FullName="Prefeitura"
+OrgName="Prefeitura"
+ComputerName=@@NOME_COMPUTADOR@@
+
+[RegionalSettings]
+LanguageGroup=1
+Language=00000416
+
+[Identification]
+JoinWorkgroup=ISOLADO
+
+[Networking]
+InstallDefaultComponents=Yes
+
+[GuiRunOnce]
+Command0="cmd /c C:\EstacaoBeta\legado\aplicar-isolado.cmd xp @@DATA_SAIDA@@ @@JUSTIFICATIVA_ID@@"

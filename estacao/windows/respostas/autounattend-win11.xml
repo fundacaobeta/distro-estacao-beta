@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Estacao Beta - Kit Windows - arquivo de resposta do Windows 11 (nivel COMPLETO).
+  Modelo com variaveis marcadas entre arrobas duplas. Nao use este arquivo direto: gere a copia com
+  respostas/renderizar.py, que preenche as variaveis e recusa o que sobrar.
+  A copia gerada leva o blob de ingresso e fica FORA do repositorio.
+
+  Variaveis:
+    @@NOME_IMAGEM@@    nome da imagem no install.wim (ex.: "Windows 11 Pro"; veja Get-WindowsImage)
+    @@NOME_COMPUTADOR@@ nome do computador (ate 15 caracteres) ou * para nome aleatorio
+    @@BLOB_INGRESSO@@  (o dominio vai dentro do blob) AccountData gerado por "djoin /provision" (Windows) ou
+                       "net offlinejoin provision" (Samba 4.15 ou mais novo). Vale so
+                       para este computador e nao leva senha de administrador.
+    @@FUSO_HORARIO@@   fuso do Windows (Brasilia: E. South America Standard Time)
+
+  Fontes (Microsoft Learn):
+    https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/how-configuration-passes-work
+    https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-automation-overview
+    https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-unattendedjoin-identification-provisioning-accountdata
+    https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-shell-setup-oobe-hideeulapage
+
+  Requisitos do Windows 11 (4 GB de RAM, TPM 2.0, UEFI com Secure Boot, 64 GB):
+    https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements
+  Maquina fora desses requisitos NAO recebe o Windows 11 por este kit. Ela fica no
+  Windows 10 (que tambem perdeu suporte, veja README) ou migra para a Estacao.
+  O kit nao contorna os requisitos. Nao ha contorno documentado pela Microsoft para
+  instalacao nova. Qualquer contorno exige decisao do dono e registro de excecao.
+
+  Disco: layout UEFI/GPT que APAGA o disco 0. Confira antes de usar em maquina com dados.
+  Chave de produto: nao fica aqui. Midia de volume ativa por KMS ou ativacao pelo AD;
+  maquina OEM usa a chave do firmware.
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend"
+          xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <SetupUILanguage>
+        <UILanguage>pt-BR</UILanguage>
+      </SetupUILanguage>
+      <InputLocale>0416:00010416</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>pt-BR</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <DiskConfiguration>
+        <WillShowUI>OnError</WillShowUI>
+        <Disk wcm:action="add">
+          <DiskID>0</DiskID>
+          <WillWipeDisk>true</WillWipeDisk>
+          <CreatePartitions>
+            <CreatePartition wcm:action="add">
+              <Order>1</Order>
+              <Type>EFI</Type>
+              <Size>260</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>2</Order>
+              <Type>MSR</Type>
+              <Size>16</Size>
+            </CreatePartition>
+            <CreatePartition wcm:action="add">
+              <Order>3</Order>
+              <Type>Primary</Type>
+              <Extend>true</Extend>
+            </CreatePartition>
+          </CreatePartitions>
+          <ModifyPartitions>
+            <ModifyPartition wcm:action="add">
+              <Order>1</Order>
+              <PartitionID>1</PartitionID>
+              <Format>FAT32</Format>
+              <Label>Sistema</Label>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>2</Order>
+              <PartitionID>2</PartitionID>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>3</Order>
+              <PartitionID>3</PartitionID>
+              <Format>NTFS</Format>
+              <Label>Windows</Label>
+              <Letter>C</Letter>
+            </ModifyPartition>
+          </ModifyPartitions>
+        </Disk>
+      </DiskConfiguration>
+      <ImageInstall>
+        <OSImage>
+          <InstallFrom>
+            <MetaData wcm:action="add">
+              <Key>/IMAGE/NAME</Key>
+              <Value>@@NOME_IMAGEM@@</Value>
+            </MetaData>
+          </InstallFrom>
+          <InstallTo>
+            <DiskID>0</DiskID>
+            <PartitionID>3</PartitionID>
+          </InstallTo>
+          <WillShowUI>OnError</WillShowUI>
+        </OSImage>
+      </ImageInstall>
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+      <!--
+        Contorno de requisitos (TPM, Secure Boot, RAM): DESLIGADO e nao suportado pela
+        Microsoft. Fica documentado so para o caso de o dono aprovar uma excecao por
+        escrito. Para usar, remova o comentario e registre a excecao no repositorio do tenant.
+        <RunSynchronous>
+          <RunSynchronousCommand wcm:action="add">
+            <Order>1</Order>
+            <Path>reg add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
+          </RunSynchronousCommand>
+        </RunSynchronous>
+      -->
+    </component>
+  </settings>
+
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <ComputerName>@@NOME_COMPUTADOR@@</ComputerName>
+      <TimeZone>@@FUSO_HORARIO@@</TimeZone>
+    </component>
+    <component name="Microsoft-Windows-UnattendedJoin" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <Identification>
+        <Provisioning>
+          <AccountData>@@BLOB_INGRESSO@@</AccountData>
+        </Provisioning>
+      </Identification>
+    </component>
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <!-- Roda como SYSTEM. So registra uma tarefa de inicializacao: a rede e o dominio
+           ainda nao estao prontos aqui. A tarefa roda o pos-instalacao idempotente e se
+           remove quando termina sem erro. Os scripts vem da midia em $OEM$\$1\EstacaoBeta. -->
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>schtasks /Create /F /TN "EstacaoBeta\PosInstalacao" /SC ONSTART /RU SYSTEM /RL HIGHEST /TR "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File C:\EstacaoBeta\scripts\Instalar-BetaPosInstalacao.ps1 -ConfigDir C:\EstacaoBeta\config -RemoverTarefaAoConcluir"</Path>
+          <Description>Registra o pos-instalacao da Estacao Beta</Description>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <InputLocale>0416:00010416</InputLocale>
+      <SystemLocale>pt-BR</SystemLocale>
+      <UILanguage>pt-BR</UILanguage>
+      <UserLocale>pt-BR</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64"
+               publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideLocalAccountScreen>true</HideLocalAccountScreen>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+        <NetworkLocation>Work</NetworkLocation>
+      </OOBE>
+    </component>
+  </settings>
+</unattend>
