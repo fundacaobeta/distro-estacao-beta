@@ -194,7 +194,7 @@ for d in ("/home/", "/tmp/", "/var/tmp/", "/dev/shm/"):
     i = pos(lambda l: l.startswith("deny") and "perm=execute" in l and f"dir={d}" in l)
     assert i is not None and i < primeiro_allow, d
 assert linhas[-1] == "allow perm=open all : all", linhas[-1]
-assert "deny_audit perm=execute all : all" in linhas
+assert "deny_log perm=execute all : all" in linhas
 PY
 
   # ---------------------------------------------------------- 6. dconf
