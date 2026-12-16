@@ -1,0 +1,5 @@
+{"t":60,"osquery_pss_kib":20295,"wazuh_pss_kib":26073,"osquery_cpu":0,"wazuh_cpu":0.2}
+{"t":120,"osquery_pss_kib":20356,"wazuh_pss_kib":26211,"osquery_cpu":0,"wazuh_cpu":0.1}
+{"t":180,"osquery_pss_kib":20443,"wazuh_pss_kib":26331,"osquery_cpu":0,"wazuh_cpu":0}
+{"t":240,"osquery_pss_kib":20308,"wazuh_pss_kib":26131,"osquery_cpu":0,"wazuh_cpu":0}
+{"t":300,"osquery_pss_kib":20303,"wazuh_pss_kib":26155,"osquery_cpu":0,"wazuh_cpu":0}

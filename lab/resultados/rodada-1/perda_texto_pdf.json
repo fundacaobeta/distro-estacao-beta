@@ -1,0 +1,1362 @@
+[
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0001.docx",
+  "palavras": 3895,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0002.docx",
+  "palavras": 1656,
+  "faltam": 4,
+  "sobram": 0,
+  "perda": 0.0024
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0003.docx",
+  "palavras": 1821,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0004.docx",
+  "palavras": 154,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0005.docx",
+  "palavras": 159,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0006.docx",
+  "palavras": 112,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0007.docx",
+  "palavras": 96,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0008.docx",
+  "palavras": 32001,
+  "faltam": 73,
+  "sobram": 3656,
+  "perda": 0.0023
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0009.docx",
+  "palavras": 22860,
+  "faltam": 26,
+  "sobram": 1956,
+  "perda": 0.0011
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0010.docx",
+  "palavras": 193,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 0.0052
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0011.docx",
+  "palavras": 13018,
+  "faltam": 296,
+  "sobram": 3280,
+  "perda": 0.0227
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0012.docx",
+  "palavras": 311,
+  "faltam": 1,
+  "sobram": 11,
+  "perda": 0.0032
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0013.docx",
+  "palavras": 225,
+  "faltam": 1,
+  "sobram": 0,
+  "perda": 0.0044
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0014.docx",
+  "palavras": 4749,
+  "faltam": 1,
+  "sobram": 41,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0015.docx",
+  "palavras": 22006,
+  "faltam": 117,
+  "sobram": 3828,
+  "perda": 0.0053
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0016.docx",
+  "palavras": 13237,
+  "faltam": 2,
+  "sobram": 704,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0017.docx",
+  "palavras": 16689,
+  "faltam": 20,
+  "sobram": 1109,
+  "perda": 0.0012
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0018.docx",
+  "palavras": 17172,
+  "faltam": 22,
+  "sobram": 1813,
+  "perda": 0.0013
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0019.docx",
+  "palavras": 297,
+  "faltam": 6,
+  "sobram": 76,
+  "perda": 0.0202
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0020.docx",
+  "palavras": 7160,
+  "faltam": 11,
+  "sobram": 63,
+  "perda": 0.0015
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0021.docx",
+  "palavras": 17362,
+  "faltam": 4,
+  "sobram": 3197,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0022.docx",
+  "palavras": 23503,
+  "faltam": 329,
+  "sobram": 4510,
+  "perda": 0.014
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0023.docx",
+  "palavras": 194,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0024.docx",
+  "palavras": 3266,
+  "faltam": 0,
+  "sobram": 517,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0025.docx",
+  "palavras": 1662,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 0.0006
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0026.docx",
+  "palavras": 1662,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 0.0006
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0027.docx",
+  "palavras": 7160,
+  "faltam": 11,
+  "sobram": 63,
+  "perda": 0.0015
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0028.docx",
+  "palavras": 833,
+  "faltam": 0,
+  "sobram": 99,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0029.docx",
+  "palavras": 7160,
+  "faltam": 11,
+  "sobram": 63,
+  "perda": 0.0015
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0030.docx",
+  "palavras": 75,
+  "faltam": 2,
+  "sobram": 2,
+  "perda": 0.0267
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0031.docx",
+  "palavras": 78,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0032.docx",
+  "palavras": 350,
+  "faltam": 0,
+  "sobram": 4,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0033.docx",
+  "palavras": 13696,
+  "faltam": 2,
+  "sobram": 1087,
+  "perda": 0.0001
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0034.docx",
+  "palavras": 11285,
+  "faltam": 2,
+  "sobram": 716,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0035.docx",
+  "palavras": 3456,
+  "faltam": 28,
+  "sobram": 411,
+  "perda": 0.0081
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0036.docx",
+  "palavras": 863,
+  "faltam": 0,
+  "sobram": 64,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0037.docx",
+  "palavras": 19543,
+  "faltam": 25,
+  "sobram": 56,
+  "perda": 0.0013
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0038.docx",
+  "palavras": 9608,
+  "faltam": 132,
+  "sobram": 1216,
+  "perda": 0.0137
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0039.docx",
+  "palavras": 12002,
+  "faltam": 0,
+  "sobram": 193,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0040.docx",
+  "palavras": 18200,
+  "faltam": 7,
+  "sobram": 1975,
+  "perda": 0.0004
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0041.docx",
+  "palavras": 2177,
+  "faltam": 7,
+  "sobram": 12,
+  "perda": 0.0032
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0042.docx",
+  "palavras": 145759,
+  "faltam": 216,
+  "sobram": 8244,
+  "perda": 0.0015
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0043.docx",
+  "palavras": 24098,
+  "faltam": 0,
+  "sobram": 3881,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0044.docx",
+  "palavras": 22661,
+  "faltam": 17,
+  "sobram": 1939,
+  "perda": 0.0008
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0045.docx",
+  "palavras": 983,
+  "faltam": 6,
+  "sobram": 75,
+  "perda": 0.0061
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0046.docx",
+  "palavras": 261,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0047.docx",
+  "palavras": 13385,
+  "faltam": 4,
+  "sobram": 1329,
+  "perda": 0.0003
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0048.docx",
+  "palavras": 23856,
+  "faltam": 103,
+  "sobram": 343,
+  "perda": 0.0043
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0049.docx",
+  "palavras": 136,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0050.docx",
+  "palavras": 7637,
+  "faltam": 156,
+  "sobram": 672,
+  "perda": 0.0204
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0051.docx",
+  "palavras": 1460,
+  "faltam": 4,
+  "sobram": 8,
+  "perda": 0.0027
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0052.docx",
+  "palavras": 29503,
+  "faltam": 359,
+  "sobram": 3864,
+  "perda": 0.0122
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0053.docx",
+  "palavras": 12270,
+  "faltam": 6,
+  "sobram": 1618,
+  "perda": 0.0005
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0054.docx",
+  "palavras": 37708,
+  "faltam": 4,
+  "sobram": 2313,
+  "perda": 0.0001
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0055.docx",
+  "palavras": 20941,
+  "faltam": 225,
+  "sobram": 1798,
+  "perda": 0.0107
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0056.docx",
+  "palavras": 32247,
+  "faltam": 34,
+  "sobram": 237,
+  "perda": 0.0011
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0057.docx",
+  "palavras": 27935,
+  "faltam": 3,
+  "sobram": 2381,
+  "perda": 0.0001
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0058.docx",
+  "palavras": 19402,
+  "faltam": 17,
+  "sobram": 3876,
+  "perda": 0.0009
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0059.docx",
+  "palavras": 10090,
+  "faltam": 0,
+  "sobram": 1749,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0060.docx",
+  "palavras": 13590,
+  "faltam": 1,
+  "sobram": 2016,
+  "perda": 0.0001
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0061.docx",
+  "palavras": 4360,
+  "faltam": 2,
+  "sobram": 389,
+  "perda": 0.0005
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0062.docx",
+  "palavras": 4614,
+  "faltam": 0,
+  "sobram": 876,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0063.docx",
+  "palavras": 2814,
+  "faltam": 0,
+  "sobram": 448,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0064.docx",
+  "palavras": 1615,
+  "faltam": 0,
+  "sobram": 294,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0065.docx",
+  "palavras": 32001,
+  "faltam": 73,
+  "sobram": 3656,
+  "perda": 0.0023
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0066.docx",
+  "palavras": 10579,
+  "faltam": 3,
+  "sobram": 215,
+  "perda": 0.0003
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0067.docx",
+  "palavras": 1390,
+  "faltam": 11,
+  "sobram": 82,
+  "perda": 0.0079
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0068.docx",
+  "palavras": 1705,
+  "faltam": 10,
+  "sobram": 112,
+  "perda": 0.0059
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0069.docx",
+  "palavras": 6041,
+  "faltam": 31,
+  "sobram": 851,
+  "perda": 0.0051
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0070.docx",
+  "palavras": 17456,
+  "faltam": 10,
+  "sobram": 1922,
+  "perda": 0.0006
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0071.docx",
+  "palavras": 53,
+  "faltam": 9,
+  "sobram": 15,
+  "perda": 0.1698
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0072.docx",
+  "palavras": 2853,
+  "faltam": 0,
+  "sobram": 48,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0073.docx",
+  "palavras": 2087,
+  "faltam": 0,
+  "sobram": 142,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0074.docx",
+  "palavras": 17483,
+  "faltam": 53,
+  "sobram": 2655,
+  "perda": 0.003
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0075.docx",
+  "palavras": 26568,
+  "faltam": 6,
+  "sobram": 1434,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0076.docx",
+  "palavras": 11083,
+  "faltam": 2,
+  "sobram": 7,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0077.docx",
+  "palavras": 1279,
+  "faltam": 0,
+  "sobram": 182,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0078.docx",
+  "palavras": 10815,
+  "faltam": 1,
+  "sobram": 1500,
+  "perda": 0.0001
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0079.docx",
+  "palavras": 6769,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0080.docx",
+  "palavras": 468,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0081.docx",
+  "palavras": 2160,
+  "faltam": 1,
+  "sobram": 32,
+  "perda": 0.0005
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0082.docx",
+  "palavras": 117,
+  "faltam": 0,
+  "sobram": 12,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0083.docx",
+  "palavras": 141,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0084.docx",
+  "palavras": 34005,
+  "faltam": 143,
+  "sobram": 2940,
+  "perda": 0.0042
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0085.docx",
+  "palavras": 13252,
+  "faltam": 51,
+  "sobram": 1159,
+  "perda": 0.0038
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0086.docx",
+  "palavras": 15914,
+  "faltam": 4,
+  "sobram": 2604,
+  "perda": 0.0003
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0087.docx",
+  "palavras": 9327,
+  "faltam": 140,
+  "sobram": 1189,
+  "perda": 0.015
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0088.docx",
+  "palavras": 12501,
+  "faltam": 3,
+  "sobram": 1331,
+  "perda": 0.0002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0089.docx",
+  "palavras": 4398,
+  "faltam": 0,
+  "sobram": 35,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0090.docx",
+  "palavras": 1725,
+  "faltam": 0,
+  "sobram": 15,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0091.docx",
+  "palavras": 260,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0092.docx",
+  "palavras": 1219,
+  "faltam": 3,
+  "sobram": 24,
+  "perda": 0.0025
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0093.docx",
+  "palavras": 17618,
+  "faltam": 36,
+  "sobram": 1000,
+  "perda": 0.002
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0094.docx",
+  "palavras": 15513,
+  "faltam": 13,
+  "sobram": 2845,
+  "perda": 0.0008
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0095.docx",
+  "palavras": 104,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0096.docx",
+  "palavras": 7183,
+  "faltam": 10,
+  "sobram": 61,
+  "perda": 0.0014
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0097.docx",
+  "palavras": 25628,
+  "faltam": 155,
+  "sobram": 2576,
+  "perda": 0.006
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0098.docx",
+  "palavras": 9085,
+  "faltam": 16,
+  "sobram": 911,
+  "perda": 0.0018
+ },
+ {
+  "grupo": "pncp",
+  "arquivo": "/corpus/pncp/docx/0099.docx",
+  "palavras": 11294,
+  "faltam": 15,
+  "sobram": 1577,
+  "perda": 0.0013
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/52288.docx",
+  "palavras": 7,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/52449.docx",
+  "palavras": 40,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/55733.docx",
+  "palavras": 1,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/55966.docx",
+  "palavras": 25,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 0.04
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/56392.docx",
+  "palavras": 70,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/57312.docx",
+  "palavras": 53,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/58067.docx",
+  "palavras": 17,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/58618.docx",
+  "palavras": 10,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/59030.docx",
+  "palavras": 3,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/60293.docx",
+  "palavras": 5,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/60316.docx",
+  "palavras": 185,
+  "faltam": 22,
+  "sobram": 1,
+  "perda": 0.1189
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/60329.docx",
+  "palavras": 795,
+  "faltam": 8,
+  "sobram": 56,
+  "perda": 0.0101
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/61470.docx",
+  "palavras": 1,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 1.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/61787.docx",
+  "palavras": 664,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/61991.docx",
+  "palavras": 93,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/65099.docx",
+  "palavras": 39,
+  "faltam": 0,
+  "sobram": 3,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug51170.docx",
+  "palavras": 1547,
+  "faltam": 0,
+  "sobram": 45,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug54771a.docx",
+  "palavras": 8,
+  "faltam": 2,
+  "sobram": 0,
+  "perda": 0.25
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug54771b.docx",
+  "palavras": 5,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug54849.docx",
+  "palavras": 29,
+  "faltam": 3,
+  "sobram": 6,
+  "perda": 0.1034
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug55142.docx",
+  "palavras": 26,
+  "faltam": 3,
+  "sobram": 7,
+  "perda": 0.1154
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug60337.docx",
+  "palavras": 16,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug64561.docx",
+  "palavras": 1,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Bug66988.docx",
+  "palavras": 1,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/ComplexNumberedLists.docx",
+  "palavras": 51,
+  "faltam": 0,
+  "sobram": 14,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/DiffFirstPageHeadFoot.docx",
+  "palavras": 81,
+  "faltam": 3,
+  "sobram": 6,
+  "perda": 0.037
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/EmbeddedDocument.docx",
+  "palavras": 10,
+  "faltam": 0,
+  "sobram": 4,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/EmptyDocumentWithHeaderFooter.docx",
+  "palavras": 2,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/EnforcedWith.docx",
+  "palavras": 4,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/ExternalEntityInText.docx",
+  "palavras": 11,
+  "faltam": 11,
+  "sobram": 4,
+  "perda": 1.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/FancyFoot.docx",
+  "palavras": 55,
+  "faltam": 1,
+  "sobram": 15,
+  "perda": 0.0182
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/FieldCodes.docx",
+  "palavras": 4,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/FldSimple.docx",
+  "palavras": 2,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/HeaderFooterUnicode.docx",
+  "palavras": 93,
+  "faltam": 0,
+  "sobram": 19,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Headers.docx",
+  "palavras": 6,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/IllustrativeCases.docx",
+  "palavras": 1140,
+  "faltam": 10,
+  "sobram": 24,
+  "perda": 0.0088
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/MultipleBodyBug.docx",
+  "palavras": 51,
+  "faltam": 36,
+  "sobram": 0,
+  "perda": 0.7059
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/NoHeadFoot.docx",
+  "palavras": 35,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Numbering.docx",
+  "palavras": 20,
+  "faltam": 0,
+  "sobram": 18,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/NumberingWOverrides.docx",
+  "palavras": 9,
+  "faltam": 0,
+  "sobram": 6,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/NumberingWithOutOfOrderId.docx",
+  "palavras": 2,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/PageSpecificHeadFoot.docx",
+  "palavras": 79,
+  "faltam": 2,
+  "sobram": 4,
+  "perda": 0.0253
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/SampleDoc.docx",
+  "palavras": 33,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/SimpleHeadThreeColFoot.docx",
+  "palavras": 56,
+  "faltam": 2,
+  "sobram": 17,
+  "perda": 0.0357
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Styles.docx",
+  "palavras": 4,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/TestDocument.docx",
+  "palavras": 35,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/TestPoiXMLDocumentCorePropertiesGetKeywords.docx",
+  "palavras": 11,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/TestTableCellAlign.docx",
+  "palavras": 3,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/ThreeColFoot.docx",
+  "palavras": 48,
+  "faltam": 2,
+  "sobram": 10,
+  "perda": 0.0417
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/ThreeColHead.docx",
+  "palavras": 49,
+  "faltam": 1,
+  "sobram": 9,
+  "perda": 0.0204
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/ThreeColHeadFoot.docx",
+  "palavras": 57,
+  "faltam": 3,
+  "sobram": 19,
+  "perda": 0.0526
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/Tika-792.docx",
+  "palavras": 1,
+  "faltam": 1,
+  "sobram": 0,
+  "perda": 1.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/VariousPictures.docx",
+  "palavras": 10,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/WithGIF.docx",
+  "palavras": 100,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/WithTabs.docx",
+  "palavras": 1,
+  "faltam": 1,
+  "sobram": 2,
+  "perda": 1.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/WordWithAttachments.docx",
+  "palavras": 117,
+  "faltam": 0,
+  "sobram": 41,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bib-chernigovka.netdo.ru_download_docs_17459.docx",
+  "palavras": 2663,
+  "faltam": 8,
+  "sobram": 0,
+  "perda": 0.003
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bookmarks.docx",
+  "palavras": 12,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug-paragraph-alignment.docx",
+  "palavras": 27,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug56075-changeTracking_off.docx",
+  "palavras": 3,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug56075-changeTracking_on.docx",
+  "palavras": 3,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug56076.docx",
+  "palavras": 1,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug57031.docx",
+  "palavras": 1898,
+  "faltam": 15,
+  "sobram": 165,
+  "perda": 0.0079
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug59058.docx",
+  "palavras": 19598,
+  "faltam": 31,
+  "sobram": 246,
+  "perda": 0.0016
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug65649.docx",
+  "palavras": 47695,
+  "faltam": 49,
+  "sobram": 430,
+  "perda": 0.001
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug65738.docx",
+  "palavras": 121,
+  "faltam": 0,
+  "sobram": 14,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug66312.docx",
+  "palavras": 2,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/bug69628.docx",
+  "palavras": 191,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/capitalized.docx",
+  "palavras": 5,
+  "faltam": 0,
+  "sobram": 0,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/chartex.docx",
+  "palavras": 4,
+  "faltam": 0,
+  "sobram": 96,
+  "perda": 0.0
+ },
+ {
+  "grupo": "poi",
+  "arquivo": "/corpus/poi/docx/checkboxes.docx",
+  "palavras": 21,
+  "faltam": 1,
+  "sobram": 0,
+  "perda": 0.0476
+ }
+]

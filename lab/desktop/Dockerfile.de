@@ -1,0 +1,2 @@
+# Imagem beta-lab:de: Debian 13 com XFCE, LXQt, MATE, Plasma, Firefox ESR e Chromium para medir RAM dos ambientes gráficos.
+# Uso (contexto = lab/desktop): docker build -t beta-lab:de -f Dockerfile.de .

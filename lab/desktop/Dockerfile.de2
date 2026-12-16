@@ -1,0 +1,2 @@
+# Acrescenta o xscreensaver sobre beta-lab:de.
+# Uso (contexto = lab/desktop): docker build -t beta-lab:de2 -f Dockerfile.de2 .  (a FROM abaixo usa a tag beta-lab:de)

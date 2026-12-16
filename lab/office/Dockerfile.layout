@@ -1,0 +1,10 @@
+# Imagem beta-lab:layout: parte de beta-lab:artcraft e acrescenta a régua (LibreOffice, só laboratório) e as fontes métricas.
+# Uso (contexto = lab/office): docker build -t beta-lab:layout -f Dockerfile.layout .
+FROM beta-lab:artcraft
+ENV DEBIAN_FRONTEND=noninteractive
+# LibreOffice apenas como régua de laboratório (decisão 20b em #58); não vai para a distro.
+RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer-nogui python3-numpy python3-pil \
+    && rm -rf /var/lib/apt/lists/*
+# Fontes métricas ficam num diretório separado e só são ativadas na condição B
+RUN apt-get update && apt-get download fonts-crosextra-carlito fonts-crosextra-caladea fonts-wine && mkdir -p /opt/metricas \
+    && for d in *.deb; do dpkg-deb -x $d /tmp/x; done && find /tmp/x -name '*.ttf' -exec cp {} /opt/metricas/ \; && rm -rf /tmp/x *.deb /var/lib/apt/lists/* && ls /opt/metricas | head -30

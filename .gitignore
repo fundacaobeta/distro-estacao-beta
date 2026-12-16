@@ -27,3 +27,8 @@ imagens-construidas/
 
 # Sistema
 .DS_Store
+
+# Dados baixados ou brutos (reconstruíveis por manifesto)
+lab/corpus/dados/
+pesquisa/compras/dados/
+lab/wine/cache/

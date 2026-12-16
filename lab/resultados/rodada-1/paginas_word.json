@@ -1,0 +1,1568 @@
+[
+ {
+  "arquivo": "0001.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 12,
+  "paginas_wc": 12,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0002.docx",
+  "app": "LibreOffice/7.5.2.2$Windows_X86_64 LibreOffice_project/53bb9681a964705cf672590721dbc85eb4d0c3a2",
+  "versao": "15.0000",
+  "paginas_app": 3,
+  "paginas_wc": 6,
+  "fontes": [
+   "Arial",
+   "ArialMT",
+   "Calibri",
+   "Liberation Sans"
+  ]
+ },
+ {
+  "arquivo": "0003.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 6,
+  "paginas_wc": 6,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0004.docx",
+  "app": "LibreOffice/7.5.2.2$Windows_X86_64 LibreOffice_project/53bb9681a964705cf672590721dbc85eb4d0c3a2",
+  "versao": "15.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Cambria",
+   "Liberation Sans",
+   "Liberation Serif",
+   "Liberation Serif;Times New Roman",
+   "Tahoma",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0005.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0006.docx",
+  "app": "LibreOffice/7.5.2.2$Windows_X86_64 LibreOffice_project/53bb9681a964705cf672590721dbc85eb4d0c3a2",
+  "versao": "15.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Cambria",
+   "Liberation Sans",
+   "Liberation Serif",
+   "Liberation Serif;Times New Roman",
+   "Tahoma",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0007.docx",
+  "app": "LibreOffice/7.5.2.2$Windows_X86_64 LibreOffice_project/53bb9681a964705cf672590721dbc85eb4d0c3a2",
+  "versao": "15.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Liberation Sans"
+  ]
+ },
+ {
+  "arquivo": "0008.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 102,
+  "paginas_wc": 106,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Calibri Light",
+   "Courier New",
+   "Liberation Sans",
+   "Segoe UI",
+   "Segoe UI Emoji",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0009.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 77,
+  "paginas_wc": 69,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0010.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Liberation Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0011.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 47,
+  "paginas_wc": 47,
+  "fontes": [
+   "Arial MT",
+   "Courier New",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0012.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0013.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0014.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 17,
+  "paginas_wc": 17,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Cambria",
+   "Courier New",
+   "Helvetica-Bold",
+   "OpenSymbol",
+   "Segoe UI",
+   "SimSun",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0015.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 61,
+  "paginas_wc": 61,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn"
+  ]
+ },
+ {
+  "arquivo": "0016.docx",
+  "app": "LibreOffice/7.6.4.1$Windows_x86 LibreOffice_project/e19e193f88cd6c0525a17fb7a176ed8e6a3e2aa1",
+  "versao": "15.0000",
+  "paginas_app": 24,
+  "paginas_wc": 20,
+  "fontes": [
+   "Arial",
+   "Bookman Old Style",
+   "Calibri",
+   "Cambria",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0017.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 56,
+  "paginas_wc": 56,
+  "fontes": [
+   "AlbertaExtralight",
+   "Arial",
+   "Arial Narrow",
+   "Calibri",
+   "Courier New",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0018.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 46,
+  "fontes": [
+   "Albany",
+   "Arial",
+   "Arial Narrow",
+   "Arial Unicode MS",
+   "Avant Garde",
+   "CG Times",
+   "Calibri",
+   "Consolas",
+   "Courier New",
+   "Folio Md BT",
+   "Garamond",
+   "HDMIJJ+Arial",
+   "OpenSymbol",
+   "Palatino Linotype",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "TeXGyreAdventor",
+   "Thorndale",
+   "Times New Roman",
+   "Tms Rmn",
+   "Verdana",
+   "Wingdings",
+   "Wingdings 2"
+  ]
+ },
+ {
+  "arquivo": "0019.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0020.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 20,
+  "paginas_wc": 19,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Courier New",
+   "Helvetica-Bold",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0022.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 63,
+  "paginas_wc": 63,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Calibri",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Liberation Sans",
+   "Liberation Serif",
+   "Myriad Pro",
+   "Segoe UI",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0023.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0024.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 9,
+  "paginas_wc": 9,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Georgia",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0025.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Liberation Sans;Arial",
+   "Liberation Serif",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0026.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Liberation Sans;Arial",
+   "Liberation Serif",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0027.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 20,
+  "paginas_wc": 19,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Courier New",
+   "Helvetica-Bold",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0028.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 4,
+  "paginas_wc": 4,
+  "fontes": [
+   "Arial",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0029.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 20,
+  "paginas_wc": 19,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Courier New",
+   "Helvetica-Bold",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0030.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Courier New",
+   "Helvetica-Bold",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0031.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Calibri"
+  ]
+ },
+ {
+  "arquivo": "0032.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 3,
+  "paginas_wc": 3,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Liberation Serif",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0033.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 33,
+  "paginas_wc": 34,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Courier New",
+   "OpenSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0034.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 28,
+  "paginas_wc": 28,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Bookman Old Style",
+   "Calibri",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Gautami",
+   "Liberation Serif",
+   "Tahoma",
+   "Thorndale",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0036.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 0,
+  "paginas_wc": 2,
+  "fontes": [
+   "Arial"
+  ]
+ },
+ {
+  "arquivo": "0037.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 47,
+  "paginas_wc": 47,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Calibri",
+   "Calibri Light",
+   "Cambria",
+   "Courier New",
+   "Garamond",
+   "Liberation Serif",
+   "OpenSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0038.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 27,
+  "paginas_wc": 27,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Calibri",
+   "Segoe UI"
+  ]
+ },
+ {
+  "arquivo": "0039.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 46,
+  "paginas_wc": 43,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0040.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 60,
+  "paginas_wc": 60,
+  "fontes": [
+   "Arial",
+   "Arial Black",
+   "Calibri",
+   "Calibri Light",
+   "Cambria",
+   "Courier New",
+   "Courier, 'Courier New'",
+   "Courier-Bold, Arial",
+   "Liberation Sans",
+   "Liberation Serif",
+   "MS Sans Serif",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0041.docx",
+  "app": "WPS Office_12.1.0.28032_F1E327BC-269C-435d-A152-05C5408002CA",
+  "versao": "",
+  "paginas_app": 6,
+  "paginas_wc": 6,
+  "fontes": [
+   "Arial",
+   "Calibri"
+  ]
+ },
+ {
+  "arquivo": "0042.docx",
+  "app": "WPS Office_12.2.0.18607_F1E327BC-269C-435d-A152-05C5408002CA",
+  "versao": "",
+  "paginas_app": 268,
+  "paginas_wc": 269,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Arial Unicode MS",
+   "Calibri",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "SimSun",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0043.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 59,
+  "paginas_wc": 59,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0044.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 59,
+  "paginas_wc": 59,
+  "fontes": [
+   "Arial",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0045.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Calibri",
+   "Times New Roman",
+   "TimesNewRomanPS-BoldMT",
+   "TimesNewRomanPS-ItalicMT",
+   "TimesNewRomanPSMT"
+  ]
+ },
+ {
+  "arquivo": "0046.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0047.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 33,
+  "paginas_wc": 33,
+  "fontes": [
+   "Arial",
+   "CG Omega",
+   "Consolas",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0048.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 63,
+  "paginas_wc": 63,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Cambria",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "OpenSymbol",
+   "Tahoma",
+   "Times New Roman",
+   "Times-Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0049.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial"
+  ]
+ },
+ {
+  "arquivo": "0050.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 19,
+  "paginas_wc": 19,
+  "fontes": [
+   "Arial Narrow",
+   "Calibri",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0051.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 6,
+  "paginas_wc": 6,
+  "fontes": [
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0052.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 90,
+  "paginas_wc": 94,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Calibri Light",
+   "Courier New",
+   "Liberation Sans",
+   "Segoe UI",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0053.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 28,
+  "paginas_wc": 28,
+  "fontes": [
+   "Abadi MT Condensed Light",
+   "Arial",
+   "Bookman Old Style",
+   "Calibri",
+   "Consolas",
+   "Courier New",
+   "DejaVu Sans",
+   "MS Gothic",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0054.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 86,
+  "paginas_wc": 83,
+  "fontes": [
+   "Arial",
+   "Calisto MT",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "Palatino Linotype",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0055.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 46,
+  "paginas_wc": 43,
+  "fontes": [
+   "Arial",
+   "Libre Baskerville",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0056.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 85,
+  "paginas_wc": 85,
+  "fontes": [
+   "Arial",
+   "Arial Black",
+   "Arial Narrow",
+   "Batang",
+   "Calibri",
+   "Consolas",
+   "Courier",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0057.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 53,
+  "paginas_wc": 56,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Arial Unicode MS",
+   "Bookman Old Style",
+   "Calibri",
+   "Cambria",
+   "Courier New",
+   "Garamond",
+   "Georgia",
+   "Goudy Old Style",
+   "LiberationSerif",
+   "Segoe UI",
+   "StarSymbol",
+   "Tahoma",
+   "Thorndale AMT",
+   "Times New Roman",
+   "Tms Rmn"
+  ]
+ },
+ {
+  "arquivo": "0058.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 71,
+  "paginas_wc": 71,
+  "fontes": [
+   "Abadi MT Condensed Light",
+   "Arial",
+   "Arial Unicode MS",
+   "Bookman Old Style",
+   "Calibri",
+   "Cambria",
+   "Consolas",
+   "Courier New",
+   "DejaVu Sans",
+   "MS Gothic",
+   "Segoe UI",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0059.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 22,
+  "paginas_wc": 22,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0060.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 35,
+  "paginas_wc": 35,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0061.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 9,
+  "paginas_wc": 9,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0062.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 15,
+  "paginas_wc": 15,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0063.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 8,
+  "paginas_wc": 8,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0064.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0065.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 102,
+  "paginas_wc": 106,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Calibri Light",
+   "Courier New",
+   "Liberation Sans",
+   "Segoe UI",
+   "Segoe UI Emoji",
+   "StarSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0066.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 24,
+  "paginas_wc": 27,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Arial Narrow",
+   "Calibri",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0067.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Calibri",
+   "Calibri Light",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "Liberation Serif",
+   "Segoe UI",
+   "Times New Roman",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0068.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 6,
+  "paginas_wc": 6,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0069.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 16,
+  "paginas_wc": 16,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Century Gothic",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "Liberation Serif",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0070.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 47,
+  "paginas_wc": 47,
+  "fontes": [
+   "Arial",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Garamond",
+   "Liberation Serif",
+   "Microsoft Sans Serif",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn",
+   "Trebuchet MS",
+   "Verdana"
+  ]
+ },
+ {
+  "arquivo": "0071.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Bookman Old Style",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0072.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 11,
+  "paginas_wc": 11,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Tahoma"
+  ]
+ },
+ {
+  "arquivo": "0073.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 9,
+  "paginas_wc": 9,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0074.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 43,
+  "paginas_wc": 43,
+  "fontes": [
+   "Arial",
+   "Courier New",
+   "Draft 12cpi",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman",
+   "TimesNewRoman",
+   "TimesNewRoman,Bold"
+  ]
+ },
+ {
+  "arquivo": "0075.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 68,
+  "paginas_wc": 68,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Sans",
+   "Liberation Serif",
+   "Segoe UI",
+   "Serifa BT",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0076.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 33,
+  "paginas_wc": 33,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Century",
+   "Consolas",
+   "Tahoma",
+   "Times New Roman",
+   "Times-Roman"
+  ]
+ },
+ {
+  "arquivo": "0077.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 6,
+  "paginas_wc": 6,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0078.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 40,
+  "paginas_wc": 41,
+  "fontes": [
+   "Arial",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0079.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 29,
+  "paginas_wc": 29,
+  "fontes": []
+ },
+ {
+  "arquivo": "0080.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 2,
+  "paginas_wc": 2,
+  "fontes": [
+   "Arial"
+  ]
+ },
+ {
+  "arquivo": "0081.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 7,
+  "paginas_wc": 7,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0082.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Calibri",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0083.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0084.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 74,
+  "fontes": [
+   "Abadi MT Condensed Light",
+   "Arial",
+   "Arial MT",
+   "Arial Narrow",
+   "Arial Unicode MS",
+   "Book Antiqua",
+   "CG Omega",
+   "Calibri",
+   "Cambria",
+   "Cambria-Bold",
+   "Consolas",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Microsoft Sans Serif",
+   "Monotype Corsiva",
+   "Source Sans Pro",
+   "Tahoma",
+   "Times New Roman",
+   "Trebuchet MS",
+   "Verdana",
+   "Yu Gothic UI"
+  ]
+ },
+ {
+  "arquivo": "0085.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 35,
+  "paginas_wc": 32,
+  "fontes": [
+   "Albany AMT",
+   "Arial",
+   "Arial Unicode MS",
+   "Bookman Old Style",
+   "Calibri",
+   "Cambria",
+   "Century Gothic",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Futura Bk BT",
+   "Garamond",
+   "NewCenturySchlbk",
+   "OpenSymbol",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0086.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 41,
+  "paginas_wc": 41,
+  "fontes": [
+   "Arial",
+   "Bookman Old Style",
+   "Calibri",
+   "Carlito",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman",
+   "Tms Rmn"
+  ]
+ },
+ {
+  "arquivo": "0087.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 27,
+  "paginas_wc": 27,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Segoe UI"
+  ]
+ },
+ {
+  "arquivo": "0088.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 1,
+  "paginas_wc": 42,
+  "fontes": [
+   "Arial",
+   "Arial Narrow",
+   "Bookman Old Style",
+   "Calibri",
+   "Calibri Light",
+   "Courier New",
+   "Ecofont_Spranq_eco_Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0089.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 9,
+  "paginas_wc": 8,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Book Antiqua",
+   "CG Omega",
+   "Courier (W1)",
+   "Courier New",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0090.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 5,
+  "paginas_wc": 5,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Book Antiqua",
+   "Tahoma"
+  ]
+ },
+ {
+  "arquivo": "0091.docx",
+  "app": "Microsoft Office Word",
+  "versao": "12.0000",
+  "paginas_app": 2,
+  "paginas_wc": 2,
+  "fontes": [
+   "Book Antiqua",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0092.docx",
+  "app": "WPS Office_10.2.0.5871_F1E327BC-269C-435d-A152-05C5408002CA",
+  "versao": "",
+  "paginas_app": 3,
+  "paginas_wc": 3,
+  "fontes": [
+   "Arial",
+   "ArialMT",
+   "Calibri",
+   "Calibri Light",
+   "Courier New",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0093.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 69,
+  "paginas_wc": 57,
+  "fontes": [
+   "Arial",
+   "Calibri",
+   "Cambria",
+   "Century Gothic",
+   "Ecofont_Spranq_eco_Sans",
+   "Georgia",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0094.docx",
+  "app": "Microsoft Office Word",
+  "versao": "14.0000",
+  "paginas_app": 50,
+  "paginas_wc": 58,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Arial Narrow",
+   "Calibri",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Segoe UI",
+   "Tahoma",
+   "Times",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0095.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 1,
+  "paginas_wc": 1,
+  "fontes": [
+   "Arial",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0096.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 19,
+  "paginas_wc": 19,
+  "fontes": [
+   "Arial",
+   "Arial Unicode MS",
+   "Calibri",
+   "Courier New",
+   "Helvetica-Bold",
+   "Liberation Sans",
+   "Symbol",
+   "Tahoma",
+   "Times New Roman",
+   "Verdana",
+   "Wingdings"
+  ]
+ },
+ {
+  "arquivo": "0097.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 62,
+  "paginas_wc": 61,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Calibri",
+   "Calibri Light",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Sans",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0098.docx",
+  "app": "Microsoft Office Word",
+  "versao": "16.0000",
+  "paginas_app": 34,
+  "paginas_wc": 31,
+  "fontes": [
+   "Arial",
+   "Arial MT",
+   "Arial Narrow",
+   "Bookman Old Style",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Palatino Linotype",
+   "Segoe UI",
+   "Times New Roman"
+  ]
+ },
+ {
+  "arquivo": "0099.docx",
+  "app": "Microsoft Office Word",
+  "versao": "15.0000",
+  "paginas_app": 60,
+  "paginas_wc": 55,
+  "fontes": [
+   "Abadi",
+   "Arial",
+   "Arial MT",
+   "Arial Narrow",
+   "Bookman Old Style",
+   "Cambria",
+   "Ecofont_Spranq_eco_Sans",
+   "Liberation Serif",
+   "Palatino Linotype",
+   "Segoe MDL2 Assets",
+   "Segoe UI",
+   "Tahoma",
+   "Times New Roman"
+  ]
+ }
+]

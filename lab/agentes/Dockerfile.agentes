@@ -1,0 +1,13 @@
+# Imagem com osquery e Wazuh agent (Debian 13) para medir o custo dos agentes de gestão e segurança.
+# Uso (contexto = lab/agentes): docker build -t beta-lab:agentes -f Dockerfile.agentes .
+# Arquitetura do .deb do osquery segue a do build (arm64 ou amd64); versão por --build-arg OSQUERY_VERSION=...
+FROM debian:trixie
+ARG OSQUERY_VERSION=5.24.1
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates smem procps lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL -o /tmp/osquery.deb "https://github.com/osquery/osquery/releases/download/${OSQUERY_VERSION}/osquery_${OSQUERY_VERSION}-1.linux_$(dpkg --print-architecture).deb" \
+    && apt-get update && apt-get install -y /tmp/osquery.deb && rm -f /tmp/osquery.deb
+RUN curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
+    && apt-get update && WAZUH_MANAGER=127.0.0.1 apt-get install -y wazuh-agent && rm -rf /var/lib/apt/lists/*
