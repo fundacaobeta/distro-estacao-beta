@@ -1,16 +1,16 @@
-# Spec laboratorio/pendrives-de-teste — Pendrives de teste bootáveis
+# Spec laboratorio/pendrives-de-teste — Pendrive universal de teste
 
 ## 1. Contexto
-O Danilo executará na máquina dele os testes que o Mac não prova (ver `laboratorio/bancada-x86`). Ele fará isso dando boot por pendrive: **um pendrive por distro candidata**. A Beta não consegue entregar o objeto físico. Ela entrega a imagem, o manifesto assinado e o gravador, e uma pessoa grava os pendrives ([laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md)). Origem: #53 e #64.
+O Danilo executará na máquina dele os testes que o Mac não prova (ver `laboratorio/bancada-x86`). Ele fará isso dando boot por **um pendrive universal** (o dono tem pendrives de 32 GB e de 64 GB). O hardware da máquina dele **não é conhecido**. A Beta não consegue entregar o objeto físico. Ela entrega a imagem, o manifesto assinado e o gravador, e uma pessoa grava os pendrives ([laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md)). Origem: #53 e #64.
 
 ## 2. Objetivo
 Qualquer pessoa com uma máquina x86-64 e um pendrive grava uma imagem da Beta, dá boot sem tocar nos discos internos e devolve resultados comparáveis entre as distros.
 
 ## 3. Requisitos
-- **R1. Um pendrive por candidata.** Debian 13, Fedora bootc e AlmaLinux 10 Atomic (x86-64-v2), na edição Lite (a Comum entra depois), e um pendrive de bancada universal (sistema ativo na memória).
+- **R1. Um pendrive universal.** Um sistema ativo na memória (live) com a bancada e as imagens de Debian 13, Fedora bootc e AlmaLinux 10 Atomic (x86-64-v2), nas edições **Lite e Comum**. O pendrive de 64 GB leva todas, e o de 32 GB leva o live e as imagens que couberem.
 - **R2. Boot UEFI x86-64.** Funciona com Secure Boot ligado quando a base o permite, e documenta o que fazer quando não permite.
 - **R3. Sem tocar nos discos internos.** O boot e os testes não gravam nos discos da máquina de teste. A instalação em disco é uma opção separada e exige confirmação explícita de quem opera.
-- **R4. Testes automáticos.** Ao dar boot, o pendrive roda os módulos aplicáveis de `lab/bancada-x86` e mostra um resumo na tela. O operador pode cancelar.
+- **R4. Testes automáticos.** Ao dar boot, o pendrive roda os módulos aplicáveis de `lab/bancada-x86` e mostra um resumo na tela. O operador pode cancelar. As candidatas são testadas como VM com KVM (RAM limitada a 2 GB e a 4 GB). O boot nativo de uma candidata é um passo separado.
 - **R5. Resultados no próprio pendrive.** Os resultados em JSONL (`beta.bancada/v1`) são gravados numa partição `BETA-RESULTADOS` legível em Windows, macOS e Linux.
 - **R6. Integridade e origem.** Cada imagem tem sha256 num manifesto `beta.pendrive/v1` assinado com minisign (`gestao/assinatura-minisign-e-segredos-age`).
 - **R7. Gravador seguro.** O gravador grava só em dispositivo USB removível, recusa o disco do sistema, exige digitar o identificador do dispositivo, mostra o tamanho, verifica o conteúdo depois de gravar e funciona em macOS e Linux.
@@ -37,8 +37,7 @@ Qualquer pessoa com uma máquina x86-64 e um pendrive grava uma imagem da Beta, 
 - `gestao/configuracao-como-codigo`: assinatura do manifesto.
 
 ## 7. Perguntas em aberto
-1. Qual é o hardware do Danilo (x86-64, UEFI, RAM, aceita boot por USB, Secure Boot)?
-2. Quem grava os pendrives, e de qual capacidade (as imagens bootc raw pedem 16 a 32 GB)?
-3. Onde ficam as imagens: o plano do GitHub da Fundação comporta artefatos e pacotes desse tamanho?
-4. Começamos só pela edição Lite, ou a Comum entra no primeiro lote?
-5. O pendrive de bancada universal entra já no primeiro lote?
+Respondidas pelo dono em 16/12/2026: pendrive **universal** de 32 e de 64 GB, **edições Lite e Comum**, universal **no primeiro lote**, e o armazenamento será resolvido testando o plano do GitHub.
+1. **Hardware do Danilo:** desconhecido. Um comando de captura em PowerShell vai descobrir (#68).
+2. **Repositório público:** o plano **free** não comporta as imagens em repositório privado. Tornar o repositório público expõe issues e documentos e exige confirmação do dono (#67).
+3. **Quem grava o pendrive** e quando (#69).

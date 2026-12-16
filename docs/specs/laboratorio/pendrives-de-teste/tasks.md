@@ -13,6 +13,6 @@
 - [ ] T8 Teste de que o boot não grava no disco interno (disco simulado). Resultado: CA2.
 
 ## Fase 2: máquina real
-- [ ] T9 `[humano]` Gravar os pendrives e entregá-los ao Danilo, com etiqueta de base, edição, versão e hash.
-- [ ] T10 `[humano]` Danilo dá boot em pelo menos 2 modelos de hardware, uma com Secure Boot, e devolve os resultados. Resultado: CA6.
+- [ ] T9 `[humano]` Gravar o pendrive universal (64 GB, e o de 32 GB com o subconjunto) e entregá-lo ao Danilo, com etiqueta de versão e hash (#69).
+- [ ] T10 `[humano]` Danilo dá boot no hardware dele e devolve os resultados. Resultado: CA6 (pelo menos 2 modelos de hardware quando houver, um com Secure Boot).
 - [ ] T11 Comparar os resultados das três candidatas e alimentar a regra de decisão da base (#53).
