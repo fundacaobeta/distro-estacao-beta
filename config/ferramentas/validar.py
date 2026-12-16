@@ -198,6 +198,23 @@ def regras_entre_campos(doc: dict) -> list[str]:
     if doc.get("perfil") and doc["perfil"] not in perfis:
         e.append(f"perfil: perfil {doc['perfil']!r} nao existe em perfis")
 
+    modulos = set((doc.get("modulos") or {}).keys())
+    for slug, p in (doc.get("perfis") or {}).items():
+        for m in p.get("modulos", []) or []:
+            if m not in modulos:
+                e.append(f"perfis.{slug}.modulos: modulo {m!r} nao existe em modulos")
+        if p.get("edicao_preferida") == "lite":
+            if (p.get("ram_min_gb") or 2) > 4:
+                e.append(f"perfis.{slug}: edicao lite com ram_min_gb acima de 4")
+            if p.get("gpu") == "dedicada":
+                e.append(f"perfis.{slug}: edicao lite nao pode exigir GPU dedicada")
+        if p.get("dados") == "sigiloso" and p.get("rede") == "padrao" and "dados-sigilosos" in (p.get("modulos") or []):
+            e.append(f"perfis.{slug}: dados sigilosos com modulo dados-sigilosos exigem rede restrita ou isolada")
+        if p.get("sessao") in ("efemera", "quiosque") and "sessao-efemera" not in (p.get("modulos") or []) and p.get("sessao") == "efemera":
+            e.append(f"perfis.{slug}: sessao efemera exige o modulo sessao-efemera")
+        if "acesso-publico" in (p.get("modulos") or []) and p.get("dados") != "comum":
+            e.append(f"perfis.{slug}: acesso publico so com dados comuns")
+
     filas = {f.get("nome") for f in ((doc.get("servicos_base") or {}).get("impressao") or {}).get("filas", [])}
     for nome in doc.get("impressoras", []) or []:
         if nome not in filas:
@@ -306,6 +323,8 @@ def validar_politicas(doc: dict, raiz: Path) -> list[str]:
     refs = set((doc.get("politicas") or {}).get("arquivos", []) or [])
     for p in (doc.get("perfis") or {}).values():
         refs.update(p.get("politicas", []) or [])
+    for m in (doc.get("modulos") or {}).values():
+        refs.update(m.get("politicas", []) or [])
     return [f"politicas: arquivo citado nao existe em {raiz}: {r}" for r in sorted(refs) if not (raiz / r).is_file()]
 
 

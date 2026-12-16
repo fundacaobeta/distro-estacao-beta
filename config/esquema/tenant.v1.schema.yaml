@@ -306,10 +306,57 @@ properties:
       properties:
         descricao: { type: string, x-descricao: Para que serve o perfil., x-impacto: Texto do instalador e do painel., x-risco: baixo }
         edicao_preferida: { enum: [lite, comum, escolar], x-descricao: Edicao sugerida, sujeita a regra de selecao por hardware., x-impacto: Escolha do instalador., x-risco: baixo }
+        familia: { enum: [administracao, engenharia, saude, assistencia, educacao, cultura, seguranca, legislativo, tecnologia, especial], x-descricao: Area de atuacao do perfil., x-impacto: Agrupa perfis no instalador e no painel., x-risco: baixo }
+        esferas:
+          type: array
+          uniqueItems: true
+          items: { enum: [municipal, estadual, federal] }
+          x-descricao: Esferas de governo em que o perfil se aplica.
+          x-impacto: Filtra o catalogo exibido ao orgao.
+          x-risco: baixo
+        ram_min_gb: { type: integer, minimum: 2, maximum: 256, x-descricao: RAM minima para o perfil., x-impacto: O instalador recusa ou alerta abaixo disso., x-risco: alto }
+        gpu: { enum: [nenhuma, integrada, dedicada], x-descricao: GPU exigida., x-impacto: O instalador alerta se a maquina nao atende., x-risco: baixo }
+        sessao: { enum: [pessoal, compartilhada, efemera, quiosque], x-descricao: Tipo de sessao do usuario., x-impacto: Define persistencia e troca de usuario., x-risco: alto }
+        dados: { enum: [comum, sensivel, sigiloso], x-descricao: Classe dos dados tratados (LGPD e LAI)., x-impacto: Liga criptografia, bloqueio de USB e auditoria reforcada., x-risco: alto }
+        rede: { enum: [padrao, restrita, isolada], x-descricao: Perfil de rede., x-impacto: Firewall, DNS e acesso a internet., x-risco: alto }
+        suporte_24x7: { type: boolean, x-descricao: Servico critico que funciona 24 horas., x-impacto: Atualizacao so em janela combinada e prioridade no SOC., x-risco: alto }
+        modulos:
+          type: array
+          uniqueItems: true
+          items: { $ref: "#/$defs/slug" }
+          x-descricao: Modulos (perifericos, apps e regras) somados ao perfil.
+          x-impacto: Cada modulo instala pacotes e politicas proprias.
+          x-risco: alto
+        apps:
+          type: array
+          uniqueItems: true
+          items: { $ref: "#/$defs/slug" }
+          x-descricao: Aplicativos do catalogo da estacao (aplicativos/beta-apps-artcraft).
+          x-impacto: Instalados pelo catalogo, em versao fixada.
+          x-risco: baixo
         politicas:
           type: array
           items: { $ref: "#/$defs/caminho_politica" }
           x-descricao: Arquivos de politica do perfil (referencia por caminho em estacao/politicas/).
+          x-impacto: Entram no pacote.
+          x-risco: alto
+
+  modulos:
+    type: object
+    propertyNames: { $ref: "#/$defs/slug" }
+    x-descricao: Modulos que se somam aos perfis (perifericos, apps, regras de dados e de sessao).
+    x-impacto: Um modulo novo e um commit; os perfis o referenciam pelo nome.
+    x-risco: alto
+    additionalProperties:
+      type: object
+      additionalProperties: false
+      required: [descricao]
+      properties:
+        descricao: { type: string, x-descricao: Para que serve o modulo., x-impacto: Texto do painel., x-risco: baixo }
+        politicas:
+          type: array
+          items: { $ref: "#/$defs/caminho_politica" }
+          x-descricao: Arquivos de politica do modulo.
           x-impacto: Entram no pacote.
           x-risco: alto
 

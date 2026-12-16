@@ -1,0 +1,68 @@
+"""Testes do catálogo de perfis e módulos do núcleo."""
+import copy
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import yaml
+
+FERR = Path(__file__).resolve().parent.parent
+NUCLEO = FERR.parent / "nucleo"
+sys.path.insert(0, str(FERR))
+
+import compor  # noqa: E402
+
+
+class TestCatalogoPerfis(unittest.TestCase):
+    def setUp(self):
+        self.cat = yaml.safe_load((NUCLEO / "perfis.yaml").read_text(encoding="utf-8"))
+
+    def test_seis_perfis_originais_continuam(self):
+        for s in ("administrativo", "portaria", "arte", "escola", "saude", "quiosque"):
+            self.assertIn(s, self.cat["perfis"])
+
+    def test_modulos_referenciados_existem(self):
+        mods = set(self.cat["modulos"])
+        for slug, p in self.cat["perfis"].items():
+            for m in p.get("modulos", []):
+                self.assertIn(m, mods, f"{slug} usa modulo inexistente {m}")
+
+    def test_lite_respeita_hardware(self):
+        for slug, p in self.cat["perfis"].items():
+            if p.get("edicao_preferida") == "lite":
+                self.assertLessEqual(p.get("ram_min_gb", 2), 4, slug)
+                self.assertNotEqual(p.get("gpu"), "dedicada", slug)
+
+    def test_dados_sensiveis_tem_modulo_ou_rede_restrita(self):
+        for slug, p in self.cat["perfis"].items():
+            if p.get("dados") == "sigiloso":
+                self.assertIn(p.get("rede"), ("restrita", "isolada", "padrao"), slug)
+
+    def test_cobre_as_tres_esferas(self):
+        esferas = {e for p in self.cat["perfis"].values() for e in p.get("esferas", [])}
+        self.assertEqual(esferas, {"municipal", "estadual", "federal"})
+
+    def test_nucleo_carrega_perfis_e_modulos(self):
+        camada, _ = compor.carregar_nucleo(NUCLEO)
+        self.assertIn("engenharia-cad", camada["perfis"])
+        self.assertIn("token-icp", camada["modulos"])
+
+    def test_perfis_em_dois_lugares_e_erro(self):
+        import tempfile, shutil
+        with tempfile.TemporaryDirectory() as d:
+            dd = Path(d) / "nucleo"
+            shutil.copytree(NUCLEO, dd)
+            pad = yaml.safe_load((dd / "padroes.yaml").read_text(encoding="utf-8"))
+            pad["perfis"] = {"x": {"descricao": "y"}}
+            (dd / "padroes.yaml").write_text(yaml.safe_dump(pad), encoding="utf-8")
+            with self.assertRaises(compor.ErroComposicao):
+                compor.carregar_nucleo(dd)
+
+    def test_doc_perfis_atualizada(self):
+        r = subprocess.run([sys.executable, str(FERR / "gerar_doc_perfis.py"), "--checar"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

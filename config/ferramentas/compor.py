@@ -126,7 +126,15 @@ def carregar_regras(dir_nucleo: Path) -> list[dict]:
 def carregar_nucleo(dir_nucleo: Path) -> tuple[dict, list[dict]]:
     """Retorna (camada do nucleo, regras). A camada junta padroes e valores de trava."""
     regras = carregar_regras(dir_nucleo)
-    padroes = carregar_yaml(dir_nucleo / "padroes.yaml")
+    padroes = carregar_yaml(dir_nucleo / "padroes.yaml") or {}
+    arq_perfis = dir_nucleo / "perfis.yaml"
+    if arq_perfis.is_file():
+        catalogo = carregar_yaml(arq_perfis) or {}
+        for chave in ("perfis", "modulos"):
+            if chave in padroes and chave in catalogo:
+                raise ErroComposicao([Violacao("nucleo", chave, "definido em padroes.yaml e em perfis.yaml; use so perfis.yaml")])
+            if chave in catalogo:
+                padroes[chave] = catalogo[chave]
     problemas = []
     camada = copy.deepcopy(padroes)
     for r in regras:

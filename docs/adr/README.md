@@ -94,3 +94,17 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | ADR | Status |
 |---|---|
 | [Monorepo para a Estação Beta e o BETA Alicerce](produto/monorepo.md) | Aceito |
+
+## gestao
+
+| ADR | Status |
+|---|---|
+| [BETA Agente próprio em Rust para Windows, Linux e macOS](gestao/agente-beta-em-rust.md) | Aceito |
+| [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito (existência); Proposto (escopo de coleta) |
+| [Telemetria de todo o parque](gestao/telemetria-de-todo-o-parque.md) | Aceito (escopo); Proposto (regras de dados) |
+
+## estacao
+
+| ADR | Status |
+|---|---|
+| [Kit de instalação Windows (XP, 7, 10 e 11) para as máquinas em convivência](estacao/kit-windows-convivencia.md) | Aceito (existência e versões); Proposto (níveis por versão) |

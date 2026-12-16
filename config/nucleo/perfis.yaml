@@ -1,0 +1,531 @@
+# Catálogo de perfis de uso e módulos do núcleo Beta (contrato: estacao/instalador-e-provisionamento).
+# Perfil = função da máquina. Módulo = capacidade que se soma ao perfil (periférico, app, regra).
+# Campos de perfil:
+#   familia, esferas (municipal|estadual|federal), edicao_preferida (lite|comum|escolar),
+#   ram_min_gb, gpu (nenhuma|integrada|dedicada), sessao (pessoal|compartilhada|efemera|quiosque),
+#   dados (comum|sensivel|sigiloso), rede (padrao|restrita|isolada), suporte_24x7, modulos, apps.
+# Apps são ids do catálogo (aplicativos/beta-apps-artcraft). Todos livres; os marcados "a-avaliar"
+# entram só depois da conferência de licença e do teste de laboratório.
+
+modulos:
+  token-icp:            { descricao: "Certificado ICP-Brasil em token A3 ou cartao (pcscd, OpenSC, drivers do fabricante)." }
+  assinador:            { descricao: "Assinatura digital de documentos (assinador gov.br e ICP-Brasil)." }
+  impressora-termica:   { descricao: "Impressora termica de cupom, ficha de atendimento ou comprovante." }
+  impressora-etiqueta:  { descricao: "Impressora de etiqueta e pulseira (ex.: Zebra, Elgin, Argox)." }
+  leitor-codigo-barras: { descricao: "Leitor de codigo de barras e QR Code." }
+  leitor-biometrico:    { descricao: "Leitor biometrico de digital." }
+  scanner-producao:     { descricao: "Digitalizacao em lote, com OCR (PdfCraft)." }
+  camera-documentos:    { descricao: "Camera de documentos ou webcam para captura." }
+  mesa-digitalizadora:  { descricao: "Mesa digitalizadora com pressao (Wacom, Huion, XP-Pen)." }
+  plotter:              { descricao: "Plotter e impressao de grandes formatos." }
+  multimonitor:         { descricao: "Dois ou mais monitores." }
+  softphone-headset:    { descricao: "Telefonia IP e headset (central de atendimento)." }
+  videoconferencia:     { descricao: "Camera, microfone e caixa de som para reunioes." }
+  dicom:                { descricao: "Visualizacao de imagens medicas DICOM e monitor de diagnostico." }
+  gps-campo:            { descricao: "GPS, mapas offline e coleta em campo." }
+  impressora-3d:        { descricao: "Fatiador e impressora 3D." }
+  corte-laser-cnc:      { descricao: "Corte a laser, CNC e bordado." }
+  cftv:                 { descricao: "Cliente de videomonitoramento (VMS) e decodificacao de video." }
+  sessao-efemera:       { descricao: "Sessao apagada ao sair; nada persiste na maquina." }
+  troca-rapida-usuario: { descricao: "Troca rapida de usuario (cartao ou PIN) em estacao compartilhada." }
+  acesso-publico:       { descricao: "Uso pelo cidadao: navegacao restrita, sem login institucional." }
+  dados-sensiveis:      { descricao: "Dados pessoais sensiveis (saude, assistencia, criancas): criptografia, bloqueio de USB e auditoria reforcada." }
+  dados-sigilosos:      { descricao: "Informacao classificada (LAI, seguranca publica): rede restrita, sem nuvem publica." }
+  campo-offline:        { descricao: "Notebook de campo: operacao offline longa e sincronizacao posterior." }
+  wine-legado:          { descricao: "Aplicativo Windows homologado no Wine (compat-db)." }
+  ferramentas-ti:       { descricao: "Ferramentas de administracao e suporte, com elevacao auditada." }
+  desenvolvimento:      { descricao: "Ferramentas de desenvolvimento em conteiner, com excecao controlada as travas." }
+
+perfis:
+  # ---- Administracao e gestao ----
+  administrativo:
+    descricao: "Trabalho de escritorio e atendimento interno."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [assinador]
+    apps: [artcraft-wordcraft, artcraft-gridcraft, artcraft-deckcraft, artcraft-pdfcraft]
+  atendimento-cidadao:
+    descricao: "Balcao de atendimento ao cidadao, com ficha de atendimento, impressao e documentos."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: padrao
+    modulos: [impressora-termica, leitor-codigo-barras, camera-documentos, troca-rapida-usuario, dados-sensiveis]
+    apps: [artcraft-pdfcraft]
+  portaria:
+    descricao: "Maquina de recepcao e portaria, uso simples."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: lite
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: compartilhada
+    dados: comum
+    rede: restrita
+    modulos: [impressora-termica, impressora-etiqueta, leitor-codigo-barras, leitor-biometrico, camera-documentos]
+    apps: [artcraft-pdfcraft]
+  protocolo-arquivo:
+    descricao: "Protocolo, arquivo e digitalizacao de documentos em lote."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: padrao
+    modulos: [scanner-producao, leitor-codigo-barras, impressora-etiqueta, assinador]
+    apps: [artcraft-pdfcraft, artcraft-wordcraft]
+  financeiro-contabil:
+    descricao: "Tesouraria, contabilidade, orcamento e prestacao de contas (SICONFI, SIAFIC)."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    modulos: [token-icp, assinador]
+    apps: [artcraft-gridcraft, artcraft-wordcraft, artcraft-pdfcraft]
+  fiscal-tributario:
+    descricao: "Fazenda, fiscalizacao tributaria, ISS, IPTU e nota fiscal."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sigiloso
+    rede: restrita
+    modulos: [token-icp, assinador, dados-sigilosos]
+    apps: [artcraft-gridcraft, artcraft-pdfcraft]
+  compras-licitacao:
+    descricao: "Compras, pregao eletronico, contratos e PNCP."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [token-icp, assinador]
+    apps: [artcraft-wordcraft, artcraft-gridcraft, artcraft-pdfcraft]
+  rh-folha:
+    descricao: "Recursos humanos, folha de pagamento e eSocial."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    modulos: [token-icp, assinador, dados-sensiveis]
+    apps: [artcraft-gridcraft, artcraft-wordcraft, artcraft-pdfcraft]
+  juridico-procuradoria:
+    descricao: "Procuradoria, assessoria juridica e processo judicial eletronico."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sigiloso
+    rede: padrao
+    modulos: [token-icp, assinador, multimonitor]
+    apps: [artcraft-wordcraft, artcraft-pdfcraft]
+  gabinete:
+    descricao: "Gabinete do prefeito, governador ou secretario."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sigiloso
+    rede: restrita
+    modulos: [token-icp, assinador, videoconferencia]
+    apps: [artcraft-wordcraft, artcraft-deckcraft, artcraft-pdfcraft]
+  central-atendimento:
+    descricao: "Ouvidoria e central telefonica (156, 0800)."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: lite
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: padrao
+    modulos: [softphone-headset, troca-rapida-usuario, dados-sensiveis]
+    apps: []
+  sala-reuniao:
+    descricao: "Sala de reuniao e videoconferencia."
+    familia: administracao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: compartilhada
+    dados: comum
+    rede: padrao
+    modulos: [videoconferencia, multimonitor]
+    apps: [artcraft-deckcraft, artcraft-pdfcraft]
+
+  # ---- Engenharia, obras e territorio ----
+  engenharia-cad:
+    descricao: "Engenharia, arquitetura, obras e projeto em CAD."
+    familia: engenharia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: dedicada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [plotter, multimonitor, assinador]
+    apps: [artcraft-cadcraft, freecad, librecad, artcraft-pdfcraft]
+  geoprocessamento:
+    descricao: "Geoprocessamento, cadastro territorial, meio ambiente e planejamento urbano."
+    familia: engenharia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: dedicada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [plotter, multimonitor, gps-campo]
+    apps: [qgis, artcraft-cadcraft, artcraft-gridcraft]
+  fiscalizacao-campo:
+    descricao: "Fiscalizacao de obras, posturas, vigilancia sanitaria, defesa civil e extensao rural em campo."
+    familia: engenharia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: padrao
+    modulos: [campo-offline, gps-campo, camera-documentos, impressora-termica]
+    apps: [qgis, artcraft-pdfcraft]
+
+  # ---- Saude ----
+  saude:
+    descricao: "Unidade basica de saude (UBS), com prontuario e sistemas assistenciais."
+    familia: saude
+    esferas: [municipal, estadual]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: restrita
+    modulos: [troca-rapida-usuario, impressora-etiqueta, leitor-codigo-barras, token-icp, dados-sensiveis]
+    apps: [artcraft-pdfcraft]
+  hospital-assistencial:
+    descricao: "Hospital e UPA: posto de enfermagem, beira-leito, prescricao e prontuario."
+    familia: saude
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: restrita
+    suporte_24x7: true
+    modulos: [troca-rapida-usuario, impressora-etiqueta, leitor-codigo-barras, token-icp, dados-sensiveis]
+    apps: [artcraft-pdfcraft]
+  hospital-imagem:
+    descricao: "Diagnostico por imagem: laudo de raio-X, tomografia e ressonancia (PACS)."
+    familia: saude
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: dedicada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    suporte_24x7: true
+    modulos: [dicom, multimonitor, token-icp, assinador, dados-sensiveis]
+    apps: [weasis, artcraft-wordcraft]
+  laboratorio-clinico:
+    descricao: "Laboratorio de analises clinicas e coleta."
+    familia: saude
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: restrita
+    suporte_24x7: true
+    modulos: [impressora-etiqueta, leitor-codigo-barras, troca-rapida-usuario, dados-sensiveis]
+    apps: [artcraft-pdfcraft]
+  farmacia-almoxarifado:
+    descricao: "Farmacia, almoxarifado e controle de estoque."
+    familia: saude
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: lite
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: restrita
+    modulos: [leitor-codigo-barras, impressora-etiqueta, troca-rapida-usuario]
+    apps: [artcraft-gridcraft]
+  regulacao-samu:
+    descricao: "Central de regulacao, SAMU e despacho de emergencia."
+    familia: saude
+    esferas: [municipal, estadual]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: compartilhada
+    dados: sensivel
+    rede: restrita
+    suporte_24x7: true
+    modulos: [multimonitor, softphone-headset, troca-rapida-usuario, dados-sensiveis]
+    apps: [qgis]
+
+  # ---- Assistencia social ----
+  assistencia-social:
+    descricao: "CRAS, CREAS e Cadastro Unico."
+    familia: assistencia
+    esferas: [municipal, estadual]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    modulos: [camera-documentos, assinador, dados-sensiveis]
+    apps: [artcraft-wordcraft, artcraft-pdfcraft]
+
+  # ---- Educacao ----
+  escola:
+    descricao: "Sala de aula e laboratorio de informatica."
+    familia: educacao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: escolar
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: efemera
+    dados: sensivel
+    rede: restrita
+    modulos: [sessao-efemera, dados-sensiveis]
+    apps: [artcraft-wordcraft, artcraft-gridcraft, artcraft-deckcraft, artcraft-photocraft]
+  escola-professor:
+    descricao: "Notebook ou mesa do professor, com projetor."
+    familia: educacao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: escolar
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: padrao
+    modulos: [videoconferencia]
+    apps: [artcraft-wordcraft, artcraft-deckcraft, artcraft-pdfcraft]
+  escola-secretaria:
+    descricao: "Secretaria escolar: matricula, diario e Educacenso."
+    familia: educacao
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    modulos: [assinador, dados-sensiveis]
+    apps: [artcraft-wordcraft, artcraft-gridcraft, artcraft-pdfcraft]
+  biblioteca-telecentro:
+    descricao: "Biblioteca, telecentro e acesso publico a internet."
+    familia: educacao
+    esferas: [municipal, estadual]
+    edicao_preferida: lite
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: efemera
+    dados: comum
+    rede: restrita
+    modulos: [sessao-efemera, acesso-publico]
+    apps: [artcraft-wordcraft, artcraft-pdfcraft]
+
+  # ---- Cultura, comunicacao e criacao ----
+  arte:
+    descricao: "Design, comunicacao e mesa digitalizadora."
+    familia: cultura
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [mesa-digitalizadora]
+    apps: [artcraft-photocraft, artcraft-vectorcraft, artcraft-designcraft, krita, inkscape]
+  audiovisual:
+    descricao: "Video, audio, fotografia e transmissao (comunicacao, TV e radio publicas)."
+    familia: cultura
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: dedicada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [multimonitor, mesa-digitalizadora]
+    apps: [artcraft-filmcraft, artcraft-soundcraft, artcraft-lightcraft, artcraft-effectcraft]
+  maker-fablab:
+    descricao: "Laboratorio maker, oficina e fab lab: impressao 3D, corte a laser, CNC e bordado."
+    familia: cultura
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: compartilhada
+    dados: comum
+    rede: padrao
+    modulos: [impressora-3d, corte-laser-cnc, mesa-digitalizadora]
+    apps: [artcraft-cadcraft, freecad, prusaslicer, inkstitch, artcraft-vectorcraft]
+
+  # ---- Seguranca publica e transito ----
+  seguranca-cftv:
+    descricao: "Guarda municipal, centro de controle e videomonitoramento."
+    familia: seguranca
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: dedicada
+    sessao: compartilhada
+    dados: sigiloso
+    rede: restrita
+    suporte_24x7: true
+    modulos: [cftv, multimonitor, softphone-headset, dados-sigilosos]
+    apps: [qgis]
+  transito:
+    descricao: "Transito, transporte e fiscalizacao de vias."
+    familia: seguranca
+    esferas: [municipal, estadual]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: restrita
+    modulos: [token-icp, impressora-termica, campo-offline]
+    apps: [qgis, artcraft-pdfcraft]
+
+  # ---- Legislativo e controle ----
+  legislativo-plenario:
+    descricao: "Camara ou assembleia: plenario, votacao e painel."
+    familia: legislativo
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 4
+    gpu: integrada
+    sessao: pessoal
+    dados: comum
+    rede: restrita
+    modulos: [leitor-biometrico, assinador, multimonitor]
+    apps: [artcraft-wordcraft, artcraft-pdfcraft]
+  controle-auditoria:
+    descricao: "Controladoria, auditoria interna e tribunal de contas."
+    familia: legislativo
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sigiloso
+    rede: restrita
+    modulos: [token-icp, assinador, multimonitor, dados-sigilosos]
+    apps: [artcraft-gridcraft, artcraft-wordcraft, artcraft-pdfcraft]
+
+  # ---- Tecnologia ----
+  ti-suporte:
+    descricao: "Equipe de TI e suporte tecnico."
+    familia: tecnologia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 8
+    gpu: integrada
+    sessao: pessoal
+    dados: sigiloso
+    rede: padrao
+    modulos: [ferramentas-ti, multimonitor]
+    apps: [artcraft-wordcraft, artcraft-gridcraft]
+  desenvolvimento:
+    descricao: "Desenvolvimento de software e dados, com conteineres."
+    familia: tecnologia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: integrada
+    sessao: pessoal
+    dados: comum
+    rede: padrao
+    modulos: [desenvolvimento, multimonitor]
+    apps: []
+  dados-bi:
+    descricao: "Analise de dados, indicadores e paineis de gestao."
+    familia: tecnologia
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 16
+    gpu: integrada
+    sessao: pessoal
+    dados: sensivel
+    rede: padrao
+    modulos: [multimonitor, dados-sensiveis]
+    apps: [artcraft-gridcraft, qgis]
+
+  # ---- Uso especial ----
+  quiosque:
+    descricao: "Totem ou terminal de autoatendimento."
+    familia: especial
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: lite
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: quiosque
+    dados: comum
+    rede: restrita
+    modulos: [acesso-publico, sessao-efemera, impressora-termica]
+    apps: []
+  sinalizacao-digital:
+    descricao: "Painel de chamada, TV de avisos e sinalizacao digital."
+    familia: especial
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: lite
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: quiosque
+    dados: comum
+    rede: restrita
+    modulos: [sessao-efemera]
+    apps: []
+  equipamento-legado:
+    descricao: "Maquina presa a equipamento ou sistema Windows que nao migra (convivencia, kit Windows)."
+    familia: especial
+    esferas: [municipal, estadual, federal]
+    edicao_preferida: comum
+    ram_min_gb: 2
+    gpu: integrada
+    sessao: compartilhada
+    dados: comum
+    rede: isolada
+    modulos: [wine-legado]
+    apps: []

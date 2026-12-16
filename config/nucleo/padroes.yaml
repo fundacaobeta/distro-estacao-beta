@@ -4,25 +4,7 @@
 edicoes:
   permitidas: [lite, comum, escolar]
 
-perfis:
-  administrativo:
-    descricao: "Trabalho de escritorio e atendimento interno."
-    edicao_preferida: comum
-  portaria:
-    descricao: "Maquina de recepcao e portaria, uso simples."
-    edicao_preferida: lite
-  arte:
-    descricao: "Design, comunicacao e mesa digitalizadora."
-    edicao_preferida: comum
-  escola:
-    descricao: "Sala de aula e laboratorio de informatica."
-    edicao_preferida: escolar
-  saude:
-    descricao: "Unidade de saude, com sistemas assistenciais."
-    edicao_preferida: comum
-  quiosque:
-    descricao: "Totem ou terminal de autoatendimento."
-    edicao_preferida: lite
+# perfis e modulos: ver perfis.yaml
 
 navegador:
   sites_liberados: []
