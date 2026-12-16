@@ -1,0 +1,39 @@
+### A) imagem como esta
+Calibri -> Noto Sans
+Tahoma -> Noto Sans
+Segoe UI -> Noto Sans
+Verdana -> Noto Sans
+Arial -> Liberation Sans
+--- [A] 0008.docx
+note: Calibri is drawn in Liberation Sans, which measures differently, so lines and pages may not match Word's; uncovered characters may use glyph fallback
+paginas: "pages": 105
+--- [A] 0055.docx
+note: Calibri is drawn in Liberation Sans, which measures differently, so lines and pages may not match Word's; uncovered characters may use glyph fallback
+paginas: "pages": 42
+--- [A] 0042.docx
+note: Calibri is drawn in Liberation Sans, which measures differently, so lines and pages may not match Word's; uncovered characters may use glyph fallback
+paginas: "pages": 268
+### B) + fontes metricas do Debian
+Calibri -> Carlito
+Tahoma -> Noto Sans
+Segoe UI -> Noto Sans
+Verdana -> Noto Sans
+Arial -> Arimo
+--- [B] 0008.docx
+paginas: "pages": 104
+--- [B] 0055.docx
+paginas: "pages": 43
+--- [B] 0042.docx
+paginas: "pages": 269
+### C) + Zorin + 30-beta-metric-aliases.conf
+Calibri -> Carlito
+Tahoma -> Taquoma
+Segoe UI -> Hindoe UI
+Verdana -> Fauxdana
+Arial -> Arimo
+--- [C] 0008.docx
+paginas: "pages": 104
+--- [C] 0055.docx
+paginas: "pages": 43
+--- [C] 0042.docx
+paginas: "pages": 269

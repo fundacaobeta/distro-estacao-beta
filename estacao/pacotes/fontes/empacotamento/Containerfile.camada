@@ -1,0 +1,24 @@
+# Camada de imagem com as fontes metricas livres e a regra de fontconfig.
+# Serve para Debian 13 (e, trocando o gerenciador de pacotes, Fedora bootc e
+# AlmaLinux 10 Atomic). Contexto de build: a pasta estacao/pacotes/fontes, com as
+# fontes baixadas em ./build/fontes (scripts/baixar_fontes.py --dest build/fontes).
+ARG BASE=debian:trixie-slim
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends fontconfig fonts-crosextra-carlito \
+      fonts-crosextra-caladea fonts-liberation2 fonts-croscore \
+ && rm -rf /var/lib/apt/lists/*
+COPY build/fontes/ /tmp/fontes/
+RUN set -eu; \
+    for d in /tmp/fontes/*/; do \
+      id=$(basename "$d"); \
+      install -d "/usr/share/fonts/truetype/beta/$id" "/usr/share/doc/beta-fontes/$id"; \
+      cp "$d"*.ttf "/usr/share/fonts/truetype/beta/$id/"; \
+      for l in "$d"*; do case "$l" in *.ttf) ;; *) cp "$l" "/usr/share/doc/beta-fontes/$id/";; esac; done; \
+    done; \
+    rm -rf /tmp/fontes
+COPY SHA256SUMS /usr/share/doc/beta-fontes/SHA256SUMS
+COPY fontes.json /usr/share/doc/beta-fontes/fontes.json
+COPY conf.d/30-beta-metric-aliases.conf /etc/fonts/conf.d/30-beta-metric-aliases.conf
+RUN fc-cache -f

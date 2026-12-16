@@ -1,0 +1,8 @@
+== 0055-B
+DFWIYF+Carlito-Bold JGHMTH+LiberationSans-BoldItalic JJIHJL+Carlito-Regular ROBSKN+LiberationSans-Bold XNIQUH+DejaVuSans YGOCET+LiberationSans YJFXBV+Carlito-Italic YVHKLF+Carlito-BoldItalic 
+== 0055-C
+DFWIYF+Carlito-Bold JGHMTH+LiberationSans-BoldItalic JJIHJL+Carlito-Regular ROBSKN+LiberationSans-Bold XNIQUH+DejaVuSans YGOCET+LiberationSans YJFXBV+Carlito-Italic YVHKLF+Carlito-BoldItalic 
+== 0008-B
+BQYDFL+SourceSans3-Regular DQRPNX+LiberationSerif EUDJBW+NotoSansSymbols2-Regular FGHQPV+Carlito-Bold PTEWBA+LiberationSerif-Bold PVBPBE+Carlito-Italic QFTNFH+Carlito-Regular XTOACU+DejaVuSans 
+== 0008-C
+BQYDFL+SourceSans3-Regular DQRPNX+LiberationSerif EUDJBW+NotoSansSymbols2-Regular FGHQPV+Carlito-Bold PTEWBA+LiberationSerif-Bold PVBPBE+Carlito-Italic QFTNFH+Carlito-Regular XTOACU+DejaVuSans 

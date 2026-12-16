@@ -1,0 +1,19 @@
+[
+  {"id":"taquoma","familia":"Taquoma","substitui":"Tahoma","repo":"ZorinOS/taquoma","commit":"096b3c862107af86f23a836ff30d0b5be07d1877","licenca":"OFL-1.1",
+   "arquivos":["ttfs/Taquoma-Regular.ttf","ttfs/Taquoma-Bold.ttf"],"licencas":["LICENSE","LICENSE-DejaVu.txt"]},
+  {"id":"springald","familia":"Springald","substitui":"Trebuchet MS","repo":"ZorinOS/springald","commit":"f52b9d77b510dcb1616a100abd644282b004abd1","licenca":"OFL-1.1",
+   "arquivos":["fonts/ttf/Springald-Regular.ttf","fonts/ttf/Springald-Bold.ttf","fonts/ttf/Springald-Italic.ttf","fonts/ttf/Springald-BoldItalic.ttf"],"licencas":["OFL.txt"]},
+  {"id":"smack-dab","familia":"Smack Dab","substitui":"Impact","repo":"ZorinOS/smack-dab","commit":"4d96e303940f1c797f53e05f72656ffd53312e2b","licenca":"OFL-1.1",
+   "arquivos":["fonts/SmackDab-Regular.ttf"],"licencas":["OFL.txt"]},
+  {"id":"hindoe-ui","familia":"Hindoe UI","substitui":"Segoe UI","repo":"muglug/hindoe-ui","commit":"865e07b046f4b4f9a9900a711e76aaf372d496d7","licenca":"OFL-1.1",
+   "arquivos":["dist/ttf/HindoeUI-Regular.ttf","dist/ttf/HindoeUI-Bold.ttf","dist/ttf/HindoeUI-Light.ttf","dist/ttf/HindoeUI-Semilight.ttf","dist/ttf/HindoeUI-Semibold.ttf"],
+   "licencas":["LICENSE.txt","licenses/Hind-OFL.txt","licenses/Selawik-OFL.txt"]},
+  {"id":"fauxdana","familia":"Fauxdana","substitui":"Verdana","repo":"muglug/fauxdana","commit":"9b42542baa6235d57dcb50a709c97ed4b340cc4d","licenca":"OFL-1.1",
+   "arquivos":["ttfs/Fauxdana-Regular.ttf","ttfs/Fauxdana-Bold.ttf","ttfs/Fauxdana-Italic.ttf","ttfs/Fauxdana-BoldItalic.ttf"],"licencas":["LICENSE"]},
+  {"id":"intos","familia":"Intos","substitui":"Aptos","repo":"muglug/intos","commit":"fef9315c14da9e4b23b4c3cac8e718998d4e4736","licenca":"OFL-1.1","lfs":true,
+   "arquivos":["fonts/Intos-Regular.ttf","fonts/Intos-Bold.ttf","fonts/Intos-Italic.ttf","fonts/Intos-BoldItalic.ttf"],"licencas":["LICENSE.txt"]},
+  {"id":"outfit-gothic","familia":"Outfit Gothic","substitui":"Century Gothic","repo":"muglug/Outfit-Fonts","commit":"8df2c26472feb206899ec5ba83a6c41592960b85","licenca":"OFL-1.1",
+   "arquivos":["fonts/ttf/OutfitGothic-Regular.ttf","fonts/ttf/OutfitGothic-Bold.ttf","fonts/ttf/OutfitGothic-Italic.ttf","fonts/ttf/OutfitGothic-BoldItalic.ttf"],"licencas":["OFL.txt"]},
+  {"id":"carlito26-light","familia":"Carlito Light (Carlito26)","substitui":"Calibri Light","repo":"muglug/lato-source","commit":"70ca4aaeece201367378f3f903530f62d19dcc4d","licenca":"OFL-1.1",
+   "arquivos":["build/Carlito/Carlito-Light.ttf","build/Carlito/Carlito-LightItalic.ttf"],"licencas":["LICENSE.txt"]}
+]

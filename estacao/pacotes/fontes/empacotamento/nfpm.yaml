@@ -1,0 +1,43 @@
+# Esboco de pacote deb/rpm com nfpm (https://nfpm.goreleaser.com, MIT).
+# Uso: VERSAO=0.1.0 nfpm package -f empacotamento/nfpm.yaml -p deb   (ou -p rpm)
+# Executar de dentro de estacao/pacotes/fontes, depois de baixar as fontes em build/fontes.
+# Nao testado nesta fase (ver README.md).
+name: beta-fontes-metricas
+arch: all
+platform: linux
+version: ${VERSAO}
+maintainer: Fundacao Beta <contato@example.invalid>
+description: Fontes livres de metrica compativel com fontes Microsoft e regra de fontconfig.
+license: OFL-1.1
+depends:
+  - fontconfig
+recommends: []
+contents:
+  - src: build/fontes/taquoma/*.ttf
+    dst: /usr/share/fonts/truetype/beta/taquoma/
+  - src: build/fontes/springald/*.ttf
+    dst: /usr/share/fonts/truetype/beta/springald/
+  - src: build/fontes/smack-dab/*.ttf
+    dst: /usr/share/fonts/truetype/beta/smack-dab/
+  - src: build/fontes/hindoe-ui/*.ttf
+    dst: /usr/share/fonts/truetype/beta/hindoe-ui/
+  - src: build/fontes/fauxdana/*.ttf
+    dst: /usr/share/fonts/truetype/beta/fauxdana/
+  - src: build/fontes/intos/*.ttf
+    dst: /usr/share/fonts/truetype/beta/intos/
+  - src: build/fontes/outfit-gothic/*.ttf
+    dst: /usr/share/fonts/truetype/beta/outfit-gothic/
+  - src: build/fontes/carlito26-light/*.ttf
+    dst: /usr/share/fonts/truetype/beta/carlito26-light/
+  # avisos de licenca e de copyright de cada fonte
+  - src: build/fontes/*/LICENSE*
+    dst: /usr/share/doc/beta-fontes-metricas/licencas/
+  - src: build/fontes/*/OFL*.txt
+    dst: /usr/share/doc/beta-fontes-metricas/licencas/
+  - src: SHA256SUMS
+    dst: /usr/share/doc/beta-fontes-metricas/SHA256SUMS
+  - src: conf.d/30-beta-metric-aliases.conf
+    dst: /etc/fonts/conf.d/30-beta-metric-aliases.conf
+    type: config|noreplace
+scripts:
+  postinstall: empacotamento/postinstall.sh

@@ -1,0 +1,41 @@
+## fonts-crosextra-carlito 20230309-2
+      1 License: GPL-2+
+      1 License: OFL-1.1
+      1 Source: https://github.com/googlefonts/carlito
+      1 Upstream-Name: Carlito fonts
+bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db  /usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf
+b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517  /usr/share/fonts/truetype/crosextra/Carlito-BoldItalic.ttf
+0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c  /usr/share/fonts/truetype/crosextra/Carlito-Italic.ttf
+f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595  /usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf
+## fonts-crosextra-caladea 20200211-2
+      1 License: Apache-2.0
+      1 License: OFL-1.1
+      1 Source: https://github.com/huertatipografica/Caladea
+      1 Upstream-Name: Caladea font project
+ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742  /usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf
+ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0  /usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf
+4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb  /usr/share/fonts/truetype/crosextra/Caladea-Italic.ttf
+f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd  /usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf
+## fonts-liberation2 1:2.1.5-3
+      1 License: GPL-2+
+      1 License: SIL-OFL-1.1
+      1 Source: https://github.com/liberationfonts
+      1 Upstream-Name: Liberation Fonts
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
+## fonts-croscore 20201225-2
+      2 License: GPL-3+
+      3 License: OFL-1.1
+      1 Source: https://github.com/googlei18n/noto-fonts
+      1 Upstream-Name: Noto
+10724c3733f60cdec733da1a439de9100e1593ceb219cc4d03c443bef1feb9b6  /usr/share/fonts/truetype/croscore/Arimo-Bold.ttf
+8e057ec4b127ee4242b35cf66f31b558aa46eb5e6808047324bf2a6f1e8c86a6  /usr/share/fonts/truetype/croscore/Arimo-BoldItalic.ttf
+5f4917a32312ba8a011502e2147567d678984d820223367a2a4c5d6dda2a758c  /usr/share/fonts/truetype/croscore/Arimo-Italic.ttf
+5c315974260455a02fad62495a0ae9a783bb53f0eccf807deb75c7967e7a81d6  /usr/share/fonts/truetype/croscore/Arimo-Regular.ttf
+1f224341677c5ceaa717417d1cb94efbdb276801b3ab1ccea697eb3a8057b6ac  /usr/share/fonts/truetype/croscore/Cousine-Bold.ttf
+82755a6d4b12067daabf89eb5bf48d52b9fea4073a59792d331651510a901728  /usr/share/fonts/truetype/croscore/Cousine-BoldItalic.ttf
+64e8ed603232b28eceebe0d18838a5e62297605203b33720d775ed628cdc222b  /usr/share/fonts/truetype/croscore/Cousine-Italic.ttf
+829e776e4929eb6467838b92c7b700085fac2073801e6b54b224661affb34688  /usr/share/fonts/truetype/croscore/Cousine-Regular.ttf
+971d6af5fcb3a0c05535a92a635fb63a86ea5eb935639c9b864be33f3bfaba80  /usr/share/fonts/truetype/croscore/Tinos-Bold.ttf
+0cd67b90617a03a69a815e758d0649d00f2be48a0cb570615e94e8e5a13aae2e  /usr/share/fonts/truetype/croscore/Tinos-BoldItalic.ttf
+0f949a3fa0e23cd0ca94a0c4784bd8f9efb99c20070b9f73b5fd592b49c092ad  /usr/share/fonts/truetype/croscore/Tinos-Italic.ttf
+cf264a22292950ca1679b2ade07e9e6ecb26c649ab70975d0e113f979efa827a  /usr/share/fonts/truetype/croscore/Tinos-Regular.ttf
