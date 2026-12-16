@@ -1,0 +1,29 @@
+# CI do monorepo. A lógica fica nos scripts de ci/ (portáveis para Forgejo e GitLab);
+# este arquivo só prepara o ambiente e chama `make`.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      # Ações fixadas por SHA: troque pelos SHAs vigentes ao ativar o CI (gestao/tudo-como-codigo).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependências do contrato do tenant
+        run: python -m pip install -r config/ferramentas/requirements.txt
+      - name: Documentação, contrato do tenant e áreas sem dependência externa
+        run: |
+          make test-docs
+          make test-config PY=python
+          make test-ferramentas
+          make test-estacao
+          make test-lab
