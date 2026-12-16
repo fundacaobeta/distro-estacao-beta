@@ -34,9 +34,17 @@ Não verifiquei (marcado onde aparece no código):
 ## Lacunas e ajustes sugeridos às specs
 
 - **Esquema do tenant** não tem: nome legível do órgão (`nome`), ID e URL de atualização do tema Chromium, modo de proxy e PAC, `sites_bloqueados` aplicado (o modelo do Chromium não usa `sites_bloqueados`), domínio hospedado do Google. Hoje: nome vem do slug, tema vem de `--tema-id`/`--tema-update-url` (sem eles sai um ID provisório e um aviso), proxy é `system`.
-- **MFA por grupo** (`identidade.mfa.exigir_para`) exige fluxo de autenticação condicional no Keycloak. O renderizador grava só a política (OTP, WebAuthn) e o atributo `beta.mfa.exigir_para` no realm. O fluxo condicional por papel fica para a spec `identidade/servidor-de-identidade` decidir (a condição nativa é por papel, não por grupo).
-- **Mapeamento de grupos do LDAP** (grupo do AD para `beta-*`): só existe para Entra e Google (mapper de IdP). Falta o `group-ldap-mapper` do componente LDAP.
+- **MFA por grupo** (`identidade.mfa.exigir_para`): o renderizador emite o fluxo `beta-navegador` (cookie OU senha + condição `conditional-user-role` + OTP/WebAuthn), o papel `beta-mfa-obrigatorio` ligado aos grupos e o `browserFlow`, igual ao módulo OpenTofu. Importado e conferido num Keycloak 26.4.7 real (árvore de execuções e config da condição). O **login com segundo fator não foi exercitado** `[humano]`.
+- **Mapeamento de grupos do LDAP**: o componente LDAP leva `group-ldap-mapper` (AD: `group`, `member`, tipo `DN`, só `beta-*`, `sec-*`, `org-*`) e mapeadores de e-mail e nome. A importação foi aceita, mas a **associação contra um AD real não foi exercitada** `[humano]`; a mesma configuração por DN foi provada com GLAuth (`uniqueMember`) no laboratório de `alicerce/infra`.
 - **Troca rápida de usuário** (item 4 acima): exigiria uma regra de exceção do núcleo.
 - **Tipos `saml` e `oidc` de provedor** passam no esquema, mas o realm falha com mensagem clara (sem renderizador). O tfvars aceita.
 - **Máquina com configuração própria** (`maquinas/inventario.yaml`) ainda não gera saída.
 - **Ordem do dconf:** o `10-tenant` redefine `idle-delay` e usa o lock do `00-travas`. Se o dono quiser que o valor do núcleo seja piso (600 s), o renderizador já garante só valores menores ou iguais.
+
+## Importação num Keycloak real (keycloak-config-cli)
+
+`adorsys/keycloak-config-cli:6.6.0-26` (Apache-2.0, `gh api repos/adorsys/keycloak-config-cli/license`; multi-arch) contra `quay.io/keycloak/keycloak:26.4` (26.4.7), com `IMPORT_VARSUBSTITUTION_ENABLED=true`.
+- O Keycloak **não recusou nenhuma chave** do realm renderizado. Reimportar é idempotente.
+- Conferido pela API admin: propriedades escalares do realm, 5 clientes (PKCE, redirects, flags), 12 grupos, 2 IdPs, fluxo de MFA, componente LDAP e mapeadores. Diferenças: nenhuma.
+- `$(env:...)` com a substituição ligada: segredos de clientes e IdPs e o `bindDn` do LDAP chegam com o valor da variável. **Com a substituição desligada**, o segredo do cliente vira a string literal `$(env:BETA_CLIENTE_BETA_PORTAL_SECRET)`: o pipeline precisa sempre ligar a opção. **Variável ausente** com a opção ligada: a importação falha (`Cannot resolve variable`), sem importar nada.
+- O import não cria os mapeadores padrão do console; por isso o renderizador agora emite os de e-mail, nome e grupos.

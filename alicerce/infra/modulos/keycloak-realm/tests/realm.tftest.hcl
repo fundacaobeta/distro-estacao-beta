@@ -104,6 +104,32 @@ run "federacao_ldap_somente_leitura" {
     condition     = keycloak_ldap_user_federation.diretorio[0].edit_mode == "READ_ONLY"
     error_message = "conta de serviço somente leitura (3.2)"
   }
+  # Padrão: posixGroup com memberUid e uid.
+  assert {
+    condition     = keycloak_ldap_group_mapper.grupos[0].membership_ldap_attribute == "memberUid" && keycloak_ldap_group_mapper.grupos[0].membership_attribute_type == "UID"
+    error_message = "mapeador de grupos padrão: memberUid, tipo UID"
+  }
+}
+
+run "federacao_ldap_grupos_por_dn" {
+  command = apply
+  variables {
+    ldap = {
+      url                   = "ldap://ldap:3893"
+      bind_dn               = "cn=leitura,dc=teste"
+      users_dn              = "dc=teste"
+      groups_dn             = "ou=groups,dc=teste"
+      grupo_classes         = ["groupOfUniqueNames"]
+      grupo_membro_atributo = "uniqueMember"
+      grupo_membro_tipo     = "DN"
+    }
+    segredos = { "ldap-bind" = "valor-de-teste" }
+  }
+
+  assert {
+    condition     = keycloak_ldap_group_mapper.grupos[0].membership_ldap_attribute == "uniqueMember" && keycloak_ldap_group_mapper.grupos[0].membership_attribute_type == "DN" && contains(keycloak_ldap_group_mapper.grupos[0].group_object_classes, "groupOfUniqueNames")
+    error_message = "grupos por DN (uniqueMember) chegam ao mapeador"
+  }
 }
 
 run "rejeita_realm_master" {

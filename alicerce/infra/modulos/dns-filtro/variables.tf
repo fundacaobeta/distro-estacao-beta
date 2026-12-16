@@ -21,6 +21,8 @@ variable "imagem_resolvedor" {
   default = "klutchell/unbound:1.22.0"
 }
 
+# A variável só trava o backend na validação (reserva para AdGuard Home e Pi-hole); o tflint a vê como sem uso.
+# tflint-ignore: terraform_unused_declarations
 variable "filtro" {
   description = "Backend do filtro. Só blocky é implementado; a política é neutra (dns-e-filtragem, plano 1)."
   type        = string

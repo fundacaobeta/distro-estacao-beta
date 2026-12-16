@@ -19,7 +19,11 @@ locals {
     users_dn       = local.base_dn
     groups_dn      = "ou=groups,${local.base_dn}"
     object_classes = ["posixAccount"]
-    grupo_classes  = ["posixGroup"]
+    # O GLAuth publica os grupos de ou=groups como groupOfUniqueNames, com uniqueMember (DN).
+    # O posixGroup com memberUid existe só em ou=users, fora da base de grupos (issue #65).
+    grupo_classes         = ["groupOfUniqueNames"]
+    grupo_membro_atributo = "uniqueMember"
+    grupo_membro_tipo     = "DN"
   }
 
   ldap_externo = var.ldap_externo == null ? null : {
@@ -28,7 +32,10 @@ locals {
     users_dn       = var.ldap_externo.users_dn
     groups_dn      = var.ldap_externo.groups_dn
     object_classes = ["posixAccount"]
-    grupo_classes  = ["posixGroup"]
+    # Padrão do UCS e de OpenLDAP com posixGroup; ajustar por var.ldap_externo.
+    grupo_classes         = var.ldap_externo.grupo_classes
+    grupo_membro_atributo = var.ldap_externo.grupo_membro_atributo
+    grupo_membro_tipo     = var.ldap_externo.grupo_membro_tipo
   }
 
   usuarios_teste = {

@@ -55,6 +55,15 @@ if [ -n "$ID" ]; then
   curl -s -X POST -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$KC/admin/realms/$REALM/user-storage/$ID/sync?action=triggerFullSync" >/dev/null
   N=$(api "/$REALM/users?max=50" | python3 -c 'import sys,json;print(",".join(sorted(u["username"] for u in json.load(sys.stdin))))')
   case "$N" in *ana.teste*ti.teste*) ok "federacao LDAP sincronizou: $N" ;; *) nok "federacao LDAP: usuarios=[$N]" ;; esac
+  # Associação aos grupos (issue #65): o usuário precisa estar nos grupos do diretório, não só existir.
+  for par in "ana.teste:beta-servidor,sec-saude" "ti.teste:beta-ti,sec-administracao"; do
+    u=${par%%:*}; esperados=${par#*:}
+    uid=$(api "/$REALM/users?username=$u&exact=true" | python3 -c 'import sys,json;print(json.load(sys.stdin)[0]["id"])' 2>/dev/null) || uid=
+    if [ -z "$uid" ]; then nok "grupos de $u: usuario nao encontrado"; continue; fi
+    G=$(api "/$REALM/users/$uid/groups" | python3 -c 'import sys,json;print(",".join(sorted(g["name"] for g in json.load(sys.stdin))))' 2>/dev/null) || G=
+    ESP=$(echo "$esperados" | tr ',' '\n' | sort | paste -sd, -)
+    [ "$G" = "$ESP" ] && ok "grupos de $u pela federacao LDAP: $G" || nok "grupos de $u: obtidos=[$G] esperados=[$ESP]"
+  done
 else nok "componente LDAP ausente"; fi
 
 # DNS: o filtro bloqueia o domínio de teste e resolve o permitido pelo Unbound.

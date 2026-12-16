@@ -71,6 +71,12 @@ def _dn(dominio: str) -> str:
     return ",".join(f"DC={p}" for p in dominio.split("."))
 
 
+def _mapeador_atributo(nome: str, modelo: str, ldap: str) -> dict:
+    return {"name": nome, "providerId": "user-attribute-ldap-mapper", "config": {
+        "user.model.attribute": [modelo], "ldap.attribute": [ldap], "read.only": ["true"],
+        "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["false"]}}
+
+
 def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
     ident = o["identidade"]
     maq = ident["maquina"]
@@ -102,6 +108,35 @@ def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
                     "enabled": ["true"],
                     "importEnabled": ["true"],
                 },
+                # Associacao usuario-grupo (issue #65). No AD o grupo e `group` e lista os membros em
+                # `member` com o DN. So os grupos do contrato (beta-*, sec-*, org-*) entram.
+                # O import nao cria os mapeadores padrao que o console cria: e-mail e nome vao aqui.
+                "subComponents": {"org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+                    _mapeador_atributo("email", "email", "mail"),
+                    _mapeador_atributo("first name", "firstName", "givenName"),
+                    _mapeador_atributo("last name", "lastName", "sn"),
+                    {
+                        "name": "grupos",
+                        "providerId": "group-ldap-mapper",
+                        "config": {
+                            "groups.dn": [base],
+                            "group.name.ldap.attribute": ["cn"],
+                            "group.object.classes": ["group"],
+                            "preserve.group.inheritance": ["false"],
+                            "ignore.missing.groups": ["true"],
+                            "membership.ldap.attribute": ["member"],
+                            "membership.attribute.type": ["DN"],
+                            "membership.user.ldap.attribute": ["sAMAccountName"],
+                            "groups.ldap.filter": ["(|(cn=beta-*)(cn=sec-*)(cn=org-*))"],
+                            "mode": ["READ_ONLY"],
+                            "user.roles.retrieve.strategy": ["LOAD_GROUPS_BY_MEMBER_ATTRIBUTE"],
+                            "memberof.ldap.attribute": ["memberOf"],
+                            "mapped.group.attributes": [""],
+                            "drop.non.existing.groups.during.sync": ["false"],
+                            "groups.path": ["/"],
+                        },
+                    },
+                ]},
             })
         elif tipo == "entra":
             t = p["tenant_id"]
@@ -154,6 +189,46 @@ def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
     return idps, componentes, mapeadores
 
 
+PAPEL_MFA = "beta-mfa-obrigatorio"
+FLUXO_NAVEGADOR = "beta-navegador"
+
+
+def _fluxo_mfa(metodos: list[str]) -> tuple[list[dict], list[dict]]:
+    """Fluxo de navegador com segundo fator condicional ao papel `beta-mfa-obrigatorio`.
+
+    Espelha o modulo OpenTofu keycloak-realm: cookie OU (senha E condicional(papel -> TOTP/WebAuthn)).
+    O Keycloak nao tem condicao por grupo; os grupos de `mfa.exigir_para` recebem o papel.
+    """
+    def exe(autenticador=None, req="REQUIRED", prio=10, fluxo=None, config=None):
+        e = {"requirement": req, "priority": prio, "userSetupAllowed": False, "autheticatorFlow": fluxo is not None}
+        if fluxo:
+            e["flowAlias"] = fluxo
+        else:
+            e["authenticator"] = autenticador
+        if config:
+            e["authenticatorConfig"] = config
+        return e
+
+    ambos = "totp" in metodos and "webauthn" in metodos
+    segundo = []
+    if "totp" in metodos:
+        segundo.append(exe("auth-otp-form", "ALTERNATIVE" if ambos else "REQUIRED", 20))
+    if "webauthn" in metodos:
+        segundo.append(exe("webauthn-authenticator", "ALTERNATIVE" if ambos else "REQUIRED", 30))
+    def fl(alias, execs, topo=False, desc=""):
+        return {"alias": alias, "description": desc, "providerId": "basic-flow", "topLevel": topo,
+                "builtIn": False, "authenticationExecutions": execs}
+    fluxos = [
+        fl(FLUXO_NAVEGADOR, [exe("auth-cookie", "ALTERNATIVE", 10), exe(None, "ALTERNATIVE", 20, "beta-formularios")], True,
+           "Senha para todos; segundo fator para quem tem o papel " + PAPEL_MFA + "."),
+        fl("beta-formularios", [exe("auth-username-password-form", "REQUIRED", 10),
+                                exe(None, "CONDITIONAL", 20, "beta-segundo-fator")]),
+        fl("beta-segundo-fator", [exe("conditional-user-role", "REQUIRED", 10, config="beta-mfa-obrigatorio-condicao")] + segundo),
+    ]
+    config = [{"alias": "beta-mfa-obrigatorio-condicao", "config": {"condUserRole": PAPEL_MFA, "negate": "false"}}]
+    return fluxos, config
+
+
 def realm(ctx: Contexto) -> dict:
     o = ctx.orgao
     ident = o["identidade"]
@@ -173,6 +248,9 @@ def realm(ctx: Contexto) -> dict:
     clientes += [_cliente(f"app-{a}", f"{a}.{dom}", f"Aplicativo {a}", nome) for a in sorted(o.get("apps") or [])]
     idps, componentes, mapeadores = _provedores(o, nome)
     webauthn = "webauthn" in (mfa.get("aplicacao") or [])
+    exigir = set(mfa.get("exigir_para") or [])
+    metodos = [m for m in (mfa.get("aplicacao") or []) if m in ("totp", "webauthn")]
+    usa_mfa = bool(exigir and metodos)
     doc = {
         "realm": nome,
         "displayName": o.get("nome") or o["orgao"],
@@ -203,11 +281,16 @@ def realm(ctx: Contexto) -> dict:
         "webAuthnPolicyUserVerificationRequirement": "required" if webauthn else "preferred",
         "attributes": {"beta.contrato": ident["contrato"], "beta.mfa.exigir_para": ",".join(mfa.get("exigir_para") or [])},
         "roles": {"realm": [{"name": p, "description": f"Papel padrao Beta {p}"} for p in PAPEIS_BETA]},
-        "groups": [{"name": g} for g in sorted(grupos)],
+        "groups": [({"name": g, "realmRoles": [PAPEL_MFA]} if usa_mfa and g in exigir else {"name": g})
+                   for g in sorted(grupos)],
         "clients": clientes,
         "identityProviders": idps,
         "identityProviderMappers": mapeadores,
     }
+    if usa_mfa:
+        doc["roles"]["realm"].append({"name": PAPEL_MFA, "description": "Exige segundo fator no login (grupos de mfa.exigir_para)"})
+        doc["authenticationFlows"], doc["authenticatorConfig"] = _fluxo_mfa(metodos)
+        doc["browserFlow"] = FLUXO_NAVEGADOR
     if componentes:
         doc["components"] = componentes
     return doc

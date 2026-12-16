@@ -55,7 +55,7 @@ run "conteiner_de_teste" {
     error_message = "modo de teste cria o contêiner e não gera vm_spec"
   }
   assert {
-    condition     = startswith(output.ldap.url, "ldap://") && output.ldap.groups_dn == "ou=groups,dc=ad,dc=teste,dc=mg,dc=gov,dc=br"
+    condition     = startswith(output.ldap.url, "ldap://") && output.ldap.grupo_membro_atributo == "uniqueMember" && output.ldap.grupo_membro_tipo == "DN" && output.ldap.groups_dn == "ou=groups,dc=ad,dc=teste,dc=mg,dc=gov,dc=br"
     error_message = "contrato LDAP do laboratório"
   }
   assert {

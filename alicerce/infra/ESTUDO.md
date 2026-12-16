@@ -52,13 +52,17 @@ O namespace do provider docker é `kreuzwerker` (com "w").
 
 ## 4. Ferramentas de análise estática
 
-| Ferramenta | Licença (verificada no GitHub) | Versão | Uso proposto | Rodada nesta tarefa? |
+| Ferramenta | Licença (verificada no GitHub, `gh api repos/<r>/license`) | Versão (imagem oficial) | Rodada? | Resultado sobre `alicerce/infra/` |
 |---|---|---|---|---|
-| tflint | MPL-2.0 | v0.66.0 | lint de HCL, regras do provider | Não |
-| Checkov | Apache-2.0 | 3.4.15 | política de segurança em IaC | Não |
-| Trivy (`trivy config`) | Apache-2.0 | v0.77.0 | varredura de configuração (tfsec foi incorporado ao Trivy: não verificado) | Não |
+| tflint (`terraform-linters/tflint`) | MPL-2.0 | v0.66.0, ruleset terraform 0.17.0 | Sim, `--recursive` | 1 aviso: variável `filtro` só usada na própria validação. Corrigido com `tflint-ignore` comentado (reserva para AdGuard e Pi-hole). Depois: 0 |
+| Trivy (`aquasec/trivy`) | Apache-2.0 | 0.77.0 | Sim, `trivy config` | 0 achados nos 3 módulos raiz (laboratório, cloudflare-opcional, tenant de exemplo) e nos módulos que eles chamam |
+| Checkov (`bridgecrew/checkov`) | Apache-2.0 | 3.4.15 | Sim, `-d . --framework all` | 0 recursos avaliados: as regras do Checkov cobrem nuvens públicas e não os provedores `docker`, `keycloak` e `cloudflare` usados aqui. Ausência de achado não é prova de segurança |
 
-Todas são livres e cabem no custo zero. **Não foram executadas**: a tarefa pedia o estudo e a validação com `fmt`, `validate` e `test`. Entram na CI do tenant em tarefa posterior (README, seção "CI"). Cuidado de manutenção: Checkov e Trivy têm regras para AWS/Azure que não se aplicam; é preciso um arquivo de exceções por regra, ou a CI vira ruído.
+Todas são livres e cabem no custo zero. O Trivy e o Checkov não têm regras para os provedores `docker` e `keycloak`; os riscos reais do laboratório (porta publicada só em `127.0.0.1`, socket do Docker montado no OpenTofu, `start-dev` no Keycloak, senha de administrador em variável de ambiente) são decisões de laboratório e estão no README. Entram na CI do tenant em tarefa posterior.
+
+### 4.1 Defeito de grupos LDAP (issue #65): causa
+
+O GLAuth 2.4 publica cada grupo duas vezes: em `ou=users` como `posixGroup` com `memberUid`, e em `ou=groups` como `groupOfUniqueNames` com `uniqueMember` (DN do usuário), sem `memberUid`. O módulo apontava `groups_dn` para `ou=groups` mas pedia `posixGroup` e `memberUid`: o mapeador não achava nenhum grupo. **O defeito era do módulo, não do GLAuth.** Correção: contrato `grupo_classes`, `grupo_membro_atributo` e `grupo_membro_tipo` no módulo `keycloak-realm`; o laboratório usa `groupOfUniqueNames`, `uniqueMember` e `DN`. Provado pela API admin: `ana.teste` em `beta-servidor` e `sec-saude`; `ti.teste` em `beta-ti` e `sec-administracao`. O caso AD (`group`, `member`, DN) usa o mesmo tipo `DN`, mas **não foi exercitado contra um AD real** (OpenLDAP não foi necessário e não foi rodado).
 
 ## 5. Decisões de desenho e por quê
 

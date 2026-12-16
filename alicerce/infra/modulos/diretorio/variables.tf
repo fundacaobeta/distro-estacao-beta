@@ -62,6 +62,10 @@ variable "ldap_externo" {
     bind_dn   = string
     users_dn  = string
     groups_dn = string
+    # AD e UCS: grupos com member/uniqueMember (tipo DN). posixGroup: memberUid (tipo UID).
+    grupo_classes         = optional(list(string), ["posixGroup"])
+    grupo_membro_atributo = optional(string, "memberUid")
+    grupo_membro_tipo     = optional(string, "UID")
   })
   default = null
 }

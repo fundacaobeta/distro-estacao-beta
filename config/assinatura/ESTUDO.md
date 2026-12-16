@@ -85,3 +85,15 @@ Alternativas descartadas: `git-crypt` (GPL, chave única para o repositório int
 - Desempenho e consumo de RAM do agente em máquina de 2 GB.
 - Comportamento de `puxar.sh` com `curl` e HTTPS reais (os testes usam pasta local; `curl` não foi exercitado). `[humano]`: teste com espelho HTTPS.
 - `git tag -v` com GPG (só SSH testado).
+
+### Execução completa com as ferramentas reais (macOS arm64)
+
+`BETA_EXIGIR_FERRAMENTAS=1 sh config/assinatura/testar.sh`: **52 testes, 52 passaram, 0 pulados** (sem as ferramentas, 36 são pulados). Binários em pasta temporária, só no PATH da execução (`BETA_BIN`), nada instalado:
+
+| Programa | Versão | Origem e conferência |
+|---|---|---|
+| minisign | 2.0.1 (`jedisct1/minisign`, `minisign-2.0.1-macos.zip`) | sha256 `ee31659a...aea6` igual ao digest publicado pelo GitHub; assinatura `.minisig` do release conferida com o próprio minisign e a chave pública do autor (chave tirada da memória, não de fonte primária nesta sessão: não verificado) |
+| age, age-keygen | v1.4.0 (`age-v1.4.0-darwin-arm64.tar.gz`) | sha256 `4df1e454...4876` igual ao digest do GitHub; arquivo `.proof` baixado, prova de transparência (sigsum) não conferida |
+| sops | v3.13.3 (`sops-v3.13.3.darwin.arm64`) | sha256 `b97c0d43...9286` igual ao `checksums.txt` e ao digest do GitHub; assinatura sigstore do `checksums.txt` não conferida (sem cosign) |
+
+O `aead/minisign` v0.3.0 (Go) não serve: não tem a opção `-l` (formato legado) e o teste `test_formato_legado_so_com_permissao_explicita` falha com ele. Nenhuma falha real do código apareceu com as ferramentas certas. O teste de segredos mais lento (`test_segredo_nao_entra_no_pacote`) leva cerca de 5 s; o conjunto leva de 40 a 135 s.

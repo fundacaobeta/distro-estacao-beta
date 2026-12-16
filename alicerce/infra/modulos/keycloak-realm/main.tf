@@ -369,8 +369,8 @@ resource "keycloak_ldap_group_mapper" "grupos" {
   ldap_groups_dn                       = var.ldap.groups_dn
   group_name_ldap_attribute            = "cn"
   group_object_classes                 = var.ldap.grupo_classes
-  membership_attribute_type            = "UID"
-  membership_ldap_attribute            = "memberUid"
+  membership_attribute_type            = var.ldap.grupo_membro_tipo
+  membership_ldap_attribute            = var.ldap.grupo_membro_atributo
   membership_user_ldap_attribute       = var.ldap.usuario_rdn
   mode                                 = "READ_ONLY"
   user_roles_retrieve_strategy         = "LOAD_GROUPS_BY_MEMBER_ATTRIBUTE"

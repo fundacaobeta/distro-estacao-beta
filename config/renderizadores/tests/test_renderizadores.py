@@ -156,6 +156,31 @@ class Keycloak(Base):
         ldap = r["components"]["org.keycloak.storage.UserStorageProvider"][0]
         self.assertTrue(ldap["config"]["connectionUrl"][0].startswith("ldaps://"))
 
+    def test_fluxo_de_mfa_condicional_por_papel(self):
+        r = self.realm()
+        self.assertEqual(r["browserFlow"], "beta-navegador")
+        fluxos = {f["alias"]: f for f in r["authenticationFlows"]}
+        self.assertEqual(set(fluxos), {"beta-navegador", "beta-formularios", "beta-segundo-fator"})
+        # Todo subfluxo referenciado existe; so o de topo e topLevel.
+        for f in fluxos.values():
+            for e in f["authenticationExecutions"]:
+                if e.get("flowAlias"):
+                    self.assertIn(e["flowAlias"], fluxos)
+        self.assertEqual([f["alias"] for f in fluxos.values() if f["topLevel"]], ["beta-navegador"])
+        self.assertEqual(r["authenticatorConfig"][0]["config"]["condUserRole"], "beta-mfa-obrigatorio")
+        com_papel = {g["name"] for g in r["groups"] if g.get("realmRoles") == ["beta-mfa-obrigatorio"]}
+        self.assertEqual(com_papel, {"beta-ti", "beta-admin-tenant", "beta-suporte", "org-gabinete"})
+        self.assertIn("beta-mfa-obrigatorio", [x["name"] for x in r["roles"]["realm"]])
+
+    def test_ldap_tem_mapeador_de_grupos_por_dn(self):
+        ldap = self.realm()["components"]["org.keycloak.storage.UserStorageProvider"][0]
+        mapas = {m["name"]: m for m in ldap["subComponents"]["org.keycloak.storage.ldap.mappers.LDAPStorageMapper"]}
+        g = mapas["grupos"]["config"]
+        self.assertEqual(g["membership.ldap.attribute"], ["member"])
+        self.assertEqual(g["membership.attribute.type"], ["DN"])
+        self.assertEqual(g["mode"], ["READ_ONLY"])
+        self.assertIn("email", mapas)
+
     def test_lista_de_variaveis_que_o_pipeline_deve_fornecer(self):
         v = self.json("keycloak/variaveis-de-ambiente.json")["variaveis"]
         self.assertIn("BETA_ENTRA_CLIENT_SECRET", v)

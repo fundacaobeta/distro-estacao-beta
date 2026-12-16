@@ -72,7 +72,7 @@ Ver a tabela na resposta da tarefa e em ESTUDO.md. Resumo: `fmt -check`, `valida
 
 ## Limites conhecidos
 
-- A federação LDAP do laboratório sincroniza usuários. O mapeamento de grupos LDAP para grupos Keycloak foi criado, mas a **associação** usuário-grupo não é verificada.
+- A federação LDAP do laboratório sincroniza usuários e associa aos grupos (`lab.sh verificar` falha se `ana.teste` e `ti.teste` não estiverem nos grupos esperados). O mapeamento com AD (`member`, tipo `DN`) usa a mesma configuração, mas não foi exercitado contra um AD real `[humano]`.
 - O fluxo de MFA existe e está ligado como `browserFlow`. O login com segundo fator **não foi exercitado**.
 - Entra, Google e gov.br não foram criados no laboratório (sem segredos). Os recursos só passaram por `tofu test` com provider simulado.
 - `prevent_destroy` não é usado: o destroy de laboratório precisa funcionar. Em produção, proteger o volume do espelho e do Keycloak por política da CI (`[humano]`).

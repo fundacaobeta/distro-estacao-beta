@@ -83,8 +83,12 @@ variable "ldap" {
     usuario_uuid   = optional(string, "uid")
     object_classes = optional(list(string), ["posixAccount"])
     grupo_classes  = optional(list(string), ["posixGroup"])
-    nome_exibicao  = optional(string, "diretorio")
-    sincronizar    = optional(bool, true)
+    # Como o grupo lista os membros. posixGroup: memberUid com o uid (tipo UID).
+    # groupOfNames, groupOfUniqueNames e grupos do AD: member ou uniqueMember com o DN (tipo DN).
+    grupo_membro_atributo = optional(string, "memberUid")
+    grupo_membro_tipo     = optional(string, "UID")
+    nome_exibicao         = optional(string, "diretorio")
+    sincronizar           = optional(bool, true)
   })
   default = null
 }
