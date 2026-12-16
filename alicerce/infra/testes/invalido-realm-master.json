@@ -1,0 +1,1 @@
+{"tenant":{"esquema_tfvars":"beta.tfvars/v1","orgao":"x","porte":"P","dominio":"x.gov.br","identidade":{"realm":"master","maquina":{"provedor":"ucs","dominio":"ad.x.gov.br","kerberos_realm":"AD.X.GOV.BR"}}}}

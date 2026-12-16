@@ -1,0 +1,8 @@
+# Cache e estado do OpenTofu. O estado de laboratório e a senha de cifra nunca vão para o Git.
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+.estado/
+.segredos-lab/
+crash.log

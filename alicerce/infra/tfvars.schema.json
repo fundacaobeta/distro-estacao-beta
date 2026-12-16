@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fundacaobeta/distro-estacao-beta/alicerce/infra/tfvars.schema.json",
+  "title": "beta.tfvars/v1: tenant.auto.tfvars.json",
+  "description": "Contrato do arquivo que o renderizador de config/renderizadores entrega ao OpenTofu (alicerce/infra). Subconjunto do tenant.yaml, sem segredos: segredos aparecem só como referência sops://.",
+  "type": "object",
+  "required": ["tenant"],
+  "additionalProperties": false,
+  "properties": {
+    "tenant": {
+      "type": "object",
+      "required": ["esquema_tfvars", "orgao", "porte", "dominio", "identidade"],
+      "additionalProperties": false,
+      "properties": {
+        "esquema_tfvars": { "const": "beta.tfvars/v1" },
+        "orgao": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "ibge": { "type": ["string", "null"], "pattern": "^[0-9]{7}$" },
+        "esfera": { "enum": ["municipal", "estadual", "federal", "consorcio"] },
+        "uf": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+        "porte": { "enum": ["P", "M", "G"] },
+        "topologia": { "type": "string" },
+        "dominio": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$" },
+        "nucleo": {
+          "type": "object",
+          "required": ["versao"],
+          "additionalProperties": false,
+          "properties": {
+            "versao": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+" },
+            "canal": { "type": "string" }
+          }
+        },
+        "identidade": {
+          "type": "object",
+          "required": ["realm", "maquina"],
+          "additionalProperties": false,
+          "properties": {
+            "contrato": { "const": "beta.identidade/v1" },
+            "realm": { "type": "string", "pattern": "^beta-[a-z0-9][a-z0-9-]*$" },
+            "maquina": {
+              "type": "object",
+              "required": ["provedor", "dominio", "kerberos_realm"],
+              "additionalProperties": false,
+              "properties": {
+                "provedor": { "enum": ["ucs", "samba-ad", "freeipa", "openldap", "ad-existente"] },
+                "dominio": { "type": "string" },
+                "kerberos_realm": { "type": "string", "pattern": "^[A-Z0-9.-]+$" },
+                "login_nuvem": { "enum": ["nenhum", "entra", "google", "entra+google"] },
+                "replicas": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "aplicacao": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "keycloak": { "type": "boolean" },
+                "provedores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["tipo"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tipo": { "enum": ["ldap", "entra", "google"] },
+                      "ref": { "type": "string" },
+                      "tenant_id": { "type": "string" },
+                      "segredo_ref": { "type": "string", "pattern": "^sops://" }
+                    }
+                  }
+                },
+                "govbr": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "habilitar": { "type": "boolean" },
+                    "cliente_por": { "enum": ["tenant", "intermediario"] }
+                  }
+                }
+              }
+            },
+            "mfa": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "aplicacao": {
+                  "type": "array",
+                  "items": { "enum": ["totp", "webauthn"] },
+                  "uniqueItems": true
+                },
+                "exigir_para": {
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^(beta|org)-[a-z0-9-]+$" }
+                }
+              }
+            },
+            "mapeamento_grupos": {
+              "type": "object",
+              "additionalProperties": { "type": "array", "items": { "type": "string" } }
+            },
+            "cache_offline_dias": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "secretarias": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["grupo"],
+            "additionalProperties": false,
+            "properties": {
+              "grupo": { "type": "string", "pattern": "^sec-[a-z0-9-]+$" },
+              "perfil": { "type": "string" }
+            }
+          }
+        },
+        "apps": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "uniqueItems": true },
+        "servicos_base": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "arquivos": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "pastas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["nome", "grupo"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "nome": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+                      "grupo": { "type": "string", "pattern": "^sec-[a-z0-9-]+$" },
+                      "cota_gb": { "type": "number", "exclusiveMinimum": 0 }
+                    }
+                  }
+                }
+              }
+            },
+            "impressao": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "filas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["nome"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "nome": { "type": "string" },
+                      "modelo": { "type": "string" },
+                      "local": { "type": "string" },
+                      "grupo": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            },
+            "dhcp": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "modo": { "enum": ["proxy", "relay", "substituir"] } }
+            },
+            "implantacao": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "manifesto_url": { "type": "string", "format": "uri" } }
+            },
+            "espelho": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "fontes": { "type": "array", "items": { "type": "string" } },
+                "agenda": { "type": "string" }
+              }
+            },
+            "backup": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "destinos": { "type": "array", "items": { "type": "string" } },
+                "retencao_dias": { "type": "integer", "minimum": 1 },
+                "rpo_horas": { "type": "number" },
+                "rto_horas": { "type": "number" }
+              }
+            }
+          }
+        },
+        "dns": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "filtro": { "enum": ["blocky"] },
+            "upstream_dot": { "type": "array", "items": { "type": "string" } },
+            "listas_bloqueio": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["nome", "url"],
+                "additionalProperties": false,
+                "properties": {
+                  "nome": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+                  "url": { "type": "string", "pattern": "^https://" }
+                }
+              }
+            },
+            "dominios_bloqueados": { "type": "array", "items": { "type": "string" } },
+            "dominios_permitidos": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "backup": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "habilitado": { "type": "boolean" },
+            "destino": { "type": "string" },
+            "retencao_dias": { "type": "integer", "minimum": 1 },
+            "segredo_ref": { "type": "string", "pattern": "^sops://" }
+          }
+        },
+        "cloudflare": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "workers": { "type": "array", "items": { "type": "string" } },
+            "access": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

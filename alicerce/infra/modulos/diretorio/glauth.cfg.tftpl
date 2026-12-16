@@ -1,0 +1,42 @@
+# Gerado pelo OpenTofu (modulo diretorio). Somente laboratorio.
+[ldap]
+  enabled = true
+  listen = "0.0.0.0:3893"
+
+[ldaps]
+  enabled = false
+
+[backend]
+  datastore = "config"
+  baseDN = "${base_dn}"
+
+%{ for nome, gid in grupos ~}
+[[groups]]
+  name = "${nome}"
+  gidnumber = ${gid}
+
+%{ endfor ~}
+[[groups]]
+  name = "svcaccts"
+  gidnumber = 6500
+
+# Conta de servico somente leitura usada pelo Keycloak.
+[[users]]
+  name = "beta-leitura"
+  uidnumber = 6501
+  primarygroup = 6500
+  passsha256 = "${bind_hash}"
+  [[users.capabilities]]
+    action = "search"
+    object = "*"
+
+%{ for nome, u in usuarios ~}
+[[users]]
+  name = "${nome}"
+  mail = "${nome}@teste.invalid"
+  uidnumber = ${u.uid}
+  primarygroup = ${u.primaria}
+  othergroups = [${join(", ", u.outros)}]
+  passsha256 = "${u.hash}"
+
+%{ endfor ~}
