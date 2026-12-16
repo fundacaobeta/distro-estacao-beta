@@ -1,0 +1,1352 @@
+{
+ "fonte": "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json",
+ "fonte_sha256": "64d48f2309475ddf5805406b43290dcd0f198a277f189395653a4825d21b1d42",
+ "representacoes": {
+  "ClientRepresentation": {
+   "access": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "adminUrl": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "alwaysDisplayInConsole": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "attributes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "authenticationFlowBindingOverrides": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "authorizationServicesEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "authorizationSettings": {
+    "item_ref": null,
+    "ref": "ResourceServerRepresentation",
+    "tipo": "object"
+   },
+   "baseUrl": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "bearerOnly": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "clientAuthenticatorType": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "clientId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "clientTemplate": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "consentRequired": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "defaultClientScopes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "defaultRoles": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "description": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "directAccessGrantsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "directGrantsOnly": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "enabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "frontchannelLogout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "fullScopeAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "implicitFlowEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "nodeReRegistrationTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "notBefore": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "optionalClientScopes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "origin": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocol": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocolMappers": {
+    "item_ref": "ProtocolMapperRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "publicClient": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "redirectUris": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "registeredNodes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "registrationAccessToken": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "rootUrl": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "secret": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "serviceAccountsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "standardFlowEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "surrogateAuthRequired": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "type": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "useTemplateConfig": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "useTemplateMappers": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "useTemplateScope": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "webOrigins": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   }
+  },
+  "ClientScopeRepresentation": {
+   "attributes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "description": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocol": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocolMappers": {
+    "item_ref": "ProtocolMapperRepresentation",
+    "ref": null,
+    "tipo": "array"
+   }
+  },
+  "ComponentExportRepresentation": {
+   "config": {
+    "item_ref": null,
+    "ref": "MultivaluedHashMapStringString",
+    "tipo": "object"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "providerId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "subComponents": {
+    "item_ref": null,
+    "ref": "MultivaluedHashMapStringComponentExportRepresentation",
+    "tipo": "object"
+   },
+   "subType": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   }
+  },
+  "GroupRepresentation": {
+   "access": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "attributes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "clientRoles": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "description": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "parentId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "path": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "realmRoles": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "subGroupCount": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "subGroups": {
+    "item_ref": "GroupRepresentation",
+    "ref": null,
+    "tipo": "array"
+   }
+  },
+  "IdentityProviderMapperRepresentation": {
+   "config": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "identityProviderAlias": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "identityProviderMapper": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   }
+  },
+  "IdentityProviderRepresentation": {
+   "addReadTokenRoleOnCreate": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "alias": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "authenticateByDefault": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "config": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "displayName": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "enabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "firstBrokerLoginFlowAlias": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "hideOnLogin": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "internalId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "linkOnly": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "organizationId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "organizationLinks": {
+    "item_ref": "OrganizationIdentityProviderLinkRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "postBrokerLoginFlowAlias": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "providerId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "storeToken": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "trustEmail": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "types": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "updateProfileFirstLogin": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "updateProfileFirstLoginMode": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   }
+  },
+  "ProtocolMapperRepresentation": {
+   "config": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "consentRequired": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "consentText": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocol": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocolMapper": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   }
+  },
+  "RealmRepresentation": {
+   "accessCodeLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "accessCodeLifespanLogin": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "accessCodeLifespanUserAction": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "accessTokenLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "accessTokenLifespanForImplicitFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "accountTheme": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "actionTokenGeneratedByAdminLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "actionTokenGeneratedByUserLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "adminEventsDetailsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "adminEventsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "adminPermissionsClient": {
+    "item_ref": null,
+    "ref": "ClientRepresentation",
+    "tipo": "object"
+   },
+   "adminPermissionsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "adminTheme": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "applicationScopeMappings": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "applications": {
+    "item_ref": "ApplicationRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "attributes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "authenticationFlows": {
+    "item_ref": "AuthenticationFlowRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "authenticatorConfig": {
+    "item_ref": "AuthenticatorConfigRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "browserFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "browserSecurityHeaders": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "bruteForceProtected": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "bruteForceStrategy": {
+    "item_ref": null,
+    "ref": "BruteForceStrategy",
+    "tipo": "object"
+   },
+   "certificate": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "clientAuthenticationFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "clientOfflineSessionIdleTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "clientOfflineSessionMaxLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "clientPolicies": {
+    "item_ref": null,
+    "ref": "ClientPoliciesRepresentation",
+    "tipo": "object"
+   },
+   "clientProfiles": {
+    "item_ref": null,
+    "ref": "ClientProfilesRepresentation",
+    "tipo": "object"
+   },
+   "clientScopeMappings": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "clientScopes": {
+    "item_ref": "ClientScopeRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "clientSessionIdleTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "clientSessionMaxLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "clientTemplates": {
+    "item_ref": "ClientTemplateRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "clients": {
+    "item_ref": "ClientRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "codeSecret": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "components": {
+    "item_ref": null,
+    "ref": "MultivaluedHashMapStringComponentExportRepresentation",
+    "tipo": "object"
+   },
+   "defaultDefaultClientScopes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "defaultGroups": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "defaultLocale": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "defaultOptionalClientScopes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "defaultRole": {
+    "item_ref": null,
+    "ref": "RoleRepresentation",
+    "tipo": "object"
+   },
+   "defaultRoles": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "defaultSignatureAlgorithm": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "directGrantFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "displayName": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "displayNameHtml": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "dockerAuthenticationFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "duplicateEmailsAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "editUsernameAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "emailTheme": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "enabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "enabledEventTypes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "eventsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "eventsExpiration": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "eventsListeners": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "failureFactor": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "federatedUsers": {
+    "item_ref": "UserRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "firstBrokerLoginFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "groups": {
+    "item_ref": "GroupRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "identityProviderMappers": {
+    "item_ref": "IdentityProviderMapperRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "identityProviders": {
+    "item_ref": "IdentityProviderRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "internationalizationEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "keycloakVersion": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "localizationTexts": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "loginTheme": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "loginWithEmailAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "maxDeltaTimeSeconds": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "maxFailureWaitSeconds": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "maxSecondaryAuthFailures": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "maxTemporaryLockouts": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "minimumQuickLoginWaitSeconds": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "notBefore": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "oauth2DeviceCodeLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "oauth2DevicePollingInterval": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "oauthClients": {
+    "item_ref": "OAuthClientRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "offlineSessionIdleTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "offlineSessionMaxLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "offlineSessionMaxLifespanEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "organizations": {
+    "item_ref": "OrganizationRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "organizationsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "otpPolicyAlgorithm": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "otpPolicyCodeReusable": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "otpPolicyDigits": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "otpPolicyInitialCounter": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "otpPolicyLookAheadWindow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "otpPolicyPeriod": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "otpPolicyType": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "otpSupportedApplications": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "passwordCredentialGrantAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "passwordPolicy": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "permanentLockout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "privateKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "protocolMappers": {
+    "item_ref": "ProtocolMapperRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "publicKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "quickLoginCheckMilliSeconds": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "realm": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "realmCacheEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "refreshTokenMaxReuse": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "registrationAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "registrationEmailAsUsername": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "registrationFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "rememberMe": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "requiredActions": {
+    "item_ref": "RequiredActionProviderRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "requiredCredentials": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "resetCredentialsFlow": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "resetPasswordAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "revokeRefreshToken": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "roles": {
+    "item_ref": null,
+    "ref": "RolesRepresentation",
+    "tipo": "object"
+   },
+   "scimApiEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "scopeMappings": {
+    "item_ref": "ScopeMappingRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "smtpServer": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "social": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "socialProviders": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "sslRequired": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "ssoSessionIdleTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "ssoSessionIdleTimeoutRememberMe": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "ssoSessionMaxLifespan": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "ssoSessionMaxLifespanRememberMe": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "supportedLocales": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "updateProfileOnInitialSocialLogin": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "userCacheEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "userFederationMappers": {
+    "item_ref": "UserFederationMapperRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "userFederationProviders": {
+    "item_ref": "UserFederationProviderRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "userManagedAccessAllowed": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "users": {
+    "item_ref": "UserRepresentation",
+    "ref": null,
+    "tipo": "array"
+   },
+   "verifiableCredentialsEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "verifyEmail": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "waitIncrementSeconds": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "webAuthnPolicyAcceptableAaguids": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyAttestationConveyancePreference": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyAuthenticatorAttachment": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyAvoidSameAuthenticatorRegister": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "webAuthnPolicyCreateTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "webAuthnPolicyExtraOrigins": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyPasswordlessAcceptableAaguids": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyPasswordlessAttestationConveyancePreference": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessAuthenticatorAttachment": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "webAuthnPolicyPasswordlessCreateTimeout": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "integer"
+   },
+   "webAuthnPolicyPasswordlessExtraOrigins": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyPasswordlessMediation": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessPasskeysEnabled": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "webAuthnPolicyPasswordlessRequireResidentKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessResidentKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessRpEntityName": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessRpId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyPasswordlessSignatureAlgorithms": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyPasswordlessUserVerificationRequirement": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyRequireResidentKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyResidentKey": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyRpEntityName": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicyRpId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "webAuthnPolicySignatureAlgorithms": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "array"
+   },
+   "webAuthnPolicyUserVerificationRequirement": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   }
+  },
+  "RoleRepresentation": {
+   "attributes": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "clientRole": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "composite": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   },
+   "composites": {
+    "item_ref": null,
+    "ref": "Composites",
+    "tipo": "object"
+   },
+   "containerId": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "description": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "id": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "name": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "string"
+   },
+   "scopeParamRequired": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "boolean"
+   }
+  },
+  "RolesRepresentation": {
+   "application": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "client": {
+    "item_ref": null,
+    "ref": null,
+    "tipo": "object"
+   },
+   "realm": {
+    "item_ref": "RoleRepresentation",
+    "ref": null,
+    "tipo": "array"
+   }
+  }
+ },
+ "versao_api": "1.0"
+}

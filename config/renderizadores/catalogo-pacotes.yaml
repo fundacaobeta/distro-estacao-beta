@@ -1,0 +1,27 @@
+# Mapa de modulos e apps do perfil para pacotes da distro (por familia de base).
+# Contrato: estacao/instalador-e-provisionamento (perfil) e aplicativos/beta-apps-artcraft (apps).
+# Os nomes de pacote abaixo NAO foram conferidos nos repositorios das bases (nao verificado);
+# o que nao esta aqui aparece em `sem_mapeamento` no pacote do perfil. Complete conforme o
+# build das imagens (estacao/base-e-build) confirmar cada nome.
+modulos:
+  token-icp:            { debian: [pcscd, opensc, libccid], fedora: [pcsc-lite, opensc, ccid] }
+  impressora-termica:   { debian: [cups], fedora: [cups] }
+  impressora-etiqueta:  { debian: [cups], fedora: [cups] }
+  leitor-codigo-barras: { debian: [], fedora: [] }
+  scanner-producao:     { debian: [sane-utils], fedora: [sane-backends] }
+  camera-documentos:    { debian: [sane-utils], fedora: [sane-backends] }
+  plotter:              { debian: [cups], fedora: [cups] }
+  gps-campo:            { debian: [gpsd], fedora: [gpsd] }
+  dados-sensiveis:      { debian: [usbguard], fedora: [usbguard] }
+  dados-sigilosos:      { debian: [usbguard], fedora: [usbguard] }
+  sessao-efemera:       { debian: [], fedora: [] }
+  troca-rapida-usuario: { debian: [], fedora: [] }
+  acesso-publico:       { debian: [], fedora: [] }
+  multimonitor:         { debian: [], fedora: [] }
+  campo-offline:        { debian: [], fedora: [] }
+apps:
+  # Os apps ArtCraft sao empacotados pela Fundacao (nome proprio, a definir no build).
+  artcraft-wordcraft: { debian: [artcraft-wordcraft], fedora: [artcraft-wordcraft] }
+  artcraft-gridcraft: { debian: [artcraft-gridcraft], fedora: [artcraft-gridcraft] }
+  artcraft-deckcraft: { debian: [artcraft-deckcraft], fedora: [artcraft-deckcraft] }
+  artcraft-pdfcraft:  { debian: [artcraft-pdfcraft],  fedora: [artcraft-pdfcraft] }

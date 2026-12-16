@@ -109,7 +109,7 @@ def compactar(tar: bytes) -> tuple[bytes, str]:
 
 def gerar(dir_tenant: Path, dir_nucleo: Path, saida: Path, canal: str | None = None,
           data_emissao: str | None = None, raiz_politicas: Path | None = None,
-          hoje: dt.date | None = None) -> dict:
+          hoje: dt.date | None = None, com_renderizados: bool = False) -> dict:
     rel, comp = validar.validar_tenant(dir_tenant, dir_nucleo, hoje or dt.date.today(), raiz_politicas)
     if not rel.ok or comp is None:
         raise ErroPacote("o tenant nao passa na validacao; nenhum pacote foi gerado:\n  - " + "\n  - ".join(rel.erros))
@@ -117,6 +117,15 @@ def gerar(dir_tenant: Path, dir_nucleo: Path, saida: Path, canal: str | None = N
     emissao = instante_emissao(data_emissao)
     epoca = int(emissao.timestamp())
     arquivos, pendentes = montar_arquivos(comp, raiz_politicas)
+    if com_renderizados:  # config/renderizadores: chromium, desktop, keycloak, opentofu, perfis
+        sys.path.append(str(Path(__file__).resolve().parents[1] / "renderizadores"))
+        import renderizar as _rend
+        try:
+            extras, _ = _rend.renderizar_tudo(comp)
+        except _rend.ErroRender as e:
+            raise ErroPacote(str(e)) from e
+        for caminho, dados in extras.items():
+            arquivos[f"renderizados/{caminho}"] = dados
 
     achados = []
     for nome, dados in arquivos.items():
@@ -198,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--canal", choices=["dev", "piloto", "estavel"])
     ap.add_argument("--data-emissao", help="ISO 8601 (ex. 2026-01-15T12:00:00Z). Padrao: SOURCE_DATE_EPOCH ou agora")
     ap.add_argument("--raiz-politicas", type=Path, help="raiz do repositorio com estacao/politicas/ para embutir no pacote")
+    ap.add_argument("--renderizar", action="store_true",
+                    help="inclui no pacote a saida de config/renderizadores (em renderizados/)")
     ap.add_argument("--verificar", type=Path, help="confere um pacote ja gerado e sai")
     a = ap.parse_args(argv)
     try:
@@ -207,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if not (a.tenant and a.saida):
             ap.error("informe --tenant e --saida")
-        r = gerar(a.tenant, a.nucleo, a.saida, a.canal, a.data_emissao, a.raiz_politicas)
+        r = gerar(a.tenant, a.nucleo, a.saida, a.canal, a.data_emissao, a.raiz_politicas,
+                   com_renderizados=a.renderizar)
     except ErroPacote as e:
         print(f"ERRO: {e}", file=sys.stderr)
         return 1
