@@ -29,6 +29,7 @@
       "firmware": "UEFI",
       "gl_por_hardware": true,
       "gpu_classe": "intel",
+      "gpu_tipo": "integrada",
       "ram_nominal_gb": 2,
       "secure_boot": "sim",
       "tpm": "2.0"
@@ -77,7 +78,7 @@
     }
   },
   "esquema": "beta.instalacao/v1",
-  "hash_configuracao": "0149ef2eb2c9b4fc7f4fe44f8fd7da8f9228bc3239472e051d06f5dc8a5fc591",
+  "hash_configuracao": "0dcbfd1472b5ad6a57a382dfd0296c2e2d1ad53da47fd364429728dc6cde6adb",
   "origem": {
     "descoberta": "serie",
     "edicao_forcada": null,

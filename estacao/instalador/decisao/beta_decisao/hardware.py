@@ -7,6 +7,7 @@ ainda nao coleta (OpenGL por hardware, USB/PCI, monitores). Um inventario puro t
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,49 @@ if str(DIR_INVENTARIO) not in sys.path:
 import beta_inv  # noqa: E402  (depende do sys.path acima)
 
 ESQUEMA_SONDA = "beta.sonda/v1"
+
+# Tipo de GPU: "dedicada", "integrada" ou "desconhecida" (sem GPU: "nenhuma").
+# O inventario nao traz a classe PCI nem a memoria dedicada, so fabricante e modelo; por isso o
+# fabricante sozinho NAO basta (uma APU AMD e "AMD"). Regras por modelo, so o que e certo:
+#   - o campo opcional gpu["tipo"] ("dedicada"|"integrada"), quando o coletor o preencher, vale primeiro;
+#   - NVIDIA (GeForce, Quadro, RTX, Tesla) e dedicada; Intel HD/UHD/Iris/Graphics e integrada;
+#   - AMD e dedicada so com modelo de placa (Radeon RX, Pro W/WX, R9/R7/R5 2xx-3xx) e integrada com
+#     modelo de APU (Vega N, "NNNM", "Radeon Graphics"); a checagem de APU vem antes ("RX Vega 11" e APU);
+#   - qualquer outro caso (Intel Arc, AMD sem modelo, "pci 1002:xxxx") e "desconhecida": a regra pede
+#     confirmacao da TI em vez de chutar.
+_DEDICADA = (
+    re.compile(r"\b(geforce|quadro|rtx|gtx|tesla|titan)\b"),
+    re.compile(r"\bradeon\s+(rx|pro\s+(w|wx|vii|duo)|r[579]\s+[23]\d\d[a-z]*\b|vii\b|fury|nano)"),
+)
+_INTEGRADA = (
+    re.compile(r"\b(hd|uhd|iris|iris xe|xe)\s*graphics\b"),
+    re.compile(r"\biris\b"),
+    re.compile(r"\bradeon\s+(vega\s*\d+|\d{3}m|graphics|r[2-7]\s+graphics)\b"),
+    re.compile(r"\bvega\s*\d+\b"),
+)
+
+
+def _tipo_de_gpu(g):
+    explicito = (g.get("tipo") or "").lower()
+    if explicito in ("dedicada", "integrada"):
+        return explicito
+    texto = ("%s %s" % (g.get("fabricante") or "", g.get("modelo") or "")).lower()
+    if any(r.search(texto) for r in _INTEGRADA):
+        return "integrada"
+    if any(r.search(texto) for r in _DEDICADA):
+        return "dedicada"
+    return "desconhecida"
+
+
+def gpu_tipo(gpus):
+    """Resume as GPUs: dedicada se alguma for; senao desconhecida se alguma for; senao integrada."""
+    if not gpus:
+        return "nenhuma"
+    tipos = {_tipo_de_gpu(g) for g in gpus}
+    for t in ("dedicada", "desconhecida", "integrada"):
+        if t in tipos:
+            return t
+    return "desconhecida"
 
 
 def carregar_sonda(caminho):
@@ -48,6 +92,7 @@ def resumir(sonda):
         "ram_nominal_gb": a["ram_nominal_gb"],
         "cpu_nivel": a["cpu_nivel"],
         "gpu_classe": a["gpu_classe"],
+        "gpu_tipo": gpu_tipo(gpus),
         "n_gpus": len(gpus),
         "gl_por_hardware": gl,
         "disco_tipo": a["disco_tipo"],

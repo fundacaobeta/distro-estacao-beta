@@ -1,0 +1,325 @@
+#!/usr/bin/python3
+# beta-firstboot: primeiro boot da Estacao Beta. Roda uma vez (unidade beta-firstboot.service).
+#
+# Le o manifesto beta.instalacao/v1 que o instalador deixou em /etc/estacao-beta/instalacao.json,
+# RECUSA se ele nao estiver integro (esquema, hash_configuracao, selo sha256 do arquivo, catalogo),
+# aplica a politica da edicao com estacao/politicas/instalar.sh, grava o perfil no inventario
+# (beta.inventario.perfil/v1) e marca como concluido. Falha fechada: se recusar, nada e aplicado.
+#
+# So biblioteca padrao do Python, mais PyYAML (para ler o catalogo). Nao usa jsonschema: a imagem
+# bootc minima nao o traz, entao ha um validador pequeno do subconjunto do JSON Schema que o
+# esquema usa (testado contra o jsonschema nos testes do repositorio).
+#
+# Uso: beta-firstboot [--raiz /] [--agora AAAA-MM-DDTHH:MM:SSZ] [--sem-politica]
+# Saidas: 0 concluido (ou ja concluido), 1 manifesto recusado, 2 uso/ambiente, 3 falha ao aplicar.
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+VERSAO = "1"
+ESQUEMA_PERFIL = "beta.inventario.perfil/v1"
+
+# Caminhos relativos a --raiz. A imagem traz /usr/share/estacao-beta; o instalador traz /etc/estacao-beta.
+MANIFESTO = "etc/estacao-beta/instalacao.json"
+SELO = "etc/estacao-beta/instalacao.sha256"
+ESQUEMA = "usr/share/estacao-beta/esquema/beta.instalacao.v1.schema.json"
+CATALOGO = "usr/share/estacao-beta/catalogo/perfis.yaml"
+POLITICAS = "usr/share/estacao-beta/politicas/instalar.sh"
+VARS_POLITICA = "etc/estacao-beta/politica.env"  # variaveis do tenant para o Chromium (opcional)
+PERFIL = "var/lib/estacao-beta/inventario/perfil.json"
+CONCLUIDO = "var/lib/estacao-beta/firstboot.concluido"
+RECUSADO = "var/lib/estacao-beta/firstboot.recusado"
+
+
+class Recusa(Exception):
+    """Manifesto nao confiavel: nada e aplicado."""
+
+
+# ------------------------------------------------------------------ validador do subconjunto do JSON Schema
+def _tipo_ok(v, t):
+    if t == "object":
+        return isinstance(v, dict)
+    if t == "array":
+        return isinstance(v, list)
+    if t == "string":
+        return isinstance(v, str)
+    if t == "boolean":
+        return isinstance(v, bool)
+    if t == "null":
+        return v is None
+    if t == "integer":
+        return isinstance(v, int) and not isinstance(v, bool)
+    if t == "number":
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    raise ValueError("tipo desconhecido no esquema: %r" % t)
+
+
+def validar_esquema(v, s, caminho="", erros=None):
+    """Palavras usadas por beta.instalacao.v1: type, const, enum, required, properties,
+    additionalProperties=false, items, uniqueItems, pattern, minLength, minimum, maximum, oneOf, if/then."""
+    erros = [] if erros is None else erros
+    suportadas = {"$schema", "$id", "title", "description", "type", "const", "enum", "required", "properties",
+                  "additionalProperties", "items", "uniqueItems", "pattern", "minLength", "minimum", "maximum",
+                  "oneOf", "if", "then"}
+    for k in s:
+        if k not in suportadas:
+            raise ValueError("palavra do JSON Schema nao suportada pelo beta-firstboot: %r" % k)
+    if "type" in s:
+        tipos = s["type"] if isinstance(s["type"], list) else [s["type"]]
+        if not any(_tipo_ok(v, t) for t in tipos):
+            erros.append("%s: tipo %s esperado" % (caminho or "/", "|".join(tipos)))
+            return erros
+    if "const" in s and v != s["const"]:
+        erros.append("%s: deve ser %r" % (caminho or "/", s["const"]))
+    if "enum" in s and v not in s["enum"]:
+        erros.append("%s: %r fora de %s" % (caminho or "/", v, s["enum"]))
+    if isinstance(v, str):
+        if "pattern" in s and not re.search(s["pattern"], v):
+            erros.append("%s: nao casa com %s" % (caminho or "/", s["pattern"]))
+        if "minLength" in s and len(v) < s["minLength"]:
+            erros.append("%s: menor que %d caracteres" % (caminho or "/", s["minLength"]))
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if "minimum" in s and v < s["minimum"]:
+            erros.append("%s: abaixo de %s" % (caminho or "/", s["minimum"]))
+        if "maximum" in s and v > s["maximum"]:
+            erros.append("%s: acima de %s" % (caminho or "/", s["maximum"]))
+    if isinstance(v, dict):
+        for r in s.get("required", []):
+            if r not in v:
+                erros.append("%s: falta a propriedade %r" % (caminho or "/", r))
+        props = s.get("properties", {})
+        if s.get("additionalProperties") is False:
+            for k in v:
+                if k not in props:
+                    erros.append("%s: propriedade %r nao prevista" % (caminho or "/", k))
+        for k, sub in props.items():
+            if k in v:
+                validar_esquema(v[k], sub, "%s/%s" % (caminho, k), erros)
+    if isinstance(v, list):
+        if s.get("uniqueItems") and len({json.dumps(i, sort_keys=True) for i in v}) != len(v):
+            erros.append("%s: itens repetidos" % (caminho or "/"))
+        if "items" in s:
+            for i, item in enumerate(v):
+                validar_esquema(item, s["items"], "%s/%d" % (caminho, i), erros)
+    if "oneOf" in s:
+        ok = sum(1 for sub in s["oneOf"] if not validar_esquema(v, sub, caminho, []))
+        if ok != 1:
+            erros.append("%s: deve casar com exatamente uma alternativa (casou %d)" % (caminho or "/", ok))
+    if "if" in s and not validar_esquema(v, s["if"], caminho, []):
+        validar_esquema(v, s.get("then", {}), caminho, erros)
+    return erros
+
+
+# ------------------------------------------------------------------ verificacao do manifesto
+def json_canonico(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def ler_bytes(caminho, rotulo):
+    try:
+        with open(caminho, "rb") as f:
+            return f.read()
+    except OSError as e:
+        raise Recusa("%s ilegivel (%s)" % (rotulo, e.strerror))
+
+
+def verificar(raiz):
+    """Devolve (manifesto, catalogo_sha256). Levanta Recusa se qualquer verificacao falhar."""
+    bruto = ler_bytes(os.path.join(raiz, MANIFESTO), "manifesto")
+    # 1. Selo do arquivo inteiro (pega mudanca em `origem`, que fica fora do hash_configuracao).
+    caminho_selo = os.path.join(raiz, SELO)
+    if not os.path.exists(caminho_selo):
+        raise Recusa("selo %s ausente: nao da para saber se o manifesto e o que o instalador gravou" % SELO)
+    esperado = ler_bytes(caminho_selo, "selo").decode("ascii", "replace").split()[:1]
+    if not esperado or esperado[0] != hashlib.sha256(bruto).hexdigest():
+        raise Recusa("selo sha256 do arquivo nao confere: manifesto alterado depois da instalacao")
+    try:
+        m = json.loads(bruto.decode("utf-8"))
+    except ValueError:
+        raise Recusa("manifesto nao e JSON valido")
+    # 2. Esquema.
+    try:
+        esquema = json.loads(ler_bytes(os.path.join(raiz, ESQUEMA), "esquema"))
+    except ValueError:
+        raise Recusa("esquema do manifesto corrompido na imagem")
+    erros = validar_esquema(m, esquema)
+    if erros:
+        raise Recusa("esquema: " + "; ".join(erros[:5]))
+    c = m["configuracao"]
+    # 3. Hash da configuracao.
+    if hashlib.sha256(json_canonico(c)).hexdigest() != m["hash_configuracao"]:
+        raise Recusa("hash_configuracao nao confere com a configuracao (manifesto adulterado)")
+    # 4. Catalogo da imagem.
+    bruto_cat = ler_bytes(os.path.join(raiz, CATALOGO), "catalogo")
+    try:
+        import yaml
+        cat = yaml.safe_load(bruto_cat)
+        perfis, modulos = cat["perfis"], cat["modulos"]
+    except Exception as e:  # PyYAML ausente, YAML invalido ou sem as chaves
+        raise Recusa("catalogo da imagem ilegivel (%s)" % type(e).__name__)
+    p = c["perfil"]
+    if p["id"] not in perfis:
+        raise Recusa("perfil %r nao existe no catalogo da imagem" % p["id"])
+    for campo in ("familia", "ram_min_gb", "gpu", "sessao", "dados", "rede", "modulos", "apps"):
+        if p[campo] != perfis[p["id"]][campo]:
+            raise Recusa("campo %s do perfil %s difere do catalogo da imagem" % (campo, p["id"]))
+    for mod in c["modulos"]:
+        if mod not in modulos:
+            raise Recusa("modulo %r nao existe no catalogo da imagem" % mod)
+    if not set(p["modulos"]) <= set(c["modulos"]) or set(c["modulos_sugeridos"]) & set(c["modulos"]):
+        raise Recusa("modulos incoerentes")
+    if c["edicao"] != "escolar" and c["edicao"] != c["edicao_desktop"]:
+        raise Recusa("edicao %s exige edicao_desktop igual" % c["edicao"])
+    if c["politica"] != {"edicao": c["edicao"], "desktop": c["edicao_desktop"]}:
+        raise Recusa("politica diverge da edicao")
+    sha_cat = hashlib.sha256(bruto_cat).hexdigest()
+    if c["catalogo_sha256"] != sha_cat:
+        raise Recusa("o catalogo da imagem mudou desde a decisao (sha256 diferente): refazer a decisao")
+    if any(a["gravidade"] == "bloqueio" for a in c["avisos"]):
+        raise Recusa("manifesto com bloqueio: " + ", ".join(a["codigo"] for a in c["avisos"] if a["gravidade"] == "bloqueio"))
+    if m["assinatura"]["estado"] == "assinado":
+        # A verificacao da assinatura ainda nao existe aqui: recusar e mais seguro que fingir que confere.
+        raise Recusa("manifesto assinado, mas este firstboot ainda nao verifica assinatura (T-assinatura)")
+    return m, sha_cat
+
+
+# ------------------------------------------------------------------ politica
+def aplicar_politica(raiz, edicao):
+    """Roda instalar.sh numa raiz de preparo e sincroniza com o sistema.
+
+    Direto em `/` o instalar.sh grava um arquivo em /usr/share/polkit-1/actions, e /usr e somente
+    leitura num sistema bootc. Por isso: prepara em /var/tmp, copia /etc (substitui por arquivo, mantendo o
+    modo) e trata /usr a parte: se o arquivo ja esta na imagem, confere; se nao, tenta gravar (Debian) e,
+    se o sistema for somente leitura, devolve na lista `usr_pendente_na_imagem`."""
+    instalar = os.path.join(raiz, POLITICAS)
+    if not os.path.exists(instalar):
+        raise OSError("politicas ausentes na imagem: %s" % POLITICAS)
+    cmd = ["bash", instalar, "--edicao", edicao, "--destino"]
+    vars_env = os.path.join(raiz, VARS_POLITICA)
+    extra = ["--vars", vars_env] if os.path.exists(vars_env) else []
+    base_tmp = os.path.join(raiz, "var/tmp")
+    os.makedirs(base_tmp, exist_ok=True)
+    stage = tempfile.mkdtemp(prefix="beta-firstboot.", dir=base_tmp)
+    try:
+        # TMPDIR no mesmo /var/tmp: o instalar.sh e o render.py usam mktemp, e o /tmp pode nao existir como tmpfs ainda
+        r = subprocess.run(cmd + [stage] + extra, capture_output=True, text=True, env={**os.environ, "TMPDIR": base_tmp})
+        if r.returncode != 0:
+            raise OSError("instalar.sh falhou (%d): %s" % (r.returncode, r.stderr.strip()[-300:]))
+        gravados, conferidos, pendentes = 0, 0, []
+        for dirpath, _, nomes in os.walk(stage):
+            for nome in sorted(nomes):
+                origem = os.path.join(dirpath, nome)
+                rel = os.path.relpath(origem, stage)
+                destino = os.path.join(raiz, rel)
+                modo = os.stat(origem).st_mode & 0o7777
+                if os.path.exists(destino) and open(origem, "rb").read() == open(destino, "rb").read() \
+                        and (os.stat(destino).st_mode & 0o7777) == modo:
+                    conferidos += 1
+                    continue
+                try:
+                    os.makedirs(os.path.dirname(destino), exist_ok=True)
+                    tmp = destino + ".beta-novo"
+                    shutil.copyfile(origem, tmp)
+                    os.chmod(tmp, modo)
+                    os.replace(tmp, destino)
+                    gravados += 1
+                except OSError:
+                    if rel.startswith("usr/"):
+                        pendentes.append("/" + rel)  # sistema imutavel: tem de vir na imagem
+                    else:
+                        raise
+        return {"gravados": gravados, "ja_conferiam": conferidos, "usr_pendente_na_imagem": sorted(pendentes),
+                "vars": "tenant" if extra else "exemplo"}
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ gravacao
+def gravar(caminho, texto, modo):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    tmp = caminho + ".novo"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(texto)
+    os.chmod(tmp, modo)
+    os.replace(tmp, caminho)
+
+
+def registro_perfil(m, sha_cat, agora, politica):
+    c, o = m["configuracao"], m["origem"]
+    return {
+        "esquema": ESQUEMA_PERFIL,
+        "id_maquina": o["id_maquina"],
+        "perfil": c["perfil"]["id"],
+        "edicao": c["edicao"],
+        "edicao_desktop": c["edicao_desktop"],
+        "base": c["base"],
+        "modulos": c["modulos"],
+        "hash_configuracao": m["hash_configuracao"],
+        "catalogo_sha256": sha_cat,
+        "via": o["via"],
+        "gravado_em": agora,
+        "politica_aplicada": politica is not None,
+        "firstboot_versao": VERSAO,
+    }
+
+
+def agora_utc():
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Primeiro boot da Estacao Beta.")
+    ap.add_argument("--raiz", default="/", help="raiz do sistema (padrao /; outra raiz so em teste)")
+    ap.add_argument("--agora", default=os.environ.get("BETA_FIRSTBOOT_AGORA"), help="UTC fixo, para teste")
+    ap.add_argument("--sem-politica", action="store_true", help="so valida e grava o perfil (teste)")
+    a = ap.parse_args(argv)
+    raiz = a.raiz
+    agora = a.agora or agora_utc()
+    if os.path.exists(os.path.join(raiz, CONCLUIDO)):
+        print("beta-firstboot: ja concluido, nada a fazer")
+        return 0
+    if not os.path.exists(os.path.join(raiz, MANIFESTO)):
+        print("beta-firstboot: sem manifesto em /%s" % MANIFESTO, file=sys.stderr)
+        return 2
+    try:
+        m, sha_cat = verificar(raiz)
+    except Recusa as e:
+        msg = "manifesto recusado: %s" % e
+        print("beta-firstboot: " + msg, file=sys.stderr)
+        try:
+            gravar(os.path.join(raiz, RECUSADO), json.dumps({"recusado_em": agora, "motivo": str(e)}, indent=2, ensure_ascii=False) + "\n", 0o644)
+        except OSError:
+            pass
+        return 1
+    c = m["configuracao"]
+    print("beta-firstboot: manifesto ok: perfil=%s edicao=%s hash=%s" % (c["perfil"]["id"], c["edicao"], m["hash_configuracao"][:12]))
+    politica = None
+    if not a.sem_politica:
+        try:
+            politica = aplicar_politica(raiz, c["edicao"])
+        except OSError as e:
+            print("beta-firstboot: falha ao aplicar a politica: %s" % e, file=sys.stderr)
+            return 3
+        print("beta-firstboot: politica %s aplicada (%d gravados, %d ja conferiam%s)" % (
+            c["edicao"], politica["gravados"], politica["ja_conferiam"],
+            ", %d em /usr dependem da imagem" % len(politica["usr_pendente_na_imagem"]) if politica["usr_pendente_na_imagem"] else ""))
+    gravar(os.path.join(raiz, PERFIL), json.dumps(registro_perfil(m, sha_cat, agora, politica), indent=2, sort_keys=True, ensure_ascii=False) + "\n", 0o644)
+    gravar(os.path.join(raiz, CONCLUIDO), json.dumps({"concluido_em": agora, "hash_configuracao": m["hash_configuracao"], "edicao": c["edicao"],
+                                                       "politica": politica, "firstboot_versao": VERSAO}, indent=2, sort_keys=True, ensure_ascii=False) + "\n", 0o644)
+    try:
+        os.remove(os.path.join(raiz, RECUSADO))
+    except OSError:
+        pass
+    print("beta-firstboot: concluido")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -100,7 +100,18 @@ class TestMotorDryRun(unittest.TestCase):
         self.assertEqual((reg["perfil"], reg["edicao"], reg["hash_configuracao"]),
                          ("escola", "escolar", man["hash_configuracao"]))
         self.assertNotIn("EXEMPLO-EDU", json.dumps(reg))
-        self.assertEqual((destino / "etc" / "estacao-beta" / "instalacao.manifesto.json").read_bytes(), self.m.read_bytes())
+        inst = destino / "etc" / "estacao-beta" / "instalacao.json"
+        self.assertEqual(inst.read_bytes(), self.m.read_bytes())
+        # selo sha256 do arquivo e modos (manifesto e selo 0644, configuracao composta 0600)
+        import hashlib, stat
+        selo = (destino / "etc" / "estacao-beta" / "instalacao.sha256").read_text().split()[0]
+        self.assertEqual(selo, hashlib.sha256(self.m.read_bytes()).hexdigest())
+        modo = lambda p: stat.S_IMODE(p.stat().st_mode)
+        self.assertEqual(modo(inst), 0o644)
+        self.assertEqual(modo(destino / "etc" / "estacao-beta" / "instalacao.sha256"), 0o644)
+        self.assertEqual(modo(destino / "etc" / "estacao-beta" / "config-composta.json"), 0o600)
+        self.assertIn("entregar.sh", r.stdout)
+        self.assertIn("etc/estacao-beta/instalacao.json", r.stdout)
 
     def test_dry_run_sem_destino_limpa_o_temporario(self):
         antes = set(Path(os.environ.get("TMPDIR", "/tmp")).glob("beta-instalador-??????"))
@@ -132,12 +143,28 @@ class TestMotorDryRun(unittest.TestCase):
         self.assertEqual(r.returncode, 5)
         self.assertIn("BETA_VERIFICADOR_ASSINATURA", r.stderr)
 
-    def test_debian_nao_tem_motor_ainda(self):
+    def _debian(self):
         from _comum import planejar
         m = planejar(S.maquina(), "administrativo", base="debian")
         arq = Path(self.tmp.name, "deb.json"); arq.write_text(json.dumps(m))
-        r = self.instalar("--aceitar-sem-assinatura", manifesto=arq)
+        return arq
+
+    def test_debian_dry_run_gera_o_preseed_do_manifesto(self):
+        arq = self._debian()
+        saida = Path(self.tmp.name, "preseed.cfg")
+        r = self.instalar("--aceitar-sem-assinatura", "--dry-run", "--preseed-saida", str(saida), manifesto=arq)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("preseed do Debian 13 gerado do manifesto", r.stdout)
+        self.assertIn("preseed/late_command", r.stdout)
+        txt = saida.read_text()
+        self.assertTrue(txt.startswith("#_preseed_V1"))
+        self.assertIn(json.loads(arq.read_text())["hash_configuracao"], txt)
+        self.assertNotIn("bootc", r.stdout.split("preseed do Debian 13")[1])
+
+    def test_debian_so_tem_dry_run(self):
+        r = self.instalar("--aceitar-sem-assinatura", "--loopback", str(Path(self.tmp.name, "x.img")), manifesto=self._debian())
         self.assertEqual(r.returncode, 6)
+        self.assertFalse(Path(self.tmp.name, "x.img").exists())
 
     def test_executar_exige_confirmacao_do_disco(self):
         r = self.instalar("--aceitar-sem-assinatura", "--executar", "--disco", "/dev/sdz", "--confirmo-apagar", "/dev/sdy")

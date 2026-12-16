@@ -1,0 +1,27 @@
+# Primeiro boot da Estacao Beta: valida o manifesto beta.instalacao/v1 que o instalador deixou no
+# sistema, aplica a politica da edicao e grava o perfil no inventario. Roda uma vez.
+# Destino na imagem: /usr/lib/systemd/system/beta-firstboot.service (habilitada na imagem, ver README).
+[Unit]
+Description=Estacao Beta: primeiro boot (manifesto, politica da edicao e perfil)
+ConditionPathExists=/etc/estacao-beta/instalacao.json
+ConditionPathExists=!/var/lib/estacao-beta/firstboot.concluido
+DefaultDependencies=no
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=sysinit.target systemd-user-sessions.service display-manager.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/beta/beta-firstboot
+# Manifesto recusado (exit 1) deixa a unidade em falha e a estacao sem a politica: a TI ve no journal.
+TimeoutStartSec=120
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=sysinit.target

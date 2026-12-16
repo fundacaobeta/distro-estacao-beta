@@ -13,7 +13,7 @@
 #
 # Uso:
 #   instalar.sh --manifesto ARQ [--tenant DIR] [--maquina-id ID] [--destino DIR]
-#               [--aceitar-sem-assinatura] [--imagem REF]
+#               [--aceitar-sem-assinatura] [--imagem REF] [--preseed-saida ARQ] [--disco /dev/X]
 #               [--dry-run | --loopback ARQ.img [--tamanho 10G] [--origem-arquivo ARQ.tar] [--executor docker|podman]
 #                          | --executar --disco /dev/X --confirmo-apagar /dev/X]
 #
@@ -28,7 +28,7 @@ fi
 PLAN="$PY $RAIZ/estacao/instalador/decisao/beta_plan.py"
 
 MANIFESTO=""; TENANT=""; MAQUINA=""; DESTINO=""; SEM_ASSIN=0; IMAGEM=""
-MODO=dry-run; LOOPBACK=""; TAMANHO=10G; ORIGEM=""; EXECUTOR=docker; DISCO=""; CONFIRMO=""
+PRESEED_SAIDA=""; MODO=dry-run; LOOPBACK=""; TAMANHO=10G; ORIGEM=""; EXECUTOR=docker; DISCO=""; CONFIRMO=""
 uso() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -38,6 +38,7 @@ while [ $# -gt 0 ]; do
     --destino) DESTINO=${2:?}; shift 2 ;;
     --aceitar-sem-assinatura) SEM_ASSIN=1; shift ;;
     --imagem) IMAGEM=${2:?}; shift 2 ;;
+    --preseed-saida) PRESEED_SAIDA=${2:?}; shift 2 ;;
     --dry-run) MODO=dry-run; shift ;;
     --loopback) MODO=loopback; LOOPBACK=${2:?}; shift 2 ;;
     --tamanho) TAMANHO=${2:?}; shift 2 ;;
@@ -86,9 +87,11 @@ else
 fi
 log "raiz de preparo: $DESTINO"
 
-# 4. Politica da edicao: interface existente, sem reescrever.
+# 4. Politica da edicao: interface existente, sem reescrever. Aqui ela so e RENDERIZADA na raiz de
+# preparo (confere que a edicao tem politica e mostra o que entra). No sistema instalado quem a aplica
+# e o beta-firstboot, depois de validar o manifesto; por isso a entrega (passo 8) nao copia estes arquivos.
 bash "$RAIZ/estacao/politicas/instalar.sh" --edicao "$EDICAO" --destino "$DESTINO" >/dev/null
-log "politica da edicao $EDICAO aplicada na raiz de preparo"
+log "politica da edicao $EDICAO renderizada na raiz de preparo (o beta-firstboot a aplica no sistema)"
 
 # 5. Pacote de configuracao do tenant (gerar_pacote.py) e configuracao composta da maquina (compor.py).
 if [ -n "$TENANT" ]; then
@@ -104,17 +107,48 @@ if [ -n "$TENANT" ]; then
   fi
 fi
 
-# 6. Manifesto, perfil e inventario.
+# 6. Manifesto, selo, perfil e inventario. O contrato do caminho e /etc/estacao-beta/instalacao.json
+# (ConditionPathExists da beta-firstboot.service). O selo e o sha256 do arquivo inteiro: o
+# hash_configuracao nao cobre `origem`, o selo cobre. Modos: manifesto e selo 0644 (sem segredo);
+# configuracao composta 0600.
 mkdir -p "$DESTINO/etc/estacao-beta" "$DESTINO/var/lib/estacao-beta/inventario"
-cp "$MANIFESTO" "$DESTINO/etc/estacao-beta/instalacao.manifesto.json"
+cp "$MANIFESTO" "$DESTINO/etc/estacao-beta/instalacao.json"
+chmod 0644 "$DESTINO/etc/estacao-beta/instalacao.json"
+if command -v sha256sum >/dev/null 2>&1; then SELO=$(sha256sum "$DESTINO/etc/estacao-beta/instalacao.json" | cut -d' ' -f1)
+else SELO=$(shasum -a 256 "$DESTINO/etc/estacao-beta/instalacao.json" | cut -d' ' -f1); fi
+echo "$SELO  instalacao.json" > "$DESTINO/etc/estacao-beta/instalacao.sha256"
+chmod 0644 "$DESTINO/etc/estacao-beta/instalacao.sha256"
+[ -f "$DESTINO/etc/estacao-beta/config-composta.json" ] && chmod 0600 "$DESTINO/etc/estacao-beta/config-composta.json"
 $PLAN registro-perfil "$MANIFESTO" > "$DESTINO/var/lib/estacao-beta/inventario/perfil.json"
-log "perfil $PERFIL gravado no inventario local ($HASH)"
+chmod 0644 "$DESTINO/var/lib/estacao-beta/inventario/perfil.json"
+log "manifesto e selo gravados; perfil $PERFIL no inventario local ($HASH)"
 
 # 7. Motor da base.
 case "$MOTOR" in
   bootc) ;;
-  *) log "motor '$MOTOR' (base $BASE) nao implementado neste prototipo (preseed do Debian Installer: ver ESTUDO.md)"; exit 6 ;;
+  preseed)
+    # Debian: o preseed do debian-installer e GERADO do manifesto (preseed.py) e carrega o manifesto
+    # no late_command. Gerar e inspecionar e seguro (--dry-run). Gravar ISO, PXE e instalar: [humano].
+    PRESEED_ARQ=${PRESEED_SAIDA:-$DESTINO/preseed/preseed.cfg}
+    mkdir -p "$(dirname "$PRESEED_ARQ")"
+    set -- "$MANIFESTO" --saida "$PRESEED_ARQ"
+    [ -n "$DISCO" ] && set -- "$@" --disco "$DISCO"
+    $PY "$AQUI/preseed.py" "$@" || { echo "falha ao gerar o preseed" >&2; exit 1; }
+    log "preseed do Debian 13 gerado do manifesto: $PRESEED_ARQ ($(wc -l < "$PRESEED_ARQ" | tr -d ' ') linhas)"
+    if [ "$MODO" = dry-run ]; then
+      log "[dry-run] chaves do preseed:"
+      grep -v '^#' "$PRESEED_ARQ" | awk 'NF>=3 {print "    " $2}' | sort -u | head -60
+      log "[dry-run] o manifesto vai no late_command para /etc/estacao-beta/instalacao.json; nenhum disco foi tocado e o instalador nao foi executado"
+      exit 0
+    fi
+    echo "base $BASE usa preseed: so --dry-run esta pronto ([humano]: ISO remasterizada ou PXE; o instalador nao roda em conteiner). Preseed em $PRESEED_ARQ" >&2
+    exit 6 ;;
+  *) log "motor '$MOTOR' (base $BASE) desconhecido"; exit 6 ;;
 esac
+
+# Entrega ao sistema instalado: so etc/estacao-beta e var/lib/estacao-beta, por `bootc install mount`
+# (ver entregar.sh e ESTUDO.md). A politica da edicao vem na imagem e o beta-firstboot a aplica.
+ENTREGA_LISTA() { (cd "$DESTINO" && find etc/estacao-beta var/lib/estacao-beta -type f ! -name navegador.origem.json | sort | sed 's/^/    /'); }
 
 # Comando bootc. O bootc roda de DENTRO da imagem que sera instalada (por isso o "run IMAGEM").
 # Opcoes conferidas em bootc 1.17.1 (to-disk --help): --filesystem, --via-loopback, --source-imgref.
@@ -122,9 +156,10 @@ case "$MODO" in
   dry-run)
     log "[dry-run] comando que seria executado na midia de instalacao:"
     echo "  podman run --rm --privileged --pid=host -v /dev:/dev -v /var/lib/containers:/var/lib/containers \\"
-    echo "    --security-opt label=type:unconfined_t $IMAGEM bootc install to-disk --filesystem $FS <DISCO>"
-    log "[dry-run] arquivos preparados para o sistema instalado:"
-    (cd "$DESTINO" && find etc var -type f | sort | sed 's/^/    /' | head -40)
+    echo "    -v $DESTINO:/entrega:ro -v <motor>/entregar.sh:/entregar.sh:ro --security-opt label=type:unconfined_t \\"
+    echo "    $IMAGEM sh -c 'bootc install to-disk --filesystem $FS <DISCO> && sh /entregar.sh <DISCO> /entrega'"
+    log "[dry-run] arquivos que o entregar.sh poe no sistema instalado (bootc install mount):"
+    ENTREGA_LISTA | head -40
     log "[dry-run] nenhum disco foi tocado e o bootc nao foi executado"
     ;;
   loopback)
@@ -135,15 +170,15 @@ case "$MODO" in
       [ "$(cd "$(dirname "$ORIGEM")" && pwd)" = "$DIR" ] || { echo "--origem-arquivo precisa estar no mesmo diretorio de --loopback" >&2; exit 2; }
       ORIG_ARG="--source-imgref oci-archive:/out/$(basename "$ORIGEM")"
     fi
-    log "bootc to-disk --via-loopback em conteiner $EXECUTOR ($TAMANHO, $DIR/$NOME); nenhum disco real e tocado"
-    "$EXECUTOR" run --rm --privileged -v /dev:/dev -v "$DIR:/out" "$IMAGEM" sh -c \
-      "truncate -s $TAMANHO /out/$NOME && bootc install to-disk --via-loopback --filesystem $FS $ORIG_ARG /out/$NOME"
+    log "bootc to-disk --via-loopback + entrega do manifesto em conteiner $EXECUTOR ($TAMANHO, $DIR/$NOME); nenhum disco real e tocado"
+    "$EXECUTOR" run --rm --privileged -v /dev:/dev -v "$DIR:/out" -v "$DESTINO:/entrega:ro" -v "$AQUI/entregar.sh:/entregar.sh:ro" "$IMAGEM" sh -c \
+      "set -e; truncate -s $TAMANHO /out/$NOME && bootc install to-disk --via-loopback --filesystem $FS $ORIG_ARG /out/$NOME && sh /entregar.sh /out/$NOME /entrega"
     ;;
   executar)
     [ -n "$DISCO" ] && [ "$DISCO" = "$CONFIRMO" ] || { echo "--executar exige --disco X e --confirmo-apagar X iguais" >&2; exit 2; }
     log "[humano] INSTALANDO em $DISCO: apaga o disco inteiro"
     podman run --rm --privileged --pid=host -v /dev:/dev -v /var/lib/containers:/var/lib/containers \
-      --security-opt label=type:unconfined_t "$IMAGEM" bootc install to-disk --filesystem "$FS" "$DISCO"
-    log "falta (nao verificado): copiar $DESTINO/etc e /var para o deployment (bootc install mount) ou entrega no primeiro boot"
+      -v "$DESTINO:/entrega:ro" -v "$AQUI/entregar.sh:/entregar.sh:ro" \
+      --security-opt label=type:unconfined_t "$IMAGEM" sh -c "set -e; bootc install to-disk --filesystem $FS $DISCO && sh /entregar.sh $DISCO /entrega"
     ;;
 esac

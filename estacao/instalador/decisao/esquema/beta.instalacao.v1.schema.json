@@ -62,11 +62,12 @@
         "catalogo_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "hardware": {
           "type": "object", "additionalProperties": false,
-          "required": ["ram_nominal_gb", "cpu_nivel", "gpu_classe", "gl_por_hardware", "disco_tipo", "disco_total_gb", "firmware", "tpm", "secure_boot"],
+          "required": ["ram_nominal_gb", "cpu_nivel", "gpu_classe", "gpu_tipo", "gl_por_hardware", "disco_tipo", "disco_total_gb", "firmware", "tpm", "secure_boot"],
           "properties": {
             "ram_nominal_gb": { "type": ["integer", "null"] },
             "cpu_nivel": { "type": ["integer", "null"], "minimum": 0, "maximum": 4 },
-            "gpu_classe": { "type": "string" },
+            "gpu_classe": { "type": "string", "description": "Fabricante (nvidia, amd, intel, outra, nenhuma). NAO diz se e dedicada." },
+            "gpu_tipo": { "enum": ["nenhuma", "integrada", "dedicada", "desconhecida"], "description": "Dedicada ou integrada por modelo/classe. desconhecida = a TI confirma." },
             "gl_por_hardware": { "type": ["boolean", "null"] },
             "disco_tipo": { "enum": ["ssd", "hdd", "desconhecido"] },
             "disco_total_gb": { "type": ["number", "null"] },
@@ -94,6 +95,7 @@
       "properties": {
         "via": { "enum": ["pergunta", "precadastro"], "description": "Quem responde: a TI (pergunta, com PIN) ou o pre-cadastro. Nunca o servidor publico." },
         "descoberta": { "enum": ["serie", "token", "dhcp", "manual"], "description": "Como o orgao foi achado (R8)." },
+        "dhcp_opcao": { "type": "integer", "minimum": 128, "maximum": 254, "description": "Opcao DHCP de uso local (RFC 2132, 128 a 254) que trouxe o endpoint; so com descoberta=dhcp." },
         "operador": { "enum": ["ti-pin", "precadastro"] },
         "id_maquina": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Pseudonimo do inventario (sha256 do serial/uuid/mac, 16 hex); nao e o serial." },
         "gerado_em": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },

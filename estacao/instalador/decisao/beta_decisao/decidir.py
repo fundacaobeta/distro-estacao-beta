@@ -22,6 +22,16 @@ ESQUEMA = "beta.instalacao/v1"
 VIAS = ("pergunta", "precadastro")
 DESCOBERTAS = ("serie", "token", "dhcp", "manual")
 GRAVIDADES = ("bloqueio", "aviso", "info")
+# RFC 2132 (secao 2): opcoes 128 a 254 sao "site-specific" (uso local); 0, 255 e 1-127 tem
+# significado padrao. Antes o plano falava em 224-254, faixa de outro RFC (nao verificado).
+DHCP_OPCAO_PRIVADA = (128, 254)
+
+
+def validar_dhcp_opcao(opcao):
+    """Numero da opcao DHCP que carrega o endpoint de implantacao: inteiro de 128 a 254."""
+    if isinstance(opcao, bool) or not isinstance(opcao, int) or not DHCP_OPCAO_PRIVADA[0] <= opcao <= DHCP_OPCAO_PRIVADA[1]:
+        raise ErroDecisao("opcao DHCP %r fora da faixa de uso local do RFC 2132 (%d a %d)" % ((opcao,) + DHCP_OPCAO_PRIVADA), "dhcp_opcao_invalida")
+    return opcao
 
 
 def json_canonico(obj):
@@ -120,8 +130,10 @@ def avaliar_avisos(perfil_id, perfil, hw, regras, base, tenant, edicao, edicao_h
     if gpu != "nenhuma":
         if hw["n_gpus"] == 0:
             av.append(_av("gpu_ausente", "aviso", "o perfil pede GPU %s e nenhuma foi detectada" % gpu))
-        elif gpu == "dedicada" and hw["gpu_classe"] not in ("nvidia", "amd"):
-            av.append(_av("gpu_dedicada_ausente", "aviso", "o perfil pede GPU dedicada e a detectada e %s (heuristica por fabricante)" % hw["gpu_classe"]))
+        elif gpu == "dedicada" and hw["gpu_tipo"] == "integrada":
+            av.append(_av("gpu_dedicada_ausente", "aviso", "o perfil pede GPU dedicada e a detectada e integrada (%s)" % hw["gpu_classe"]))
+        elif gpu == "dedicada" and hw["gpu_tipo"] == "desconhecida":
+            av.append(_av("gpu_dedicada_a_confirmar", "aviso", "o perfil pede GPU dedicada e nao deu para saber se a detectada (%s) e dedicada ou integrada: a TI confirma" % hw["gpu_classe"]))
     if hw["gl_por_hardware"] is False:
         av.append(_av("sem_gl_por_hardware", "aviso", "sem aceleracao OpenGL por hardware (llvmpipe): desktop leve"))
     elif hw["gl_por_hardware"] is None and hw["n_gpus"] > 0:
@@ -151,12 +163,16 @@ def avaliar_avisos(perfil_id, perfil, hw, regras, base, tenant, edicao, edicao_h
 
 def decidir(sonda, catalogo, regras, perfil_id, tenant, via, descoberta="serie",
             modulos_extra=(), edicao_forcada=None, justificativa=None,
-            operador=None, base=None, gerado_em=None):
+            operador=None, base=None, gerado_em=None, dhcp_opcao=None):
     if via not in VIAS:
         # "servidor" ou qualquer outra origem nao pode escolher o perfil
         raise ErroDecisao("via de resposta nao permitida: %r (so TI pela pergunta ou pre-cadastro)" % via, "via_nao_permitida")
     if descoberta not in DESCOBERTAS:
         raise ErroDecisao("descoberta desconhecida: %r" % descoberta, "descoberta_invalida")
+    if dhcp_opcao is not None:
+        if descoberta != "dhcp":
+            raise ErroDecisao("opcao DHCP so vale com descoberta=dhcp", "dhcp_opcao_invalida")
+        validar_dhcp_opcao(dhcp_opcao)
     base = base or regras["base_padrao"]
     if base not in regras["bases"]:
         raise ErroDecisao("base desconhecida: %r" % base, "base_desconhecida")
@@ -209,7 +225,7 @@ def decidir(sonda, catalogo, regras, perfil_id, tenant, via, descoberta="serie",
         "tenant": {k: tenant.get(k) for k in ("orgao", "ibge", "endpoint_implantacao", "canal", "nucleo_versao")},
         "politica": {"edicao": edicao, "desktop": desktop},
         "catalogo_sha256": catalogo.sha256,
-        "hardware": {k: hw[k] for k in ("ram_nominal_gb", "cpu_nivel", "gpu_classe", "gl_por_hardware",
+        "hardware": {k: hw[k] for k in ("ram_nominal_gb", "cpu_nivel", "gpu_classe", "gpu_tipo", "gl_por_hardware",
                                          "disco_tipo", "disco_total_gb", "firmware", "tpm", "secure_boot")},
         "avisos": avisos,
     }
@@ -224,6 +240,7 @@ def decidir(sonda, catalogo, regras, perfil_id, tenant, via, descoberta="serie",
             "id_maquina": hw["id_maquina"],
             "gerado_em": gerado_em or agora_utc(),
             "edicao_forcada": forca,
+            **({"dhcp_opcao": dhcp_opcao} if dhcp_opcao is not None else {}),
         },
         "assinatura": assinatura_prevista(),
     }

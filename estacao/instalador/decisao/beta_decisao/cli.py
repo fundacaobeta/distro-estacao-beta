@@ -59,7 +59,7 @@ def cmd_plan(args, entrada=input, saida=print, ler_pin=None):
 
     m = decidir(sonda, cat, regras, perfil_id, tenant, via, descoberta=descoberta,
                 modulos_extra=modulos_extra, edicao_forcada=forcada, justificativa=just,
-                base=args.base, gerado_em=gerado_em)
+                base=args.base, gerado_em=gerado_em, dhcp_opcao=args.dhcp_opcao)
     erros = validar_manifesto(m, cat)
     if erros:
         raise ErroDecisao("manifesto gerado nao passou na validacao: " + "; ".join(erros), "manifesto_invalido")
@@ -168,6 +168,7 @@ def montar_parser():
     a.add_argument("--orgao", help="nome do orgao quando nao ha --tenant (so teste)")
     a.add_argument("--endpoint", help="URL https do servidor de implantacao do orgao")
     a.add_argument("--descoberta", choices=["serie", "token", "dhcp", "manual"], default="serie")
+    a.add_argument("--dhcp-opcao", type=int, help="numero da opcao DHCP que trouxe o endpoint (128 a 254, RFC 2132); so com --descoberta dhcp")
     a.add_argument("--base", help="fedora-bootc, alma-atomic ou debian")
     a.add_argument("--catalogo", help="padrao: config/nucleo/perfis.yaml (somente leitura)")
     a.add_argument("--regras", help="padrao: decisao/regras.json")

@@ -1,0 +1,14 @@
+# Trecho que a imagem (estacao/imagens/*/Containerfile) acrescenta para trazer o firstboot.
+# Contexto de build: a raiz do repositorio. Dono: estacao/base-e-build; aqui so o contrato.
+# O instalador entrega /etc/estacao-beta/instalacao.json (+ .sha256); tudo o mais vem na imagem.
+COPY estacao/instalador/firstboot/beta-firstboot /usr/libexec/beta/beta-firstboot
+COPY estacao/instalador/firstboot/beta-firstboot.service /usr/lib/systemd/system/beta-firstboot.service
+COPY estacao/instalador/decisao/esquema/beta.instalacao.v1.schema.json /usr/share/estacao-beta/esquema/beta.instalacao.v1.schema.json
+COPY config/nucleo/perfis.yaml /usr/share/estacao-beta/catalogo/perfis.yaml
+COPY estacao/politicas/ /usr/share/estacao-beta/politicas/
+RUN chmod 0755 /usr/libexec/beta/beta-firstboot \
+    && systemctl enable beta-firstboot.service \
+    && (python3 -c 'import yaml' || dnf install -y python3-pyyaml)
+# Recomendado (nao esta na imagem de teste): a unica peca da politica que mora em /usr. Com ela na imagem o
+# firstboot a confere em vez de lista-la em usr_pendente_na_imagem (/usr e somente leitura no bootc).
+# COPY estacao/politicas/desktop/polkit/camada-comum/org.estacaobeta.policy /usr/share/polkit-1/actions/org.estacaobeta.policy

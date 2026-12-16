@@ -63,12 +63,12 @@ A recomendação mantém a linha do `plan.md` (motor nativo da base, manifesto c
 | Pendrive com live ISO + `bootc` | Serviço systemd da ISO lê `manifesto.json` da mídia, chama `decisao` (pré-cadastro) e `instalar.sh`. A página do Fedora mostra o mesmo padrão com Ignition **(verificado)** | Fluxo coberto pelo protótipo até o comando; ISO **[humano]** |
 | PXE ou HTTP boot | A live ISO sobe por rede e busca pré-cadastro e manifesto no servidor de implantação do órgão | Desenho; não montado |
 | Anaconda + kickstart | `%pre` busca o manifesto e gera o kickstart | Desenho; não testado |
-| Debian | preseed por DHCP (B.2.6) ou por parâmetro de boot, gerado do manifesto | Desenho; `instalar.sh` sai com código 6 para `motor: preseed` |
+| Debian | preseed por DHCP (B.2.6) ou por parâmetro de boot, gerado do manifesto | `motor/preseed.py` gera o arquivo e o `instalar.sh --dry-run` o usa (§7.6); ISO ou PXE `[humano]` |
 | Máquina OEM | Imagem de fábrica sem usuário nem órgão; o primeiro boot roda o assistente | Desenho; `[humano]` |
 
-**Primeiro boot OEM.** `ConditionFirstBoot=` condiciona unidades ao primeiro boot do sistema (e o systemd recomenda ordená-las antes de `first-boot-complete.target`, para repetir se o boot for abortado) (https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html) **(verificado)**. Isso serve ao `beta-firstboot`: ele roda uma vez, gera identidade e segredos na máquina (nunca clonados), pede credencial temporária e aplica o pacote do tenant. O protótipo não inclui o `beta-firstboot` (T5 da spec).
+**Primeiro boot OEM.** `ConditionFirstBoot=` condiciona unidades ao primeiro boot do sistema (e o systemd recomenda ordená-las antes de `first-boot-complete.target`, para repetir se o boot for abortado) (https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html) **(verificado)**. Isso serve ao `beta-firstboot`: ele roda uma vez, gera identidade e segredos na máquina (nunca clonados), pede credencial temporária e aplica o pacote do tenant. O `beta-firstboot` do protótipo (§7, `firstboot/`) valida e aplica o manifesto e a política; a parte de identidade e credencial temporária continua em aberto (T5 da spec).
 
-**O que o bootc não resolve sozinho.** Não achei opção do `bootc install` para gravar arquivos no `/etc` da implantação (só `--root-ssh-authorized-keys` e `--karg`). O manifesto e a política preparados em `$DESTINO` precisam chegar ao sistema por outro caminho: `bootc install mount`, que existe no `--help` **(verificado que existe; uso não testado)**, ou entrega no primeiro boot pelo servidor do órgão. É a **principal lacuna do motor** e entra na lista de pendências.
+**O que o bootc não resolve sozinho.** Não há opção do `bootc install` para gravar arquivos no `/etc` da implantação (só `--root-ssh-authorized-keys` e `--karg`). Isso foi a principal lacuna do motor (issue #66) e está resolvido na §7: `bootc install mount` entrega o manifesto, e o `beta-firstboot` valida e aplica a política.
 
 ## 4. Como o instalador descobre o órgão (R8)
 
@@ -76,7 +76,7 @@ Ordem do desenho, e o que o protótipo faz:
 
 1. **Número de série consultado no pré-cadastro (principal).** Implementado: `precadastro.py` lê CSV ou JSON (série para perfil), recusa série duplicada, série vazia ou genérica ("To Be Filled By O.E.M.") e arquivo com sha256 diferente do informado. Série ausente ou inutilizável cai na pergunta.
 2. **Token ou QR de uso único** para máquina sem registro. Não implementado: precisa do contrato de emissão e revogação de `identidade/servidor-de-identidade` (T13). O manifesto já registra `origem.descoberta = token`.
-3. **DHCP ou DNS localiza o servidor de implantação.** O RFC 2132 reserva as opções 128 a 254 para uso local (https://www.rfc-editor.org/rfc/rfc2132.txt) **(verificado)**; o `plan.md` fala em 224 a 254, faixa que vem de um RFC posterior **(não verificado)**. DNS SRV (RFC 2782) como alternativa: **(não verificado nesta rodada)**. O protótipo só **valida** o resultado: o endpoint tem de ser `https` e estar dentro do domínio do tenant (`endpoint_fora_do_dominio` é bloqueio). Isso cobre o DHCP falso que aponta para fora, mas **não** um DHCP falso que aponte para um host legítimo do domínio com certificado válido; contra isso valem a assinatura do manifesto e o token.
+3. **DHCP ou DNS localiza o servidor de implantação.** O RFC 2132 reserva as opções 128 a 254 para uso local (https://www.rfc-editor.org/rfc/rfc2132.txt) **(verificado)**; o `plan.md` fala em 224 a 254, faixa que vem de um RFC posterior **(não verificado)**. O `plan` valida `--dhcp-opcao` de 128 a 254 e a grava em `origem.dhcp_opcao`. DNS SRV (RFC 2782) como alternativa: **(não verificado nesta rodada)**. O protótipo só **valida** o resultado: o endpoint tem de ser `https` e estar dentro do domínio do tenant (`endpoint_fora_do_dominio` é bloqueio). Isso cobre o DHCP falso que aponta para fora, mas **não** um DHCP falso que aponte para um host legítimo do domínio com certificado válido; contra isso valem a assinatura do manifesto e o token.
 4. **Escolha manual** da TI (`descoberta = manual`).
 5. **Grupo LDAP** só confirma o perfil depois do ingresso (R8). Fora do instalador.
 
@@ -95,11 +95,65 @@ Ordem do desenho, e o que o protótipo faz:
 ## 6. Não verificado, em resumo
 
 - Boot da imagem instalada pelo `--loopback`; x86-64; UEFI e Secure Boot reais; AlmaLinux 10.
-- `bootc install mount` e a entrega do manifesto/política ao sistema instalado.
+- **Boot real** da imagem com o manifesto entregue (ver §7.5). `bootc install mount` em bootc anteriores ao 1.17.1.
 - Anaconda WebUI: automação e suporte a `inst.ks=`; `%pre` gerando kickstart com a edição e o disco do manifesto.
 - Calamares: instalação sem interação; existência de módulo de terceiros para bootc.
 - Agama com imagem bootc.
-- Preseed do Debian 13: chaves exatas e `late_command`; ISO remasterizada; DHCP com o arquivo de preseed.
-- DNS SRV e opções DHCP privadas na faixa 224 a 254.
+- Preseed do Debian 13: as chaves foram conferidas contra o exemplo oficial (§7.6), mas **nenhum instalador do Debian rodou** o arquivo; ISO remasterizada; DHCP com o arquivo de preseed; `base64` no `in-target`; nomes das tarefas do `tasksel`.
+- DNS SRV. A faixa de opções DHCP de uso local é 128 a 254 (RFC 2132, verificado); a faixa 224 a 254 do plano vem de outro RFC e não foi conferida.
 - Gerar ISO com `bootc-image-builder` e o conteúdo do kickstart embutido.
 - Acessibilidade (leitor de tela) em qualquer instalador gráfico. A TUI do protótipo usa só linhas de texto numeradas, sem `curses`, o que favorece leitor de tela, mas **nenhum leitor foi testado** `[humano]`.
+
+## 7. Entrega do manifesto e da política ao sistema instalado (issue #66)
+
+Rodada de 16/12/2026, Docker Desktop em arm64, `quay.io/fedora/fedora-bootc:43` (bootc 1.17.1, systemd 258, Python 3.14). Tudo em arquivo de imagem e em contêiner; nenhum disco real. Imagem de teste `beta-instalador-teste:fedora43` = base mais [firstboot/Containerfile.trecho](firstboot/Containerfile.trecho).
+
+### 7.1 As três formas, testadas
+
+| | Como | Resultado (rodei) |
+|---|---|---|
+| **(a)** `bootc install to-filesystem` com o alvo montado | `sfdisk` (ESP 512 MiB + root), `mkfs.vfat`/`mkfs.xfs`, montar a raiz e `boot/efi`, `bootc install to-filesystem --source-imgref oci-archive:... --skip-finalize RAIZ`, gravar em `RAIZ/ostree/deploy/default/deploy/<hash>.0/etc/`, `bootc install finalize RAIZ` | Funciona: o arquivo escrito antes do `finalize` persiste (lido depois por `bootc install mount`). Mas depende do layout interno do ostree (`deploy/<hash>.0`), que não é contrato, e o motor teria de particionar. |
+| **(b)** `bootc install mount` | Depois de qualquer instalação: montar a partição `root` e `bootc install mount --sysroot SYS --latest DEST` | Existe nesta versão e funciona. A implantação aparece em `DEST` como `composefs` **somente leitura**, com `/etc` e `/var` **graváveis** (bind da própria partição). Escrever em `/usr` dá "Read-only file system". Ajuda do comando: "Mount an installed deployment into a caller-owned directory". |
+| **(c)** entrega no primeiro boot | `beta-firstboot.service` valida e aplica; o manifesto precisa estar no disco (vem por (a) ou (b)) ou ser buscado na rede | Funciona sob systemd de verdade em contêiner e em chroot na imagem instalada (§7.3). |
+
+### 7.2 Escolha: (b) para entregar a instância, (c) para validar e aplicar
+
+- O instalador usa `to-disk` (que particiona e instala o bootupd) e depois `entregar.sh`, que usa **(b)** para pôr só `etc/estacao-beta` e `var/lib/estacao-beta` na implantação. O `install mount` independe de como o disco foi preparado, então vale também quando um perfil exigir `to-filesystem` com LUKS/TPM (hoje não testado).
+- A **política não é copiada** pelo instalador. Fica na imagem e o **(c)** a aplica depois de validar o manifesto. Motivos: (1) um manifesto adulterado não aplica política; (2) `estacao/politicas/instalar.sh` grava um arquivo em `/usr/share/polkit-1/actions`, e `/usr` é somente leitura num sistema bootc (confirmado: o firstboot na implantação listou esse arquivo em `usr_pendente_na_imagem`); (3) a mesma unidade serve de rede de segurança para reaplicar a política.
+- **(a)** fica só como alternativa: grava em caminho interno do ostree e obriga o motor a particionar. Não vale a perda do `to-disk`.
+- No Debian não há `bootc`: o manifesto vai no `late_command` do preseed e a mesma unidade o valida (assim que o pacote `estacao-beta-firstboot` existir).
+
+### 7.3 O que foi provado
+
+Comandos e resultados (arquivo `motor/testes/prova-disco.sh`, `firstboot/testes/prova-systemd.sh`, `firstboot/testes/test_firstboot.py`):
+
+- **No disco gravado** (`instalar.sh --loopback`, 8 GiB, em contêiner privilegiado; depois `losetup -fP`, `sfdisk -d` para achar a partição `root`, `bootc install mount`): manifesto em `/etc/estacao-beta/instalacao.json` com o mesmo sha256 do original, modo 0644, dono 0:0; selo 0644 igual ao sha256; `config-composta.json` 0600; `perfil.json` 0644; pacote do tenant em `/var`; unidade em `/usr/lib/systemd/system` e **habilitada** (`sysinit.target.wants/beta-firstboot.service`); script 0755; nenhuma política copiada pelo instalador; `/usr` somente leitura. **29 verificações, 0 falhas.**
+- **Adulterado depois de instalado** (`"escolar"` trocado por `"comum"` no arquivo do disco, rodando o `beta-firstboot` **da imagem instalada** em chroot na implantação): saída 1, "selo sha256 do arquivo nao confere", nada aplicado, sem marca de conclusão, motivo em `firstboot.recusado`. Restaurado o original: saída 0, política aplicada (usbguard 0600, sudoers 0440, Chromium 0644, regra escolar), perfil gravado, `firstboot.recusado` removido, segunda execução sem efeito.
+- **Sob systemd 258** (contêiner privilegiado com a imagem de teste como PID 1): manifesto íntegro, unidade `active`/`success`, política e perfil gravados, ordem antes de `systemd-user-sessions.service`, reiniciar não reaplica; manifesto adulterado, unidade `failed` e journal "manifesto recusado"; sem manifesto, condição não cumprida e unidade inativa. **14 verificações, 0 falhas.**
+- **Unitários** (`test_firstboot.py`, 21): 14 recusas (sem selo, selo errado, só `origem` alterada, hash refeito sem selo, selo refeito sem hash, perfil e módulo fora do catálogo, campo do perfil diferente, esquema, catálogo da imagem mudado, bloqueio, assinado, JSON inválido) e equivalência do validador pequeno com o `jsonschema` em mais de 1 000 mutações.
+
+Achados do teste: (1) `lsblk -o PARTLABEL` não funciona no contêiner (sem udev): o `entregar.sh` lê a tabela com `sfdisk -d`. (2) `/mnt` é um link solto na imagem bootc: usar `/run/...` como ponto de montagem. (3) No chroot da implantação o `/tmp` é somente leitura e o `instalar.sh` usa `mktemp`: o firstboot passou a definir `TMPDIR=/var/tmp`. (4) `jsonschema` não está na imagem bootc; PyYAML está.
+
+### 7.4 Limites dessa prova
+
+Contêiner e chroot não têm kernel próprio, initramfs, UEFI nem SELinux com política carregada. O que continua sem prova está em 7.5.
+
+### 7.5 O que só o primeiro boot real prova `[humano]`
+
+- A imagem instalada **arranca** (bootupd, GRUB, composefs, `ostree-prepare-root`) e `beta-firstboot.service` roda no boot com `/usr` somente leitura de verdade.
+- **SELinux:** os arquivos que o `entregar.sh` cria a partir do contêiner chegam sem rótulo. Se `init_t` não puder ler `unlabeled_t`, o firstboot falha. Mitigação a testar: `ExecStartPre=-/usr/sbin/restorecon -R /etc/estacao-beta /var/lib/estacao-beta` na unidade. Não está na unidade porque não pude prová-la.
+- Ordem real no boot (tmpfiles, `/var` montado, rede) e o tempo da unidade em hardware lento (2 GB de RAM).
+- `/tmp` e `/var/tmp` no boot real (o firstboot usa `/var/tmp`).
+- A conta de ingresso e o login depois da política (polkit, usbguard, fapolicyd) sem trancar a TI para fora.
+- x86-64 (provado só em arm64) e AlmaLinux 10.
+
+### 7.6 Preseed do Debian
+
+`motor/preseed.py` gera o arquivo; `motor/testes/test_preseed.py` confere cada chave, o dono e o tipo contra a lista tirada do exemplo oficial https://www.debian.org/releases/trixie/example-preseed.txt (cabeçalho "for trixie", sha256 `5db6b4d2...a4a3`, 112 chaves em `motor/preseed-chaves-debian13.txt`). **(verificado)**: todas as chaves usadas estão no exemplo oficial com o mesmo tipo. **(não verificado)**: nenhum debian-installer executou o arquivo; os nomes das tarefas do `tasksel` (`xfce-desktop`, `kde-desktop`); `base64` dentro de `in-target` (o `in-target` roda no sistema instalado, que tem coreutils completo); o pacote `estacao-beta-firstboot` não existe; `apt-setup/local0/key` para o repositório não é gerada. Decisões: sem root e sem usuário local por padrão (ingresso no domínio no primeiro boot); sem `--disco` o instalador pergunta o disco em vez de escolher o primeiro (a pen drive de instalação também é um disco); `partman` em `regular` com a receita `atomic`; o sistema de arquivos do manifesto (xfs) vale só para o bootc.
+
+### 7.7 Fontes
+
+- bootc: `bootc install --help`, `to-filesystem --help`, `mount --help` (1.17.1, rodado) e https://bootc.dev/bootc/man/bootc-install-to-filesystem.8.html.
+- Debian: https://www.debian.org/releases/trixie/example-preseed.txt e o apêndice B do guia de instalação (https://www.debian.org/releases/stable/amd64/apb.en.html).
+- systemd: `ConditionPathExists=`, `Type=oneshot`, `RemainAfterExit=` (https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html, https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html) **(não reli as páginas nesta rodada; o comportamento de `ConditionPathExists=`, `oneshot` e dos parâmetros de endurecimento foi confirmado rodando no systemd 258)**.
+- RFC 2132 (opções de uso local 128 a 254): https://www.rfc-editor.org/rfc/rfc2132.txt.

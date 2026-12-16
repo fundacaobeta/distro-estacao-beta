@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beta.inventario.perfil/v1",
+  "title": "Perfil da maquina no inventario (beta.inventario.perfil/v1)",
+  "description": "Registro que o beta-firstboot grava em /var/lib/estacao-beta/inventario/perfil.json depois de validar o manifesto beta.instalacao/v1. Sem serial, sem segredo, sem dado pessoal. Dono do contrato: estacao/instalador-e-provisionamento; o inventario por serie e de gestao/inventario-auditoria-lgpd. Os oito primeiros campos sao os do registro que `beta_plan.py registro-perfil` ja gerava; os demais sao opcionais e foram acrescentados pelo firstboot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["esquema", "id_maquina", "perfil", "edicao", "modulos", "hash_configuracao", "via", "gravado_em"],
+  "properties": {
+    "esquema": { "const": "beta.inventario.perfil/v1" },
+    "id_maquina": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Pseudonimo do inventario (nao e o serial)." },
+    "perfil": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Id do perfil no catalogo config/nucleo/perfis.yaml." },
+    "edicao": { "enum": ["lite", "comum", "escolar"] },
+    "edicao_desktop": { "enum": ["lite", "comum"], "description": "Desktop da edicao (a Escolar usa o da Lite ou o da Comum)." },
+    "base": { "enum": ["fedora-bootc", "alma-atomic", "debian"] },
+    "modulos": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } },
+    "hash_configuracao": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "O do manifesto instalado." },
+    "catalogo_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 do catalogo da imagem contra o qual o manifesto foi validado." },
+    "via": { "enum": ["pergunta", "precadastro"] },
+    "gravado_em": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "UTC do momento em que o registro foi gravado (primeiro boot)." },
+    "politica_aplicada": { "type": "boolean", "description": "true se o firstboot aplicou a politica da edicao." },
+    "firstboot_versao": { "type": "string" }
+  }
+}
