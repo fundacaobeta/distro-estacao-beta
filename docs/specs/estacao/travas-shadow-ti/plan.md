@@ -58,6 +58,11 @@ Escolhas locais:
 6. **Privacidade como requisito.** Detectar shadow TI não autoriza vigiar o servidor público.
 7. **Equipe mínima.** A IA mantém as regras e a bateria de contornos. Uma pessoa aprova exceções fora do padrão e lê o alerta enquanto `seguranca/deteccao-e-resposta` não estiver em operação.
 
+### Achados do protótipo de token (16/12)
+- Um módulo PKCS#11 instalado em `/usr` ou `/opt` já carrega pela regra `20-beta-sistema` do fapolicyd. Um módulo em tmpfs `noexec` não carrega.
+- Para o `confiar-modulo.sh` ter efeito, o fapolicyd provavelmente precisa de `trust = debdb,file`. Isso não foi testado com o daemon ativo.
+- A regra USBGuard `estacao/politicas/certificados/token/usbguard/50-token.conf` precisa entrar na ordem das regras de USB.
+
 ## 5. Riscos e mitigação
 
 | Risco | Efeito | Mitigação |

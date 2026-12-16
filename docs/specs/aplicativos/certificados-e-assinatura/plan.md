@@ -33,6 +33,17 @@
   2. Não escrever assinador próprio. Usar o Assinador Serpro e pedir PKCS#11 ao PdfCraft (`desenvolver-o-minimo`).
   3. A contribuição de código ao PdfCraft começa por testes e especificação, seguindo a sala limpa, e só depois por PR.
   4. Documento oficial que exija assinatura antes do PdfCraft estar pronto é assinado no Assinador Serpro ou no gov.br.
+  5. **Proposta, pendente de ADR do dono:** confiança na ICP-Brasil por finalidade, não global. Raízes de identidade entram no NSS do usuário com `T,,` (cliente), num CApath dedicado no Debian e como âncora de finalidade restrita no Fedora/Alma. A raiz SSL v10 só entra no Chromium por `CACertificatesWithConstraints`. O modo `sistema-global` fica como exceção. O protótipo está em `estacao/politicas/certificados/`.
+  6. A cadeia é baixada do ITI e conferida contra sha256 das raízes fixadas no manifesto. O SHA-512 que o ITI publica no mesmo servidor, sem assinatura, só detecta corrupção.
+  7. Enquanto o PdfCraft não tiver PKCS#11 (pdfcraft#8192), a ponte de PAdES por token é o pyHanko (MIT), em `estacao/politicas/certificados/assinatura/pades_pkcs11.py`. Ela ainda não aplica a política AD-RB nem o carimbo do tempo.
+
+### Achados do protótipo (16/12, token virtual SoftHSM2)
+- O NSS 3.110 recusa as raízes ICP-Brasil v4 e v13 (ECDSA de 512 bits), v6 (Ed448) e v7. Hoje só as raízes RSA v5 e v12 funcionam no Chromium. A v5 vence em 02/03/2029.
+- O `openssl verify` não consulta CRL nem OCSP. A revogação das ACs continua sem tratamento.
+- `CACertificatesWithConstraints` exige listar todos os SAN do servidor. Com um SAN fora da lista, o Chromium dá `ERR_CERT_INVALID`.
+- As políticas `SecurityKey*` do Chromium são de FIDO/WebAuthn e não servem para token PKCS#11.
+- O Chromium headless apresentou o certificado do token, mas não tem diálogo de PIN. A assinatura sob PIN foi provada com `pkcs11-tool` e OpenSSL. Token físico e diálogo de PIN ficam no roteiro `[humano]`.
+- O Assinador Serpro 4.6.1 tem versão Linux só para x86_64. A licença não foi verificada.
 
 ## 5. Riscos e mitigação
 | Risco | Mitigação |
