@@ -1,0 +1,73 @@
+{
+  "esquema": "beta.token.modulos/v1",
+  "descricao": "Modulos PKCS#11 conhecidos. Nenhum binario de fabricante e versionado nem baixado por script: o download exige ação humana (portal com login, termo de uso) e a politica de redistribuicao e decisao do dono (spec aplicativos/certificados-e-assinatura, R4, T8, T9). Campos 'nao verificado' nao foram confirmados em fonte primaria nesta pesquisa.",
+  "modulos": [
+    {
+      "id": "opensc",
+      "fabricante": "OpenSC",
+      "biblioteca": ["/usr/lib/<multiarch>/opensc-pkcs11.so (Debian)", "/usr/lib64/pkcs11/opensc-pkcs11.so (Fedora, Alma)"],
+      "licenca": "LGPL-2.1 (cabecalho do COPYING em github.com/OpenSC/OpenSC; conferir versao)",
+      "fonte_oficial": "https://github.com/OpenSC/OpenSC",
+      "redistribuir": "sim (software livre; vem da distribuicao)",
+      "acao_humana": false,
+      "tokens": "lista por modelo em tokens.yaml da spec (T14); cobertura de modelos ICP-Brasil: nao verificado"
+    },
+    {
+      "id": "safenet-sac",
+      "fabricante": "Thales (SafeNet Authentication Client)",
+      "biblioteca": ["libeToken.so (caminho tipico /usr/lib/libeToken.so; nao verificado)"],
+      "licenca": "proprietaria (nao verificada)",
+      "fonte_oficial": "https://supportportal.thalesgroup.com (download exige conta; nao verificado o artigo)",
+      "redistribuir": "nao sem permissao escrita (R4)",
+      "acao_humana": true,
+      "tokens": "eToken 5100/5110 (CCID, usa pcscd)",
+      "observacao": "Instalar em /usr ou /opt pela TI e rodar token/confiar-modulo.sh se houver fapolicyd."
+    },
+    {
+      "id": "idprime",
+      "fabricante": "Thales/Gemalto (IDPrime)",
+      "biblioteca": ["libIDPrimePKCS11.so (nao verificado)"],
+      "licenca": "proprietaria (nao verificada)",
+      "fonte_oficial": "nao verificada",
+      "redistribuir": "nao sem permissao escrita (R4)",
+      "acao_humana": true
+    },
+    {
+      "id": "gd-starsign",
+      "fabricante": "Giesecke+Devrient (StarSign, Burti)",
+      "biblioteca": ["nao verificada"],
+      "licenca": "proprietaria (nao verificada)",
+      "fonte_oficial": "nao verificada",
+      "redistribuir": "nao sem permissao escrita (R4)",
+      "acao_humana": true
+    },
+    {
+      "id": "watchdata",
+      "fabricante": "Watchdata (ProxKey)",
+      "biblioteca": ["nao verificada"],
+      "licenca": "proprietaria (nao verificada)",
+      "fonte_oficial": "https://www.watchdata.com (site raiz; pagina de download Linux nao localizada)",
+      "redistribuir": "nao sem permissao escrita (R4)",
+      "acao_humana": true
+    },
+    {
+      "id": "certisign",
+      "fabricante": "Certisign (revende tokens; drivers do fabricante do token)",
+      "biblioteca": ["depende do modelo vendido"],
+      "licenca": "nao verificada",
+      "fonte_oficial": "https://certisign.com.br/suporte/download/hierarquia-de-certificacao/icp-brasil/br (pagina de hierarquia; pagina de drivers de token Linux nao localizada)",
+      "redistribuir": "nao sem permissao escrita (R4)",
+      "acao_humana": true
+    },
+    {
+      "id": "softhsm2",
+      "fabricante": "SoftHSM2 (OpenDNSSEC)",
+      "biblioteca": ["/usr/lib/softhsm/libsofthsm2.so (Debian)"],
+      "licenca": "BSD-2-Clause (nao conferida em fonte primaria nesta pesquisa)",
+      "fonte_oficial": "https://github.com/softhsm/SoftHSMv2",
+      "redistribuir": "somente teste; nao entra na imagem de producao",
+      "acao_humana": false
+    }
+  ],
+  "como_declarar": "Crie /etc/pkcs11/modules/<fabricante>.module com a linha 'module: /caminho/da/biblioteca.so'. O p11-kit-proxy (registrado uma vez no NSS por registrar-modulo.sh --proxy) passa a expor o token ao Chromium, ao pkcs11-tool (--module p11-kit-proxy.so), ao provider pkcs11 do OpenSSL e ao pyHanko."
+}

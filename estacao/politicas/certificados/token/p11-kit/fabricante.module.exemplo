@@ -1,0 +1,4 @@
+# Modelo de /etc/pkcs11/modules/<fabricante>.module (formato do p11-kit).
+# A TI copia para /etc/pkcs11/modules/, sem o sufixo .exemplo, depois de instalar o modulo
+# do fabricante em /usr ou /opt. O p11-kit-proxy passa a expor este modulo ao Chromium.
+module: /opt/fabricante/lib/libpkcs11-exemplo.so

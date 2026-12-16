@@ -17,5 +17,7 @@ openssl verify -CAfile <(cat "$T/cadeia/raizes/"*.crt) -untrusted <(cat "$T/cade
 sh "$RAIZ/icp-brasil/instalar-cadeia.sh" "$T/cadeia" --modo nss-usuario >"$T/nss.log" 2>&1 && ok "nss-usuario: instalado em ~/.pki/nssdb ($(tail -1 "$T/nss.log"))" || { falha "nss-usuario"; cat "$T/nss.log"; }
 for v in v5 v12; do certutil -L -d "sql:$HOME/.pki/nssdb" | grep -q "^ICP-Brasil $v *T,," && ok "NSS: raiz $v com T,," || falha "NSS: raiz $v"; done
 certutil -L -d "sql:$HOME/.pki/nssdb" | grep -q "ICP-Brasil v10" && falha "NSS: raiz SSL v10 entrou" || ok "NSS: raiz SSL v10 nao entrou"
-certutil -L -d "sql:$HOME/.pki/nssdb" | grep -E "^ICP-Brasil (v5|v12)" | grep -q "C" && falha "NSS: alguma raiz tem C (TLS de servidor)" || ok "NSS: nenhuma raiz com C (confianca de servidor TLS)"
+certutil -L -d "sql:$HOME/.pki/nssdb" | grep -E "^ICP-Brasil v[0-9]+ +[A-Za-z,]*C[A-Za-z,]* *$" | grep -q . && falha "NSS: alguma raiz tem C (TLS de servidor)" || ok "NSS: nenhuma raiz com C (confianca de servidor TLS)"
+# Raizes que o NSS nao importa (ECDSA/Ed448/algoritmo novo): v4, v6, v7, v13.
+for v in v4 v6 v7 v13; do certutil -L -d "sql:$HOME/.pki/nssdb" | grep -q "^ICP-Brasil $v " && echo "INFO  NSS importou $v (mudou?)" || echo "INFO  NSS nao importa a raiz $v (esperado)"; done
 echo; [ "$FALHAS" = 0 ] && echo "icp oficial: tudo OK" || echo "icp oficial: $FALHAS falha(s)"; exit $((FALHAS>0))
