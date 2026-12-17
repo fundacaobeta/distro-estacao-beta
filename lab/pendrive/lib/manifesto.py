@@ -48,7 +48,7 @@ ESTIMATIVA = {
 
 SHA = re.compile(r"^[0-9a-f]{64}$")
 NOME = re.compile(r"^[A-Za-z0-9._-]{1,120}$")
-COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+COMMIT = re.compile(r"^[0-9a-f]{7,64}$")  # SHA-1 (40) ou SHA-256 (64): o repositório usa SHA-256
 ID_RE = re.compile(r"^[a-z0-9-]{3,40}$")
 
 # Argumentos de kernel. Nada aqui monta, ativa nem grava em disco interno:

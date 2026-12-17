@@ -98,3 +98,8 @@ if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then
 fi
 
 [ "$falhas" -eq 0 ] && echo "pendrive: ok" || { echo "pendrive: $falhas falha(s)" >&2; exit 1; }
+
+# Regressão: o repositório usa objetos SHA-256 (commit com 64 hex). O validador do manifesto aceitava só até 40
+# (SHA-1), e o gravador recusava todo manifesto gerado no CI com o commit real.
+python3 -c "import sys; sys.path.insert(0, '$(dirname "$0")/lib'); import manifesto as m; assert m.COMMIT.match('a'*64) and m.COMMIT.match('a'*40) and not m.COMMIT.match('a'*65)" \
+  && echo "ok   commit SHA-256 (64 hex) aceito no manifesto" || { echo "FALHA commit SHA-256 recusado no manifesto"; exit 1; }
