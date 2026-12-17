@@ -1,6 +1,6 @@
 # Políticas da estação
 
-Arquivos de política do navegador e do sistema da Estação Beta, por edição (Lite, Comum e Escolar). Cada arquivo vira configuração nativa do Linux, sem agente próprio.
+Arquivos de política do navegador e do sistema da Estação Beta, por edição (Lite, Comum, Escolar e Workstation). Cada arquivo vira configuração nativa do Linux, sem agente próprio.
 
 Specs donas: `estacao/navegador-gerenciado`, `estacao/politicas-da-estacao` e `estacao/travas-shadow-ti`. Decisões: `estacao/navegador-personalizado-sem-fork`, `estacao/chromium-navegador-padrao`, `estacao/nenhuma-instalacao-sem-ti` e `estacao/edicoes-lite-comum-escolar`.
 
@@ -13,9 +13,10 @@ Todos os caminhos abaixo são relativos a este diretório.
 ./instalar.sh --edicao lite    --destino /tmp/raiz --vars chromium/exemplo.env
 ./instalar.sh --edicao comum   --destino /tmp/raiz --vars chromium/exemplo.env
 ./instalar.sh --edicao escolar --destino /tmp/raiz --vars chromium/exemplo.env
+./instalar.sh --edicao escolar --perfil escola-professor --destino /tmp/raiz --vars chromium/exemplo.env
 ```
 
-Opções: `--desktop xfce|kde|ambos` (padrão `ambos`) e `--sem-chromium`. Na construção da imagem, o repositório do tenant fornece o arquivo `--vars`. O `chromium/exemplo.env` é só um exemplo.
+Opções: `--desktop xfce|kde|ambos` (padrão `ambos`), `--sem-chromium` e `--perfil` (só muda algo na Escolar). Na construção da imagem, o repositório do tenant fornece o arquivo `--vars`. O `chromium/exemplo.env` é só um exemplo.
 
 Depois de instalar numa máquina real, rode `dconf update` e reinicie o `polkit`. O `instalar.sh` não ativa serviços.
 
@@ -24,7 +25,25 @@ Depois de instalar numa máquina real, rode `dconf update` e reinicie o `polkit`
 - **Navegador.** `chromium/render.py` junta `chromium/camada-comum/*.json` com `chromium/edicoes/<edicao>/10-edicao.json`, troca as variáveis `{{VAR}}` do tenant e grava arquivos JSON disjuntos em `/etc/chromium/policies/managed/`. Uma chave que aparece em dois arquivos de entrada é erro. A edição não repete chave da camada comum, ela só acrescenta as suas (modo anônimo, gerenciador de senhas, allowlist de extensões, listas de URL). A saída é determinística (mesma entrada, mesmos bytes). O `render.py` também grava `navegador.origem.json` com a camada de cada chave.
 - **Polkit.** `desktop/polkit/camada-comum/` vale nas três edições. A Escolar acrescenta `desktop/polkit/edicoes/escolar/50-beta-escolar.rules` com ações novas, sem repetir as da camada comum.
 - **USBGuard.** `desktop/usbguard/camada-comum/` (rejeita compostos com armazenamento, aceita teclado, mouse e hub) mais `desktop/usbguard/edicoes/<edicao>/50-perfil.conf`. Os arquivos são aplicados em ordem de nome, e todo `reject` vem antes do primeiro `allow`.
+- **Escolar por perfil (D24, D33).** A Escolar não tem imagem própria: é rótulo de política mais perfil. Com `--perfil escola` (aluno), ou sem `--perfil` (falha fechada), entram as travas de aluno: navegador com lista de sites, polkit da Escolar, USBGuard sem armazenamento e a sessão descartável (`desktop/sessao-descartavel/`). Com `escola-professor` ou `escola-secretaria`, a instalação sai igual à da Comum, byte a byte, como o filtro de DNS e a saída de rede (`rede/renderizar.sh --perfil`).
 - **Demais mecanismos** (dconf, Xfce, KDE, fapolicyd, montagem `noexec`, sudoers) não variam por edição hoje.
+
+## Edição Workstation (por perfil)
+
+```sh
+./instalar.sh --edicao workstation --perfil desenvolvimento --destino /tmp/raiz   # --perfil é obrigatório
+```
+
+Spec `estacao/edicao-workstation`, ADR `estacao/workstation-excecoes-as-travas` (Proposto). Os arquivos estão em `desktop/workstation/`. A edição parte da Comum: navegador igual (`chromium/edicoes/workstation/`, cópia da Comum) e USBGuard igual (`desktop/usbguard/edicoes/workstation/`).
+
+| Exceção | Quem recebe | Arquivos | Teste (`testes/test_workstation.py`) |
+|---|---|---|---|
+| Namespaces de usuário abertos, com auditoria `beta-userns` | só `desenvolvimento`. `--userns permitir` com outro perfil é erro | `sysctl/50-beta-userns-desenvolvimento.*.conf`, `audit/50-beta-userns.rules` | I1: por perfil e base, o sysctl só abre no `desenvolvimento` |
+| Execução em `/srv/dev` (`nosuid,nodev`, auditada) | só `desenvolvimento` | `fapolicyd/rules.d/30-beta-workstation-dev.rules`, `montagem/systemd/srv-dev.mount`, `tmpfiles/beta-dev.conf`, `profile.d/beta-dev.sh` | I2 e I3: `/home`, `/tmp`, `/var/tmp`, `/dev/shm` e `/run/user` seguem negados; a regra só fala de `dir=/srv/dev/` |
+| Toolchains fora do gerenciador de pacotes | TI, por arquivo de confiança com sha256 | `fapolicyd/trust.d/beta-toolchains.trust.exemplo` (exemplo, não é lido) | só inspeção |
+| Teto de prazo da escrita em USB | os quatro perfis (30, 30, 90 e 7 dias; padrão 30) | `usb/prazo-max-por-perfil.conf`, `/etc/beta/usb-escrita-prazo-max`, `armazenamento/libexec/usb-escrita-permitida` | I4: a exceção no teto vale e um dia acima é ignorada. Sem o arquivo, a D23 não muda |
+
+Limites: o fapolicyd e o auditd reais não rodaram (a simulação é a do teste estático). `tmpfs` dentro de namespace de usuário aberto não foi testado.
 
 ## O que o tenant sobrescreve
 
@@ -36,7 +55,7 @@ O contrato (esquema, camadas e precedência) é de `gestao/configuracao-como-cod
 
 ## Mapa: política, requisito, teste
 
-Legenda dos testes: **E** = `testes/validar_estatico.py` (sem Docker, roda no `testar.sh`). **C** = `testes/test_chromium.py` (Docker, Chromium real). **S** = `testes/test_sistema.sh` (Docker privilegiado, Debian 13).
+Legenda dos testes: **E** = `testes/validar_estatico.py` (sem Docker, roda no `testar.sh`). **C** = `testes/test_chromium.py` (Docker, Chromium real). **S** = `testes/test_sistema.sh` (Docker privilegiado, Debian 13). **D** = `testes/test_sessao_descartavel.sh` (Docker, systemd como PID 1).
 
 ### Navegador (`estacao/navegador-gerenciado`)
 
@@ -75,6 +94,8 @@ Legenda dos testes: **E** = `testes/validar_estatico.py` (sem Docker, roda no `t
 | Elevação polkit (pacote, Flatpak de sistema, rede, AC interna, pkexec) | `desktop/polkit/` | politicas R2 (prova 4); travas R4, R7, CA5 | S (usuário comum negado, TI pede autenticação, `pkexec` negado, nas 3 edições) |
 | Evento de negação e de elevação | `polkit.service.d/10-beta-log.conf` | travas R12 | S (mensagem `beta-trava` na saída do `polkitd`). Coleta pelo Wazuh: não testada |
 | Escolar: sem rede própria, disco e desligamento | `polkit/edicoes/escolar/` | travas R16, CA12 (parcial) | S |
+| Escolar: sessão descartável do aluno (home em tmpfs, some no logout e no boot; professor persiste) | `desktop/sessao-descartavel/` | perfil-escola R2, R5, CA4 (login duplo) | E (`testes/validar_escolar.py`: instalação por perfil, script com comandos simulados) e D (`testes/test_sessao_descartavel.sh`: systemd como PID 1, logout, duas sessões, reinício). LightDM e SDDM gráficos: não testado |
+| Escolar: professor e secretaria como a Comum (D24) | `instalar.sh --perfil` | D24; perfil-escola R5 | E (árvore instalada igual à da Comum) |
 | Sem `sudo` para o usuário comum | `desktop/sudoers.d/10-beta-ti` | travas R4 | S (`visudo`, comum sem sudo, TI com sudo) |
 | `noexec` em `/home`, `/tmp`, `/var/tmp`, `/dev/shm` | `desktop/montagem/` | travas R5, CA2 | S (binário e script negados em montagem real; controle positivo; Flatpak de usuário negado; `systemd-analyze verify`) |
 | Allowlist de execução | `desktop/fapolicyd/` | travas R6, CA4 | S (regras compilam, daemon carrega, backend `debdb` registrado, ordem das regras, regra quebrada detectada) |

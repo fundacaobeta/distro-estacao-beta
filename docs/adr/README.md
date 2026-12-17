@@ -29,6 +29,9 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Chromium como navegador padrão](estacao/chromium-navegador-padrao.md) | Aceito |
 | [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
 | [Três edições client: Lite, Comum e Escolar](estacao/edicoes-lite-comum-escolar.md) | Aceito |
+| [Quarta edição client: Workstation, para perfis de 16 GB e GPU](estacao/edicao-workstation.md) | Proposto |
+| [Workstation: exceções às travas só por perfil, com auditoria](estacao/workstation-excecoes-as-travas.md) | Proposto |
+| [Workstation: Mesa livre por padrão, driver proprietário da NVIDIA só por exceção](estacao/workstation-driver-nvidia.md) | Proposto |
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
 | [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Aceito (delegado) |
 | [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |

@@ -4,22 +4,22 @@
       "area": "alicerce",
       "comando": "sh alicerce/agente/testar.sh",
       "falhou": 0,
-      "ok": 43,
-      "pulado": 1
+      "ok": 49,
+      "pulado": 0
     },
     "alicerce|sh alicerce/control/poc/testar.sh": {
       "area": "alicerce",
       "comando": "sh alicerce/control/poc/testar.sh",
       "falhou": 0,
-      "ok": 57,
+      "ok": 59,
       "pulado": 0
     },
     "alicerce|sh alicerce/extensao-navegador/testar.sh": {
       "area": "alicerce",
       "comando": "sh alicerce/extensao-navegador/testar.sh",
       "falhou": 0,
-      "ok": 34,
-      "pulado": 2
+      "ok": 38,
+      "pulado": 0
     },
     "alicerce|sh alicerce/identidade/laboratorio-ad/testar.sh": {
       "area": "alicerce",
@@ -40,6 +40,13 @@
       "comando": "sh alicerce/senhas/testar.sh",
       "falhou": 0,
       "ok": 3,
+      "pulado": 0
+    },
+    "alicerce|sh alicerce/servidor/imagem/testar.sh": {
+      "area": "alicerce",
+      "comando": "sh alicerce/servidor/imagem/testar.sh",
+      "falhou": 0,
+      "ok": 35,
       "pulado": 0
     },
     "alicerce|sh alicerce/servidor/poc/testar.sh": {
@@ -81,7 +88,7 @@
       "area": "config",
       "comando": "sh config/testar.sh",
       "falhou": 0,
-      "ok": 84,
+      "ok": 92,
       "pulado": 0
     },
     "docs|python3 ferramentas/docs/validar.py": {
@@ -96,6 +103,13 @@
       "comando": "sh estacao/imagens/testar.sh",
       "falhou": 0,
       "ok": 1,
+      "pulado": 0
+    },
+    "estacao|sh estacao/imagens/workstation/testar.sh": {
+      "area": "estacao",
+      "comando": "sh estacao/imagens/workstation/testar.sh",
+      "falhou": 0,
+      "ok": 115,
       "pulado": 0
     },
     "estacao|sh estacao/instalador/testar.sh": {
@@ -119,6 +133,13 @@
       "ok": 36,
       "pulado": 1
     },
+    "estacao|sh estacao/politicas/desktop/sessao-descartavel/testar.sh": {
+      "area": "estacao",
+      "comando": "sh estacao/politicas/desktop/sessao-descartavel/testar.sh",
+      "falhou": 0,
+      "ok": 52,
+      "pulado": 1
+    },
     "estacao|sh estacao/politicas/eventos/testar.sh": {
       "area": "estacao",
       "comando": "sh estacao/politicas/eventos/testar.sh",
@@ -137,7 +158,7 @@
       "area": "estacao",
       "comando": "sh estacao/politicas/testar.sh",
       "falhou": 0,
-      "ok": 235,
+      "ok": 407,
       "pulado": 1
     },
     "estacao|sh estacao/windows/testar.sh": {
@@ -214,7 +235,7 @@
       "area": "lab",
       "comando": "sh lab/bancada-x86/testar.sh",
       "falhou": 0,
-      "ok": 18,
+      "ok": 19,
       "pulado": 1
     },
     "lab|sh lab/deteccao/testar.sh": {
@@ -242,7 +263,7 @@
       "area": "lab",
       "comando": "sh lab/pendrive/testar.sh",
       "falhou": 0,
-      "ok": 2,
+      "ok": 5,
       "pulado": 0
     },
     "lab|sh lab/testar.sh": {

@@ -18,6 +18,7 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | Spec | Depende de | Estado |
 |---|---|---|
 | [estacao/edicoes-e-ambiente-grafico](estacao/edicoes-e-ambiente-grafico/spec.md) | base-e-build, laboratorio-e-benchmarks | protótipo provado em contêiner. Evidência: `estacao/pacotes/fontes/`, `lab/desktop/`, `estacao/imagens/RESULTADOS.md` |
+| [estacao/edicao-workstation](estacao/edicao-workstation/spec.md) | edicoes-e-ambiente-grafico, travas-shadow-ti, base-e-build | desenho e políticas por perfil com teste estático; imagem Debian completa não construída (disco). Evidência: `estacao/imagens/workstation/`, `estacao/politicas/desktop/workstation/`, `estacao/politicas/testes/test_workstation.py`. Em máquina real nada foi provado |
 | [estacao/instalador-e-provisionamento](estacao/instalador-e-provisionamento/spec.md) | base-e-build, edicoes-e-ambiente-grafico. É dona do contrato de perfil | protótipo provado em contêiner. Evidência: `estacao/instalador/` (`motor/`, `firstboot/`, `ESTUDO.md`). Nenhuma instalação em disco real |
 | [estacao/travas-shadow-ti](estacao/travas-shadow-ti/spec.md) | base-e-build | protótipo provado em contêiner. Evidência: `estacao/politicas/desktop/`, `estacao/politicas/testes/Dockerfile.debian13`. Secure Boot, USBGuard e polkit com sessão não são provados no Mac |
 | [estacao/politicas-da-estacao](estacao/politicas-da-estacao/spec.md) | base-e-build, gestao/configuracao-como-codigo (contrato) | protótipo provado em contêiner. Evidência: `estacao/politicas/` (`eventos/`, `rede/`, `testes/`) |

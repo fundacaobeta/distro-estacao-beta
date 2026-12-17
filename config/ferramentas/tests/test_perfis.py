@@ -34,6 +34,23 @@ class TestCatalogoPerfis(unittest.TestCase):
                 self.assertLessEqual(p.get("ram_min_gb", 2), 4, slug)
                 self.assertNotEqual(p.get("gpu"), "dedicada", slug)
 
+    def test_workstation_so_para_quem_pede_16gb_e_gpu(self):
+        """A edicao Workstation (estacao/edicao-workstation) e dos perfis de 16 GB com GPU; os quatro a preferem."""
+        quatro = {"engenharia-cad", "geoprocessamento", "audiovisual", "desenvolvimento"}
+        preferem = {slug for slug, p in self.cat["perfis"].items() if p.get("edicao_preferida") == "workstation"}
+        self.assertEqual(preferem, quatro)
+        for slug in preferem:
+            p = self.cat["perfis"][slug]
+            self.assertGreaterEqual(p["ram_min_gb"], 16, slug)
+            self.assertIn(p["gpu"], ("integrada", "dedicada"), slug)
+
+    def test_esquema_e_padroes_aceitam_workstation(self):
+        esquema = yaml.safe_load((FERR.parent / "esquema" / "tenant.v1.schema.yaml").read_text(encoding="utf-8"))
+        permitidas = esquema["properties"]["edicoes"]["properties"]["permitidas"]["items"]["enum"]
+        self.assertIn("workstation", permitidas)
+        padroes = yaml.safe_load((NUCLEO / "padroes.yaml").read_text(encoding="utf-8"))
+        self.assertIn("workstation", padroes["edicoes"]["permitidas"])
+
     def test_dados_sensiveis_tem_modulo_ou_rede_restrita(self):
         for slug, p in self.cat["perfis"].items():
             if p.get("dados") == "sigiloso":

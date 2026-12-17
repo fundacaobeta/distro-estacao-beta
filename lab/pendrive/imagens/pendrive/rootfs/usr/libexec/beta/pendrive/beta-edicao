@@ -1,0 +1,31 @@
+#!/bin/sh
+# Edicao e perfil desta inicializacao do pendrive, em /run/beta/edicao e /run/beta/perfil (lidos pela bancada).
+# A edicao vem de /etc/beta-pendrive.id ("<id> <base> <edicao>", gravado na construcao). A entrada Escolar do menu
+# usa os MESMOS arquivos da candidata Lite (D33, sem imagem propria) e so acrescenta beta.edicao=escolar beta.perfil=escola.
+# Regras: so aceita lite, comum ou escolar; Escolar so sobre Lite ou Comum; perfil invalido ou ausente na Escolar
+# vira `escola` (aluno, falha fechada como em estacao/politicas/rede/renderizar.sh); fora da Escolar o perfil e "-".
+# Vale a ultima ocorrencia de cada argumento. Variaveis so para teste: BETA_PENDRIVE_ID_ARQ, BETA_PENDRIVE_CMDLINE, BETA_PENDRIVE_RUN.
+set -u
+IDARQ=${BETA_PENDRIVE_ID_ARQ:-/etc/beta-pendrive.id}
+CMD=${BETA_PENDRIVE_CMDLINE:-/proc/cmdline}
+RUN=${BETA_PENDRIVE_RUN:-/run/beta}
+mkdir -p "$RUN"
+ed_base=$(awk 'NR==1{print $3}' "$IDARQ" 2>/dev/null)
+case "$ed_base" in lite|comum) ;; *) ed_base=desconhecida ;; esac
+arg() { tr ' ' '\n' < "$CMD" 2>/dev/null | sed -n "s/^$1=//p" | tail -1; }
+pedida=$(arg beta.edicao); perfil=$(arg beta.perfil)
+edicao=$ed_base
+case "$pedida" in
+  "") ;;
+  escolar) [ "$ed_base" = desconhecida ] || edicao=escolar ;;
+  "$ed_base") ;;
+  *) echo "beta-edicao: beta.edicao=$pedida ignorado (a candidata e $ed_base)" >&2 ;;
+esac
+if [ "$edicao" = escolar ]; then
+  case "$perfil" in escola|escola-professor|escola-secretaria) ;; *) perfil=escola ;; esac
+else
+  perfil=-
+fi
+printf '%s\n' "$edicao" > "$RUN/edicao"
+printf '%s\n' "$perfil" > "$RUN/perfil"
+exit 0

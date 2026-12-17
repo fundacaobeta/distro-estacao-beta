@@ -279,7 +279,7 @@ properties:
         type: array
         minItems: 1
         uniqueItems: true
-        items: { enum: [lite, comum, escolar] }
+        items: { enum: [lite, comum, escolar, workstation] }
         x-descricao: Edicoes que o orgao aceita instalar.
         x-impacto: O instalador so escolhe entre elas.
         x-risco: baixo
@@ -305,7 +305,7 @@ properties:
       required: [descricao]
       properties:
         descricao: { type: string, x-descricao: Para que serve o perfil., x-impacto: Texto do instalador e do painel., x-risco: baixo }
-        edicao_preferida: { enum: [lite, comum, escolar], x-descricao: Edicao sugerida, sujeita a regra de selecao por hardware., x-impacto: Escolha do instalador., x-risco: baixo }
+        edicao_preferida: { enum: [lite, comum, escolar, workstation], x-descricao: Edicao sugerida, sujeita a regra de selecao por hardware., x-impacto: Escolha do instalador., x-risco: baixo }
         familia: { enum: [administracao, engenharia, saude, assistencia, educacao, cultura, seguranca, legislativo, tecnologia, especial], x-descricao: Area de atuacao do perfil., x-impacto: Agrupa perfis no instalador e no painel., x-risco: baixo }
         esferas:
           type: array

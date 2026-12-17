@@ -6,7 +6,8 @@
 # Variaveis (todas opcionais):
 #   PLATAFORMA    linux/arm64 (padrao). Para amd64: PLATAFORMA=linux/amd64
 #                 Para a Alma em x86-64-v2: PLATAFORMA=linux/amd64/v2 ./construir.sh alma-atomic
-#   EDICAO        lite (padrao) ou comum. A Comum usa <base>/Containerfile.comum (Plasma) e a mesma camada comum
+#   EDICAO        lite (padrao), comum ou workstation. A Comum usa <base>/Containerfile.comum (Plasma) e a mesma camada comum.
+#                 A Workstation usa <base>/Containerfile.workstation (Plasma da Comum mais a camada Workstation)
 #   ROTULO        etiqueta da imagem (padrao: base)
 #   PREFIXO       prefixo do nome da imagem (padrao: beta-proto)
 #   PACOTE_EXTRA  um pacote a instalar na camada de variacao (usado por medir.sh)
@@ -34,7 +35,8 @@ for nome in "${alvos[@]}"; do
   case "$EDICAO" in
     lite) arquivo="$aqui/$nome/Containerfile"; sufixo="" ;;
     comum) arquivo="$aqui/$nome/Containerfile.comum"; sufixo="-comum" ;;
-    *) echo "edicao desconhecida: $EDICAO (use lite ou comum)" >&2; exit 2 ;;
+    workstation) arquivo="$aqui/$nome/Containerfile.workstation"; sufixo="-workstation" ;;
+    *) echo "edicao desconhecida: $EDICAO (use lite, comum ou workstation)" >&2; exit 2 ;;
   esac
   [ -f "$arquivo" ] || { echo "base ou edicao desconhecida: $nome ($EDICAO)" >&2; exit 2; }
   tag="$PREFIXO/$nome$sufixo:$ROTULO"

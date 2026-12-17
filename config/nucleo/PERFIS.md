@@ -27,8 +27,8 @@ O instalador pergunta o uso da máquina e aplica o **perfil** ([estacao/instalad
 
 | Perfil | Para quê | Edição | RAM mín. | GPU | Sessão | Dados | Rede | 24x7 | Esferas | Módulos |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `engenharia-cad` | Engenharia, arquitetura, obras e projeto em CAD. | comum | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | plotter, multimonitor, assinador |
-| `geoprocessamento` | Geoprocessamento, cadastro territorial, meio ambiente e planejamento urbano. | comum | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | plotter, multimonitor, gps-campo |
+| `engenharia-cad` | Engenharia, arquitetura, obras e projeto em CAD. | workstation | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | plotter, multimonitor, assinador |
+| `geoprocessamento` | Geoprocessamento, cadastro territorial, meio ambiente e planejamento urbano. | workstation | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | plotter, multimonitor, gps-campo |
 | `fiscalizacao-campo` | Fiscalizacao de obras, posturas, vigilancia sanitaria, defesa civil e extensao rural em campo. | comum | 8 GB | integrada | pessoal | sensivel | padrao |  | MEF | campo-offline, gps-campo, camera-documentos, impressora-termica |
 
 ## Saúde
@@ -62,7 +62,7 @@ O instalador pergunta o uso da máquina e aplica o **perfil** ([estacao/instalad
 | Perfil | Para quê | Edição | RAM mín. | GPU | Sessão | Dados | Rede | 24x7 | Esferas | Módulos |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `arte` | Design, comunicacao e mesa digitalizadora. | comum | 8 GB | integrada | pessoal | comum | padrao |  | MEF | mesa-digitalizadora |
-| `audiovisual` | Video, audio, fotografia e transmissao (comunicacao, TV e radio publicas). | comum | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | multimonitor, mesa-digitalizadora |
+| `audiovisual` | Video, audio, fotografia e transmissao (comunicacao, TV e radio publicas). | workstation | 16 GB | dedicada | pessoal | comum | padrao |  | MEF | multimonitor, mesa-digitalizadora |
 | `maker-fablab` | Laboratorio maker, oficina e fab lab: impressao 3D, corte a laser, CNC e bordado. | comum | 8 GB | integrada | compartilhada | comum | padrao |  | MEF | impressora-3d, corte-laser-cnc, mesa-digitalizadora |
 
 ## Segurança pública e trânsito
@@ -84,7 +84,7 @@ O instalador pergunta o uso da máquina e aplica o **perfil** ([estacao/instalad
 | Perfil | Para quê | Edição | RAM mín. | GPU | Sessão | Dados | Rede | 24x7 | Esferas | Módulos |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `ti-suporte` | Equipe de TI e suporte tecnico. | comum | 8 GB | integrada | pessoal | sigiloso | padrao |  | MEF | ferramentas-ti, multimonitor |
-| `desenvolvimento` | Desenvolvimento de software e dados, com conteineres. | comum | 16 GB | integrada | pessoal | comum | padrao |  | MEF | desenvolvimento, multimonitor |
+| `desenvolvimento` | Desenvolvimento de software e dados, com conteineres. | workstation | 16 GB | integrada | pessoal | comum | padrao |  | MEF | desenvolvimento, multimonitor |
 | `dados-bi` | Analise de dados, indicadores e paineis de gestao. | comum | 16 GB | integrada | pessoal | sensivel | padrao |  | MEF | multimonitor, dados-sensiveis |
 
 ## Uso especial

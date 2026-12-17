@@ -1,0 +1,54 @@
+#!/bin/sh
+# Verificacao estatica da camada Workstation dentro da imagem (spec estacao/edicao-workstation).
+# Roda DEPOIS do verificar-camada-comum e nao o substitui. Sai com 1 se algo faltar.
+# So presenca de binarios, arquivos e ausencias: nao prova comportamento em maquina inicializada.
+# BETA_WS_AUSENTES_CONHECIDOS: lista (separada por espaco) de aplicativos que a base nao tem nos repositorios (achado
+# registrado em docs/specs/estacao/edicao-workstation). Cada um sai como AVISO, nunca como ok, e nao reprova o build.
+falhou=0
+ok() { echo "ok   $1"; }
+nok() { echo "FALHA $1"; falhou=1; }
+ausente_ok() { case " ${BETA_WS_AUSENTES_CONHECIDOS:-} " in *" $1 "*) echo "AVISO ausente-conhecido-na-base $1"; return 0 ;; esac; return 1; }
+tem() { command -v "$1" >/dev/null 2>&1; }
+# existe ARQ...: verdadeiro se algum dos caminhos (ja expandidos pelo shell) existe. O ls com varios padroes falha se um so
+# deles nao casa (por exemplo /usr/lib64 no Debian), e por isso nao serve.
+existe() { for f in "$@"; do [ -e "$f" ] && return 0; done; return 1; }
+
+# Perfis: engenharia-cad, geoprocessamento, audiovisual, desenvolvimento (R3)
+for par in freecad:freecad qgis:qgis blender:blender kdenlive:kdenlive inkscape:inkscape gimp:gimp \
+           librecad:librecad git:git podman:podman bwrap:bwrap; do
+  b=${par%%:*}; n=${par#*:}
+  if tem "$b"; then ok "pacote-$n"; elif ausente_ok "$n"; then :; else nok "pacote-$n"; fi
+done
+tem auditctl && ok auditd || nok auditd
+# Editor de codigo: VSCodium (codium) ou, na falta, Kate/KDevelop
+if tem codium; then ok editor-codium; elif tem kate; then ok editor-kate; else nok editor; fi
+
+# Mesa livre e o padrao (R6): ha driver DRI/Vulkan livre e nao ha driver proprietario da NVIDIA
+if existe /usr/lib/*/dri/*_dri.so /usr/lib64/dri/*_dri.so; then ok mesa-dri; else nok mesa-dri; fi
+if existe /usr/share/vulkan/icd.d/*.json; then ok mesa-vulkan; else nok mesa-vulkan; fi
+if existe /usr/lib/modules/*/updates/dkms/nvidia*.ko* /usr/lib/modules/*/extra/nvidia*.ko* \
+   || existe /usr/lib/*/libnvidia-*.so* /usr/lib64/libnvidia-*.so* \
+   || { tem dpkg && dpkg -l 2>/dev/null | grep -Eq '^ii +(nvidia-driver|nvidia-kernel|nvidia-glx|libnvidia)'; } \
+   || { tem rpm && rpm -qa 2>/dev/null | grep -Eqi '^(akmod-nvidia|kmod-nvidia|nvidia-driver|xorg-x11-drv-nvidia)'; }; then
+  nok nvidia-proprietario-ausente
+else
+  ok nvidia-proprietario-ausente
+fi
+
+# As exportacoes das travas continuam: sem Flatpak, sem pacote de usuario, chrome-sandbox setuid
+tem flatpak && nok flatpak-ausente || ok flatpak-ausente
+# Electron (VSCodium) tambem precisa do helper setuid quando os user namespaces estao fechados
+if tem codium; then
+  cs=$(ls /usr/share/codium/chrome-sandbox 2>/dev/null | head -1)
+  [ -n "$cs" ] && [ -u "$cs" ] && ok codium-chrome-sandbox-setuid || nok codium-chrome-sandbox-setuid
+fi
+# Podman nao pode ser setuid root nem ter socket de sistema habilitado para o usuario comum
+p=$(command -v podman 2>/dev/null)
+[ -n "$p" ] && [ ! -u "$p" ] && ok podman-sem-setuid || nok podman-sem-setuid
+# newuidmap/newgidmap sao os unicos setuid que o rootless exige (pacote uidmap/shadow-utils-subid)
+for h in newuidmap newgidmap; do
+  f=$(command -v $h 2>/dev/null || ls /usr/bin/$h 2>/dev/null)
+  if [ -n "$f" ] && { [ -u "$f" ] || getcap "$f" 2>/dev/null | grep -q cap_set; }; then ok "$h"; else nok "$h"; fi
+done
+[ "$(cat /etc/estacao-beta/edicao 2>/dev/null)" = workstation ] && ok marca-de-edicao || nok marca-de-edicao
+exit $falhou

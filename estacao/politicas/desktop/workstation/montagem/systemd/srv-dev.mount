@@ -1,0 +1,16 @@
+# Area de trabalho do perfil desenvolvimento, a unica com execucao permitida (fapolicyd: 30-beta-workstation-dev.rules).
+# Montagem por bind sobre si mesma, so com nosuid e nodev. Instalada so com perfil=desenvolvimento, em
+# /etc/systemd/system/srv-dev.mount, e habilitada em local-fs.target. Quem cria /srv/dev e o tmpfiles.d (1777).
+[Unit]
+Description=/srv/dev, area de desenvolvimento com execucao auditada (Estacao Beta, Workstation)
+Before=local-fs.target
+RequiresMountsFor=/srv
+
+[Mount]
+What=/srv/dev
+Where=/srv/dev
+Type=none
+Options=bind,nosuid,nodev
+
+[Install]
+WantedBy=local-fs.target

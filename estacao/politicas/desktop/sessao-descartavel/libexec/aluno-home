@@ -1,0 +1,57 @@
+#!/bin/sh
+# Sessao descartavel do aluno (spec setores/perfil-escola, R2 e R5, CA4).
+# O home de quem esta no grupo beta-aluno vive em tmpfs (RAM) e nasce de /etc/skel a cada sessao.
+# Chamado pelo drop-in de user-runtime-dir@.service: "abrir UID" antes da primeira sessao do usuario,
+# "fechar UID" depois da ultima. O logind conta as sessoes, entao duas sessoes do mesmo aluno
+# (tty e grafica) dividem o mesmo home e ele so some quando a ultima termina. Nao depende de
+# LightDM, SDDM nem de arquivo PAM: basta o pam_systemd, que o logind ja exige.
+# Falha fechada: se for aluno e nao der para montar, sai com erro e a sessao nao abre. Quem nao e aluno
+# (professor, secretaria, TI) sai com 0 sem tocar em nada.
+# Variaveis so para teste: BETA_ALUNO_GRUPO (padrao beta-aluno), BETA_ALUNO_HOME_MB (padrao 512).
+set -eu
+acao=${1:-}; uid=${2:-}
+case "$acao" in abrir|fechar) ;; *) echo "uso: aluno-home abrir|fechar UID" >&2; exit 2;; esac
+case "$uid" in ''|*[!0-9]*) echo "aluno-home: UID invalido" >&2; exit 2;; esac
+grupo=${BETA_ALUNO_GRUPO:-beta-aluno}
+mb=${BETA_ALUNO_HOME_MB:-512}
+case "$mb" in ''|*[!0-9]*) echo "aluno-home: BETA_ALUNO_HOME_MB invalido" >&2; exit 2;; esac
+
+ent=$(getent passwd "$uid") || exit 0          # UID sem conta local: nao e aluno
+nome=${ent%%:*}
+[ "$uid" -ne 0 ] || exit 0
+id -nG "$nome" 2>/dev/null | tr ' ' '\n' | grep -qx "$grupo" || exit 0
+
+gid=$(echo "$ent" | cut -d: -f4)
+home=$(echo "$ent" | cut -d: -f6)
+# Protecao: so monta sob /home, sem "..", e nunca sobre o proprio /home.
+case "$home" in
+  /home/?*) ;;
+  *) echo "aluno-home: home fora de /home recusado ($home)" >&2; exit 1;;
+esac
+case "$home" in *..*|*//*) echo "aluno-home: home suspeito ($home)" >&2; exit 1;; esac
+
+limpar_temporarios() {
+  # Sobras do aluno fora do home: /var/tmp e disco, /tmp costuma ser tmpfs.
+  for d in /tmp /var/tmp; do
+    [ -d "$d" ] && find "$d" -xdev -mindepth 1 -user "$uid" -delete 2>/dev/null || true
+  done
+}
+
+case "$acao" in
+  abrir)
+    mkdir -p "$home"
+    if mountpoint -q "$home"; then umount -l "$home"; fi   # resto de sessao anterior: recomeca limpo
+    mount -t tmpfs -o "size=${mb}m,mode=0700,uid=$uid,gid=$gid,nosuid,nodev,noexec" beta-aluno-home "$home"
+    mountpoint -q "$home" || { echo "aluno-home: tmpfs nao montou em $home" >&2; exit 1; }
+    if [ -d /etc/skel ]; then
+      cp -a /etc/skel/. "$home"/
+      chown -R "$uid:$gid" "$home"
+    fi
+    chmod 0700 "$home"        # o "cp -a" de /etc/skel/. copia tambem o modo 0755 do proprio skel
+    ;;
+  fechar)
+    if mountpoint -q "$home"; then umount -l "$home" || umount -f "$home"; fi
+    limpar_temporarios
+    ;;
+esac
+exit 0

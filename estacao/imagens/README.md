@@ -5,7 +5,8 @@ Constrói e mede as três bases finalistas (Fedora bootc 43, AlmaLinux 10 bootc 
 ## Estrutura
 - `fedora-bootc/`, `alma-atomic/`, `debian/`: um `Containerfile` por base. O contexto de build é este diretório.
 - `comum/rootfs/`: camada comum copiada para dentro das três imagens (noexec em `/home` e `/tmp`, regra polkit sem instalação, aviso do Flatpak e `verificar-camada-comum`).
-- `construir.sh`, `medir.sh`: construção e medição.
+- `workstation/rootfs/`: camada Workstation (verificador próprio). Cada base tem também um `Containerfile.workstation`. Ver [workstation/README.md](workstation/README.md).
+- `construir.sh`, `medir.sh`: construção e medição (`EDICAO=lite|comum|workstation`).
 - `resultados/`: JSONL de cada rodada. `saida/`: logs e tempos (não versionado).
 - `testar.sh`: teste curto para `make test-estacao`.
 

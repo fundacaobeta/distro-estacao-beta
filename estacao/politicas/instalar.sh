@@ -3,16 +3,24 @@
 # Em producao o agente do tenant faz isto na construcao da imagem. Nos testes, a raiz
 # e um diretorio temporario ou o proprio conteiner.
 #
-# Uso: instalar.sh --edicao lite|comum|escolar [--destino RAIZ] [--vars arquivo.env]
+# Uso: instalar.sh --edicao lite|comum|escolar|workstation [--destino RAIZ] [--vars arquivo.env]
 #                  [--desktop xfce|kde|ambos] [--sem-chromium] [--base debian|fedora]
-#                  [--userns bloquear|permitir]
+#                  [--userns bloquear|permitir] [--perfil ID]
 # Padroes: destino=/ , desktop=ambos, vars=chromium/exemplo.env, base=lida de DESTINO/etc/os-release
 # (Fedora, RHEL e derivados = fedora; o resto = debian). A base escolhe o sysctl de namespace de usuario.
 # --userns bloquear (padrao, D25) instala o sysctl; permitir nao o instala (Flatpak de sistema e o bwrap
 # precisam de namespace de usuario: ver README, secao D25).
+# --perfil so vale nas edicoes Escolar e Workstation.
+# Workstation (spec estacao/edicao-workstation): exige --perfil (por exemplo engenharia-cad). Namespace de usuario, area
+# com execucao (/srv/dev) e auditoria so com --perfil desenvolvimento; --userns permitir com outro perfil e erro. O teto de
+# prazo da escrita em USB vem de desktop/workstation/usb/prazo-max-por-perfil.conf.
+# --perfil na Escolar (so vale na edicao Escolar, D24 e D33): a Escolar e rotulo de politica mais perfil, sem imagem propria.
+# `escola` (aluno, o padrao: falha fechada) recebe as travas de aluno (navegador com lista de sites, polkit sem
+# rede propria/disco/desligamento, USBGuard sem armazenamento nem impressora, home em RAM por sessao).
+# `escola-professor` e `escola-secretaria` recebem o conjunto da Comum, como o filtro de DNS e a saida de rede.
 set -euo pipefail
 aqui="$(cd "$(dirname "$0")" && pwd)"
-edicao=""; destino="/"; vars="$aqui/chromium/exemplo.env"; desktop="ambos"; chromium=1; base=""; userns="bloquear"
+edicao=""; destino="/"; vars="$aqui/chromium/exemplo.env"; desktop="ambos"; chromium=1; base=""; userns="bloquear"; perfil=""; userns_dado=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --edicao) edicao="$2"; shift 2;;
@@ -21,11 +29,27 @@ while [ $# -gt 0 ]; do
     --desktop) desktop="$2"; shift 2;;
     --sem-chromium) chromium=0; shift;;
     --base) base="$2"; shift 2;;
-    --userns) userns="$2"; shift 2;;
+    --userns) userns="$2"; userns_dado=1; shift 2;;
+    --perfil) perfil="$2"; shift 2;;
     *) echo "argumento desconhecido: $1" >&2; exit 2;;
   esac
 done
-case "$edicao" in lite|comum|escolar) ;; *) echo "informe --edicao lite|comum|escolar" >&2; exit 2;; esac
+case "$edicao" in lite|comum|escolar|workstation) ;; *) echo "informe --edicao lite|comum|escolar|workstation" >&2; exit 2;; esac
+if [ "$edicao" = workstation ]; then
+  case "$perfil" in ''|*[!a-z0-9-]*) echo "a edicao workstation exige --perfil ID (minusculas, digitos e hifen)" >&2; exit 2;; esac
+  # Invariante: so o perfil desenvolvimento abre namespaces de usuario (ADR estacao/workstation-excecoes-as-travas).
+  if [ "$perfil" = desenvolvimento ]; then
+    [ "$userns_dado" = 1 ] || userns="permitir"
+  elif [ "$userns" = permitir ]; then
+    echo "--userns permitir na Workstation so vale com --perfil desenvolvimento (perfil: $perfil)" >&2; exit 2
+  fi
+fi
+case "$perfil" in *[!a-z0-9-]*) echo "perfil invalido: $perfil" >&2; exit 2;; esac
+# Rotulo efetivo das travas: professor e secretaria na Escolar saem como a Comum (D24); o resto, como veio.
+efetiva="$edicao"
+if [ "$edicao" = escolar ]; then
+  case "$perfil" in escola-professor|escola-secretaria) efetiva=comum;; esac
+fi
 D="${destino%/}"
 if [ -z "$base" ]; then
   base=debian
@@ -39,7 +63,7 @@ d="$aqui/desktop"
 
 if [ "$chromium" = 1 ]; then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-  python3 "$aqui/chromium/render.py" --edicao "$edicao" --vars "$vars" --saida "$tmp"
+  python3 "$aqui/chromium/render.py" --edicao "$efetiva" --vars "$vars" --saida "$tmp"
   for f in "$tmp"/managed/*.json; do inst 0644 "$f" "/etc/chromium/policies/managed/$(basename "$f")"; done
   inst 0644 "$tmp/initial_preferences" /etc/chromium/initial_preferences
   inst 0644 "$tmp/navegador.origem.json" /etc/estacao-beta/navegador.origem.json
@@ -62,13 +86,13 @@ inst 0644 "$d/dconf/db/beta.d/locks/00-travas" /etc/dconf/db/beta.d/locks/00-tra
 inst 0644 "$d/polkit/camada-comum/49-beta-travas.rules" /etc/polkit-1/rules.d/49-beta-travas.rules
 inst 0644 "$d/polkit/camada-comum/org.estacaobeta.policy" /usr/share/polkit-1/actions/org.estacaobeta.policy
 inst 0644 "$d/polkit/camada-comum/polkit.service.d/10-beta-log.conf" /etc/systemd/system/polkit.service.d/10-beta-log.conf
-if [ "$edicao" = escolar ]; then
+if [ "$efetiva" = escolar ]; then
   inst 0644 "$d/polkit/edicoes/escolar/50-beta-escolar.rules" /etc/polkit-1/rules.d/50-beta-escolar.rules
 fi
 
 inst 0600 "$d/usbguard/usbguard-daemon.conf" /etc/usbguard/usbguard-daemon.conf
 mkdir -p "$D/etc/usbguard"; install -m 0600 /dev/null "$D/etc/usbguard/rules.conf"
-for f in "$d"/usbguard/camada-comum/*.conf "$d/usbguard/edicoes/$edicao"/*.conf; do
+for f in "$d"/usbguard/camada-comum/*.conf "$d/usbguard/edicoes/$efetiva"/*.conf; do
   inst 0600 "$f" "/etc/usbguard/rules.d/$(basename "$f")"
 done
 
@@ -101,8 +125,34 @@ inst 0644 "$d/armazenamento/systemd/beta-usb-escrita-expirar.service" /etc/syste
 inst 0644 "$d/armazenamento/systemd/beta-usb-escrita-expirar.timer" /etc/systemd/system/beta-usb-escrita-expirar.timer
 mkdir -p "$D/etc/beta/usb-escrita.d"
 # D25: sem namespace de usuario para o usuario comum e /run/user sem execucao.
-[ "$userns" = bloquear ] && inst 0644 "$d/sysctl/50-beta-userns.$base.conf" /etc/sysctl.d/50-beta-userns.conf
+if [ "$userns" = bloquear ]; then
+  inst 0644 "$d/sysctl/50-beta-userns.$base.conf" /etc/sysctl.d/50-beta-userns.conf
+elif [ "$edicao" = workstation ]; then
+  # Liberado so para o perfil desenvolvimento (checado acima), com auditoria e area de execucao propria.
+  inst 0644 "$d/workstation/sysctl/50-beta-userns-desenvolvimento.$base.conf" /etc/sysctl.d/50-beta-userns.conf
+  inst 0640 "$d/workstation/audit/50-beta-userns.rules" /etc/audit/rules.d/50-beta-userns.rules
+  inst 0644 "$d/workstation/montagem/systemd/srv-dev.mount" /etc/systemd/system/srv-dev.mount
+  inst 0644 "$d/workstation/tmpfiles/beta-dev.conf" /etc/tmpfiles.d/beta-dev.conf
+  inst 0644 "$d/workstation/profile.d/beta-dev.sh" /etc/profile.d/beta-dev.sh
+  inst 0644 "$d/workstation/fapolicyd/rules.d/30-beta-workstation-dev.rules" /etc/fapolicyd/rules.d/30-beta-workstation-dev.rules
+fi
+if [ "$edicao" = workstation ]; then
+  # Teto de prazo da excecao de escrita em USB, por perfil (lido por usb-escrita-permitida)
+  dias="$(awk -v p="$perfil" '$1 == p { print $2; exit } $1 == "padrao" { d = $2 } END { if (d != "") print d }' "$d/workstation/usb/prazo-max-por-perfil.conf" | head -n 1)"
+  case "$dias" in ''|*[!0-9]*) echo "prazo de USB invalido para o perfil $perfil" >&2; exit 1;; esac
+  mkdir -p "$D/etc/beta" "$D/etc/estacao-beta"
+  printf '%s\n' "$dias" > "$D/etc/beta/usb-escrita-prazo-max"; chmod 0644 "$D/etc/beta/usb-escrita-prazo-max"
+  printf '%s\n' "$perfil" > "$D/etc/estacao-beta/perfil"; chmod 0644 "$D/etc/estacao-beta/perfil"
+fi
 inst 0644 "$d/run-user/10-beta-noexec.conf" /etc/systemd/system/user-runtime-dir@.service.d/10-beta-noexec.conf
 
+# Sessao descartavel do aluno (R5): home em tmpfs por sessao. So na Escolar com travas de aluno.
+if [ "$efetiva" = escolar ]; then
+  inst 0755 "$d/sessao-descartavel/libexec/aluno-home" /usr/libexec/beta/aluno-home
+  inst 0644 "$d/sessao-descartavel/systemd/user-runtime-dir@.service.d/20-beta-aluno-home.conf" /etc/systemd/system/user-runtime-dir@.service.d/20-beta-aluno-home.conf
+  inst 0644 "$d/sessao-descartavel/systemd/logind.conf.d/50-beta-sessao-aluno.conf" /etc/systemd/logind.conf.d/50-beta-sessao-aluno.conf
+  inst 0644 "$d/sessao-descartavel/sysusers/beta-aluno.conf" /usr/lib/sysusers.d/beta-aluno.conf
+fi
+
 inst 0440 "$d/sudoers.d/10-beta-ti" /etc/sudoers.d/10-beta-ti
-echo "politicas instaladas em ${D:-/} (edicao=$edicao)"
+echo "politicas instaladas em ${D:-/} (edicao=$edicao${perfil:+, perfil=$perfil}, travas=$efetiva)"

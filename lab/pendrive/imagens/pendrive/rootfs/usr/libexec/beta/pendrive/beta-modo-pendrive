@@ -4,6 +4,8 @@
 set -u
 mkdir -p /run/beta/resultados
 echo pendrive > /run/beta/modo
+# Edicao e perfil desta inicializacao (entrada Escolar do menu: mesma candidata Lite com beta.edicao=escolar).
+/usr/libexec/beta/pendrive/beta-edicao || echo desconhecida > /run/beta/edicao
 r=$(blkid -L BETA-RES 2>/dev/null | head -1)
 if [ -n "$r" ] && mount -t vfat -o rw,nosuid,nodev,noexec,umask=022,iocharset=ascii,flush "$r" /run/beta/resultados 2>/dev/null; then
   echo "$r" > /run/beta/dev-resultados

@@ -2,7 +2,7 @@
 # Os valores de trava (inclusive sessao, cache offline e retencao minima) ficam em travas.yaml
 # e nao se repetem aqui.
 edicoes:
-  permitidas: [lite, comum, escolar]
+  permitidas: [lite, comum, escolar, workstation]
 
 # perfis e modulos: ver perfis.yaml
 

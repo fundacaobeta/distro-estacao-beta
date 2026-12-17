@@ -15,7 +15,9 @@ GRUB e as candidatas) e BETA-RES (FAT32, resultados).
   manifesto.py selecionar MANIFESTO.json --capacidade-bytes N [--perfil auto|lite|todas]
   manifesto.py minimo MANIFESTO.json [--ids a,b]              # bytes minimos do pendrive
   manifesto.py layout MANIFESTO.json --capacidade-bytes N --ids a,b,c   # JSON com os tamanhos das 2 particoes
-  manifesto.py grub MANIFESTO.json --ids a,b,c [--padrao ID] [--extra "args"] [--tempo S]   # grub.cfg em stdout
+  manifesto.py grub MANIFESTO.json --ids a,b,c [--escolar a,b] [--padrao ID] [--extra "args"] [--tempo S]   # grub.cfg em stdout
+      --escolar: entrada a mais "Escolar (aluno)" sobre cada candidata Lite listada, com os MESMOS arquivos
+      (kernel, initrd e raiz) e ESCOLAR_ARGS no fim. A Escolar nao tem imagem propria (D33): id da entrada <id>-escolar.
   manifesto.py capacidade [MANIFESTO.json]                   # tabela 32 e 64 GB (usa estimativas se nao houver manifesto)
 """
 import hashlib
@@ -388,19 +390,39 @@ def cmd_minimo(args):
     return 0
 
 
-def rotulo(c):
+# Edicao Escolar no pendrive (D33: rotulo de politica mais perfil, sem imagem propria; D24: filtro restrito so para aluno).
+# A entrada reaproveita os arquivos da candidata Lite e so acrescenta estes argumentos, que o beta-edicao le no boot.
+ESCOLAR_ARGS = "beta.edicao=escolar beta.perfil=escola"
+SUFIXO_ESCOLAR = "-escolar"
+
+
+def rotulo(c, escolar=False):
     ed = "Lite" if c["edicao"] == "lite" else "Comum"
+    if escolar:
+        ed += ", edicao Escolar (aluno)"
     sb = "Secure Boot ok" if c["secure_boot"] else "desligue o Secure Boot"
     return "%s, %s [%s]" % (BASES[c["base"]], ed, sb)
 
 
-def grub_cfg(m, ids, padrao=None, extra="", tempo=30):
+def entradas_escolar(m, ids, escolar):
+    """Ids das candidatas que ganham a entrada Escolar. So Lite e so entre as gravadas (mesmos arquivos)."""
+    por_id = {c["id"]: c for c in m["candidatas"]}
+    for i in escolar:
+        if i not in ids:
+            raise SystemExit("--escolar fora de --ids (a Escolar usa os arquivos de uma candidata gravada): " + i)
+        if por_id[i]["edicao"] != "lite":
+            raise SystemExit("--escolar so sobre candidata Lite: " + i)
+    return [i for i in ids if i in escolar]
+
+
+def grub_cfg(m, ids, padrao=None, extra="", tempo=30, escolar=()):
     """grub.cfg do pendrive (so comandos embutidos no GRUB assinado do Debian: search, linux, initrd, menuentry, echo)."""
     por_id = {c["id"]: c for c in m["candidatas"]}
     falta = [i for i in ids if i not in por_id]
     if falta:
         raise SystemExit("candidata fora do manifesto: " + ",".join(falta))
-    if padrao is not None and padrao not in ids:
+    esc = entradas_escolar(m, ids, escolar)
+    if padrao is not None and padrao not in ids + [i + SUFIXO_ESCOLAR for i in esc]:
         raise SystemExit("--padrao fora de --ids: " + padrao)
     if extra and any(c in extra for c in "\n\r\"'\\`$;{}"):
         raise SystemExit("--extra com caractere proibido")
@@ -413,12 +435,14 @@ def grub_cfg(m, ids, padrao=None, extra="", tempo=30):
          "search --no-floppy --label --set=beta BETA-BOOT",
          "echo 'Estacao Beta, pendrive da bancada x86. Versao %s.'" % m["versao"],
          ""]
-    for i in ids:
+    # As entradas Escolar vem depois de todas as candidatas: a ordem e a entrada padrao das demais nao mudam.
+    for i, e in [(i, False) for i in ids] + [(i, True) for i in esc]:
         c = por_id[i]
         b = c["boot"]
-        args = b["args"] + ((" " + extra) if extra else "")
-        L += ["menuentry '%s' --id %s {" % (rotulo(c), i),
-              "  echo 'Carregando %s (a raiz sobe para a RAM; espere)...'" % i,
+        args = b["args"] + ((" " + ESCOLAR_ARGS) if e else "") + ((" " + extra) if extra else "")
+        eid = i + (SUFIXO_ESCOLAR if e else "")
+        L += ["menuentry '%s' --id %s {" % (rotulo(c, e), eid),
+              "  echo 'Carregando %s (a raiz sobe para a RAM; espere)...'" % eid,
               "  linux ($beta)/beta/%s/%s %s" % (i, b["kernel"], args),
               "  initrd ($beta)/beta/%s/%s" % (i, b["initrd"]),
               "}"]
@@ -427,9 +451,10 @@ def grub_cfg(m, ids, padrao=None, extra="", tempo=30):
 
 def cmd_grub(args):
     m = carregar(args[0])
-    o = _args(args[1:], ("--ids", "--padrao", "--extra", "--tempo"))
+    o = _args(args[1:], ("--ids", "--padrao", "--extra", "--tempo", "--escolar"))
     ids = [x for x in o["--ids"].split(",") if x]
-    sys.stdout.write(grub_cfg(m, ids, o.get("--padrao"), o.get("--extra", ""), int(o.get("--tempo", 30))))
+    esc = [x for x in o.get("--escolar", "").split(",") if x]
+    sys.stdout.write(grub_cfg(m, ids, o.get("--padrao"), o.get("--extra", ""), int(o.get("--tempo", 30)), esc))
     return 0
 
 

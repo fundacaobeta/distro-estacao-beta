@@ -1,0 +1,4 @@
+# EXEMPLO (nao e lido: a extensao .exemplo). Toolchain fora do gerenciador de pacotes da base entra no
+# fapolicyd por arquivo de confianca com sha256, gerado pela TI (fapolicyd-cli --file add <caminho>) e
+# versionado no repositorio do tenant. Formato: <caminho> <tamanho em bytes> <sha256>.
+# /opt/beta-toolchains/go/1.24.0/bin/go 15728640 0000000000000000000000000000000000000000000000000000000000000000

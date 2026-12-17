@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renderiza as politicas do Chromium da Estacao Beta.
 
-Junta a camada comum com a camada da edicao (lite, comum ou escolar),
+Junta a camada comum com a camada da edicao (lite, comum, escolar ou workstation),
 troca as variaveis do tenant e grava arquivos JSON disjuntos, mais o
 initial_preferences e o arquivo de origem (R4 e R15 da spec
 estacao/navegador-gerenciado).
@@ -143,7 +143,7 @@ def gravar(caminho, dados):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--edicao", required=True, choices=["lite", "comum", "escolar"])
+    ap.add_argument("--edicao", required=True, choices=["lite", "comum", "escolar", "workstation"])
     ap.add_argument("--vars", help="arquivo CHAVE=valor (o ambiente BETA_* vence)")
     ap.add_argument("--saida", required=True, help="diretorio de saida")
     ap.add_argument("--modelos", default=AQUI, help="diretorio chromium/ com os modelos")

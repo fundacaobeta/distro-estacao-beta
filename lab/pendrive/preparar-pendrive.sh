@@ -19,6 +19,8 @@
 #   --tamanho-alvo-mib N     tamanho do arquivo de --alvo-arquivo (padrao 64)
 #   --perfil auto|lite|todas candidatas a gravar: auto = as que couberem, Lite primeiro (padrao); lite = so Lite
 #   --ids a,b,c              escolhe as candidatas pelo id (ex.: debian-lite,fedora-bootc-lite)
+#   --escolar auto|nenhuma|a,b  entradas "edicao Escolar (aluno)" no menu, sobre candidatas Lite gravadas, com os
+#                            mesmos arquivos (D33, sem imagem propria; nao muda o tamanho). auto (padrao) = toda Lite gravada
 #   --entrada-padrao ID      (so com --alvo-arquivo, para teste de boot) entrada que o GRUB inicia sozinho, sem menu
 #   --arg-extra "args"       (so com --alvo-arquivo) argumentos extras de kernel nessa entrada, ex.: beta.auto=inventario
 #   --permitir-disco-grande  aceita dispositivo maior que 128 GiB
@@ -35,13 +37,13 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 LIB="$AQUI/lib"
 SO=$(uname -s)
 
-SIMULAR=1; PASTA=""; URL=""; CACHE=""; CHAVE=""; DEV=""; ALVO_ARQ=""; TAM_ALVO_MIB=64; PERFIL=auto; IDS=""; PADRAO=""; EXTRA=""
+SIMULAR=1; PASTA=""; URL=""; CACHE=""; CHAVE=""; DEV=""; ALVO_ARQ=""; TAM_ALVO_MIB=64; PERFIL=auto; IDS=""; PADRAO=""; EXTRA=""; ESCOLAR=auto
 GRANDE=0; SEM_ASSIN=0
 MAX_BYTES=$((128 * 1024 * 1024 * 1024))
 
 die() { code=$1; shift; echo "ERRO: $*" >&2; exit "$code"; }
 msg() { printf '%s\n' "$*"; }
-uso() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
+uso() { sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -54,6 +56,7 @@ while [ $# -gt 0 ]; do
     --tamanho-alvo-mib) TAM_ALVO_MIB=${2:-}; shift 2 ;;
     --perfil) PERFIL=${2:-}; shift 2 ;;
     --ids) IDS=${2:-}; shift 2 ;;
+    --escolar) ESCOLAR=${2:-}; shift 2 ;;
     --entrada-padrao) PADRAO=${2:-}; shift 2 ;;
     --arg-extra) EXTRA=${2:-}; shift 2 ;;
     --permitir-disco-grande) GRANDE=1; shift ;;
@@ -70,6 +73,7 @@ done
 [ -n "$DEV" ] || [ -n "$ALVO_ARQ" ] || { uso >&2; die 2 "informe --dispositivo (ou --alvo-arquivo para teste)"; }
 [ -n "$DEV" ] && [ -n "$ALVO_ARQ" ] && die 2 "use --dispositivo ou --alvo-arquivo, nao os dois"
 case "$PERFIL" in auto|lite|todas) ;; *) die 2 "perfil invalido: $PERFIL" ;; esac
+case "$ESCOLAR" in auto|nenhuma) ;; *[!a-z0-9,-]*|"") die 2 "--escolar invalido: $ESCOLAR (auto, nenhuma ou ids separados por virgula)" ;; esac
 if [ "$SEM_ASSIN" = 1 ] && [ "$SIMULAR" = 0 ] && [ -z "$ALVO_ARQ" ]; then die 2 "--sem-assinatura nao vale com --executar em dispositivo real"; fi
 [ "$SEM_ASSIN" = 1 ] || [ -n "$CHAVE" ] || die 2 "informe --chave-publica (a chave publica minisign da Fundacao)"
 if [ -n "$PADRAO$EXTRA" ] && [ -z "$ALVO_ARQ" ]; then die 2 "--entrada-padrao e --arg-extra so valem com --alvo-arquivo (teste); o pendrive real sempre mostra o menu"; fi
@@ -161,11 +165,18 @@ fi
 [ -n "$IDS" ] || die 3 "nenhuma candidata cabe neste dispositivo"
 LAYOUT=$(python3 "$LIB/manifesto.py" layout "$MAN" --capacidade-bytes "$CAP" --ids "$IDS") || die 3 "as candidatas escolhidas ($IDS) nao cabem em $CAP bytes com a reserva de resultados"
 P1=$(echo "$LAYOUT" | campo boot); P2=$(echo "$LAYOUT" | campo resultados)
+# Escolar: so entrada de menu sobre uma Lite gravada (mesmos arquivos, o layout acima nao muda).
+case "$ESCOLAR" in
+  nenhuma) ESC_IDS="" ;;
+  auto) ESC_IDS=$(python3 "$LIB/manifesto.py" lista "$MAN" | awk -F'\t' -v ids=",$IDS," '$3=="lite" && index(ids, ","$1",") {print $1}' | paste -sd, -) ;;
+  *) ESC_IDS=$ESCOLAR ;;
+esac
 
 msg "== Plano"
 msg "  1. BETA-BOOT  $((P1 / 1048576)) MiB  FAT32 (ESP): shim e GRUB assinados do Debian, menu unico e as candidatas: $IDS"
 msg "  2. BETA-RES   $((P2 / 1048576)) MiB  FAT32 (legivel em Windows, macOS e Linux): resultados dos testes"
 msg "  Sem sistema live: cada entrada do menu da boot direto numa candidata; a raiz sobe para a RAM e os discos internos ficam intocados."
+[ -n "$ESC_IDS" ] && msg "  Menu: entrada a mais 'edicao Escolar (aluno)' sobre $ESC_IDS (mesmos arquivos, beta.edicao=escolar beta.perfil=escola)"
 
 # --- 4. confere os arquivos (antes de qualquer gravacao) ---------------------------------------------
 msg "== Conferindo arquivos (sha256)"
@@ -197,7 +208,8 @@ for i in $(echo "$IDS" | tr ',' ' '); do conferir_ativo "$i"; done
 # O menu e gerado aqui a partir do manifesto (uma entrada por candidata gravada).
 GRUBCFG=$(mktemp "${TMPDIR:-/tmp}/beta-pendrive-grub.XXXXXX"); trap 'rm -f "$GRUBCFG"' EXIT
 GRUB_ARGS=""; [ -n "$PADRAO" ] && GRUB_ARGS="--padrao $PADRAO"
-python3 "$LIB/manifesto.py" grub "$MAN" --ids "$IDS" $GRUB_ARGS ${EXTRA:+--extra "$EXTRA"} > "$GRUBCFG" || die 6 "nao consegui gerar o menu do GRUB"
+python3 "$LIB/manifesto.py" grub "$MAN" --ids "$IDS" ${ESC_IDS:+--escolar "$ESC_IDS"} $GRUB_ARGS ${EXTRA:+--extra "$EXTRA"} > "$GRUBCFG" || die 6 "nao consegui gerar o menu do GRUB"
+msg "  menu do GRUB gerado: $(sed -n "s/^menuentry .* --id \([a-z0-9-]*\) {$/\1/p" "$GRUBCFG" | paste -sd, -)"
 
 # --- 5. confirmacao -------------------------------------------------------------------------------
 if [ -n "$DEV" ]; then

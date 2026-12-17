@@ -1,0 +1,63 @@
+# Estacao Beta, prototipo da base Debian 13 (trixie), edicao Workstation (Plasma da Comum + camada Workstation).
+# Contexto de build: o diretorio imagens/ (use: -f debian/Containerfile.workstation .)
+# Parte do Containerfile.comum (mesmos pacotes, mesmos digests, mesma camada comum) e acrescenta, em camadas
+# separadas, os aplicativos dos perfis engenharia-cad, geoprocessamento, audiovisual e desenvolvimento
+# (docs/specs/estacao/edicao-workstation). Desktop: o mesmo Plasma da Comum (no maximo dois ambientes graficos, D33).
+# Nao instala driver proprietario da NVIDIA: a GPU usa Mesa (ADR estacao/workstation-driver-nvidia, Proposto).
+# As excecoes as travas (userns, fapolicyd, USB) NAO estao na imagem: sao politicas por perfil
+# (estacao/politicas, instalar.sh --edicao workstation --perfil <perfil>).
+#
+# Esta NAO e uma imagem bootc (ver debian/Containerfile). Serve de insumo para o mkosi do pendrive (lab/pendrive/imagens/).
+ARG BASE=debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+
+# O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do purge.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        systemd systemd-sysv dbus polkitd pkexec \
+        xorg xserver-xorg-input-libinput sddm \
+        plasma-desktop plasma-workspace kwin-x11 kwin-wayland breeze plasma-nm kscreen dolphin konsole \
+        chromium \
+        chromium-sandbox \
+        pcscd libccid opensc \
+        sssd-dbus \
+        fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \
+        fapolicyd usbguard \
+    && apt-get purge -y flatpak 2>/dev/null || true \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then apt-get update && apt-get install -y --no-install-recommends ${PACOTE_EXTRA} \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable sddm.service pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum
+
+# --- Camada Workstation -------------------------------------------------------------------------------------
+# Camada propria (cache separado da Comum). Sem recomendados: o que faltar de funcao aparece no verificador.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        freecad librecad inkscape gimp qgis blender kdenlive \
+        git podman bubblewrap uidmap passt build-essential kate auditd \
+        libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers mesa-va-drivers libegl1 libgbm1 mesa-utils \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# VSCodium (MIT) nao esta no Debian: .deb do release oficial, com sha256 fixado por arquitetura (sem repositorio de terceiros).
+# Fonte: https://github.com/VSCodium/vscodium/releases/tag/1.143.17232 (arquivo LICENSE: MIT).
+ARG CODIUM_VERSAO=1.143.17232
+ARG CODIUM_SHA256_ARM64=7b0c60ea1592287d44669a63ac09092790f05bbd119e3bccc3f94d7722dcef79
+ARG CODIUM_SHA256_AMD64=988330df203f4d2dbfb9ee0052a0356a27af7c0a2a7ff606424c531ae4a7b538
+RUN set -eu; arq=$(dpkg --print-architecture); \
+    case "$arq" in arm64) esperado="$CODIUM_SHA256_ARM64" ;; amd64) esperado="$CODIUM_SHA256_AMD64" ;; *) echo "arquitetura sem pacote: $arq" >&2; exit 1 ;; esac; \
+    apt-get update && apt-get install -y --no-install-recommends ca-certificates curl; \
+    curl -fsSL -o /tmp/codium.deb "https://github.com/VSCodium/vscodium/releases/download/${CODIUM_VERSAO}/codium_${CODIUM_VERSAO}_${arq}.deb"; \
+    echo "${esperado}  /tmp/codium.deb" | sha256sum -c -; \
+    apt-get install -y --no-install-recommends /tmp/codium.deb; \
+    rm -f /tmp/codium.deb; apt-get purge -y curl; apt-get autoremove -y; \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY workstation/rootfs/ /
+# O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.
+RUN /usr/libexec/beta/verificar-camada-comum && /usr/libexec/beta/verificar-workstation

@@ -7,9 +7,23 @@
 # arquivo tem linhas chave=valor (nao e executado como shell):
 #   id=...  vendor=056a  product=0374  serial=OPCIONAL  ate=AAAA-MM-DD
 # Vale ate o fim do dia "ate". Sem "ate", data invalida, vendor/product invalidos: ignorada.
-# BETA_USB_DIR e BETA_HOJE existem so para teste.
+# Teto opcional (edicao Workstation): se /etc/beta/usb-escrita-prazo-max tiver um numero N de dias, a excecao cujo "ate"
+# esteja a mais de N dias de hoje e ignorada. Sem o arquivo, ou com conteudo invalido, nao ha teto (comportamento da D23).
+# BETA_USB_DIR, BETA_USB_PRAZO_ARQ e BETA_HOJE existem so para teste.
 DIR=${BETA_USB_DIR:-/etc/beta/usb-escrita.d}
+PRAZO_ARQ=${BETA_USB_PRAZO_ARQ:-/etc/beta/usb-escrita-prazo-max}
 HOJE=${BETA_HOJE:-$(date +%Y-%m-%d)}
+TETO=
+if [ -f "$PRAZO_ARQ" ]; then
+  TETO=$(head -n 1 "$PRAZO_ARQ" | tr -d ' \t\r')
+  case $TETO in ''|*[!0-9]*) TETO= ;; esac
+fi
+# dias entre duas datas AAAA-MM-DD (calendario gregoriano, sem depender de date -d)
+dias_entre() {
+  awk -v a="$1" -v b="$2" 'function d(s,  y,m,x) { y=substr(s,1,4)+0; m=substr(s,6,2)+0; x=substr(s,9,2)+0;
+    if (m<3) { y--; m+=12 } return 365*y + int(y/4) - int(y/100) + int(y/400) + int((153*(m-3)+2)/5) + x }
+    BEGIN { print d(b) - d(a) }'
+}
 V=$(printf '%s' "${1-}" | tr 'A-F' 'a-f'); P=$(printf '%s' "${2-}" | tr 'A-F' 'a-f'); S=${3-}
 case $HOJE in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) exit 0 ;; esac
 for f in "$DIR"/*.conf; do
@@ -26,6 +40,7 @@ for f in "$DIR"/*.conf; do
   case $v in [0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) continue ;; esac
   case $p in [0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) continue ;; esac
   case $ate in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) continue ;; esac
+  if [ -n "$TETO" ] && [ "$(dias_entre "$HOJE" "$ate")" -gt "$TETO" ]; then continue; fi
   [ "$v" = "$V" ] && [ "$p" = "$P" ] || continue
   [ -z "$s" ] || [ "$s" = "$S" ] || continue
   # AAAA-MM-DD sem os tracos vira numero de 8 digitos (comparacao POSIX)

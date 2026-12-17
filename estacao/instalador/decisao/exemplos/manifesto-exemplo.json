@@ -12,7 +12,7 @@
   "configuracao": {
     "avisos": [],
     "base": "fedora-bootc",
-    "catalogo_sha256": "93db36a27c4d4133709a41b6b540b95e5149c44f02637e9f6ad55185b0aa81b0",
+    "catalogo_sha256": "e90ee01e8094fde86575b47f3ac5e9f403dc14685536bcb81979e6df998d27b7",
     "disco": {
       "alvo": "auto",
       "apagar": true,
@@ -78,7 +78,7 @@
     }
   },
   "esquema": "beta.instalacao/v1",
-  "hash_configuracao": "0dcbfd1472b5ad6a57a382dfd0296c2e2d1ad53da47fd364429728dc6cde6adb",
+  "hash_configuracao": "0d302f0d0f823bb345299103bf42d80ee5609ac5fa2c91cda4dee429137133f3",
   "origem": {
     "descoberta": "serie",
     "edicao_forcada": null,

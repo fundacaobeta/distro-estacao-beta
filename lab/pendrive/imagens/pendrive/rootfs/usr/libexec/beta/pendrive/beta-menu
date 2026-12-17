@@ -7,6 +7,8 @@ B=$REPO/lab/bancada-x86
 P=$REPO/lab/pendrive
 RES=${BETA_RESULTADOS:-/run/beta/resultados}
 ID=$(cut -d' ' -f1 /etc/beta-pendrive.id 2>/dev/null); ID=${ID:-candidata-desconhecida}
+# Entrada Escolar do menu (mesmos arquivos da Lite): resultados em pasta propria, para nao misturar com a Lite.
+[ "$(cat /run/beta/edicao 2>/dev/null)" = escolar ] && ID=$ID-escolar
 export BANCADA_SAIDA_BASE=$RES/bancada/$ID
 export BETA_BANCADA_CONFIRMO=SIM-DESCARTAVEL-FISICA   # so depois que a pessoa leu o aviso abaixo (a raiz desta candidata vive na RAM)
 mkdir -p "$BANCADA_SAIDA_BASE" 2>/dev/null

@@ -1,0 +1,9 @@
+# Imagem de teste da sessao descartavel do aluno: Debian 13 com systemd como PID 1 e pam_systemd,
+# para o logind abrir sessoes de verdade. Nao e a imagem da distro.
+FROM debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+      systemd systemd-sysv libpam-systemd dbus util-linux passwd login procps python3 \
+    && rm -rf /var/lib/apt/lists/*
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

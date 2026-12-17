@@ -1,0 +1,8 @@
+# Auditoria dos namespaces de usuario liberados no perfil desenvolvimento (chave beta-userns).
+# unshare e setns com CLONE_NEWUSER (0x10000000), e a execucao dos auxiliares newuidmap/newgidmap
+# que o podman rootless usa. O clone3 nao entra: o glibc o usa em todo fork e thread, e a flag fica numa estrutura
+# que o auditd nao filtra.
+-a always,exit -F arch=b64 -S unshare -F a0&0x10000000 -k beta-userns
+-a always,exit -F arch=b64 -S setns -F a1&0x10000000 -k beta-userns
+-w /usr/bin/newuidmap -p x -k beta-userns
+-w /usr/bin/newgidmap -p x -k beta-userns

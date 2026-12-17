@@ -426,7 +426,9 @@ try:
     excecao("sem-prazo", id="c", vendor="aaaa", product="0001")
     excecao("serial", id="d", vendor="bbbb", product="0002", serial="ABC", ate="2026-12-31")
     excecao("maiuscula", id="e", vendor="CCCC", product="0003", ate="2026-12-31")
-    excecao("injecao", id="f", vendor="dddd", product="0004; touch /tmp/x", ate="2026-12-31")
+    # marcador único por execução: um /tmp/x deixado por outro processo não pode reprovar nem mascarar o teste
+    marca_injecao = os.path.join(tdir, "injecao-executou")
+    excecao("injecao", id="f", vendor="dddd", product="0004; touch " + marca_injecao, ate="2026-12-31")
     base_usb = {"subsystems": "usb"}
     casos = [
         ("USB sem excecao", dict(base_usb, idVendor="1234", idProduct="5678"), False),
@@ -453,7 +455,7 @@ try:
     confere("ro" in env.get("UDISKS_MOUNT_OPTIONS_DEFAULTS", "").split(",") and any("--setro" in r for r in run), "D23 udev: no dia seguinte ao prazo a mesma excecao volta a so leitura")
     env, run = simula_udev(dict(subsystems="pci", idVendor="0951", idProduct="1666"), tdir, "2026-12-31")
     confere(not run and "UDISKS_MOUNT_OPTIONS_DEFAULTS" not in env, "D23 udev: disco que nao e USB nao e tocado")
-    confere(not os.path.exists("/tmp/x"), "D23 auxiliar: valor malformado no arquivo de excecao nao vira comando")
+    confere(not os.path.exists(marca_injecao), "D23 auxiliar: valor malformado no arquivo de excecao nao vira comando")
 finally:
     shutil.rmtree(tdir, ignore_errors=True)
 confere(os.access(HELPER, os.X_OK), "D23 auxiliar usb-escrita-permitida e executavel")

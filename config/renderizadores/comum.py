@@ -55,7 +55,7 @@ def perfil_da(doc: dict) -> dict:
 def edicao_da(ctx: Contexto, doc: dict) -> str:
     perfil = perfil_da(doc)
     ed = perfil.get("edicao_preferida", "comum")
-    permitidas = (ctx.orgao.get("edicoes") or {}).get("permitidas") or ["lite", "comum", "escolar"]
+    permitidas = (ctx.orgao.get("edicoes") or {}).get("permitidas") or ["lite", "comum", "escolar", "workstation"]
     if ed not in permitidas:
         raise ErroRender(f"o perfil {doc.get('perfil')!r} prefere a edicao {ed!r}, que o tenant nao permite ({permitidas})")
     return ed

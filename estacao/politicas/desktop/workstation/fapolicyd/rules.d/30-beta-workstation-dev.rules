@@ -1,0 +1,6 @@
+# Workstation, perfil desenvolvimento: unica area gravavel pelo usuario em que a execucao e permitida.
+# /srv/dev/<usuario> e uma montagem propria (exec, nosuid, nodev; ver montagem/systemd/srv-dev.mount).
+# Cada execucao ali vai ao journal e ao Wazuh (allow_log). Nao ha excecao para /home, /tmp, /var/tmp,
+# /dev/shm nem /run/user: as negacoes de 05-beta-areas-gravaveis.rules continuam e vem antes.
+# Toolchains instaladas pela TI ficam em /opt/beta-toolchains (so root grava), ja coberto por 20-beta-sistema.rules.
+allow_log perm=execute all : dir=/srv/dev/

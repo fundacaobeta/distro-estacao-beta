@@ -1,6 +1,7 @@
 #!/bin/sh
 # Teste curto de lab/pendrive para `make test-lab`. POSIX sh, sem rede e sem Docker por padrao.
-#   BETA_COM_DOCKER=1  roda tambem os testes em contêiner (gravador no Linux com FAT32 e minisign; layout, menu, udev, isolamento, overlay; receitas de initramfs)
+#   BETA_COM_DOCKER=1  roda tambem os testes em contêiner (gravador no Linux com FAT32 e minisign; layout, menu, udev, isolamento, overlay; receitas de initramfs;
+#                      grub-script-check do menu com a entrada Escolar)
 # Em macOS e Linux. Grava so em pastas temporarias e em um disco virtual (hdiutil no macOS). Nunca toca em dispositivo real.
 set -eu
 AQUI=$(cd "$(dirname "$0")" && pwd)
@@ -13,12 +14,12 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/beta-pendrive-testar.XXXXXX"); trap 'rm -rf "$T"'
 # 1. Sintaxe
 R=imagens/pendrive/rootfs/usr/libexec/beta/pendrive
 for f in testar.sh imagens/dividir.sh imagens/montar-release.sh imagens/liberar-espaco-runner.sh construir-local.sh boot/gerar-esp.sh \
-         "$R/beta-isolar" "$R/beta-modo-pendrive"; do
+         "$R/beta-isolar" "$R/beta-modo-pendrive" "$R/beta-edicao"; do
   sh -n "$f" || erro "sintaxe sh: $f"
 done
 if command -v bash >/dev/null 2>&1; then
   for f in preparar-pendrive.sh imagens/gerar-candidata.sh boot/teste-boot.sh boot/teste-boot-imagem.sh imagem-8gb.sh testes/imagem-8gb.sh modulos/11-candidata-nativa.sh "$R/beta-menu" \
-           testes/gravador.sh testes/criterios.sh testes/gerar-fixtures.sh testes/gravador-conteiner.sh testes/boot-conteiner.sh testes/initramfs-conteiner.sh; do
+           testes/gravador.sh testes/criterios.sh testes/escolar.sh testes/gerar-fixtures.sh testes/gravador-conteiner.sh testes/boot-conteiner.sh testes/initramfs-conteiner.sh; do
     bash -n "$f" || erro "sintaxe bash: $f"
   done
 fi
@@ -55,6 +56,9 @@ if command -v zstd >/dev/null 2>&1; then
   tail -1 "$T/gravador.txt"
   bash testes/criterios.sh >"$T/criterios.txt" 2>&1 || { tail -15 "$T/criterios.txt" >&2; erro "criterios de aceite (menu, udev, isolamento)"; }
   tail -1 "$T/criterios.txt"
+  # edicao Escolar: entrada a mais no menu sobre a Lite, mesmos arquivos, /run/beta/edicao e registro na bancada
+  bash testes/escolar.sh >"$T/escolar.txt" 2>&1 || { grep -E 'FALHA|nao rodou' "$T/escolar.txt" >&2; erro "edicao Escolar no pendrive"; }
+  tail -1 "$T/escolar.txt"
   # imagem de 8 GB para Windows (recusas em qualquer sistema; simulacao e gravacao em arquivo so no macOS)
   bash testes/imagem-8gb.sh >"$T/img8.txt" 2>&1 || { tail -15 "$T/img8.txt" >&2; erro "imagem-8gb.sh"; }
   tail -1 "$T/img8.txt"

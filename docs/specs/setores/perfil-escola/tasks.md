@@ -9,6 +9,8 @@ Legenda: `[humano]` exige pessoa (campo, hardware físico, aprovação, formaç�
 - [ ] T4 PoC de atualização atômica com rollback e corte de energia. Resultado: 10 cortes consecutivos sem estado quebrado. Hardware físico: [humano].
 - [ ] T5 Medir reimagem remota e atualização em banda baixa (valor da banda definido pelo parque do T1). Resultado: tempo medido.
 - [ ] T6 Ler a PNED (Lei 14.533/2023) e extrair requisitos. Resultado: nota com os pontos que afetam o perfil.
+- [ ] T6a Inventário dos dados que a estação Escolar gera sobre o aluno (registro DNS, eventos polkit, inventário, chamado, indicador de uso): o que é, onde fica, retenção e quem acessa. Resultado: tabela para o CA13.
+- [ ] T6b Revisão jurídica (LGPD, Art. 14, e ECA) das perguntas em aberto sobre dados de crianças: base legal, consentimento, controlador e operador, retenção, pseudonimização e controle de tela do professor. Resultado: parecer. [humano]
 
 ## Fase 1: definição
 - [ ] T7 Aprovar o foco em educação como porta de entrada e o modelo de link ruim. O login Google via Keycloak e a edição Escolar com DNS restrito já estão decididos pelo dono. [humano]
@@ -21,6 +23,10 @@ Legenda: `[humano]` exige pessoa (campo, hardware físico, aprovação, formaç�
 - [ ] T12 Escrever o guia de rede e energia para a escola. Resultado: guia de duas páginas aprovado. [humano]
 
 ## Fase 2: implementação
+- [x] T13a Sessão descartável do aluno: home em tmpfs pelo `user-runtime-dir@` (`estacao/politicas/desktop/sessao-descartavel/`) e `instalar.sh --perfil`, com professor e secretaria iguais à Comum. Resultado: `testes/test_sessao_descartavel.sh` com 31 OK em contêiner com systemd (logout, duas sessões, reinício; professor persiste), `testes/validar_escolar.py` e 12 mutações mortas na bateria `escolar`.
+- [ ] T13b Provar a sessão descartável com LightDM (Xfce) e SDDM (Plasma) em VM ou máquina, com conta local e com conta de rede (SSSD e Keycloak, grupo `beta-aluno` vindo do servidor). Resultado: login duplo gráfico sem rastro. [humano] para a máquina física.
+- [x] T13c Entrada Escolar no pendrive universal sobre a Lite (mesmos arquivos), `/run/beta/edicao` no boot e edição no JSONL da bancada. Resultado: `lab/pendrive/testes/escolar.sh` com `grub-script-check` em contêiner Debian e 7 mutações mortas.
+- [ ] T13d Boot real da entrada `debian-lite-escolar` em máquina x86 e conferência de `/run/beta/edicao` no JSONL. [humano]
 - [ ] T13 Implementar a edição Escolar e o perfil Escola com seus papéis, com DNS restrito por padrão. Resultado: instalação limpa por papel com o conjunto esperado e o DNS bloqueando as categorias da lista.
 - [ ] T14 CI: checar ausência de LibreOffice, associações de formato e conjunto de pacotes. Resultado: CI verde.
 - [ ] T15 Login Google na estação via Keycloak (com `identidade/identidade-na-estacao`) e política do Chromium para web apps de Google Workspace for Education. Resultado: login com conta Google e Classroom no menu. Conta Google de teste: [humano].

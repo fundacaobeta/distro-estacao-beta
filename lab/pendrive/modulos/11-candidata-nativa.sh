@@ -13,6 +13,7 @@
 #   BETA_PENDRIVE_CMDLINE=/proc/cmdline            linha de comando do kernel
 #   BETA_PENDRIVE_SYS=/sys/class/block             onde listar os discos
 #   BETA_PENDRIVE_RUN=/run/beta                    onde o beta-isolar guarda o disco do pendrive e o estado dos resultados
+#                                                  e o beta-edicao grava a edicao e o perfil desta inicializacao
 set -u
 AQUI=$(cd "$(dirname "$0")" && pwd)
 . "$AQUI/../../bancada-x86/lib/bancada.sh"
@@ -28,7 +29,17 @@ if [ ! -s "$IDARQ" ]; then
   b_fim 0; exit 0
 fi
 read -r ID BASE ED < "$IDARQ"
-echo "######## candidata $ID ($BASE, $ED)"
+# Edicao desta inicializacao: a entrada Escolar do menu usa os arquivos da Lite (D33) e o beta-edicao grava "escolar".
+EDICAO=$(cat "$RUN/edicao" 2>/dev/null); EDICAO=${EDICAO:-$ED}
+PERFIL=$(cat "$RUN/perfil" 2>/dev/null); PERFIL=${PERFIL:--}
+case "$EDICAO" in lite|comum|escolar) ;; *) EDICAO=desconhecida ;; esac
+case "$PERFIL" in escola|escola-professor|escola-secretaria|-) ;; *) PERFIL=desconhecido ;; esac
+echo "######## candidata $ID ($BASE, $ED; edicao desta inicializacao: $EDICAO, perfil $PERFIL)"
+b_teste "$ID.edicao" info "[$ID] edicao e perfil desta inicializacao (arquivos da candidata: $ED)" "" "edicao=$EDICAO perfil=$PERFIL"
+if [ "$EDICAO" = escolar ]; then
+  if tr ' ' '\n' < "$CMD" | grep -qx 'beta.edicao=escolar'; then b_teste "$ID.escolar.cmdline" ok "[$ID] entrada Escolar: beta.edicao=escolar na linha de comando" "beta.edicao=escolar" "presente"
+  else b_teste "$ID.escolar.cmdline" falha "[$ID] entrada Escolar: beta.edicao=escolar na linha de comando" "beta.edicao=escolar" "ausente"; fi
+fi
 
 # 1. Argumentos de kernel que impedem montar ou ativar qualquer coisa em disco interno
 for a in systemd.gpt_auto=0 fstab=no noresume systemd.mask=swap.target; do
@@ -103,15 +114,15 @@ fi
 if command -v systemd-analyze >/dev/null 2>&1; then
   t=$(systemd-analyze time 2>/dev/null | sed -n 's/.*= *\([0-9.]*\)s.*/\1/p;s/.*= *\([0-9]*\)min *\([0-9.]*\)s.*/\1 \2/p' | head -1)
   case "$t" in *" "*) t=$(echo "$t" | awk '{print $1*60+$2}') ;; esac
-  [ -n "$t" ] && b_medida "tempo-boot" "$t" s "candidata=$ID"
+  [ -n "$t" ] && b_medida "tempo-boot" "$t" s "candidata=$ID;edicao=$EDICAO"
 fi
 up=$(awk '{print int($1)}' /proc/uptime 2>/dev/null || echo 0)
 [ "$up" -lt 60 ] && b_teste "$ID.ram-ociosa-cedo" info "[$ID] a RAM ociosa foi medida com ${up}s de uptime (o ideal e esperar 60 s)"
 uso=$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if (t) printf "%d", (t-a)/1024}' /proc/meminfo 2>/dev/null)
 tot=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null)
-[ -n "$uso" ] && b_medida "ram-ociosa" "$uso" MB "candidata=$ID;ram_total_mb=${tot:-0}"
+[ -n "$uso" ] && b_medida "ram-ociosa" "$uso" MB "candidata=$ID;edicao=$EDICAO;ram_total_mb=${tot:-0}"
 fw=$(dmesg 2>/dev/null | grep -ci 'firmware.*\(failed\|direct firmware load\)' || true)
-b_medida "firmware-faltando" "${fw:-0}" itens "candidata=$ID"
+b_medida "firmware-faltando" "${fw:-0}" itens "candidata=$ID;edicao=$EDICAO"
 sb=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | tr -d ' ')
 b_teste "$ID.secure-boot" info "[$ID] Secure Boot ativo neste boot (1 = ligado)" "" "${sb:-nao-lido}"
 

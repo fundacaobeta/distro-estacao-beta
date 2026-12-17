@@ -1,7 +1,7 @@
 # Catálogo de perfis de uso e módulos do núcleo Beta (contrato: estacao/instalador-e-provisionamento).
 # Perfil = função da máquina. Módulo = capacidade que se soma ao perfil (periférico, app, regra).
 # Campos de perfil:
-#   familia, esferas (municipal|estadual|federal), edicao_preferida (lite|comum|escolar),
+#   familia, esferas (municipal|estadual|federal), edicao_preferida (lite|comum|escolar|workstation),
 #   ram_min_gb, gpu (nenhuma|integrada|dedicada), sessao (pessoal|compartilhada|efemera|quiosque),
 #   dados (comum|sensivel|sigiloso), rede (padrao|restrita|isolada), suporte_24x7, modulos, apps.
 # Apps são ids do catálogo (aplicativos/beta-apps-artcraft). Todos livres; os marcados "a-avaliar"
@@ -188,7 +188,7 @@ perfis:
     descricao: "Engenharia, arquitetura, obras e projeto em CAD."
     familia: engenharia
     esferas: [municipal, estadual, federal]
-    edicao_preferida: comum
+    edicao_preferida: workstation
     ram_min_gb: 16
     gpu: dedicada
     sessao: pessoal
@@ -200,7 +200,7 @@ perfis:
     descricao: "Geoprocessamento, cadastro territorial, meio ambiente e planejamento urbano."
     familia: engenharia
     esferas: [municipal, estadual, federal]
-    edicao_preferida: comum
+    edicao_preferida: workstation
     ram_min_gb: 16
     gpu: dedicada
     sessao: pessoal
@@ -380,7 +380,7 @@ perfis:
     descricao: "Video, audio, fotografia e transmissao (comunicacao, TV e radio publicas)."
     familia: cultura
     esferas: [municipal, estadual, federal]
-    edicao_preferida: comum
+    edicao_preferida: workstation
     ram_min_gb: 16
     gpu: dedicada
     sessao: pessoal
@@ -471,7 +471,7 @@ perfis:
     descricao: "Desenvolvimento de software e dados, com conteineres."
     familia: tecnologia
     esferas: [municipal, estadual, federal]
-    edicao_preferida: comum
+    edicao_preferida: workstation
     ram_min_gb: 16
     gpu: integrada
     sessao: pessoal
