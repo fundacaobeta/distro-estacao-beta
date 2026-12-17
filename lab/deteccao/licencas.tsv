@@ -1,0 +1,16 @@
+nome	url	sha256
+fail2ban	https://raw.githubusercontent.com/fail2ban/fail2ban/master/COPYING	a75fec0260742fe6275d63ff6a5d97b924b28766558306b3fa4069763096929b
+falco	https://raw.githubusercontent.com/falcosecurity/falco/master/COPYING	908a8e97d551fac9b859f653b53ac905d9de0e22d2f3099ca3120cc2525e7159
+zeek	https://raw.githubusercontent.com/zeek/zeek/master/COPYING	1f984adb6b5cd93d5035c2a87c2df5f38922649fbea90c7bd79ff321d17333aa
+aide	https://raw.githubusercontent.com/aide/aide/master/COPYING	8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643
+misp	https://raw.githubusercontent.com/MISP/MISP/2.5/LICENSE	57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6
+grafana	https://raw.githubusercontent.com/grafana/grafana/main/LICENSE	0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0
+loki	https://raw.githubusercontent.com/grafana/loki/main/LICENSE	0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0
+prometheus	https://raw.githubusercontent.com/prometheus/prometheus/main/LICENSE	c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+crowdsec	https://raw.githubusercontent.com/crowdsecurity/crowdsec/master/LICENSE	198fa694dee3f87684bd26b9ae5227e07f016cc7a3ac187d0036afaf8d08d2da
+crowdsecfw	https://raw.githubusercontent.com/crowdsecurity/cs-firewall-bouncer/main/LICENSE	7968eda0926e2fc51d13dc1b2e64bffe10051630b19e539bd4252b6c214485ee
+suricata	https://raw.githubusercontent.com/OISF/suricata/main/LICENSE	8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643
+wazuh	https://raw.githubusercontent.com/wazuh/wazuh/main/LICENSE	c815c708886060feeb2cde05609f6e84468d03ba833137c7d2231044a9a55af4
+opensearch	https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/LICENSE.txt	c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+elastic	https://raw.githubusercontent.com/elastic/elasticsearch/main/LICENSE.txt	09979a6b0701e166ea7bfa4bdf524a431c7ca4a94b16ac2c645bbed9fb7ec2e1
+auditd	https://raw.githubusercontent.com/linux-audit/audit-userspace/master/COPYING	32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670

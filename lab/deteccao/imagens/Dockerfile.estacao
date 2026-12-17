@@ -1,0 +1,10 @@
+# Estacao Debian 13 de laboratorio: agente Wazuh, sshd, rsyslog, nftables, sudo. Sem systemd.
+FROM debian:trixie-slim
+ENV DEBIAN_FRONTEND=noninteractive
+ARG WAZUH_VERSAO=4.14.11-1
+RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps iproute2 \
+      openssh-server rsyslog sudo nftables iptables \
+ && curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --dearmor -o /usr/share/keyrings/wazuh.gpg \
+ && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
+ && apt-get update -qq && WAZUH_MANAGER=beta-deteccao-manager apt-get install -y --no-install-recommends wazuh-agent=${WAZUH_VERSAO} \
+ && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd && useradd -m -s /bin/bash servidor

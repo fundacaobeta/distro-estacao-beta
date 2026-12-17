@@ -1,0 +1,9 @@
+# CrowdSec (MIT) com bouncer nftables, repositorio oficial packagecloud (o Debian 13 traz so a 1.4.6 e sem bouncer).
+FROM debian:trixie-slim
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps iproute2 \
+      openssh-server rsyslog nftables \
+ && curl -fsSL https://packagecloud.io/crowdsec/crowdsec/gpgkey | gpg --dearmor -o /usr/share/keyrings/crowdsec.gpg \
+ && echo "deb [signed-by=/usr/share/keyrings/crowdsec.gpg] https://packagecloud.io/crowdsec/crowdsec/debian bookworm main" > /etc/apt/sources.list.d/crowdsec.list \
+ && apt-get update -qq && apt-get install -y --no-install-recommends crowdsec crowdsec-firewall-bouncer-nftables \
+ && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd && useradd -m -s /bin/bash servidor

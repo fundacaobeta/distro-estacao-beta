@@ -1,0 +1,19 @@
+<!-- Decoders de deteccao-e-resposta (T3, T11). Faixa de regras 100600 a 100699 e da frente deteccao. -->
+
+<!-- Keycloak 26.4, console/arquivo, evento de erro (logger org.keycloak.events, nivel WARN por padrao):
+2026-12-16 22:41:42,123 WARN  [org.keycloak.events] (executor-thread-1) type="LOGIN_ERROR", realmId="abc", realmName="master", clientId="security-admin-console", userId="null", ipAddress="172.18.0.5", error="user_not_found", auth_method="openid-connect", ... -->
+<decoder name="beta-keycloak">
+  <prematch type="pcre2">^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d,\d+ \w+\s+\[org\.keycloak\.events\] \(\S+\) </prematch>
+  <regex type="pcre2" offset="after_prematch">type="(\w+)", realmId="[^"]*", realmName="([^"]*)", clientId="([^"]*)", userId="[^"]*", ipAddress="([^"]*)"</regex>
+  <order>keycloak.tipo,keycloak.realm,keycloak.cliente,srcip</order>
+</decoder>
+<decoder name="beta-keycloak-erro">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">error="([^"]*)"</regex>
+  <order>keycloak.erro</order>
+</decoder>
+<decoder name="beta-keycloak-usuario">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">username="([^"]*)"</regex>
+  <order>srcuser</order>
+</decoder>

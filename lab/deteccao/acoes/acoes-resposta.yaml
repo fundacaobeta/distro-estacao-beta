@@ -1,0 +1,11 @@
+# Lista fechada de acoes de resposta ativa (seguranca/deteccao-e-resposta, R12, R13, CA6). Rascunho de laboratorio.
+# O manager so conhece os comandos listados aqui: aplicar-manager.sh apaga todos os <command> de resposta ativa do
+# ossec.conf padrao (disable-account, restart-wazuh, host-deny, route-null, netsh...) e cria so estes.
+acoes:
+  - nome: bloquear-ip
+    comando_wazuh: firewall-drop        # script active-response/bin/firewall-drop (iptables/nftables no agente)
+    alvo: ip de origem
+    expira_segundos: 600                # reversao automatica
+    quem_autoriza: automatico por regra do SOC (5763, 100602, 100575) ou analista; nunca o tenant
+    reverter: expira sozinha; manual com agent_control -b <ip> -f firewall-drop0 -u <agente> (delete)
+    registro: [ator, tenant, alvo, acao, horario, autorizacao, resultado]   # active-responses.log do agente + alerta 651/652 no manager
