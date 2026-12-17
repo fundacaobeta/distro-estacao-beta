@@ -109,6 +109,8 @@ itens:
         motivo: Scripts do build sem ee/ (ADR gestao/fleet-free-compilado-pela-beta). Citam ee/ só para removê-lo e para falhar se ele aparecer no grafo de dependências.
       - caminho: "alicerce/control/poc/ferramentas/conferir-premium.sh"
         motivo: Confere que nenhuma função Premium responde no build sem ee/.
+      - caminho: "alicerce/control/poc/fleet/*.sh"
+        motivo: Scripts do Fleet compilado sem ee/ (ADR gestao/fleet-free-compilado-pela-beta). Citam ee/ só para dizer que estão fora dele, removê-lo ou verificar sua ausência.
 
   - id: ubuntu-pro
     descricao: Ubuntu Pro e o que depende dele (ADSys) estão fora por custo zero.
@@ -125,12 +127,17 @@ itens:
         motivo: O módulo nomeia a imagem oficial e a pasta só para recusá-las (validação e mensagem de erro) e nos testes dessa recusa.
       - caminho: "alicerce/infra/tenants/**"
         motivo: Descrição de variável que exige o build Beta sem /proprietary.
+      - caminho: "alicerce/servidor/poc/**"
+        motivo: Prova do Dokploy só com o núcleo Apache (ADR servidores/dokploy-nucleo-compilado-pela-beta). Os scripts citam /proprietary para removê-lo, neutralizá-lo e reprovar a imagem se ele aparecer.
 
   - id: produtos-pagos
     descricao: Stalwart Enterprise, RustDesk Pro, CrossOver, Tactical RMM e Teleport ficam fora (custo zero e política de licenças).
     adr: produto/custo-zero-de-licenca
     instala: [crossover, tacticalrmm]
     padrao: 'stalwart[-_ /]?enterprise|rustdesk[-_ ]?(server[-_ ]?)?pro\b|\bcrossover\b|tactical[-_ ]?rmm|\bgoteleport\b|gravitational/teleport|\bteleport[-_ ](ssh|server|cluster)\b|\bteleport\b[^\n]*(apt|yum|dnf|docker|image)'
+    excecoes:
+      - caminho: "alicerce/workspace/poc/**"
+        motivo: Checagem que reprova o uso de recursos Enterprise do Stalwart (ADR servidores/workspace-sem-editor-nat-e-jitsi-por-oidc). Cita Enterprise para barrá-lo.
 
   - id: flatpak-snap
     descricao: Flatpak, snap e AppImage não são instalados. A TI aprova o que entra.
@@ -142,6 +149,8 @@ itens:
         motivo: Imagem da bateria de polkit. Precisa do pacote só para registrar as ações org.freedesktop.Flatpak e provar que o polkit as nega. Não é imagem do produto.
       - caminho: "lab/bancada-x86/modulos/02-politicas-sistema.sh"
         motivo: Texto de instrução ao humano para tentar o contorno `flatpak --user` numa sessão gráfica e ver o polkit negar. Nada é instalado.
+      - caminho: "lab/bancada-x86/instalar-debian/aplicar-beta.sh"
+        motivo: O modo --desfazer reinstala o Flatpak só se ele existia antes, para devolver a máquina de teste ao estado original. A imagem de produto não leva Flatpak.
 
   - id: terraform
     descricao: Usar OpenTofu. O binário e a imagem do Terraform (BSL) ficam fora.

@@ -18,7 +18,7 @@ for f in testar.sh imagens/dividir.sh imagens/montar-release.sh imagens/liberar-
 done
 if command -v bash >/dev/null 2>&1; then
   for f in preparar-pendrive.sh imagens/gerar-candidata.sh boot/teste-boot.sh modulos/11-candidata-nativa.sh "$R/beta-menu" \
-           testes/gravador.sh testes/gerar-fixtures.sh testes/gravador-conteiner.sh testes/boot-conteiner.sh testes/initramfs-conteiner.sh; do
+           testes/gravador.sh testes/criterios.sh testes/gerar-fixtures.sh testes/gravador-conteiner.sh testes/boot-conteiner.sh testes/initramfs-conteiner.sh; do
     bash -n "$f" || erro "sintaxe bash: $f"
   done
 fi
@@ -53,6 +53,8 @@ if command -v zstd >/dev/null 2>&1; then
   if command -v grub-script-check >/dev/null 2>&1; then grub-script-check "$T/grub.cfg" || erro "grub-script-check reprovou o menu"; fi
   BETA_PENDRIVE_SO_RECUSAS=1 bash testes/gravador.sh >"$T/gravador.txt" 2>&1 || { tail -15 "$T/gravador.txt" >&2; erro "testes do gravador"; }
   tail -1 "$T/gravador.txt"
+  bash testes/criterios.sh >"$T/criterios.txt" 2>&1 || { tail -15 "$T/criterios.txt" >&2; erro "criterios de aceite (menu, udev, isolamento)"; }
+  tail -1 "$T/criterios.txt"
   # grava num disco virtual quando da (macOS: hdiutil; Linux: so como root, com losetup e exFAT)
   if [ "$(uname -s)" = Darwin ]; then
     BETA_PENDRIVE_RESERVA_MIB=40 BETA_PENDRIVE_FOLGA_MIB=3 BETA_PENDRIVE_BOOT_MIN_MIB=40 bash preparar-pendrive.sh --pasta "$T/p" --sem-assinatura --alvo-arquivo "$T/alvo.img" --tamanho-alvo-mib 200 --executar >"$T/grava.txt" 2>&1 \

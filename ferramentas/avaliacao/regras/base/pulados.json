@@ -4,28 +4,28 @@
       "area": "alicerce",
       "comando": "sh alicerce/agente/testar.sh",
       "falhou": 0,
-      "ok": 37,
-      "pulado": 0
+      "ok": 43,
+      "pulado": 1
     },
     "alicerce|sh alicerce/control/poc/testar.sh": {
       "area": "alicerce",
       "comando": "sh alicerce/control/poc/testar.sh",
       "falhou": 0,
-      "ok": 15,
+      "ok": 57,
       "pulado": 0
     },
     "alicerce|sh alicerce/extensao-navegador/testar.sh": {
       "area": "alicerce",
       "comando": "sh alicerce/extensao-navegador/testar.sh",
       "falhou": 0,
-      "ok": 26,
-      "pulado": 0
+      "ok": 34,
+      "pulado": 2
     },
     "alicerce|sh alicerce/identidade/laboratorio-ad/testar.sh": {
       "area": "alicerce",
       "comando": "sh alicerce/identidade/laboratorio-ad/testar.sh",
       "falhou": 0,
-      "ok": 7,
+      "ok": 8,
       "pulado": 0
     },
     "alicerce|sh alicerce/infra/testar.sh": {
@@ -42,11 +42,25 @@
       "ok": 3,
       "pulado": 0
     },
+    "alicerce|sh alicerce/servidor/poc/testar.sh": {
+      "area": "alicerce",
+      "comando": "sh alicerce/servidor/poc/testar.sh",
+      "falhou": 0,
+      "ok": 62,
+      "pulado": 0
+    },
+    "alicerce|sh alicerce/workspace/poc/testar.sh": {
+      "area": "alicerce",
+      "comando": "sh alicerce/workspace/poc/testar.sh",
+      "falhou": 0,
+      "ok": 40,
+      "pulado": 1
+    },
     "ci|sh ci/cadeia/testar.sh": {
       "area": "ci",
       "comando": "sh ci/cadeia/testar.sh",
       "falhou": 0,
-      "ok": 11,
+      "ok": 25,
       "pulado": 0
     },
     "config|sh config/assinatura/testar.sh": {
@@ -60,14 +74,14 @@
       "area": "config",
       "comando": "sh config/renderizadores/testar.sh",
       "falhou": 0,
-      "ok": 34,
+      "ok": 55,
       "pulado": 0
     },
     "config|sh config/testar.sh": {
       "area": "config",
       "comando": "sh config/testar.sh",
       "falhou": 0,
-      "ok": 80,
+      "ok": 84,
       "pulado": 0
     },
     "docs|python3 ferramentas/docs/validar.py": {
@@ -88,7 +102,7 @@
       "area": "estacao",
       "comando": "sh estacao/instalador/testar.sh",
       "falhou": 0,
-      "ok": 127,
+      "ok": 136,
       "pulado": 0
     },
     "estacao|sh estacao/pacotes/fontes/testar.sh": {
@@ -109,7 +123,7 @@
       "area": "estacao",
       "comando": "sh estacao/politicas/eventos/testar.sh",
       "falhou": 0,
-      "ok": 19,
+      "ok": 27,
       "pulado": 1
     },
     "estacao|sh estacao/politicas/rede/testar.sh": {
@@ -123,7 +137,7 @@
       "area": "estacao",
       "comando": "sh estacao/politicas/testar.sh",
       "falhou": 0,
-      "ok": 68,
+      "ok": 235,
       "pulado": 1
     },
     "estacao|sh estacao/windows/testar.sh": {
@@ -133,6 +147,13 @@
       "ok": 34,
       "pulado": 1
     },
+    "ferramentas|sh ferramentas/avaliacao/mutacao/testar.sh": {
+      "area": "ferramentas",
+      "comando": "sh ferramentas/avaliacao/mutacao/testar.sh",
+      "falhou": 0,
+      "ok": 3,
+      "pulado": 0
+    },
     "ferramentas|sh ferramentas/avaliacao/perguntas/testar.sh": {
       "area": "ferramentas",
       "comando": "sh ferramentas/avaliacao/perguntas/testar.sh",
@@ -140,11 +161,25 @@
       "ok": 35,
       "pulado": 0
     },
+    "ferramentas|sh ferramentas/avaliacao/placar/testar.sh": {
+      "area": "ferramentas",
+      "comando": "sh ferramentas/avaliacao/placar/testar.sh",
+      "falhou": 0,
+      "ok": 1,
+      "pulado": 0
+    },
+    "ferramentas|sh ferramentas/avaliacao/rastreio/testar.sh": {
+      "area": "ferramentas",
+      "comando": "sh ferramentas/avaliacao/rastreio/testar.sh",
+      "falhou": 0,
+      "ok": 13,
+      "pulado": 0
+    },
     "ferramentas|sh ferramentas/avaliacao/regras/testar.sh": {
       "area": "ferramentas",
       "comando": "sh ferramentas/avaliacao/regras/testar.sh",
       "falhou": 0,
-      "ok": 28,
+      "ok": 29,
       "pulado": 0
     },
     "ferramentas|sh ferramentas/inventario/capturar-hardware/testar.sh": {
@@ -161,6 +196,20 @@
       "ok": 36,
       "pulado": 10
     },
+    "lab|sh lab/antivirus/testar.sh": {
+      "area": "lab",
+      "comando": "sh lab/antivirus/testar.sh",
+      "falhou": 0,
+      "ok": 1,
+      "pulado": 0
+    },
+    "lab|sh lab/bancada-x86/instalar-debian/testar.sh": {
+      "area": "lab",
+      "comando": "sh lab/bancada-x86/instalar-debian/testar.sh",
+      "falhou": 0,
+      "ok": 1,
+      "pulado": 0
+    },
     "lab|sh lab/bancada-x86/testar.sh": {
       "area": "lab",
       "comando": "sh lab/bancada-x86/testar.sh",
@@ -171,6 +220,13 @@
     "lab|sh lab/deteccao/testar.sh": {
       "area": "lab",
       "comando": "sh lab/deteccao/testar.sh",
+      "falhou": 0,
+      "ok": 7,
+      "pulado": 0
+    },
+    "lab|sh lab/deteccao/wazuh5/testar.sh": {
+      "area": "lab",
+      "comando": "sh lab/deteccao/wazuh5/testar.sh",
       "falhou": 0,
       "ok": 3,
       "pulado": 0
@@ -186,7 +242,7 @@
       "area": "lab",
       "comando": "sh lab/pendrive/testar.sh",
       "falhou": 0,
-      "ok": 1,
+      "ok": 2,
       "pulado": 0
     },
     "lab|sh lab/testar.sh": {
