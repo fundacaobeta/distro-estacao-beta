@@ -75,8 +75,8 @@ Arquivo único por tenant, versionado no repositório do tenant e exibido no pop
 
 ## 4. Decisões
 
-- ADR `gestao/extensao-navegador-descoberta-saas`: MV3, instalação forçada, coleta mínima, visível ao usuário.
-- ADR `gestao/telemetria-de-todo-o-parque`: dados da prefeitura, acesso por papel e auditoria.
+- ADR `gestao/extensao-navegador-descoberta-saas`: MV3, instalação forçada, visível ao usuário. Coleta mínima: `gestao/extensao-navegador-escopo-de-coleta`.
+- ADR `gestao/telemetria-regras-de-dados` (Proposto): dados da prefeitura, acesso por papel e auditoria. Escopo da telemetria: `gestao/telemetria-de-todo-o-parque`.
 - `estacao/navegador-gerenciado`: extensões bloqueadas por padrão e só catálogo aprovado.
 - **Escolha local 1:** a extensão não tem rede própria. Todo envio passa pelo agente, para que mTLS, fila e retenção fiquem em um só lugar.
 - **Escolha local 2:** o catálogo da política gerenciada prevalece sobre o do agente, pois a política é aplicada por GPO ou por arquivo e é auditável.

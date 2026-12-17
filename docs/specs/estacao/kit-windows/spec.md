@@ -2,7 +2,7 @@
 
 ## 1. Contexto
 
-O dono decidiu que a Estação também terá instalador para Windows XP, 7, 10 e 11, com a configuração de GPO, para as máquinas que continuarão em Windows (#62, derivada da #37). A ADR `docs/adr/estacao/kit-windows-convivencia.md` fixa que o kit é só configuração, aplicada à mídia e às licenças da prefeitura, e propõe os níveis: 10 e 11 completos, 7 e XP isolados. O Chromium atual não roda no XP nem no 7 (o Chrome 109 é a última versão que roda no 7, segundo o suporte do Google), e o Rust não suporta o XP e só tem o target `x86_64-win7-windows-msvc` em tier 3 para o 7. A pesquisa desta spec encontrou ainda que o Windows 10 também saiu de suporte da Microsoft em outubro de 2025 (data listada na tabela de suporte do Chrome Enterprise), o que a ADR não menciona.
+O dono decidiu que a Estação também terá instalador para Windows XP, 7, 10 e 11, com a configuração de GPO, para as máquinas que continuarão em Windows (#62, derivada da #37). A ADR `docs/adr/estacao/kit-windows-convivencia.md` fixa que o kit é só configuração, aplicada à mídia e às licenças da prefeitura, e `docs/adr/estacao/kit-windows-niveis-por-versao.md` propõe os níveis: 10 e 11 completos, 7 e XP isolados. O Chromium atual não roda no XP nem no 7 (o Chrome 109 é a última versão que roda no 7, segundo o suporte do Google), e o Rust não suporta o XP e só tem o target `x86_64-win7-windows-msvc` em tier 3 para o 7. A pesquisa desta spec encontrou ainda que o Windows 10 também saiu de suporte da Microsoft em outubro de 2025 (data listada na tabela de suporte do Chrome Enterprise), o que a ADR não menciona.
 
 ## 2. Objetivo
 
@@ -73,7 +73,7 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 ## 6. Dependências
 
 - **Specs:** `estacao/navegador-gerenciado` (JSON de políticas em `estacao/politicas/chromium/`, só referência de caminho), `estacao/travas-shadow-ti` (travas equivalentes no Linux), `estacao/politicas-da-estacao`, `estacao/instalador-e-provisionamento` (perfil de uso), `identidade/servidor-de-identidade` (domínio AD ou UCS), `gestao/beta-control-uem` (BETA Agente e inventário), `gestao/configuracao-como-codigo` (tenant), `aplicativos/beta-apps-artcraft` (build Windows), `aplicativos/compatibilidade-windows` (escada e degrau 4, convivência), `aplicativos/certificados-e-assinatura` (token no Windows).
-- **ADRs:** `docs/adr/estacao/kit-windows-convivencia.md`, `docs/adr/aplicativos/compatibilidade-windows-wine.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/gestao/beta-control-uem-multiplataforma.md`, `docs/adr/gestao/agente-beta-em-rust.md`, `docs/adr/identidade/servidor-de-dominio-ucs.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
+- **ADRs:** `docs/adr/estacao/kit-windows-convivencia.md`, `docs/adr/estacao/kit-windows-niveis-por-versao.md`, `docs/adr/aplicativos/compatibilidade-windows-wine.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/gestao/beta-control-uem-multiplataforma.md`, `docs/adr/gestao/agente-beta-em-rust.md`, `docs/adr/identidade/servidor-de-dominio-ucs.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 
 ## 7. Perguntas em aberto
 

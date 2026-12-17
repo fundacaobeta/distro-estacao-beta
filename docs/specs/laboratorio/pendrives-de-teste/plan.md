@@ -27,7 +27,7 @@ Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
 - **`beta.pendrive/v2`:** definido aqui (manifesto do ESP e das candidatas). Esquema em `lab/pendrive/esquema/beta.pendrive.v2.schema.json`. O `v1` está em `lab/pendrive/obsoleto/esquema/` e nunca foi publicado.
 
 ## 4. Decisões
-[laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md) e [gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md).
+[laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md), [laboratorio/pendrive-manifesto-v2](../../../adr/laboratorio/pendrive-manifesto-v2.md) e [gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md).
 
 ## 5. Riscos e mitigação
 | Risco | Mitigação |

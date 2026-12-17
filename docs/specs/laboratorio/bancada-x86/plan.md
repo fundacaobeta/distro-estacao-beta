@@ -20,7 +20,7 @@
 `beta.bancada/v1`: um registro por linha, com módulo, teste, resultado (`ok`, `falha`, `pulado`, `manual`), detalhe, duração e ambiente. Definido e validado em `lab/bancada-x86/`.
 
 ## 3. Decisões
-[laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md).
+[laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md) e [laboratorio/pendrive-manifesto-v2](../../../adr/laboratorio/pendrive-manifesto-v2.md).
 
 ## 4. Riscos e mitigação
 | Risco | Mitigação |

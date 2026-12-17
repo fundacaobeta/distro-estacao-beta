@@ -52,5 +52,5 @@ Medições automáticas, com nota que evolui por versão, que mostram se o repos
 
 ## 7. Perguntas em aberto
 1. ~~Os limiares bloqueiam desde já ou começam só como aviso?~~ Decidido em [laboratorio/avaliacoes-de-qualidade-no-github-actions](../../../adr/laboratorio/avaliacoes-de-qualidade-no-github-actions.md): R1 e R3 bloqueiam já; imagens base e ações sem hash fixo bloqueiam a partir de 16/01/2027.
-2. Qual modelo roda as avaliações por IA no GitHub Actions? O local já foi decidido (Actions, semanal).
-3. Qual é a meta do Scorecard, e em que prazo?
+2. Qual modelo roda as avaliações por IA no GitHub Actions? O local já foi decidido (Actions, semanal). O modelo está em [laboratorio/avaliacoes-por-ia-e-meta-do-scorecard](../../../adr/laboratorio/avaliacoes-por-ia-e-meta-do-scorecard.md).
+3. Qual é a meta do Scorecard, e em que prazo? Ver a mesma ADR.

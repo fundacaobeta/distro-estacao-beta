@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O dono decidiu que a Estação terá um agente próprio em Rust para Windows, Linux e macOS, com telemetria de todo o parque e uma extensão de navegador que fala com ele (#61, ADR `gestao/agente-beta-em-rust`, ADR `gestao/telemetria-de-todo-o-parque`). A decisão abre uma exceção a `produto/desenvolver-o-minimo`, justificada pelo orçamento de RAM de máquinas de 2 GB (#55). A medição própria da #55/#60 (Debian 13 arm64, 5 minutos) deu 20 MB de PSS para o osquery 5.24.1 e 26 MB para o Wazuh. Esta spec é dona do contrato `beta.telemetria/v1` e do protocolo de mensagens nativas `br.beta.agente`. A extensão (`gestao/extensao-navegador`) e o backend (`gestao/beta-control-uem`) só consomem.
+O dono decidiu que a Estação terá um agente próprio em Rust para Windows, Linux e macOS, com telemetria de todo o parque e uma extensão de navegador que fala com ele (#61, ADR `gestao/agente-beta-em-rust`, ADR `gestao/telemetria-de-todo-o-parque`, regras de dados em `gestao/telemetria-regras-de-dados`). A decisão abre uma exceção a `produto/desenvolver-o-minimo`, justificada pelo orçamento de RAM de máquinas de 2 GB (#55). A medição própria da #55/#60 (Debian 13 arm64, 5 minutos) deu 20 MB de PSS para o osquery 5.24.1 e 26 MB para o Wazuh. Esta spec é dona do contrato `beta.telemetria/v1` e do protocolo de mensagens nativas `br.beta.agente`. A extensão (`gestao/extensao-navegador`) e o backend (`gestao/beta-control-uem`) só consomem.
 
 ## Objetivo
 
@@ -58,7 +58,7 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 - `gestao/configuracao-como-codigo`: repositório do tenant, assinatura e canais.
 - `estacao/kit-windows`: instalação no Windows e níveis por versão.
 - `estacao/base-e-build`: canais e pacotes das edições Linux.
-- ADRs `gestao/agente-beta-em-rust`, `gestao/telemetria-de-todo-o-parque`, `produto/custo-zero-de-licenca`, `produto/desenvolver-o-minimo`.
+- ADRs `gestao/agente-beta-em-rust`, `gestao/telemetria-de-todo-o-parque`, `gestao/telemetria-regras-de-dados`, `produto/custo-zero-de-licenca`, `produto/desenvolver-o-minimo`.
 
 ## Perguntas em aberto
 

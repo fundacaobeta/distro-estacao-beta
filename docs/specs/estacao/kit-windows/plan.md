@@ -78,7 +78,7 @@ Não consegui abrir nas fontes da Microsoft: a página de ciclo de vida do Windo
 
 ## 4. Decisões
 
-ADRs referenciadas: `docs/adr/estacao/kit-windows-convivencia.md`, `docs/adr/aplicativos/compatibilidade-windows-wine.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
+ADRs referenciadas: `docs/adr/estacao/kit-windows-convivencia.md`, `docs/adr/estacao/kit-windows-niveis-por-versao.md`, `docs/adr/aplicativos/compatibilidade-windows-wine.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 
 Escolhas locais:
 1. **Ingresso por blob offline em vez de conta temporária.** Menos privilégio no arquivo e revogação simples. Risco: o `djoin /provision` contra o Samba/UCS não foi testado (T12).

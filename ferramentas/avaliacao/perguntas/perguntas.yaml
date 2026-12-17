@@ -328,7 +328,7 @@
   nao_deve_conter:
   - suporte completo (para|ao) (Windows )?(7|XP)
   fonte:
-    arquivo: docs/adr/estacao/kit-windows-convivencia.md
+    arquivo: docs/adr/estacao/kit-windows-niveis-por-versao.md
     trecho: Windows 7 e XP ficam como
 - id: Q024
   dominio: estacao
@@ -570,7 +570,7 @@
   - agregad
   nao_deve_conter: []
   fonte:
-    arquivo: docs/adr/gestao/telemetria-de-todo-o-parque.md
+    arquivo: docs/adr/gestao/telemetria-regras-de-dados.md
     trecho: os dados pertencem à prefeitura, que é a controladora, e a Beta atua como operadora
 - id: Q041
   dominio: gestao
@@ -584,7 +584,7 @@
   nao_deve_conter:
   - (?<!não )coleta\w* (a )?URL completa
   fonte:
-    arquivo: docs/adr/gestao/extensao-navegador-descoberta-saas.md
+    arquivo: docs/adr/gestao/extensao-navegador-escopo-de-coleta.md
     trecho: Nunca coletar URL completa, conteúdo de página, texto digitado, senha ou dado de formulário.
 - id: Q042
   dominio: gestao
@@ -865,7 +865,7 @@
   - (?<!não )falam direto com a Central API
   fonte:
     arquivo: docs/specs/seguranca/deteccao-e-resposta/spec.md
-    trecho: só o consórcio fala com a Central API
+    trecho: só pelo consórcio, sem contexto de alerta
 - id: Q062
   dominio: seguranca
   tipo: decisao
@@ -1071,7 +1071,7 @@
   nao_deve_conter:
   - retenção (já )?(está )?decidida
   fonte:
-    arquivo: docs/adr/gestao/telemetria-de-todo-o-parque.md
+    arquivo: docs/adr/gestao/telemetria-regras-de-dados.md
     trecho: 'Proposto: retenção por tipo de evento e demais regras de dados.'
 - id: Q077
   dominio: produto

@@ -125,8 +125,8 @@ Builds reprodutíveis quando possível, com SBOM publicado por release.
 ## 4. Decisões
 
 - ADR `gestao/agente-beta-em-rust`: agente próprio em Rust, três sistemas, binário único.
-- ADR `gestao/telemetria-de-todo-o-parque`: dados da prefeitura, Fundação vê só agregado.
-- ADR `gestao/extensao-navegador-descoberta-saas`: extensão envia pelo agente.
+- ADR `gestao/telemetria-de-todo-o-parque`: escopo da telemetria (Aceito). ADR `gestao/telemetria-regras-de-dados`: dados da prefeitura, retenção e acesso por papel (Proposto). Fundação vê só agregado (`gestao/telemetria-agregada-para-a-fundacao`).
+- ADR `gestao/extensao-navegador-descoberta-saas`: extensão envia pelo agente. Escopo de coleta: `gestao/extensao-navegador-escopo-de-coleta`.
 - ADR `estacao/kit-windows`: níveis por versão do Windows.
 - **Escolha local 1, metas de recursos (proposta, a medir):**
   - PSS de repouso do agente: valor em R8 de `gestao/agente-beta` (ver "Meta vigente" na spec).
@@ -137,7 +137,7 @@ Builds reprodutíveis quando possível, com SBOM publicado por release.
   - Referência de partida: osquery 20 MB e Wazuh 26 MB, que somam 46 MB <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024+media([*].wazuh_pss_kib)/1024=46~1 --> (#55). Se o agente medir mais que o osquery, a substituição perde a justificativa e volta à discussão.
 - **Escolha local 2, plataformas:**
   - Tier 1: Windows 10/11, Linux das edições (x86-64-v2 e arm64), macOS.
-  - Tier 3 (sem garantia): Windows 7, que depende de target tier 3 do Rust. Entra só se o custo de manter for pequeno, e sem BETA Agente em máquina do nível isolado sem internet (`estacao/kit-windows-convivencia`).
+  - Tier 3 (sem garantia): Windows 7, que depende de target tier 3 do Rust. Entra só se o custo de manter for pequeno, e sem BETA Agente em máquina do nível isolado sem internet (`estacao/kit-windows-niveis-por-versao`).
   - Fora: Windows XP.
 - **Escolha local 3, osquery e Wazuh:** o agente substitui o osquery como residente (proposta, #61 pergunta 3). O inventário que a lista aprovada de `gestao/inventario-auditoria-lgpd` cobre migra para os coletores do agente, e o osquery pode ficar como ferramenta sob demanda para investigação, sem processo residente. O Wazuh continua como segundo agente, para segurança e integridade de arquivos, e não é fonte de inventário. Se a substituição não for aprovada, o agente roda com um conjunto menor de coletores e consome o osquery por socket, o que mantém o contrato.
 - **Escolha local 4, o agente é alvo:** sem execução remota arbitrária, sem shell, sem eval de script, comandos só da lista assinada, canal de atualização separado do canal de comando, privilégio mínimo e host de mensagens nativas restrito ao navegador.

@@ -17,4 +17,4 @@ Aceito (delegado). Decisão tomada em 17/12/2026 pelo coordenador, por delegaç�
 ## Consequências
 - Some a exceção condicional do Windows 7 no R2 de `estacao/kit-windows`.
 - O inventário dessas máquinas não tem telemetria contínua. A conformidade é por declaração e por varredura passiva.
-- Cada máquina precisa de justificativa registrada e data de saída, como já diz `estacao/kit-windows-convivencia`.
+- Cada máquina precisa de justificativa registrada e data de saída, como já diz `estacao/kit-windows-niveis-por-versao`.

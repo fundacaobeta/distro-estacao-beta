@@ -4,6 +4,8 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 
 **Status:** *Aceito* é decisão do dono do produto. *Aceito (delegado)* é decisão tomada pelo coordenador por delegação do dono, que pode revê-la a qualquer momento. *Proposto* é recomendação que ainda depende de confirmação ou de medição.
 
+Cada ADR tem um único status. Quando uma decisão tem partes com status diferentes (por exemplo, uma aceita pelo dono, outra aceita por delegação e outra ainda proposta), cada parte vira uma ADR própria, com referência cruzada. Exceções: `identidade/servidor-de-dominio-ucs` e `laboratorio/pendrives-de-teste-bootaveis`, descritas em seus próprios campos Status.
+
 
 ## produto
 
@@ -30,7 +32,8 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
 | [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Aceito (delegado) |
 | [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |
-| [Kit de instalação Windows (XP, 7, 10 e 11) para as máquinas em convivência](estacao/kit-windows-convivencia.md) | Aceito (existência e versões); Aceito (delegado) (níveis por versão) |
+| [Kit de instalação Windows (XP, 7, 10 e 11) para as máquinas em convivência](estacao/kit-windows-convivencia.md) | Aceito |
+| [Kit Windows: níveis de suporte por versão](estacao/kit-windows-niveis-por-versao.md) | Aceito (delegado) |
 | [Chromium personalizado para a Beta, sem fork](estacao/navegador-personalizado-sem-fork.md) | Aceito |
 | [Nenhuma instalação pelo usuário sem aprovação da TI](estacao/nenhuma-instalacao-sem-ti.md) | Aceito |
 | [Visual inspirado no Zorin, sem derivar do Zorin](estacao/visual-inspirado-no-zorin.md) | Proposto |
@@ -55,10 +58,12 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [BETA Agente próprio em Rust para Windows, Linux e macOS](gestao/agente-beta-em-rust.md) | Aceito |
 | [Assinatura de pacotes com minisign e segredos com SOPS e age](gestao/assinatura-minisign-e-segredos-age.md) | Aceito |
 | [BETA Control: UEM multiplataforma sobre componentes livres](gestao/beta-control-uem-multiplataforma.md) | Aceito |
-| [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito (existência); Aceito (delegado) (escopo de coleta) |
+| [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito |
+| [Extensão de navegador: escopo de coleta](gestao/extensao-navegador-escopo-de-coleta.md) | Aceito (delegado) |
 | [Git: GitHub por padrão ou Git próprio da prefeitura](gestao/git-github-ou-git-da-prefeitura.md) | Aceito |
 | [OpenTofu em vez de Terraform](gestao/opentofu-em-vez-de-terraform.md) | Aceito (delegado) |
-| [Telemetria de todo o parque](gestao/telemetria-de-todo-o-parque.md) | Aceito (escopo); Aceito (delegado) (dados que vão à Fundação); Proposto (demais regras de dados) |
+| [Telemetria de todo o parque](gestao/telemetria-de-todo-o-parque.md) | Aceito |
+| [Telemetria: regras de dados (titularidade, retenção e acesso)](gestao/telemetria-regras-de-dados.md) | Proposto |
 | [Toda a configuração como código](gestao/tudo-como-codigo.md) | Aceito |
 | [Painel do BETA Control: Fleet Free compilado pela Beta, com SSO SAML 2.0](gestao/fleet-free-compilado-pela-beta.md) | Aceito (delegado) |
 | [Commits do painel: bot com chave própria e trailer Solicitado-por](gestao/commits-do-painel-assinados-por-bot.md) | Aceito (delegado) |
@@ -100,5 +105,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 
 | ADR | Status |
 |---|---|
-| [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum; boot direto sem live, D8); Proposto (formato interno) |
-| [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito (modelo de IA e meta do Scorecard: Aceito (delegado)) |
+| [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum; boot direto sem live, D8: Aceito (delegado)) |
+| [Pendrive de teste: formato interno do manifesto `beta.pendrive/v2`](laboratorio/pendrive-manifesto-v2.md) | Proposto |
+| [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito |
+| [Avaliações por IA em sessões do agente e meta do Scorecard](laboratorio/avaliacoes-por-ia-e-meta-do-scorecard.md) | Aceito (delegado) |

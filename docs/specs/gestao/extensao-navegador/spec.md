@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O dono quer uma extensão no estilo da Torii que descubra os serviços web usados na prefeitura e combata a shadow TI (#61, #7, ADR `gestao/extensao-navegador-descoberta-saas`). Monitorar a navegação de servidores públicos é tratamento de dados pessoais sujeito à LGPD (#9). A existência da extensão é decisão aceita, e o escopo mínimo de coleta (eTLD+1, logins por método e contadores) é proposta. A extensão só consome o contrato `beta.telemetria/v1` e o protocolo `br.beta.agente`, definidos em `gestao/agente-beta`. Ela não tem rede própria: tudo sai pelo BETA Agente.
+O dono quer uma extensão no estilo da Torii que descubra os serviços web usados na prefeitura e combata a shadow TI (#61, #7, ADR `gestao/extensao-navegador-descoberta-saas`, escopo de coleta em `gestao/extensao-navegador-escopo-de-coleta`). Monitorar a navegação de servidores públicos é tratamento de dados pessoais sujeito à LGPD (#9). A existência da extensão é decisão aceita, e o escopo mínimo de coleta (eTLD+1, logins por método e contadores) é proposta. A extensão só consome o contrato `beta.telemetria/v1` e o protocolo `br.beta.agente`, definidos em `gestao/agente-beta`. Ela não tem rede própria: tudo sai pelo BETA Agente.
 
 ## Objetivo
 
@@ -61,7 +61,7 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 - `gestao/configuracao-como-codigo`: onde a política e o catálogo do tenant vivem.
 - `gestao/beta-control-uem`: recebe e exibe os eventos.
 - `estacao/kit-windows`: Edge e Chrome em máquinas Windows.
-- ADR `gestao/extensao-navegador-descoberta-saas`.
+- ADRs `gestao/extensao-navegador-descoberta-saas` e `gestao/extensao-navegador-escopo-de-coleta`.
 
 ## Perguntas em aberto
 
