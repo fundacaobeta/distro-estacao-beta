@@ -83,6 +83,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [Bitwarden nas estações com servidor Vaultwarden](servidores/gerenciador-de-senhas-vaultwarden.md) | Aceito |
 | [Blocky como servidor DNS com filtragem padrão](servidores/dns-filtro-blocky.md) | Aceito |
 | [Hipervisor: a Beta é neutra, e o Proxmox é opção documentada](servidores/hipervisor-neutro.md) | Aceito (delegado) |
+| [Dokploy compilado pela Beta só com o núcleo Apache, com login pelo oauth2-proxy](servidores/dokploy-nucleo-compilado-pela-beta.md) | Aceito (delegado) |
 
 ## seguranca
 
