@@ -1,0 +1,99 @@
+# Tenant ficticio de exemplo, porte P: municipio pequeno, sem equipe de TI, poucas secretarias e poucas maquinas.
+# O orgao e o codigo IBGE nao existem (o codigo tem digito verificador invalido de proposito). Nenhum dado pessoal.
+# Segredos aparecem somente como referencia SOPS (sops://...), cifrados em segredos/*.sops.yaml.
+# Porte P (servicos-de-base/plan.md): ate 100 PCs, um no so (appliance da Beta), 1 instancia do diretorio com backup,
+# backup em disco externo e copia remota cifrada, RPO de 24 h e RTO de 2 dias.
+esquema: beta.tenant/v1
+nucleo: { versao: "1.0.0", canal: piloto }
+orgao: prefeitura-pequena-exemplo
+ibge: "3100001"
+esfera: municipal
+uf: MG
+porte: P
+topologia: local
+dominio: pequena-exemplo.mg.gov.br
+git: { forja: github }
+
+identidade:
+  contrato: beta.identidade/v1
+  realm: beta-3100001
+  maquina:
+    provedor: samba-ad
+    dominio: ad.pequena-exemplo.mg.gov.br
+    kerberos_realm: AD.PEQUENA-EXEMPLO.MG.GOV.BR
+    login_nuvem: nenhum
+    replicas: 1
+  aplicacao:
+    keycloak: true
+    provedores:
+      - { tipo: ldap, ref: maquina }
+    govbr: { habilitar: false }
+  mfa:
+    aplicacao: [totp]
+    exigir_para: [beta-ti, beta-admin-tenant, beta-suporte]
+  mapeamento_grupos:
+    # Sem TI no orgao: o suporte vem da Fundacao ou do consorcio, por acesso remoto com consentimento.
+    beta-suporte: ["Suporte-Remoto"]
+    beta-servidor: ["Servidores"]
+  cache_offline_dias: 14
+
+edicoes:
+  permitidas: [lite, comum]
+
+politicas:
+  arquivos:
+    - estacao/politicas/navegador/base.yaml
+    - estacao/politicas/travas/base.yaml
+
+navegador:
+  base: chromium
+  pagina_inicial: "https://www.pequena-exemplo.mg.gov.br/"
+  sites_liberados:
+    - "*.pequena-exemplo.mg.gov.br"
+    - "www.gov.br"
+  sites_bloqueados: []
+
+secretarias:
+  administracao: { perfil: administrativo, grupo: sec-administracao }
+  saude:         { perfil: saude,          grupo: sec-saude }
+  educacao:      { perfil: escola,         grupo: sec-educacao }
+
+apps: [nextcloud]
+
+servicos_base:
+  arquivos:
+    pastas:
+      - { nome: administracao, grupo: sec-administracao, cota_gb: 50 }
+      - { nome: saude, grupo: sec-saude, cota_gb: 100 }
+  impressao:
+    filas:
+      - { nome: adm-recepcao, modelo: "IPP Everywhere", local: "Prefeitura, recepcao", grupo: sec-administracao }
+      - { nome: saude-ubs-01, modelo: "IPP Everywhere", local: "UBS exemplo", grupo: sec-saude }
+  dhcp: { modo: proxy }
+  implantacao: { manifesto_url: "https://implantacao.pequena-exemplo.mg.gov.br/manifesto.json" }
+  espelho:
+    fontes: ["https://espelho.fundacaobeta.example/estacao"]
+    agenda: "*-*-* 03:00:00"
+  backup:
+    destinos: ["local:///mnt/backup-externo", "s3://backup-pequena-exemplo/servicos-base"]
+    retencao_dias: 14
+    rpo_horas: 24
+    rto_horas: 48
+
+uem: { painel: openuem, wazuh: false }
+
+agente_pull: { intervalo_horas: 4, atraso_aleatorio_min: 30 }
+
+atualizacao: { ondas_pct: [10, 100], limite_falha_pct: 5 }
+
+cloudflare: { workers: [], access: false }
+
+backup:
+  habilitado: true
+  destino: "s3://backup-pequena-exemplo/tenant"
+  retencao_dias: 14
+  segredo_ref: "sops://backup/credencial-s3"
+
+travas:
+  usb: bloquear-por-padrao
+  sudo_local: nao

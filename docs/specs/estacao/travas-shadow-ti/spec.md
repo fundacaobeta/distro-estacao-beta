@@ -30,7 +30,7 @@ Impedir instalação e execução de software não aprovado, dispositivo não ap
 
 ## 4. Critérios de aceite
 
-- **CA1 (R2, R3).** Documento com threat model (3 ameaças e detecção de cada uma) e lista priorizada de travas com a coluna "custo de usabilidade" preenchida para todas.
+- **CA1 (R2, R3).** Documento com threat model (3 ameaças e detecção de cada uma) e lista priorizada de travas com a coluna "custo de usabilidade" preenchida para todas. Documento: [modelo-de-ameacas.md](modelo-de-ameacas.md).
 - **CA2 (R4, R5, R6, R7, R17).** A bateria executa: Flatpak de usuário, AppImage, binário em `/home` e em `/tmp`, script, `pip` e `npm`, troca de resolvedor, boot por pendrive, USB não aprovado e elevação de privilégio. Os contornos que a bateria da rodada de 16/12/2026 mostrou **fora do alcance das travas** ficam listados e têm detecção prevista (Wazuh e auditoria), em vez de bloqueio: `python3 -c` e script por pipe, `sh x.sh` e `python3 x.py` em `/home` (só o `fapolicyd` fecharia, ainda não provado), binário em `/run/user`, `memfd_create` com `fexecve`, `unshare -rm` com `tmpfs` próprio e a instalação por `pip` e `npm` (o bloqueio é só na execução). Todo contorno que passa gera pelo menos um alerta ou fica registrado como risco aceito pelo dono.
 - **CA3 (R5).** O efeito de `noexec` em Wine, ambientes Python e Electron está medido, e cada caso de quebra tem solução registrada (exceção por prazo, prefixo em outro caminho ou outra forma de entrega).
 - **CA4 (R6).** O `fapolicyd` no Debian 13 reconhece binário instalado por `dpkg` como confiável e nega binário solto. Se o backend dpkg não funcionar, a alternativa é registrada.

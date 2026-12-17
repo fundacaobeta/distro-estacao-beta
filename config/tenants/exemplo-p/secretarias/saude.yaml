@@ -1,0 +1,9 @@
+# Camada de secretaria: Saude (UBS). Reforca a trava de USB.
+impressoras: [saude-ubs-01]
+navegador:
+  sites_liberados:
+    - "*.pequena-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "datasus.saude.gov.br"
+travas:
+  usb: bloquear

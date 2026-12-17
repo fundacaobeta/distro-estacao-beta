@@ -1,0 +1,7 @@
+# Excecao e dado: justificativa, dono e vencimento. Excecao vencida reprova a validacao,
+# e a 15 dias do vencimento a validacao emite aviso.
+alvo: travas.usb
+escopo: { secretaria: cultura }
+justificativa: Mesa digitalizadora da oficina de arte digital. Classe HID apenas, sem armazenamento.
+dono: beta-ti
+vencimento: 2099-12-31

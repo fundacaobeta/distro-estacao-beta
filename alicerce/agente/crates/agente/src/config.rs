@@ -17,6 +17,9 @@ pub struct Config {
     pub fila: Fila,
     #[serde(default)]
     pub extensao: Extensao,
+    /// Raiz do sistema onde ficam `etc/estacao-beta` e `var/lib/estacao-beta` (padrao `/`; outra raiz so em teste).
+    #[serde(default = "raiz_padrao")]
+    pub raiz_estacao: PathBuf,
 }
 
 #[derive(Deserialize, Debug, Clone)]
@@ -83,6 +86,7 @@ impl Default for Extensao {
     }
 }
 
+fn raiz_padrao() -> PathBuf { "/".into() }
 fn d5() -> u64 { 5 }
 fn d15() -> u64 { 15 }
 fn d900() -> u64 { 900 }

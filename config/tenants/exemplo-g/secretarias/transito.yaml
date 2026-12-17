@@ -1,0 +1,4 @@
+# Camada de secretaria: Transito.
+impressoras: [transito-balcao]
+travas:
+  usb: bloquear

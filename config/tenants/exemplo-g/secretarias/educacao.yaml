@@ -1,0 +1,6 @@
+# Camada de secretaria: Educacao (escolas, com cache de implantacao em cada uma).
+navegador:
+  sites_liberados:
+    - "*.grande-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "*.edu.br"

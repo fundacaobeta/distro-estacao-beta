@@ -96,6 +96,16 @@ pub struct ConformidadePolitica {
     pub politica: String,
     pub estado: EstadoPolitica,
     pub codigo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edicao: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub versao: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hash_configuracao: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub travas_ativas: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pendencias: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

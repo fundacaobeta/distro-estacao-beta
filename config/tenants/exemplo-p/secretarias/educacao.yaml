@@ -1,0 +1,6 @@
+# Camada de secretaria: Educacao (secretaria e uma escola municipal).
+navegador:
+  sites_liberados:
+    - "*.pequena-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "*.edu.br"

@@ -1,0 +1,104 @@
+# Tenant ficticio de exemplo, porte M: municipio medio, equipe de TI pequena, varias secretarias e unidades.
+# O orgao e o codigo IBGE nao existem (o codigo tem digito verificador invalido de proposito). Nenhum dado pessoal.
+# Segredos aparecem somente como referencia SOPS (sops://...), cifrados em segredos/*.sops.yaml.
+# Porte M (servicos-de-base/plan.md): ate 2 mil PCs, dois nos (arquivos e impressao num, implantacao e espelho no outro),
+# diretorio com 2 replicas, backup local, remoto e imutavel, RPO de 4 h e RTO de 8 h.
+esquema: beta.tenant/v1
+nucleo: { versao: "1.0.0", canal: piloto }
+orgao: prefeitura-media-exemplo
+ibge: "3100002"
+esfera: municipal
+uf: MG
+porte: M
+topologia: hibrida
+dominio: media-exemplo.mg.gov.br
+git: { forja: github }
+
+identidade:
+  contrato: beta.identidade/v1
+  realm: beta-3100002
+  maquina:
+    provedor: samba-ad
+    dominio: ad.media-exemplo.mg.gov.br
+    kerberos_realm: AD.MEDIA-EXEMPLO.MG.GOV.BR
+    login_nuvem: google
+    replicas: 2
+  aplicacao:
+    keycloak: true
+    provedores:
+      - { tipo: ldap, ref: maquina }
+      - { tipo: google, segredo_ref: "sops://identidade/google-cliente" }
+    govbr: { habilitar: true, cliente_por: tenant }
+  mfa:
+    aplicacao: [totp, webauthn]
+    exigir_para: [beta-ti, beta-admin-tenant, beta-suporte]
+  mapeamento_grupos:
+    beta-ti: ["TI-Prefeitura"]
+    beta-servidor: ["Servidores"]
+  cache_offline_dias: 14
+
+edicoes:
+  permitidas: [lite, comum, escolar]
+
+politicas:
+  arquivos:
+    - estacao/politicas/navegador/base.yaml
+    - estacao/politicas/travas/base.yaml
+
+navegador:
+  base: chromium
+  pagina_inicial: "https://intranet.media-exemplo.mg.gov.br/"
+  sites_liberados:
+    - "*.media-exemplo.mg.gov.br"
+    - "www.gov.br"
+  sites_bloqueados: []
+
+secretarias:
+  administracao:    { perfil: administrativo, grupo: sec-administracao }
+  fazenda:          { perfil: administrativo, grupo: sec-fazenda }
+  saude:            { perfil: saude,          grupo: sec-saude }
+  educacao:         { perfil: escola,         grupo: sec-educacao }
+  obras:            { perfil: administrativo, grupo: sec-obras }
+  assistencia:      { perfil: administrativo, grupo: sec-assistencia }
+
+apps: [glpi, nextcloud]
+
+servicos_base:
+  arquivos:
+    pastas:
+      - { nome: administracao, grupo: sec-administracao, cota_gb: 200 }
+      - { nome: fazenda, grupo: sec-fazenda, cota_gb: 300 }
+      - { nome: saude, grupo: sec-saude, cota_gb: 400 }
+  impressao:
+    filas:
+      - { nome: adm-recepcao, modelo: "IPP Everywhere", local: "Prefeitura, 1o andar", grupo: sec-administracao }
+      - { nome: fazenda-balcao, modelo: "IPP Everywhere", local: "Fazenda, balcao", grupo: sec-fazenda }
+      - { nome: saude-ubs-01, modelo: "IPP Everywhere", local: "UBS exemplo 01", grupo: sec-saude }
+  dhcp: { modo: proxy }
+  implantacao: { manifesto_url: "https://implantacao.media-exemplo.mg.gov.br/manifesto.json" }
+  espelho:
+    fontes: ["https://espelho.fundacaobeta.example/estacao"]
+    agenda: "*-*-* 02:00:00"
+  backup:
+    destinos: ["local:///srv/backup", "s3://backup-media-exemplo/servicos-base", "s3://imutavel-media-exemplo/servicos-base"]
+    retencao_dias: 30
+    rpo_horas: 4
+    rto_horas: 8
+
+uem: { painel: fleet-free, wazuh: true }
+
+agente_pull: { intervalo_horas: 2, atraso_aleatorio_min: 30 }
+
+atualizacao: { ondas_pct: [1, 10, 50, 100], limite_falha_pct: 3 }
+
+cloudflare: { workers: [], access: false }
+
+backup:
+  habilitado: true
+  destino: "s3://backup-media-exemplo/tenant"
+  retencao_dias: 30
+  segredo_ref: "sops://backup/credencial-s3"
+
+travas:
+  usb: bloquear-por-padrao
+  sudo_local: nao

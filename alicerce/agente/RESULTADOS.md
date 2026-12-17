@@ -47,5 +47,5 @@ Nos dois casos o RSS ficou estável em torno de 3,8 MB do segundo 15 até o 120.
 - Sem tratamento de SIGTERM: o processo encerra e a fila já está em disco, mas um envio em andamento é refeito (entrega "pelo menos uma vez", e o backend precisa deduplicar por `id`).
 - A fila usa `flush` por evento e `fsync` só ao selar o segmento: uma queda de energia pode perder os últimos eventos do segmento ativo. Uma linha truncada é ignorada na leitura.
 - Sem atualização automática, sem assinatura de binário e sem verificação da identidade do backend além do mTLS.
-- `conformidade.politica` está no contrato e na fila, mas nenhum coletor o gera ainda.
+- `conformidade.politica` só tem teste com raiz de mentira (`coletores/src/conformidade.rs`) e, no `--uma-vez`, com a raiz real da máquina de teste (sem manifesto: `divergente`, `manifesto-ausente`). Não foi exercitado numa estação com o `beta-firstboot` rodado.
 - Os manifestos, as unidades de serviço e o script PowerShell não foram executados em máquina real. O `.plist` passou em `plutil -lint`; os JSON passaram em `json.load`. A sintaxe do PowerShell não foi verificada (a imagem do PowerShell só roda por emulação amd64 e travou).

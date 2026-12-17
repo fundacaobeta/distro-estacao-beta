@@ -1,0 +1,12 @@
+# Inventario ficticio (amostra completa do porte P: 10 maquinas). Seriais e MAC (faixa 02:..., administrada localmente) nao existem.
+maquinas:
+  - { id: pq-adm-0001, serial: "EXEMPLO-P-ADM-0001", mac: "02:10:00:00:00:01", secretaria: administracao, sala: "Prefeitura, mesa 1", funcao: atendimento-interno }
+  - { id: pq-adm-0002, serial: "EXEMPLO-P-ADM-0002", mac: "02:10:00:00:00:02", secretaria: administracao, sala: "Prefeitura, mesa 2", funcao: atendimento-interno }
+  - { id: pq-adm-0003, serial: "EXEMPLO-P-ADM-0003", mac: "02:10:00:00:00:03", secretaria: administracao, sala: "Prefeitura, mesa 3", funcao: atendimento-interno }
+  - { id: pq-adm-0004, serial: "EXEMPLO-P-ADM-0004", mac: "02:10:00:00:00:04", secretaria: administracao, sala: "Prefeitura, mesa 4", funcao: atendimento-interno }
+  - { id: pq-sau-0001, serial: "EXEMPLO-P-SAU-0001", mac: "02:10:00:00:00:05", secretaria: saude, sala: "UBS, sala 1", funcao: recepcao }
+  - { id: pq-sau-0002, serial: "EXEMPLO-P-SAU-0002", mac: "02:10:00:00:00:06", secretaria: saude, sala: "UBS, sala 2", funcao: recepcao }
+  - { id: pq-sau-0003, serial: "EXEMPLO-P-SAU-0003", mac: "02:10:00:00:00:07", secretaria: saude, sala: "UBS, sala 3", funcao: recepcao }
+  - { id: pq-edu-0001, serial: "EXEMPLO-P-EDU-0001", mac: "02:10:00:00:00:08", secretaria: educacao, sala: "Escola, sala 1", funcao: secretaria-escolar }
+  - { id: pq-edu-0002, serial: "EXEMPLO-P-EDU-0002", mac: "02:10:00:00:00:09", secretaria: educacao, sala: "Escola, sala 2", funcao: secretaria-escolar }
+  - { id: pq-edu-0003, serial: "EXEMPLO-P-EDU-0003", mac: "02:10:00:00:00:0a", secretaria: educacao, sala: "Escola, sala 3", funcao: secretaria-escolar }

@@ -116,6 +116,7 @@ pub struct Agente {
     janela_inicio: String,
     hash_hw: Option<u64>,
     hash_sw: Option<u64>,
+    hash_pol: Option<u64>,
     dedup: Dedup,
     inicio: Instant,
     erros_envio: u64,
@@ -152,6 +153,7 @@ impl Agente {
             janela_inicio: contrato::agora_rfc3339(),
             hash_hw: None,
             hash_sw: None,
+            hash_pol: None,
             dedup: Dedup::abrir(dedup_arq),
             inicio: Instant::now(),
             erros_envio: 0,
@@ -196,6 +198,16 @@ impl Agente {
                 }
             }
             Err(e) => eprintln!("inventario de software ({}): {e}", inv.nome()),
+        }
+    }
+
+    /// Emite `conformidade.politica` na primeira vez e quando o estado muda.
+    pub fn conformidade(&mut self) {
+        let pol = coletores::politica_da_estacao(&self.cfg.raiz_estacao);
+        let h = hash_de(&pol);
+        if self.hash_pol != Some(h) {
+            self.hash_pol = Some(h);
+            self.emitir("conformidade.politica", &pol);
         }
     }
 
@@ -297,6 +309,7 @@ impl Agente {
         self.amostrar();
         self.fechar_janela();
         self.inventarios();
+        self.conformidade();
         self.emitir_estado();
         self.ingerir_entrada();
         let r = self.enviar();
@@ -315,6 +328,7 @@ impl Agente {
         let s = Duration::from_secs;
         let agora = Instant::now();
         self.inventarios();
+        self.conformidade();
         self.emitir_estado();
         let (mut t_amostra, mut t_janela, mut t_envio, mut t_inv, mut t_estado) =
             (agora + s(i.amostra_s), agora + s(i.janela_saude_s), agora, agora + s(i.inventario_s), agora + s(i.estado_s));
@@ -335,6 +349,7 @@ impl Agente {
             }
             if agora >= t_inv {
                 self.inventarios();
+                self.conformidade();
                 t_inv = agora + s(i.inventario_s);
             }
             if agora >= t_estado {

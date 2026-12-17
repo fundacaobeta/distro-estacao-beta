@@ -1,0 +1,110 @@
+# Tenant ficticio de exemplo, porte G: municipio grande, TI propria, muitas secretarias e unidades.
+# O orgao e o codigo IBGE nao existem (o codigo tem digito verificador invalido de proposito). Nenhum dado pessoal.
+# Segredos aparecem somente como referencia SOPS (sops://...), cifrados em segredos/*.sops.yaml.
+# Porte G (servicos-de-base/plan.md): servicos separados por funcao, espelho em cada unidade grande e cache nas escolas,
+# diretorio com 3 replicas, backup com copia imutavel, RPO de 15 min e RTO de 1 h para identidade.
+esquema: beta.tenant/v1
+nucleo: { versao: "1.0.0", canal: piloto }
+orgao: prefeitura-grande-exemplo
+ibge: "3100003"
+esfera: municipal
+uf: MG
+porte: G
+topologia: hibrida
+dominio: grande-exemplo.mg.gov.br
+git: { forja: forgejo }
+
+identidade:
+  contrato: beta.identidade/v1
+  realm: beta-3100003
+  maquina:
+    provedor: freeipa
+    dominio: ipa.grande-exemplo.mg.gov.br
+    kerberos_realm: IPA.GRANDE-EXEMPLO.MG.GOV.BR
+    login_nuvem: entra+google
+    replicas: 3
+  aplicacao:
+    keycloak: true
+    provedores:
+      - { tipo: ldap, ref: maquina }
+      - { tipo: entra, tenant_id: "00000000-0000-0000-0000-000000000000", segredo_ref: "sops://identidade/entra-cliente" }
+      - { tipo: google, segredo_ref: "sops://identidade/google-cliente" }
+    govbr: { habilitar: true, cliente_por: tenant }
+  mfa:
+    aplicacao: [totp, webauthn]
+    exigir_para: [beta-ti, beta-admin-tenant, beta-suporte, org-gabinete]
+  mapeamento_grupos:
+    beta-ti: ["TI-Prefeitura"]
+    beta-servidor: ["Servidores"]
+  sessao: { maxima_horas: 6, ociosa_minutos: 20 }
+  cache_offline_dias: 7
+
+edicoes:
+  permitidas: [lite, comum, escolar]
+
+politicas:
+  arquivos:
+    - estacao/politicas/navegador/base.yaml
+    - estacao/politicas/travas/base.yaml
+
+navegador:
+  base: chromium
+  pagina_inicial: "https://intranet.grande-exemplo.mg.gov.br/"
+  sites_liberados:
+    - "*.grande-exemplo.mg.gov.br"
+    - "www.gov.br"
+  sites_bloqueados: []
+
+secretarias:
+  administracao:  { perfil: administrativo, grupo: sec-administracao }
+  gabinete:       { perfil: gabinete,       grupo: sec-gabinete }
+  fazenda:        { perfil: administrativo, grupo: sec-fazenda }
+  saude:          { perfil: saude,          grupo: sec-saude }
+  educacao:       { perfil: escola,         grupo: sec-educacao }
+  obras:          { perfil: administrativo, grupo: sec-obras }
+  transito:       { perfil: transito,       grupo: sec-transito }
+  cultura:        { perfil: arte,           grupo: sec-cultura }
+
+apps: [glpi, nextcloud]
+
+servicos_base:
+  arquivos:
+    pastas:
+      - { nome: administracao, grupo: sec-administracao, cota_gb: 800 }
+      - { nome: fazenda, grupo: sec-fazenda, cota_gb: 1500 }
+      - { nome: saude, grupo: sec-saude, cota_gb: 3000 }
+      - { nome: educacao, grupo: sec-educacao, cota_gb: 2000 }
+  impressao:
+    filas:
+      - { nome: adm-recepcao, modelo: "IPP Everywhere", local: "Predio central, 1o andar", grupo: sec-administracao }
+      - { nome: fazenda-balcao, modelo: "IPP Everywhere", local: "Fazenda, balcao", grupo: sec-fazenda }
+      - { nome: saude-ubs-01, modelo: "IPP Everywhere", local: "UBS exemplo 01", grupo: sec-saude }
+      - { nome: transito-balcao, modelo: "IPP Everywhere", local: "Transito, balcao", grupo: sec-transito }
+  dhcp: { modo: proxy }
+  implantacao: { manifesto_url: "https://implantacao.grande-exemplo.mg.gov.br/manifesto.json" }
+  espelho:
+    fontes: ["https://espelho.fundacaobeta.example/estacao"]
+    agenda: "*-*-* 01:00:00"
+  backup:
+    destinos: ["local:///srv/backup", "s3://backup-grande-exemplo/servicos-base", "s3://imutavel-grande-exemplo/servicos-base"]
+    retencao_dias: 90
+    rpo_horas: 1
+    rto_horas: 4
+
+uem: { painel: fleet-free, wazuh: true }
+
+agente_pull: { intervalo_horas: 1, atraso_aleatorio_min: 20 }
+
+atualizacao: { ondas_pct: [1, 5, 25, 100], limite_falha_pct: 2 }
+
+cloudflare: { workers: [], access: false }
+
+backup:
+  habilitado: true
+  destino: "s3://backup-grande-exemplo/tenant"
+  retencao_dias: 90
+  segredo_ref: "sops://backup/credencial-s3"
+
+travas:
+  usb: bloquear-por-padrao
+  sudo_local: nao

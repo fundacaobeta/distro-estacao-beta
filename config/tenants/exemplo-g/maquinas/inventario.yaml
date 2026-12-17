@@ -1,0 +1,44 @@
+# Inventario ficticio (amostra de 35 maquinas; o inventario real do porte G tem milhares). Seriais e MAC (faixa 02:..., administrada localmente) nao existem.
+maquinas:
+  - { id: gd-adm-0001, serial: "EXEMPLO-G-ADM-0001", mac: "02:17:00:00:00:01", secretaria: administracao, sala: "Predio central, mesa 1", funcao: atendimento-interno }
+  - { id: gd-adm-0002, serial: "EXEMPLO-G-ADM-0002", mac: "02:17:00:00:00:02", secretaria: administracao, sala: "Predio central, mesa 2", funcao: atendimento-interno }
+  - { id: gd-adm-0003, serial: "EXEMPLO-G-ADM-0003", mac: "02:17:00:00:00:03", secretaria: administracao, sala: "Predio central, mesa 3", funcao: atendimento-interno }
+  - { id: gd-adm-0004, serial: "EXEMPLO-G-ADM-0004", mac: "02:17:00:00:00:04", secretaria: administracao, sala: "Predio central, mesa 4", funcao: atendimento-interno }
+  - { id: gd-adm-0005, serial: "EXEMPLO-G-ADM-0005", mac: "02:17:00:00:00:05", secretaria: administracao, sala: "Predio central, mesa 5", funcao: atendimento-interno }
+  - { id: gd-adm-0006, serial: "EXEMPLO-G-ADM-0006", mac: "02:17:00:00:00:06", secretaria: administracao, sala: "Predio central, mesa 6", funcao: atendimento-interno }
+  - { id: gd-gab-0001, serial: "EXEMPLO-G-GAB-0001", mac: "02:17:00:00:00:07", secretaria: gabinete, sala: "Gabinete, sala 1", funcao: assessoria }
+  - { id: gd-gab-0002, serial: "EXEMPLO-G-GAB-0002", mac: "02:17:00:00:00:08", secretaria: gabinete, sala: "Gabinete, sala 2", funcao: assessoria }
+  - { id: gd-gab-0003, serial: "EXEMPLO-G-GAB-0003", mac: "02:17:00:00:00:09", secretaria: gabinete, sala: "Gabinete, sala 3", funcao: assessoria }
+  - { id: gd-faz-0001, serial: "EXEMPLO-G-FAZ-0001", mac: "02:17:00:00:00:0a", secretaria: fazenda, sala: "Fazenda, mesa 1", funcao: arrecadacao }
+  - { id: gd-faz-0002, serial: "EXEMPLO-G-FAZ-0002", mac: "02:17:00:00:00:0b", secretaria: fazenda, sala: "Fazenda, mesa 2", funcao: arrecadacao }
+  - { id: gd-faz-0003, serial: "EXEMPLO-G-FAZ-0003", mac: "02:17:00:00:00:0c", secretaria: fazenda, sala: "Fazenda, mesa 3", funcao: arrecadacao }
+  - { id: gd-faz-0004, serial: "EXEMPLO-G-FAZ-0004", mac: "02:17:00:00:00:0d", secretaria: fazenda, sala: "Fazenda, mesa 4", funcao: arrecadacao }
+  - { id: gd-faz-0005, serial: "EXEMPLO-G-FAZ-0005", mac: "02:17:00:00:00:0e", secretaria: fazenda, sala: "Fazenda, mesa 5", funcao: arrecadacao }
+  - id: gd-sau-0001
+    serial: "EXEMPLO-G-SAU-0001"
+    mac: "02:17:00:00:00:0f"
+    secretaria: saude
+    sala: "UBS, sala 1"
+    funcao: recepcao
+    config:
+      travas: { usb: bloquear }
+  - { id: gd-sau-0002, serial: "EXEMPLO-G-SAU-0002", mac: "02:17:00:00:00:10", secretaria: saude, sala: "UBS, sala 2", funcao: recepcao }
+  - { id: gd-sau-0003, serial: "EXEMPLO-G-SAU-0003", mac: "02:17:00:00:00:11", secretaria: saude, sala: "UBS, sala 3", funcao: recepcao }
+  - { id: gd-sau-0004, serial: "EXEMPLO-G-SAU-0004", mac: "02:17:00:00:00:12", secretaria: saude, sala: "UBS, sala 4", funcao: recepcao }
+  - { id: gd-sau-0005, serial: "EXEMPLO-G-SAU-0005", mac: "02:17:00:00:00:13", secretaria: saude, sala: "UBS, sala 5", funcao: recepcao }
+  - { id: gd-sau-0006, serial: "EXEMPLO-G-SAU-0006", mac: "02:17:00:00:00:14", secretaria: saude, sala: "UBS, sala 6", funcao: recepcao }
+  - { id: gd-edu-0001, serial: "EXEMPLO-G-EDU-0001", mac: "02:17:00:00:00:15", secretaria: educacao, sala: "Escola, laboratorio 1", funcao: laboratorio }
+  - { id: gd-edu-0002, serial: "EXEMPLO-G-EDU-0002", mac: "02:17:00:00:00:16", secretaria: educacao, sala: "Escola, laboratorio 2", funcao: laboratorio }
+  - { id: gd-edu-0003, serial: "EXEMPLO-G-EDU-0003", mac: "02:17:00:00:00:17", secretaria: educacao, sala: "Escola, laboratorio 3", funcao: laboratorio }
+  - { id: gd-edu-0004, serial: "EXEMPLO-G-EDU-0004", mac: "02:17:00:00:00:18", secretaria: educacao, sala: "Escola, laboratorio 4", funcao: laboratorio }
+  - { id: gd-edu-0005, serial: "EXEMPLO-G-EDU-0005", mac: "02:17:00:00:00:19", secretaria: educacao, sala: "Escola, laboratorio 5", funcao: laboratorio }
+  - { id: gd-edu-0006, serial: "EXEMPLO-G-EDU-0006", mac: "02:17:00:00:00:1a", secretaria: educacao, sala: "Escola, laboratorio 6", funcao: laboratorio }
+  - { id: gd-obr-0001, serial: "EXEMPLO-G-OBR-0001", mac: "02:17:00:00:00:1b", secretaria: obras, sala: "Obras, mesa 1", funcao: projetos }
+  - { id: gd-obr-0002, serial: "EXEMPLO-G-OBR-0002", mac: "02:17:00:00:00:1c", secretaria: obras, sala: "Obras, mesa 2", funcao: projetos }
+  - { id: gd-obr-0003, serial: "EXEMPLO-G-OBR-0003", mac: "02:17:00:00:00:1d", secretaria: obras, sala: "Obras, mesa 3", funcao: projetos }
+  - { id: gd-tra-0001, serial: "EXEMPLO-G-TRA-0001", mac: "02:17:00:00:00:1e", secretaria: transito, sala: "Transito, balcao 1", funcao: balcao }
+  - { id: gd-tra-0002, serial: "EXEMPLO-G-TRA-0002", mac: "02:17:00:00:00:1f", secretaria: transito, sala: "Transito, balcao 2", funcao: balcao }
+  - { id: gd-tra-0003, serial: "EXEMPLO-G-TRA-0003", mac: "02:17:00:00:00:20", secretaria: transito, sala: "Transito, balcao 3", funcao: balcao }
+  - { id: gd-cul-0001, serial: "EXEMPLO-G-CUL-0001", mac: "02:17:00:00:00:21", secretaria: cultura, sala: "Oficina de arte, mesa 1", funcao: arte-digital }
+  - { id: gd-cul-0002, serial: "EXEMPLO-G-CUL-0002", mac: "02:17:00:00:00:22", secretaria: cultura, sala: "Oficina de arte, mesa 2", funcao: arte-digital }
+  - { id: gd-cul-0003, serial: "EXEMPLO-G-CUL-0003", mac: "02:17:00:00:00:23", secretaria: cultura, sala: "Oficina de arte, mesa 3", funcao: arte-digital }

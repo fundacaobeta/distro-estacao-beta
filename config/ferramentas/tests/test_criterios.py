@@ -15,9 +15,9 @@ DATA = "2026-01-15T12:00:00Z"
 
 class TestEsquemaPublicadoComExemplos(Base):
     # CA1 gestao/configuracao-como-codigo (parcial)
-    # Parcial: a spec pede 3 tenants de exemplo publicados (porte P, M e G). O repositorio publica um
-    # (`exemplo-betim`, porte G); os portes P e M saem dele por edicao em memoria. O teste prova o esquema,
-    # os tres portes validos e cinco tenants invalidos que falham com mensagem em portugues.
+    # Parcial: este teste prova o esquema, os tres portes validos (por edicao em memoria do `exemplo-betim`) e cinco
+    # tenants invalidos que falham com mensagem em portugues. Os tres tenants publicados (`exemplo-p`, `exemplo-m`
+    # e `exemplo-g`) sao validados, compostos e empacotados em `test_tenants_exemplo.py`.
     def _com_porte(self, porte, replicas):
         def f(d):
             d["porte"] = porte

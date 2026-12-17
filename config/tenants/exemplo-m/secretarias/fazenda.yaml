@@ -1,0 +1,4 @@
+# Camada de secretaria: Fazenda. Dado fiscal: reforca a trava de USB.
+impressoras: [fazenda-balcao]
+travas:
+  usb: bloquear

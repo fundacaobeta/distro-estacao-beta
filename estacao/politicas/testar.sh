@@ -9,6 +9,7 @@ set -eu
 AQUI=$(cd "$(dirname "$0")" && pwd)
 python3 "$AQUI/testes/validar_estatico.py" "$AQUI"
 python3 "$AQUI/testes/test_criterios.py"
+python3 "$AQUI/testes/test_modelo_ameacas.py"
 [ "${BETA_COM_DOCKER:-0}" = 1 ] || { echo "testes em conteiner pulados (BETA_COM_DOCKER=1 para rodar)"; exit 0; }
 IMG=${BETA_IMAGEM_TESTE:-pol-estacao-beta:debian13}
 docker image inspect "$IMG" >/dev/null 2>&1 || docker build -q -t "$IMG" -f "$AQUI/testes/Dockerfile.debian13" "$AQUI/testes"

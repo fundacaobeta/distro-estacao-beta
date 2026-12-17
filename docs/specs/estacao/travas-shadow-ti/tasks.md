@@ -2,7 +2,7 @@
 
 ## Fase 0: medição e prova de conceito
 
-- [ ] T1 Escrever o threat model resumido com as três ameaças e a detecção de cada uma. Resultado: documento revisado.
+- [x] T1 Escrever o threat model resumido com as três ameaças e a detecção de cada uma. Resultado: [modelo-de-ameacas.md](modelo-de-ameacas.md) (atores, ameaças com regra de detecção, vetores com controle e evidência, lacunas); estrutura conferida por `estacao/politicas/testes/test_modelo_ameacas.py`. A revisão do dono continua aberta.
 - [ ] T2 Escrever a bateria de contornos automatizada (Flatpak de usuário, AppImage, binário em `/home` e `/tmp`, script, `pip`, `npm`, troca de resolvedor, boot por pendrive, USB, `sudo`). Resultado: script que imprime "bloqueou" e "gerou evento" por contorno.
 - [ ] T3 Rodar a bateria no Debian 13 com `noexec` e `fapolicyd`. Resultado: tabela por contorno.
 - [ ] T4 Validar o backend dpkg do `fapolicyd` no Debian 13. Resultado: binário instalado por `dpkg` roda e binário solto é negado, ou alternativa registrada.
@@ -26,7 +26,7 @@
 - [ ] T16 Implementar o fluxo de exceção por pull request com `ate` obrigatório, em conjunto com `gestao/configuracao-como-codigo`. Resultado: CI reprova exceção sem validade.
 - [ ] T17 Implementar a camada da edição Escolar (filtro mais restrito, perfil de laboratório). Resultado: CA12 passa em VM.
 - [ ] T18 Revisar o que é coletado com `gestao/inventario-auditoria-lgpd`. Resultado: lista de campos coletados sem URL, conteúdo ou tela.
-- [ ] T19 Preencher a lista priorizada de travas com custo de usabilidade. Resultado: tabela completa.
+- [x] T19 Preencher a lista priorizada de travas com custo de usabilidade. Resultado: tabela da seção 3 de [modelo-de-ameacas.md](modelo-de-ameacas.md), com custo, quem é afetado e edição para as 16 travas de `config/nucleo/travas.yaml` e os controles de `estacao/politicas/`. Os custos são estimados; a validação com a TI é a T20.
 - [ ] T20 [humano] Validar o custo de usabilidade com a TI da prefeitura na primeira onda da homologação Alpha. Resultado: ajustes na lista.
 - [ ] T21 [humano] Dono responde as perguntas sobre camadas de execução, IA generativa e categorias de shadow TI. Resultado: comentário "Decisão do dono" na #7.
 

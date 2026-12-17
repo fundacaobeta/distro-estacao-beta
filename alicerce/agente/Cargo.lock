@@ -130,6 +130,7 @@ dependencies = [
  "plist",
  "serde_json",
  "sysinfo",
+ "tempfile",
  "winreg",
 ]
 

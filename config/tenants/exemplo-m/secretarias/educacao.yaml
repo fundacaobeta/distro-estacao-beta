@@ -1,0 +1,6 @@
+# Camada de secretaria: Educacao (secretaria e escolas municipais).
+navegador:
+  sites_liberados:
+    - "*.media-exemplo.mg.gov.br"
+    - "www.gov.br"
+    - "*.edu.br"

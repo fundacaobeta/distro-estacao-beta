@@ -63,10 +63,8 @@ fn strings(v: &Value, acc: &mut Vec<String>) {
 }
 
 // CA2 gestao/agente-beta (parcial)
-// Parcial por dois motivos. (1) Roda so no sistema desta maquina; a spec pede Linux, Windows e macOS.
-// (2) O agente emite 4 dos 5 tipos de R2: `conformidade.politica` existe no contrato mas nenhum
-// coletor o emite (achado, veja `achado_agente_nao_emite_conformidade_politica`). O teste prova os
-// tipos emitidos e que nenhum evento traz hostname, serial ou usuario.
+// Parcial: roda so no sistema desta maquina; a spec pede Linux, Windows e macOS. Prova os cinco
+// tipos do agente e que nenhum evento traz hostname, serial ou usuario.
 #[test]
 fn coleta_completa_emite_os_tipos_do_agente_sem_hostname_serial_ou_usuario() {
     let d = tempfile::tempdir().unwrap();
@@ -75,7 +73,7 @@ fn coleta_completa_emite_os_tipos_do_agente_sem_hostname_serial_ou_usuario() {
     assert!(ok, "{resumo}");
     let evs = eventos(&s.saida);
     let tipos: std::collections::BTreeSet<&str> = evs.iter().map(|e| e.tipo.as_str()).collect();
-    for esperado in ["inventario.hardware", "inventario.software", "saude.recursos", "agente.estado"] {
+    for esperado in ["inventario.hardware", "inventario.software", "saude.recursos", "conformidade.politica", "agente.estado"] {
         assert!(tipos.contains(esperado), "faltou {esperado}; veio {tipos:?}");
     }
     assert!(evs.iter().all(|e| e.origem == Origem::Agente));
@@ -99,11 +97,10 @@ fn coleta_completa_emite_os_tipos_do_agente_sem_hostname_serial_ou_usuario() {
     }
 }
 
-// Achado de CA2: R2 lista `conformidade.politica` entre os tipos do agente. O teste abaixo afirma o
-// que a spec pede e fica ignorado enquanto o produto nao atende. Rode com `cargo test -- --ignored`.
+// CA2: R2 lista `conformidade.politica` entre os tipos do agente. Sem manifesto da estacao (esta
+// maquina de teste) o evento sai `divergente` com codigo `manifesto-ausente`, mas sai.
 #[test]
-#[ignore = "ACHADO: o agente nao emite conformidade.politica (so existe no contrato)"]
-fn achado_agente_nao_emite_conformidade_politica() {
+fn agente_emite_conformidade_politica() {
     let d = tempfile::tempdir().unwrap();
     let s = subir(d.path(), None);
     let (ok, resumo) = rodar(&config(d.path(), &format!("http://{}", s.addr)));

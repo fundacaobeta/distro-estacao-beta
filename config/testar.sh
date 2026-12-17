@@ -15,3 +15,4 @@ fi
 cd "$RAIZ/config/ferramentas"
 "$PY" -m unittest discover -s tests -q
 "$PY" validar.py --tenant "$RAIZ/config/tenants/exemplo-betim"
+for t in exemplo-p exemplo-m exemplo-g; do "$PY" validar.py --tenant "$RAIZ/config/tenants/$t"; done

@@ -1,0 +1,34 @@
+# Inventario ficticio (amostra de 25 maquinas; o inventario real do porte M tem ate 2 mil). Seriais e MAC (faixa 02:..., administrada localmente) nao existem.
+maquinas:
+  - { id: md-adm-0001, serial: "EXEMPLO-M-ADM-0001", mac: "02:1d:00:00:00:01", secretaria: administracao, sala: "Prefeitura, mesa 1", funcao: atendimento-interno }
+  - { id: md-adm-0002, serial: "EXEMPLO-M-ADM-0002", mac: "02:1d:00:00:00:02", secretaria: administracao, sala: "Prefeitura, mesa 2", funcao: atendimento-interno }
+  - { id: md-adm-0003, serial: "EXEMPLO-M-ADM-0003", mac: "02:1d:00:00:00:03", secretaria: administracao, sala: "Prefeitura, mesa 3", funcao: atendimento-interno }
+  - { id: md-adm-0004, serial: "EXEMPLO-M-ADM-0004", mac: "02:1d:00:00:00:04", secretaria: administracao, sala: "Prefeitura, mesa 4", funcao: atendimento-interno }
+  - { id: md-adm-0005, serial: "EXEMPLO-M-ADM-0005", mac: "02:1d:00:00:00:05", secretaria: administracao, sala: "Prefeitura, mesa 5", funcao: atendimento-interno }
+  - { id: md-faz-0001, serial: "EXEMPLO-M-FAZ-0001", mac: "02:1d:00:00:00:06", secretaria: fazenda, sala: "Fazenda, mesa 1", funcao: arrecadacao }
+  - { id: md-faz-0002, serial: "EXEMPLO-M-FAZ-0002", mac: "02:1d:00:00:00:07", secretaria: fazenda, sala: "Fazenda, mesa 2", funcao: arrecadacao }
+  - { id: md-faz-0003, serial: "EXEMPLO-M-FAZ-0003", mac: "02:1d:00:00:00:08", secretaria: fazenda, sala: "Fazenda, mesa 3", funcao: arrecadacao }
+  - { id: md-faz-0004, serial: "EXEMPLO-M-FAZ-0004", mac: "02:1d:00:00:00:09", secretaria: fazenda, sala: "Fazenda, mesa 4", funcao: arrecadacao }
+  - id: md-sau-0001
+    serial: "EXEMPLO-M-SAU-0001"
+    mac: "02:1d:00:00:00:0a"
+    secretaria: saude
+    sala: "UBS, sala 1"
+    funcao: recepcao
+    config:
+      travas: { usb: bloquear }
+  - { id: md-sau-0002, serial: "EXEMPLO-M-SAU-0002", mac: "02:1d:00:00:00:0b", secretaria: saude, sala: "UBS, sala 2", funcao: recepcao }
+  - { id: md-sau-0003, serial: "EXEMPLO-M-SAU-0003", mac: "02:1d:00:00:00:0c", secretaria: saude, sala: "UBS, sala 3", funcao: recepcao }
+  - { id: md-sau-0004, serial: "EXEMPLO-M-SAU-0004", mac: "02:1d:00:00:00:0d", secretaria: saude, sala: "UBS, sala 4", funcao: recepcao }
+  - { id: md-sau-0005, serial: "EXEMPLO-M-SAU-0005", mac: "02:1d:00:00:00:0e", secretaria: saude, sala: "UBS, sala 5", funcao: recepcao }
+  - { id: md-edu-0001, serial: "EXEMPLO-M-EDU-0001", mac: "02:1d:00:00:00:0f", secretaria: educacao, sala: "Escola, laboratorio 1", funcao: laboratorio }
+  - { id: md-edu-0002, serial: "EXEMPLO-M-EDU-0002", mac: "02:1d:00:00:00:10", secretaria: educacao, sala: "Escola, laboratorio 2", funcao: laboratorio }
+  - { id: md-edu-0003, serial: "EXEMPLO-M-EDU-0003", mac: "02:1d:00:00:00:11", secretaria: educacao, sala: "Escola, laboratorio 3", funcao: laboratorio }
+  - { id: md-edu-0004, serial: "EXEMPLO-M-EDU-0004", mac: "02:1d:00:00:00:12", secretaria: educacao, sala: "Escola, laboratorio 4", funcao: laboratorio }
+  - { id: md-edu-0005, serial: "EXEMPLO-M-EDU-0005", mac: "02:1d:00:00:00:13", secretaria: educacao, sala: "Escola, laboratorio 5", funcao: laboratorio }
+  - { id: md-obr-0001, serial: "EXEMPLO-M-OBR-0001", mac: "02:1d:00:00:00:14", secretaria: obras, sala: "Obras, mesa 1", funcao: projetos }
+  - { id: md-obr-0002, serial: "EXEMPLO-M-OBR-0002", mac: "02:1d:00:00:00:15", secretaria: obras, sala: "Obras, mesa 2", funcao: projetos }
+  - { id: md-obr-0003, serial: "EXEMPLO-M-OBR-0003", mac: "02:1d:00:00:00:16", secretaria: obras, sala: "Obras, mesa 3", funcao: projetos }
+  - { id: md-ass-0001, serial: "EXEMPLO-M-ASS-0001", mac: "02:1d:00:00:00:17", secretaria: assistencia, sala: "CRAS, sala 1", funcao: atendimento-social }
+  - { id: md-ass-0002, serial: "EXEMPLO-M-ASS-0002", mac: "02:1d:00:00:00:18", secretaria: assistencia, sala: "CRAS, sala 2", funcao: atendimento-social }
+  - { id: md-ass-0003, serial: "EXEMPLO-M-ASS-0003", mac: "02:1d:00:00:00:19", secretaria: assistencia, sala: "CRAS, sala 3", funcao: atendimento-social }
