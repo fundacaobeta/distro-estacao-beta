@@ -1,0 +1,5 @@
+# Configuracao do bootc-image-builder para os discos do pendrive. Sem usuarios e sem chaves: o acesso vem de uma
+# credencial do systemd injetada no boot pelo live (ver lib/candidata.sh). Disco virtual de 20 GiB (esparso).
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "20 GiB"

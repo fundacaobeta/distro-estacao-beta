@@ -1,0 +1,30 @@
+# Estacao Beta, prototipo da base AlmaLinux 10 (bootc, "Atomic"), edicao Comum (Plasma).
+# Contexto de build: o diretorio imagens/ (use: -f alma-atomic/Containerfile.comum .)
+# Imagem oficial: quay.io/almalinuxorg/almalinux-bootc:10. Para x86-64-v2 use --platform linux/amd64/v2.
+# Mesma estrutura da edicao Lite (alma-atomic/Containerfile) e a mesma camada comum. Aqui o Plasma vem do EPEL 10
+# (plasma-desktop, plasma-workspace, sddm, dolphin, konsole e plasma-nm conferidos no repositorio, sem instalar).
+# Nao ha Xorg no AlmaLinux 10: a sessao do Plasma e Wayland, com Xwayland para aplicativos X11.
+ARG BASE=quay.io/almalinuxorg/almalinux-bootc:10
+FROM ${BASE}
+
+# O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do remove.
+RUN dnf install -y epel-release && /usr/bin/crb enable \
+    && dnf install -y --setopt=install_weak_deps=False \
+        mesa-dri-drivers libinput xorg-x11-server-Xwayland \
+        sddm plasma-desktop plasma-workspace plasma-nm dolphin konsole \
+        chromium \
+        pcsc-lite pcsc-lite-ccid opensc \
+        google-carlito-fonts google-crosextra-caladea-fonts liberation-fonts fontconfig \
+        fapolicyd usbguard polkit \
+    && dnf remove -y flatpak 2>/dev/null || true \
+    && dnf clean all
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then dnf install -y --setopt=install_weak_deps=False ${PACOTE_EXTRA} && dnf clean all; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable sddm.service pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum \
+    && bootc container lint

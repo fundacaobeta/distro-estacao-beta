@@ -1,0 +1,66 @@
+# Pacotes do live (Debian 13, componente main apenas: so software livre). Um por linha.
+# Inicializacao e live
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+linux-image-amd64
+# UEFI com Secure Boot: o live-build instala shim-signed e grub-efi-amd64-signed por si (ver construir.sh)
+dosfstools
+exfatprogs
+# Virtualizacao das candidatas
+qemu-system-x86
+qemu-utils
+ovmf
+openssh-client
+# Ferramentas de hardware e do modulo 01 (inventario)
+pciutils
+usbutils
+dmidecode
+lshw
+smartmontools
+nvme-cli
+hdparm
+lm-sensors
+ethtool
+efibootmgr
+cpuid
+stress-ng
+memtester
+# Modulos 02 e 03 (politicas e rede) e utilitarios
+nftables
+iproute2
+iputils-ping
+bind9-dnsutils
+curl
+ca-certificates
+dnsmasq-base
+dnsdist
+stunnel4
+openssl
+fapolicyd
+usbguard
+auditd
+polkitd
+pkexec
+sudo
+util-linux
+python3
+jq
+gawk
+sed
+grep
+coreutils
+tar
+passwd
+zstd
+minisign
+# Console e ajuda
+less
+nano
+tmux
+systemd-resolved
+locales
+console-setup
+keyboard-configuration
+kbd

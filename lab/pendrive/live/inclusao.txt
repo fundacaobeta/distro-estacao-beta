@@ -1,0 +1,8 @@
+# Caminhos do repositorio embarcados no live em /opt/beta/repo (um por linha, relativos a raiz do repositorio).
+# O live-build copia estes caminhos sem os resultados e sem os artefatos de build (ver construir.sh).
+lab/bancada-x86
+lab/pendrive
+estacao/politicas
+estacao/imagens
+ferramentas/inventario
+config

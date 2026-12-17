@@ -1,0 +1,31 @@
+# Estacao Beta, prototipo da base Debian 13 (trixie), edicao Comum (Plasma).
+# Contexto de build: o diretorio imagens/ (use: -f debian/Containerfile.comum .)
+# Mesma estrutura da edicao Lite (debian/Containerfile) e a mesma camada comum (comum/rootfs/); muda so o ambiente
+# grafico: KDE Plasma com SDDM no lugar de Xfce com LightDM.
+#
+# Esta NAO e uma imagem bootc (ver debian/Containerfile). Serve de insumo para o mkosi do pendrive (lab/pendrive/imagens/).
+ARG BASE=debian:13-slim
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+
+# O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do purge.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        systemd systemd-sysv dbus polkitd pkexec \
+        xorg xserver-xorg-input-libinput sddm \
+        plasma-desktop plasma-workspace kwin-x11 kwin-wayland breeze plasma-nm kscreen dolphin konsole \
+        chromium \
+        pcscd libccid opensc \
+        fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \
+        fapolicyd usbguard \
+    && apt-get purge -y flatpak 2>/dev/null || true \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then apt-get update && apt-get install -y --no-install-recommends ${PACOTE_EXTRA} \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
+
+COPY comum/rootfs/ /
+RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
+    && systemctl enable sddm.service pcscd.socket fapolicyd.service beta-noexec-home.service \
+    && systemctl set-default graphical.target \
+    && /usr/libexec/beta/verificar-camada-comum

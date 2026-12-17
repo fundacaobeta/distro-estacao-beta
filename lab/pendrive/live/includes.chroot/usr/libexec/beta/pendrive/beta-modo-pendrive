@@ -1,0 +1,32 @@
+#!/bin/sh
+# Modo pendrive: discos somente leitura, resultados e imagens montados, rede desligada. Roda uma vez no boot.
+set -u
+mkdir -p /run/beta
+echo pendrive > /run/beta/modo
+
+# 1. Tudo somente leitura, menos BETA-RESULTADOS.
+for d in /dev/sd? /dev/sd?* /dev/nvme?n? /dev/nvme?n?p* /dev/vd? /dev/vd?* /dev/mmcblk? /dev/mmcblk?p* /dev/hd?; do
+  [ -b "$d" ] && /usr/libexec/beta/pendrive/beta-ro "$d"
+done
+# Nao existe fstab de disco interno: o live nao monta nada alem do que este script monta.
+# Troca em disco (swap) nunca e usada: o live-boot ja a ignora e confirmamos abaixo.
+swapoff -a 2>/dev/null
+
+# 2. Particoes do pendrive (por nome da particao GPT).
+mkdir -p /run/beta/resultados /run/beta/imagens
+r=$(blkid -t PARTLABEL=BETA-RESULTADOS -o device 2>/dev/null | head -1)
+i=$(blkid -t PARTLABEL=BETA-IMAGENS -o device 2>/dev/null | head -1)
+if [ -n "$i" ]; then mount -t exfat -o ro,nosuid,nodev,noexec "$i" /run/beta/imagens 2>/dev/null && echo "$i" > /run/beta/dev-imagens; fi
+if [ -n "$r" ]; then
+  if mount -t exfat -o rw,nosuid,nodev,noexec,umask=022 "$r" /run/beta/resultados 2>/dev/null; then
+    echo "$r" > /run/beta/dev-resultados
+    echo gravavel > /run/beta/resultados-estado
+  fi
+fi
+if [ ! -s /run/beta/resultados-estado ]; then
+  # Sem a particao de resultados (ou nao montou): guarda na memoria e avisa o menu.
+  echo memoria > /run/beta/resultados-estado
+  mount -t tmpfs -o size=256m tmpfs /run/beta/resultados
+fi
+mkdir -p /run/beta/resultados/bancada
+exit 0

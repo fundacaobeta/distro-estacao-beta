@@ -1,0 +1,4 @@
+# Modo pendrive: toda PARTICAO que aparecer depois do boot (disco plugado) fica somente leitura,
+# exceto a BETA-RESULTADOS. Os discos que ja existiam sao tratados por beta-modo-pendrive no inicio.
+# Limite: o no do disco inteiro de um disco plugado depois do boot nao e travado (so as particoes).
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="partition", KERNEL!="loop*|ram*|zram*|sr*", RUN+="/usr/libexec/beta/pendrive/beta-ro /dev/%k"

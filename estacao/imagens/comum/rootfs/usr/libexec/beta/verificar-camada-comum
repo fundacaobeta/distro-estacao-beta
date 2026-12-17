@@ -15,5 +15,5 @@ command -v chromium >/dev/null || command -v chromium-browser >/dev/null && ok c
 command -v pcscd >/dev/null && ok pcscd || nok pcscd
 command -v pkcs11-tool >/dev/null && ok opensc || nok opensc
 for f in Carlito Caladea Liberation; do fc-list | grep -qi "$f" && ok "fonte-$f" || nok "fonte-$f"; done
-if command -v xfce4-session >/dev/null; then ok desktop-xfce; elif command -v weston >/dev/null; then ok desktop-weston-substituto-do-xfce; else nok desktop; fi
+if command -v xfce4-session >/dev/null; then ok desktop-xfce; elif command -v plasmashell >/dev/null; then ok desktop-plasma-comum; elif command -v weston >/dev/null; then ok desktop-weston-substituto-do-xfce; else nok desktop; fi
 exit $falhou

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Hook do live-build (roda dentro do chroot, uma vez). Liga os servicos do modo pendrive e desliga os que os
+# pacotes ligariam sozinhos (os modulos da bancada os sobem quando precisam, e so apos confirmacao).
+set -e
+systemctl enable beta-modo-pendrive.service beta-bancada.service beta-pronto.service
+for s in dnsdist stunnel4 fapolicyd auditd usbguard dnsmasq; do
+  systemctl disable "$s.service" 2>/dev/null || true
+done
+# a rede so sobe pelo menu (opcao 5)
+systemctl disable systemd-networkd.service systemd-resolved.service 2>/dev/null || true
+# o menu e a unica tela do tty1; a bancada embarcada e somente leitura para os usuarios comuns
+chmod -R go-w /opt/beta
+rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*

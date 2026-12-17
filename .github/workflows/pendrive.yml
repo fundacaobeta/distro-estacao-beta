@@ -1,0 +1,192 @@
+# Constroi o pendrive universal da bancada x86: o live Debian e as 6 imagens candidatas (3 bases x Lite e Comum),
+# comprime, divide em partes de menos de 2 GiB, gera o manifesto beta.pendrive/v1 e o publica como release (rascunho).
+# Disparo: so manualmente (workflow_dispatch) e em tag pendrive-*. Nunca em push de branch nem em pull request.
+# Ver lab/pendrive/README.md (como usar), lab/pendrive/ESTUDO.md (custos e limites) e a spec laboratorio/pendrives-de-teste.
+#
+# Publicacao e armazenamento (decisao do dono pendente: tornar o repositorio publico?):
+#  - Repositorio PUBLICO: os runners sao gratuitos e ilimitados; os ativos vao para o release (cada um < 2 GiB, sem limite de total).
+#  - Repositorio PRIVADO no plano Free: 500 MB de armazenamento e 2.000 min/mes (ver ESTUDO.md). Os ativos grandes nao cabem
+#    em artefatos; este workflow nao passa ativos grandes entre jobs (cada job envia as partes direto ao release e so os
+#    .meta, pequenos, vao como artefato). Se o release privado tambem pesar na cota, use a alternativa local:
+#    lab/pendrive/construir-local.sh numa maquina x86-64.
+# Assinatura minisign: DESATIVADA ate existir a chave (variavel PENDRIVE_ASSINAR=true e segredos MINISIGN_CHAVE_B64 e
+# MINISIGN_SENHA). Sem ela o manifesto sai SEM assinatura e o gravador recusa grava-lo. Cerimonia da chave: [humano],
+# ver lab/pendrive/README.md.
+name: pendrive
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versao do lote (ex.: pendrive-2026.12.16-1). Vira o nome do release."
+        required: true
+        type: string
+      publicar:
+        description: "Publicar o release ao final (padrao: deixa como rascunho para revisao humana)"
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags: ["pendrive-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pendrive
+  cancel-in-progress: false
+
+env:
+  VERSAO: ${{ inputs.versao || github.ref_name }}
+
+jobs:
+  preparar:
+    name: Release rascunho e testes curtos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Testes curtos (sem Docker)
+        run: sh lab/pendrive/testar.sh
+      - name: Criar o release como rascunho
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$VERSAO" >/dev/null 2>&1; then echo "release $VERSAO ja existe: reaproveitando"; exit 0; fi
+          gh release create "$VERSAO" --draft --target "$GITHUB_SHA" --title "Pendrive universal $VERSAO" \
+            --notes "Rascunho gerado pelo workflow pendrive em $GITHUB_SHA. Ainda sem revisao humana."
+
+  live:
+    name: Live Debian 13 (UEFI, Secure Boot)
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Liberar espaco do runner
+        run: sh lab/pendrive/imagens/liberar-espaco-runner.sh
+      - name: Construir o live (live-build em contêiner debian:13 privilegiado)
+        run: |
+          sudo mkdir -p /mnt/beta/live && sudo chown "$USER" /mnt/beta
+          docker run --rm --privileged -e BETA_LIVE_VERSAO="$VERSAO" -v "$PWD:/repo:ro" -v /mnt/beta/live:/saida debian:13 \
+            sh /repo/lab/pendrive/live/construir.sh /saida
+      - name: Meta do live e partes
+        run: |
+          cd /mnt/beta/live
+          T=$(python3 -c 'import json; print(json.load(open("beta-live.meta"))["tamanho_particao"])')
+          S=$(python3 -c 'import json; print(json.load(open("beta-live.meta"))["sha256_particao"])')
+          sh "$GITHUB_WORKSPACE/lab/pendrive/imagens/dividir.sh" beta-live-fat.img.zst
+          python3 "$GITHUB_WORKSPACE/lab/pendrive/lib/manifesto.py" meta --live --arquivo beta-live-fat.img.zst --partes-dir . \
+            --tamanho-particao "$T" --sha256-particao "$S" > beta-live.meta.json
+          ls beta-live-fat.img.zst.parte-* >/dev/null 2>&1 && rm -f beta-live-fat.img.zst || true
+          ls -la
+      - name: Teste de boot UEFI com Secure Boot (QEMU, firmware OVMF com chaves da Microsoft)
+        run: sh lab/pendrive/live/teste-boot.sh /mnt/beta/live
+      - name: Enviar o live ao release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /mnt/beta/live
+          gh release upload "$VERSAO" beta-live-fat.img.zst* beta-live.manifest --clobber
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: meta-live
+          path: /mnt/beta/live/beta-live.meta.json
+          retention-days: 1
+
+  imagens:
+    name: Candidata ${{ matrix.base }} (${{ matrix.edicao }})
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [debian, fedora-bootc, alma-atomic]
+        edicao: [lite, comum]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Liberar espaco do runner
+        run: sh lab/pendrive/imagens/liberar-espaco-runner.sh
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-utils podman
+          sudo mkdir -p /mnt/beta/saida /mnt/beta/trabalho && sudo chown -R "$USER" /mnt/beta
+      - name: "Construir a candidata (Fedora e Alma: podman e bootc-image-builder)"
+        if: matrix.base != 'debian'
+        run: |
+          sudo BETA_TRABALHO=/mnt/beta/trabalho sh -c 'bash lab/pendrive/imagens/gerar-ativo.sh "$0" "$1" /mnt/beta/saida' "${{ matrix.base }}" "${{ matrix.edicao }}"
+      - name: "Construir a candidata (Debian: mkosi em contêiner debian:13 privilegiado)"
+        if: matrix.base == 'debian'
+        run: |
+          docker run --rm --privileged -e BETA_TRABALHO=/trabalho -v "$PWD:/repo:ro" -v /mnt/beta/saida:/saida -v /mnt/beta/trabalho:/trabalho debian:13 sh -c '
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends mkosi qemu-utils python3 apt debian-archive-keyring systemd-boot-efi systemd-ukify dosfstools mtools e2fsprogs systemd-repart kmod cpio zstd ca-certificates bash >/dev/null
+            bash /repo/lab/pendrive/imagens/gerar-ativo.sh debian "$1" /saida' sh "${{ matrix.edicao }}"
+      - name: Enviar as partes ao release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /mnt/beta/saida
+          ls -la
+          ARQS=$(ls ./*.parte-* ./*.qcow2 2>/dev/null || true)
+          [ -n "$ARQS" ] || { echo "nenhum ativo gerado"; exit 1; }
+          # shellcheck disable=SC2086
+          gh release upload "$VERSAO" $ARQS --clobber
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: meta-${{ matrix.base }}-${{ matrix.edicao }}
+          path: /mnt/beta/saida/*.meta
+          retention-days: 1
+
+  montar:
+    name: Manifesto, assinatura e publicacao
+    needs: [live, imagens]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: meta-*
+          path: meta
+          merge-multiple: true
+      - name: Instalar minisign
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq minisign
+      - name: Montar o manifesto (e assinar, se a chave existir)
+        env:
+          # DESATIVADO ate a cerimonia da chave ([humano]): defina a variavel PENDRIVE_ASSINAR=true e os dois segredos.
+          MINISIGN_CHAVE_B64: ${{ vars.PENDRIVE_ASSINAR == 'true' && secrets.MINISIGN_CHAVE_B64 || '' }}
+          MINISIGN_SENHA: ${{ vars.PENDRIVE_ASSINAR == 'true' && secrets.MINISIGN_SENHA || '' }}
+        run: |
+          set -eu
+          if [ -n "$MINISIGN_CHAVE_B64" ]; then
+            umask 077
+            printf '%s' "$MINISIGN_CHAVE_B64" | base64 -d > "$RUNNER_TEMP/minisign.key"
+            export MINISIGN_CHAVE="$RUNNER_TEMP/minisign.key"
+          fi
+          sh lab/pendrive/imagens/montar-release.sh meta saida "$VERSAO" "$GITHUB_SHA"
+          rm -f "$RUNNER_TEMP/minisign.key"
+      - name: Enviar o manifesto ao release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd saida
+          ARQS=""
+          for f in manifesto.json manifesto.json.minisig SEM-ASSINATURA.txt CAPACIDADE.md REMONTAR.txt SHA256SUMS-APOIO; do [ -f "$f" ] && ARQS="$ARQS $f"; done
+          # shellcheck disable=SC2086
+          gh release upload "$VERSAO" $ARQS --clobber
+          gh release edit "$VERSAO" --notes-file CAPACIDADE.md
+      - name: Publicar (so se pedido)
+        if: ${{ inputs.publicar == true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$VERSAO" --draft=false

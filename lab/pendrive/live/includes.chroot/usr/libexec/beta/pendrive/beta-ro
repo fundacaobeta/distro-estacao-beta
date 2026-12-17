@@ -1,0 +1,16 @@
+#!/bin/sh
+# Marca dispositivos de bloco como somente leitura (o kernel recusa gravacao), exceto:
+#   - a particao BETA-RESULTADOS do pendrive;
+#   - o disco inteiro do pendrive (no Linux, marcar o disco inteiro como somente leitura tambem trava as particoes dele).
+# Uso: beta-ro /dev/sda1 ...      Sai com 0 sempre; registra no journal.
+pendrive=""
+dl=$(blkid -L BETA-LIVE 2>/dev/null | head -1)
+[ -n "$dl" ] && pendrive=$(lsblk -no PKNAME "$dl" 2>/dev/null | head -1)
+for d in "$@"; do
+  [ -b "$d" ] || continue
+  [ -n "$pendrive" ] && [ "$d" = "/dev/$pendrive" ] && continue
+  nome=$(blkid -o value -s PARTLABEL "$d" 2>/dev/null)
+  [ "$nome" = "BETA-RESULTADOS" ] && continue
+  blockdev --setro "$d" 2>/dev/null && logger -t beta-ro "somente leitura: $d"
+done
+exit 0

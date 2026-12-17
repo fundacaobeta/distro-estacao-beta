@@ -1,0 +1,10 @@
+[Unit]
+Description=Estacao Beta: marca no console serial que o live chegou ao menu (usado pelo teste de boot no CI)
+After=beta-modo-pendrive.service multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo "BETA-PENDRIVE-PRONTO modo=$(cat /run/beta/modo 2>/dev/null) secureboot=$(od -An -t u1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | tr -d " ")" > /dev/console'
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=Estacao Beta: menu da bancada x86 (modo pendrive)
+After=beta-modo-pendrive.service systemd-user-sessions.service plymouth-quit-wait.service
+Wants=beta-modo-pendrive.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=idle
+Environment=BETA_MODO=pendrive
+ExecStart=/usr/libexec/beta/pendrive/beta-menu
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=on-failure
+RestartSec=2
+# O menu e a unica sessao: ao sair (opcao 0), o live desliga o servico e volta ao login do tty1.
+SuccessExitStatus=0
+
+[Install]
+WantedBy=multi-user.target

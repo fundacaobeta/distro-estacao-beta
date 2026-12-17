@@ -1,0 +1,118 @@
+#!/bin/bash
+# Menu da bancada no pendrive (tty1). Em portugues, sem dependencias alem do bash.
+# Cancelar: Ctrl-C interrompe o que estiver rodando e volta ao menu; a opcao 0 desliga ou reinicia.
+# Automatico (teste de CI): parametro de boot beta.auto=inventario|tudo|candidatas faz a escolha sozinho e desliga.
+REPO=/opt/beta/repo
+B=$REPO/lab/bancada-x86
+P=$REPO/lab/pendrive
+RES=/run/beta/resultados
+export BANCADA_SAIDA_BASE=$RES/bancada
+export BETA_PENDRIVE_IMAGENS=/run/beta/imagens
+export BETA_BANCADA_CONFIRMO=SIM-DESCARTAVEL-FISICA   # so depois que a pessoa leu o aviso abaixo (o live roda na memoria)
+mkdir -p "$BANCADA_SAIDA_BASE" 2>/dev/null
+cd "$REPO" || exit 1
+
+cabecalho() {
+  clear
+  echo "=============================================================================="
+  echo "  ESTACAO BETA  -  pendrive universal da bancada x86   ($(cat /opt/beta/versao 2>/dev/null))"
+  echo "=============================================================================="
+  echo "  Discos internos : SOMENTE LEITURA (o kernel recusa gravacao). Nada e instalado neles."
+  echo "  Resultados      : $( [ "$(cat /run/beta/resultados-estado 2>/dev/null)" = gravavel ] && echo "no proprio pendrive (BETA-RESULTADOS)" || echo "SO NA MEMORIA: a particao BETA-RESULTADOS nao foi achada; copie antes de desligar" )"
+  echo "  Rede            : $( ip -o -4 addr show scope global 2>/dev/null | grep -q . && echo "ligada (laboratorio)" || echo "desligada (opcao 5 liga, so em rede de laboratorio)" )"
+  echo "  Cancelar        : Ctrl-C a qualquer momento."
+  echo "------------------------------------------------------------------------------"
+}
+
+pausa() { echo; read -r -p "Enter para voltar ao menu... " _; }
+
+confirma_aviso() {
+  cat <<'AVISO'
+
+  Os testes das politicas e da rede (modulos 02 e 03) alteram o sistema DESTE pendrive
+  que vive na memoria RAM (nao os discos da maquina, que estao em somente leitura).
+  Ao desligar, tudo isso some.
+AVISO
+  read -r -p "  Digite SIM para continuar: " r
+  [ "$r" = SIM ]
+}
+
+rodar() { ( "$@" ); rc=$?; echo "  (terminou com codigo $rc)"; return 0; }
+
+inventario() { rodar "$B/preparar.sh" --nova-execucao; rodar "$B/modulos/01-inventario.sh"; }
+politicas_rede() { rodar "$B/modulos/02-politicas-sistema.sh"; rodar "$B/modulos/03-rede.sh"; }
+candidatas() { rodar "$P/modulos/11-pendrive-candidatas.sh"; }
+
+uma_candidata() {
+  [ -f "$BETA_PENDRIVE_IMAGENS/manifesto.json" ] || { echo "  A particao BETA-IMAGENS nao esta montada."; return; }
+  echo "  Candidatas neste pendrive:"
+  python3 "$P/lib/manifesto.py" lista "$BETA_PENDRIVE_IMAGENS/manifesto.json" | awk -F'\t' '$1!="live"{n++; printf "   %d) %s\n", n, $1}'
+  read -r -p "  Numero da candidata (Enter cancela): " n
+  [ -n "$n" ] || return
+  id=$(python3 "$P/lib/manifesto.py" lista "$BETA_PENDRIVE_IMAGENS/manifesto.json" | awk -F'\t' -v n="$n" '$1!="live"{i++; if(i==n) print $1}')
+  [ -n "$id" ] || { echo "  Numero invalido."; return; }
+  read -r -p "  Memoria da VM em MB [2048 4096] (Enter = as duas): " r
+  BETA_PENDRIVE_IDS=$id BETA_PENDRIVE_RAMS=${r:-"2048 4096"} rodar "$P/modulos/11-pendrive-candidatas.sh"
+}
+
+liga_rede() {
+  cat <<'R'
+
+  Ligar a rede coloca este pendrive numa rede real. Use SO numa rede de laboratorio,
+  separada da rede de producao. O live bloqueia conexoes de entrada e nao abre servicos.
+R
+  read -r -p "  Digite LABORATORIO para ligar a rede por cabo (DHCP): " r
+  [ "$r" = LABORATORIO ] || { echo "  Cancelado."; return; }
+  nft -f - <<'NFT'
+flush ruleset
+table inet beta_lab {
+  chain entrada { type filter hook input priority 0; policy drop; iif lo accept; ct state established,related accept; udp sport 67 udp dport 68 accept; icmp type echo-reply accept; icmpv6 type { nd-neighbor-advert, nd-router-advert } accept }
+  chain saida { type filter hook output priority 0; policy accept; }
+}
+NFT
+  mkdir -p /etc/systemd/network
+  printf '[Match]\nName=en* eth*\n\n[Network]\nDHCP=yes\n' > /etc/systemd/network/10-beta-lab.network
+  systemctl restart systemd-networkd systemd-resolved 2>/dev/null
+  sleep 6
+  ip -o -4 addr show scope global
+}
+
+resumo() {
+  echo; echo "  Resultados em: $RES/bancada"
+  ls -1 "$RES/bancada" 2>/dev/null | head
+  if [ -f "$B/validar_bancada.py" ]; then python3 "$B/validar_bancada.py" --resumo --privacidade "$RES/bancada" 2>&1 | tail -15; fi
+  sync
+}
+
+if grep -q 'beta.auto=' /proc/cmdline; then
+  auto=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^beta.auto=//p' | head -1)
+  echo "BETA-AUTO: $auto"
+  case "$auto" in inventario) inventario ;; tudo) inventario; politicas_rede; candidatas ;; candidatas) candidatas ;; esac
+  resumo; echo "BETA-AUTO-FIM"; sync; systemctl poweroff; exit 0
+fi
+
+while true; do
+  cabecalho
+  cat <<'M'
+   1) Rodar tudo (inventario, politicas, rede e as candidatas)         ~ 1 h
+   2) So o inventario de hardware                                      ~ 2 min
+   3) So uma candidata (Debian, Fedora bootc ou Alma; em VM com KVM)   ~ 10-30 min
+   4) Shell (linha de comando, como root)
+   5) Ligar a rede de laboratorio (cabo, DHCP)
+   6) Ver o resumo dos resultados gravados
+   0) Desligar ou reiniciar
+M
+  read -r -p "  Escolha: " op
+  case "$op" in
+    1) confirma_aviso && { inventario; politicas_rede; candidatas; resumo; }; pausa ;;
+    2) inventario; resumo; pausa ;;
+    3) uma_candidata; resumo; pausa ;;
+    4) echo "  Shell. Digite exit para voltar ao menu."; bash --login ;;
+    5) liga_rede; pausa ;;
+    6) resumo; pausa ;;
+    0) read -r -p "  d = desligar, r = reiniciar, Enter = voltar: " s
+       sync
+       case "$s" in d) systemctl poweroff ;; r) systemctl reboot ;; esac ;;
+    *) ;;
+  esac
+done

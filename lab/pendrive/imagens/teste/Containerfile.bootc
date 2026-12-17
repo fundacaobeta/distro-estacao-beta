@@ -1,0 +1,9 @@
+# Camada de TESTE sobre a imagem candidata bootc (Fedora ou Alma), so para o pendrive.
+# Acrescenta o minimo para a bancada falar com a VM: sshd ligado e console serial. Nada mais muda na imagem.
+# A chave de acesso NAO esta aqui: o live injeta uma chave efemera por credencial do systemd (SMBIOS) a cada boot.
+ARG BASE
+FROM ${BASE}
+RUN systemctl enable sshd.service \
+    && mkdir -p /usr/lib/bootc/kargs.d \
+    && printf 'kargs = ["console=tty0", "console=ttyS0,115200"]\n' > /usr/lib/bootc/kargs.d/10-beta-pendrive.toml
+LABEL br.beta.pendrive.teste="sshd e console serial; veja lab/pendrive/imagens/teste/"
