@@ -1,0 +1,6 @@
+--------------------------------------
+ClamInotif: watching '/mnt/oa' (and all sub-directories)
+ERROR: ClamInotif: error when marking /mnt/oa to be watched by fanotify
+ERROR: ClamInotif: could not watch path '/mnt/oa', Invalid argument
+ClamInotif: stopped
+ClamScanQueue: stopped

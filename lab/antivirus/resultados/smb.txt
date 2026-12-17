@@ -1,0 +1,31 @@
+== envio de arquivo limpo
+putting file oficio.txt as \oficio.txt (0.3 kb/s) (average 0.3 kb/s)
+rc=0
+== envio do EICAR
+putting file eicar.com as \eicar.com (1.2 kb/s) (average 1.2 kb/s)
+== envio do ZIP com EICAR
+putting file eicar.zip as \eicar.zip (5.9 kb/s) (average 5.9 kb/s)
+== EICAR colocado direto no disco (fora do SMB) e lido pelo SMB
+NT_STATUS_ACCESS_DENIED opening remote file \direto.com
+ls: cannot access '/tmp/baixado.com': No such file or directory
+== conteúdo do compartilhamento
+total 12
+drwxrwxrwt 2 root     root     4096 Dec 17 00:59 .
+drwxr-xr-x 1 root     root     4096 Dec 17 00:59 ..
+-rwxr--r-- 1 servidor servidor   13 Dec 17 00:59 oficio.txt
+== quarentena
+total 12
+drwxr-xr-x 3 root root 4096 Dec 17 00:59 .
+drwxr-xr-x 1 root root 4096 Dec 17 00:59 ..
+drwxr-xr-x 3 root root 4096 Dec 17 00:59 srv
+== eventos
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"eicar.com","sha256":"","acao":"registrado"}
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"eicar.zip","sha256":"","acao":"registrado"}
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"direto.com","sha256":"","acao":"registrado"}
+== log do smbd
+[2026/12/17 00:59:03.538658,  1] source3/modules/vfs_virusfilter.c:981(virusfilter_treat_infected_file)
+  virusfilter_treat_infected_file: Infected file action: /srv/compartilhado/eicar.zip: quarantine
+[2026/12/17 00:59:03.719648,  0] source3/modules/vfs_virusfilter.c:1189(virusfilter_scan)
+  virusfilter_scan: Scan result: Infected: /srv/compartilhado/direto.com: Eicar-Test-Signature
+[2026/12/17 00:59:03.720017,  1] source3/modules/vfs_virusfilter.c:981(virusfilter_treat_infected_file)
+  virusfilter_treat_infected_file: Infected file action: /srv/compartilhado/direto.com: quarantine

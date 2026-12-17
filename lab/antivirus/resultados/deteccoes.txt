@@ -1,0 +1,4 @@
+/tmp/amostra/eicar/eicar.txt: Eicar-Test-Signature FOUND
+/tmp/amostra/eicar/eicar.com: Eicar-Test-Signature FOUND
+/tmp/amostra/eicar/eicar.zip: Eicar-Test-Signature FOUND
+/tmp/amostra/eicar/aninhado.zip: Eicar-Test-Signature FOUND

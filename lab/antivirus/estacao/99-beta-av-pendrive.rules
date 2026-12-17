@@ -1,0 +1,2 @@
+# Dispara a varredura quando uma partição USB aparece. A unidade espera o udisks2 montar.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{DEVTYPE}=="partition", TAG+="systemd", ENV{SYSTEMD_WANTS}+="beta-av-pendrive@%k.service"

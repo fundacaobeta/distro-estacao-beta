@@ -1,0 +1,34 @@
+#!/bin/sh
+# Varredura ao montar pendrive. Chamado pela unidade beta-av-pendrive@.service, que a regra udev
+# dispara quando o udisks2 monta uma partição USB. Recebe o ponto de montagem.
+# Ordem:
+#   1. clamd local ativo: clamdscan --fdpass; o VirusEvent do clamd registra e põe em quarentena.
+#   2. BETA_AV_MODO=remoto: clamd do servidor do tenant (TCPSocket/TCPAddr no clamd.conf),
+#      conteúdo enviado com --stream. Não provado em laboratório.
+#   3. clamscan local: carrega o banco (~1 GB por 15 a 30 s). O MemoryMax fica na unidade systemd.
+# Em 2 e 3 os achados são tratados aqui, pelo mesmo beta-av-evento.
+set -u
+PONTO=${1:?ponto de montagem}
+CONF=${BETA_AV_CLAMD_CONF:-/etc/clamav/clamd.conf}
+EVENTO=${BETA_AV_EVENTO:-/usr/libexec/beta/beta-av-evento}
+MODO=${BETA_AV_MODO:-local}
+
+if [ "$MODO" = local ] && clamdscan -c "$CONF" --ping 1:1 >/dev/null 2>&1; then
+  clamdscan -c "$CONF" --fdpass --multiscan --infected --no-summary "$PONTO"
+  exit $?
+fi
+
+SAIDA=$(mktemp)
+if [ "$MODO" = remoto ]; then
+  clamdscan -c "$CONF" --stream --infected --no-summary "$PONTO" > "$SAIDA"; rc=$?
+else
+  clamscan -r --infected --no-summary "$PONTO" > "$SAIDA"; rc=$?
+fi
+cat "$SAIDA"
+TAB=$(printf '\t')
+sed -n "s/^\(.*\): \(.*\) FOUND\$/\1$TAB\2/p" "$SAIDA" | while IFS="$TAB" read -r f n; do
+  CLAM_VIRUSEVENT_FILENAME="$f" CLAM_VIRUSEVENT_VIRUSNAME="$n" "$EVENTO"
+done
+rm -f "$SAIDA"
+# 0 limpo, 1 achado, 2 erro
+exit $rc

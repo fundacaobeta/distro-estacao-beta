@@ -1,0 +1,2 @@
+ConcurrentDatabaseReload=yes rss_antes_kB=987580 pico_rss_kB=1949432 hwm_kB=1949432 depois_kB=1949432 recarga_s=37
+ConcurrentDatabaseReload=no rss_antes_kB=990696 pico_rss_kB=1006340 hwm_kB=1006072 depois_kB=1006072 recarga_s=24

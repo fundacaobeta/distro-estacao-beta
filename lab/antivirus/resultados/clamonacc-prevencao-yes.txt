@@ -1,0 +1,14 @@
+fs=ext2/ext3 clamonacc pid=525 rss_kB=
+ERROR: ClamInotif: error when marking /mnt/oa to be watched by fanotify
+ERROR: ClamInotif: could not watch path '/mnt/oa', Invalid argument
+ClamInotif: stopped
+ClamScanQueue: stopped
+leitura do EICAR: PERMITIDA
+on-access: leitura de 2380 arquivos limpos em 3.07697 s
+segunda leitura (cache do clamd): 0.124509 s; ticks clamonacc=0 clamd=0
+rss clamonacc_kB= clamd_kB=987072
+sem on-access: 2.40659 s
+ERROR: ClamInotif: error when marking /mnt/oa to be watched by fanotify
+ERROR: ClamInotif: could not watch path '/mnt/oa', Invalid argument
+Thu Dec 17 00:50:15 2026 -> /mnt/oa/novo.com: Eicar-Test-Signature FOUND
+Thu Dec 17 00:50:16 2026 -> /mnt/oa/novo.com: Eicar-Test-Signature FOUND

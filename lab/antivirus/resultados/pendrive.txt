@@ -1,0 +1,33 @@
+pendrive: 23 arquivos; opções de montagem: rw,nosuid,nodev,noexec,relatime
+clamd pronto em 36.4646 s
+/mnt/usb/docs/sub/fatura.pdf.exe: Eicar-Test-Signature FOUND
+/mnt/usb/docs/anexo.zip: Eicar-Test-Signature FOUND
+beta-av-pendrive rc=1 em 0.919068 s
+-- restou no pendrive:
+-- quarentena:
+total 16
+---------- 1 root root  68 Dec 17 00:55 20261217T005614Z-275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+-rw-r--r-- 1 root root 144 Dec 17 00:56 20261217T005614Z-275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f.meta
+---------- 1 root root 228 Dec 17 00:55 20261217T005614Z-37c8893d4e8247d99a40d535371a63505fe69c556ff9207093bb93c8dbf3aef5
+-rw-r--r-- 1 root root 135 Dec 17 00:56 20261217T005614Z-37c8893d4e8247d99a40d535371a63505fe69c556ff9207093bb93c8dbf3aef5.meta
+origem=/mnt/usb/docs/sub/fatura.pdf.exe
+assinatura=Eicar-Test-Signature
+sha256=275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+origem=/mnt/usb/docs/anexo.zip
+assinatura=Eicar-Test-Signature
+sha256=37c8893d4e8247d99a40d535371a63505fe69c556ff9207093bb93c8dbf3aef5
+-- eventos (fallback JSONL; no host com systemd vão para o journald):
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"/mnt/usb/docs/sub/fatura.pdf.exe","sha256":"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f","acao":"quarentena"}
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"/mnt/usb/docs/anexo.zip","sha256":"37c8893d4e8247d99a40d535371a63505fe69c556ff9207093bb93c8dbf3aef5","acao":"quarentena"}
+-- segunda passada (deve sair limpo):
+rc=0
+-- sem clamd (clamscan, carrega o banco):
+/mnt/usb/novo.com: Eicar-Test-Signature FOUND
+Command exited with non-zero status 1
+clamscan tempo=13.47 s rss=989420 kB
+rc=1
+-- quarentena após clamscan:
+3
+{"evento":"beta-av","assinatura":"Eicar-Test-Signature","arquivo":"/mnt/usb/novo.com","sha256":"275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f","acao":"quarentena"}
+docs
+lost+found

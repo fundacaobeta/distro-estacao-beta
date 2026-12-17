@@ -1,0 +1,12 @@
+fs=ext2/ext3 clamonacc pid=451 rss_kB=6408
+--------------------------------------
+ClamInotif: watching '/mnt/oa' (and all sub-directories)
+leitura do EICAR: PERMITIDA
+on-access: leitura de 2380 arquivos limpos em 2.82148 s
+segunda leitura (cache do clamd): 0.113896 s; ticks clamonacc=6 clamd=8
+rss clamonacc_kB=7912 clamd_kB=994272
+sem on-access: 3.13249 s
+/mnt/oa/novo.com: Eicar-Test-Signature FOUND
+/mnt/oa/novo.com: Eicar-Test-Signature FOUND
+Thu Dec 17 00:50:15 2026 -> /mnt/oa/novo.com: Eicar-Test-Signature FOUND
+Thu Dec 17 00:50:16 2026 -> /mnt/oa/novo.com: Eicar-Test-Signature FOUND

@@ -1,0 +1,48 @@
+#!/bin/sh
+# VirusEvent do clamd: grava um evento estruturado no journald (ou num JSONL se não houver journald)
+# e move o arquivo para a quarentena. O clamd passa CLAM_VIRUSEVENT_FILENAME e CLAM_VIRUSEVENT_VIRUSNAME.
+# Destino proposto: /usr/libexec/beta/beta-av-evento. Sem rede: quem envia é o Wazuh ou o BETA Agente.
+# BETA_AV_MOVER=0 só registra (o vfs_virusfilter do Samba já move o arquivo sozinho).
+set -u
+ARQ=${CLAM_VIRUSEVENT_FILENAME:-}
+NOME=${CLAM_VIRUSEVENT_VIRUSNAME:-desconhecido}
+QUAR=${BETA_AV_QUARENTENA:-/var/lib/beta-av/quarentena}
+[ -n "$ARQ" ] || exit 0
+
+# Nome de arquivo vem do pendrive, do compartilhamento ou do usuário: é dado não confiável.
+# Tira caracteres de controle (o \n injetaria campos no journald e quebraria o JSONL)
+# e escapa barra e aspas para o JSON.
+limpa() { printf '%s' "$1" | tr -d '\000-\037\177' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+ARQ_L=$(limpa "$ARQ"); NOME_L=$(limpa "$NOME")
+
+ACAO=registrado; H=
+if [ -f "$ARQ" ] && [ "${BETA_AV_MOVER:-1}" = 1 ]; then
+  mkdir -p "$QUAR" && chmod 0700 "$QUAR"
+  # hash pela entrada padrão: sha256sum com nome no argumento escapa nomes com \n e quebra a saída
+  H=$(sha256sum < "$ARQ" | cut -d' ' -f1)
+  DEST="$QUAR/$(date -u +%Y%m%dT%H%M%SZ)-$H"
+  if mv "$ARQ" "$DEST" 2>/dev/null; then
+    # sem leitura nem execução; o .meta ao lado permite restaurar
+    chmod 0000 "$DEST"; ACAO=quarentena
+    printf 'origem=%s\nassinatura=%s\nsha256=%s\n' "$ARQ_L" "$NOME_L" "$H" > "$DEST.meta"
+  else
+    ACAO=falha_quarentena
+  fi
+fi
+
+MSG="beta-av: $NOME_L em $ARQ_L ($ACAO)"
+if command -v logger >/dev/null 2>&1 && [ -S /run/systemd/journal/socket ]; then
+  # Campos estruturados. O Wazuh lê o journal; o BETA Agente filtra por SYSLOG_IDENTIFIER=beta-av.
+  logger --journald <<J
+SYSLOG_IDENTIFIER=beta-av
+PRIORITY=2
+MESSAGE=$MSG
+BETA_AV_ASSINATURA=$NOME_L
+BETA_AV_ARQUIVO=$ARQ_L
+BETA_AV_SHA256=$H
+BETA_AV_ACAO=$ACAO
+J
+else
+  printf '{"evento":"beta-av","assinatura":"%s","arquivo":"%s","sha256":"%s","acao":"%s"}\n' \
+    "$NOME_L" "$ARQ_L" "$H" "$ACAO" >> "${BETA_AV_LOG_FALLBACK:-/var/log/beta-av.jsonl}"
+fi

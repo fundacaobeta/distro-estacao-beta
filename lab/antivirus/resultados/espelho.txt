@@ -1,0 +1,57 @@
+== cvdupdate
+    "nameserver": "",
+2026-12-17 12:52:21 AM - INFO:  main.cvd is up-to-date. Version: 63
+2026-12-17 12:52:22 AM - INFO:  Downloaded main-63.cvd.sign. Version: 63
+2026-12-17 12:52:22 AM - INFO:  daily.cvd is up-to-date. Version: 28213
+2026-12-17 12:52:22 AM - INFO:  Downloaded daily-28213.cvd.sign. Version: 28213
+2026-12-17 12:52:22 AM - INFO:  bytecode.cvd is up-to-date. Version: 339
+2026-12-17 12:52:23 AM - INFO:  Downloaded bytecode-339.cvd.sign. Version: 339
+total 110196
+-rw-r--r-- 1 root root     9078 Dec 17 00:52 bytecode-339.cvd.sign
+-rw-r--r-- 1 root root   281702 Dec 17 00:52 bytecode.cvd
+-rw-r--r-- 1 root root     9078 Dec 17 00:52 daily-28213.cvd.sign
+-rw-r--r-- 1 root root 23444951 Dec 17 00:52 daily.cvd
+-rw-r--r-- 1 root root     9078 Dec 17 00:52 main-63.cvd.sign
+-rw-r--r-- 1 root root 89072577 Dec 17 00:52 main.cvd
+== verificação da assinatura digital (sigtool --verify-cdiffs/--info)
+File: /srv/espelho/bytecode.cvd
+Version: 339
+Signatures: 80
+Verification OK.
+File: /srv/espelho/daily.cvd
+Version: 28213
+Signatures: 355832
+Verification OK.
+File: /srv/espelho/main.cvd
+Version: 63
+Signatures: 3287027
+Verification OK.
+== adulteração: 1 byte trocado no corpo do bytecode.cvd
+MD5: 8bdb03f60b90cfc4c8d500543233de96
+ERROR: cvdinfo: Verification: Can't verify database integrity
+== nginx servindo o espelho
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+== freshclam limpo apontando só para o espelho (PrivateMirror, sem DNS)
+WARNING: DNS Update Info disabled. Falling back to HTTP mode.
+WARNING: remote_cvdhead: file not found: http://127.0.0.1:8080/daily.cld
+daily.cvd updated (version: 28213, sigs: 355832, f-level: 90, builder: svc.clamav-publisher)
+WARNING: remote_cvdhead: file not found: http://127.0.0.1:8080/main.cld
+main.cvd updated (version: 63, sigs: 3287027, f-level: 90, builder: tomjudge)
+WARNING: remote_cvdhead: file not found: http://127.0.0.1:8080/bytecode.cld
+bytecode.cvd updated (version: 339, sigs: 80, f-level: 90, builder: nrandolp)
+freshclam via espelho: 57 s
+total 110164
+-rw-r--r-- 1 clamav clamav   281702 Dec 17 00:53 bytecode.cvd
+-rw-r--r-- 1 clamav clamav 23444951 Dec 17 00:52 daily.cvd
+-rw-r--r-- 1 clamav clamav       90 Dec 17 00:52 freshclam.dat
+-rw-r--r-- 1 clamav clamav 89072577 Dec 17 00:53 main.cvd
+== acessos registrados no nginx
+      1 /bytecode.cld 404
+      1 /bytecode.cvd 200
+      1 /bytecode.cvd 206
+      1 /daily.cld 404
+      1 /daily.cvd 200
+      1 /daily.cvd 206
+      1 /main.cld 404
+      1 /main.cvd 200
+      1 /main.cvd 206

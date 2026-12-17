@@ -1,0 +1,12 @@
+[Unit]
+Description=Varredura antivírus do pendrive %I
+After=udisks2.service
+
+[Service]
+Type=oneshot
+# espera o udisks2 montar e acha o ponto de montagem pelo dispositivo
+ExecStart=/bin/sh -c 'for i in $(seq 1 30); do P=$(findmnt -n -o TARGET /dev/%I) && [ -n "$P" ] && exec /usr/libexec/beta/beta-av-pendrive "$P"; sleep 1; done; exit 0'
+Nice=10
+IOSchedulingClass=idle
+MemoryMax=1200M
+SuccessExitStatus=1

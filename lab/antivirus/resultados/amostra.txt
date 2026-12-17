@@ -1,0 +1,5 @@
+amostra: 3253 arquivos, 240 MB
+banco: 108 MB; bytecode.cvd
+daily.cvd
+freshclam.dat
+main.cvd

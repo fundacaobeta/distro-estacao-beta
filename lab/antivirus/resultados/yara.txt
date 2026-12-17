@@ -1,0 +1,12 @@
+4.5.2
+EICAR_teste /tmp/amostra/eicar/eicar.com
+EICAR_teste /tmp/amostra/eicar/eicar.txt
+EICAR_teste /tmp/amostra/eicar/aninhado.zip
+yara tempo=0.42 s rss=76996 kB
+/tmp/amostra/eicar/eicar.zip: YARA.EICAR_teste.UNOFFICIAL FOUND
+/tmp/amostra/eicar/eicar.txt: YARA.EICAR_teste.UNOFFICIAL FOUND
+/tmp/amostra/eicar/aninhado.zip: YARA.EICAR_teste.UNOFFICIAL FOUND
+Command exited with non-zero status 1
+clamscan com só a regra yara: tempo=0.01 s rss=16576 kB
+clamscan so daily.cvd: tempo=10.36 s rss=666968 kB
+clamscan so main.cvd: tempo=6.37 s rss=387988 kB

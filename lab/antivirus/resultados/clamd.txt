@@ -1,0 +1,7 @@
+clamd carga_s=16.520725160 rss_ocioso_kB=989624 hwm_kB=989624
+clamdscan#1 s=21.314874704 Infected files: 4 
+clamdscan#2 s=1.744995167 Infected files: 4 
+clamd rss_pos_scan_kB=1019836 hwm_kB=1046724
+clamscan  Elapsed (wall clock) time (h:mm:ss or m:ss): 1:54.01  Maximum resident set size (kbytes): 1022712  Scanned files: 3252 Infected files: 4 Time: 114.001 sec (1 m 54 s) 
+clamscan 1 arquivo s=15.882505785
+clamdscan 1 arquivo s=.010726500
