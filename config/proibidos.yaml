@@ -1,0 +1,169 @@
+# Decisões do dono transformadas em regras (spec laboratorio/avaliacao-de-qualidade, R1).
+# Lido por ferramentas/avaliacao/regras/proibidos.py (make avaliar). Sem rede.
+#
+# Cada item vira uma varredura sobre os arquivos de produto (lista `produto`), linha lógica por linha
+# lógica (a barra invertida no fim da linha junta com a seguinte). Campos de um item:
+#   id         identificador estável.
+#   descricao  o que a ADR proíbe, em uma frase.
+#   adr        caminho `dominio/nome` de uma ADR em docs/adr/.
+#   nivel      `bloqueia` (padrão) ou `aviso`.
+#   executa    true: `instala` também pega o programa chamado como comando (firefox --novo).
+#   instala    lista de pacotes. Gera as formas: `install ... <pacote>` numa linha de comando
+#              (até && ; |) e `<pacote>` sozinho numa linha de lista de pacotes.
+#   padrao     expressão regular livre (sem diferenciar maiúsculas), aplicada a cada linha lógica.
+#   arquivo    expressão regular sobre o caminho relativo do arquivo (nome de arquivo proibido).
+#   tipo       `from-sem-digest` ativa a checagem especial de FROM sem digest.
+#   onde       globs que restringem o item (padrão: toda a lista `produto`).
+#   excecoes   [{caminho: glob, motivo}]. Toda exceção é listada na saída, nunca escondida.
+#
+# Uma exceção sem motivo é erro. Uma exceção que não casa com nada vira aviso (exceção vencida).
+
+versao: 1
+
+# Arquivos que entram no produto ou na sua construção. Não entram docs/, pesquisa/, README, ESTUDO nem RESULTADOS.
+produto:
+  - "**/Containerfile*"
+  - "**/Dockerfile*"
+  - "**/*.containerfile"
+  - "**/compose*.y*ml"
+  - "**/docker-compose*.y*ml"
+  - "**/*.tf"
+  - "**/*.tfvars"
+  - ".github/workflows/*.y*ml"
+  - "**/*.sh"
+  - "estacao/imagens/**"
+  - "estacao/instalador/**"
+  - "estacao/politicas/**"
+  - "estacao/pacotes/**"
+  - "alicerce/**/politicas/*.json"
+  - "alicerce/**/politicas/*.xml"
+  - "config/nucleo/*.yaml"
+  - "config/renderizadores/catalogo-pacotes.yaml"
+  - "lab/pendrive/live/*.txt"
+
+ignorar:
+  - "docs/**"
+  - "pesquisa/**"
+  - "**/README.md"
+  - "**/ESTUDO.md"
+  - "**/RESULTADOS*.md"
+  - "**/saida/**"
+  - "**/fixtures/**"
+  - "**/.terraform/**"
+  - "**/.estado/**"
+  - "**/target/**"
+  - "**/node_modules/**"
+  - "**/__pycache__/**"
+  - ".venv/**"
+  - "ferramentas/avaliacao/**"
+  # Ignorados pelo Git (alicerce/control/poc/.gitignore): código de terceiros baixado para a prova de conceito.
+  - "alicerce/control/poc/segredos/**"
+  - "alicerce/control/poc/bin/**"
+  # Ignorados pelo Git: corpus, cache, imagens construídas e pacotes gerados (reconstruíveis por manifesto).
+  - "lab/corpus/arquivos/**"
+  - "lab/corpus/dados/**"
+  - "lab/wine/cache/**"
+  - "imagens-construidas/**"
+  - "**/dist/**"
+  - "config/nucleo/proibidos.yaml"
+
+itens:
+  - id: firefox
+    descricao: O Firefox e o Firefox ESR não são usados. O Chromium é o navegador único.
+    adr: estacao/chromium-navegador-padrao
+    instala: [firefox, firefox-esr, mozilla-firefox]
+    executa: true
+    arquivo: '(^|/)[^/]*firefox[^/]*$'
+    excecoes:
+      - caminho: "lab/desktop/**"
+        motivo: Medição de RAM do desktop que gerou a decisão (Chromium 665 MiB contra Firefox ESR 1.155 MiB). O Firefox é só termo de comparação e não vai à imagem.
+      - caminho: "alicerce/extensao-navegador/politicas/*firefox*"
+        motivo: A extensão foi escrita também para o Firefox ESR e não foi testada nele. A ADR gestao/extensao-navegador-descoberta-saas diz que o Firefox não é alvo. Decisão do dono, ver relatório da frente regras.
+
+  - id: libreoffice
+    descricao: O LibreOffice não entra na distro nem em perfil. Existe só como régua de laboratório.
+    adr: aplicativos/escritorio-somente-artcraft
+    instala: ['libreoffice[a-z0-9-]*', 'collabora-online', 'coolwsd', soffice]
+    executa: true
+    padrao: '\b(collabora/code|onlyoffice/documentserver|libreoffice/online)\b'
+    excecoes:
+      - caminho: "lab/office/**"
+        motivo: "Régua de laboratório (decisão 20b em #58). A imagem beta-lab:layout não vai para a distro."
+
+  - id: fontes-microsoft
+    descricao: A imagem não traz fontes Microsoft. Só as métricas livres e as substitutas aprovadas.
+    adr: estacao/fontes-metricas-livres
+    instala: [ttf-mscorefonts-installer, msttcorefonts, 'fonts-ms[a-z0-9-]*', 'ttf-ms[a-z0-9-]*', 'cabextract-mscore']
+    arquivo: '(?i)(^|/)(arial|ariblk|calibri|cambria|consola|courier ?new|segoeui|tahoma|times ?new ?roman|timesbd|trebuc|verdana)[a-z0-9 _-]*\.(ttf|otf|ttc)$'
+
+  - id: fleet-pago
+    descricao: Fleet Premium e a pasta ee/ são pagos. Só o Fleet livre.
+    adr: produto/custo-zero-de-licenca
+    padrao: 'fleet[-_ ]?premium|FLEET_LICENSE_KEY|fleet[_.-]license|fleetdm/fleet-premium|\bfleet\b[^\n]*(^|[\s/"''=])ee/'
+    excecoes:
+      - caminho: "alicerce/control/poc/testar.sh"
+        motivo: O teste procura FLEET_LICENSE_KEY no compose para provar que ela não está lá.
+
+  - id: ubuntu-pro
+    descricao: Ubuntu Pro e o que depende dele (ADSys) estão fora por custo zero.
+    adr: produto/custo-zero-de-licenca
+    instala: [ubuntu-pro-client, ubuntu-advantage-tools, adsys]
+    padrao: '\bpro (attach|enable)\b|\bubuntu[- ]pro\b|ubuntu-advantage|\badsys\b'
+
+  - id: dokploy-proprietary
+    descricao: O Dokploy entra só no núcleo Apache-2.0. A pasta /proprietary e a imagem oficial que a inclui ficam fora.
+    adr: servidores/edicoes-servidor-keycloak-dokploy
+    padrao: '/proprietary\b|\bdokploy/dokploy\b'
+    excecoes:
+      - caminho: "alicerce/infra/modulos/aplicacao/**"
+        motivo: O módulo nomeia a imagem oficial e a pasta só para recusá-las (validação e mensagem de erro) e nos testes dessa recusa.
+      - caminho: "alicerce/infra/tenants/**"
+        motivo: Descrição de variável que exige o build Beta sem /proprietary.
+
+  - id: produtos-pagos
+    descricao: Stalwart Enterprise, RustDesk Pro, CrossOver, Tactical RMM e Teleport ficam fora (custo zero e política de licenças).
+    adr: produto/custo-zero-de-licenca
+    instala: [crossover, tacticalrmm]
+    padrao: 'stalwart[-_ /]?enterprise|rustdesk[-_ ]?(server[-_ ]?)?pro\b|\bcrossover\b|tactical[-_ ]?rmm|\bgoteleport\b|gravitational/teleport|\bteleport[-_ ](ssh|server|cluster)\b|\bteleport\b[^\n]*(apt|yum|dnf|docker|image)'
+
+  - id: flatpak-snap
+    descricao: Flatpak, snap e AppImage não são instalados. A TI aprova o que entra.
+    adr: estacao/nenhuma-instalacao-sem-ti
+    instala: [flatpak, snapd]
+    padrao: '\bsnap\s+install\b|\bflatpak\s+(--user\s+|--system\s+)?(install|remote-add)\b|(wget|curl)\b[^\n]*\.AppImage\b'
+    excecoes:
+      - caminho: "estacao/politicas/testes/Dockerfile.debian13"
+        motivo: Imagem da bateria de polkit. Precisa do pacote só para registrar as ações org.freedesktop.Flatpak e provar que o polkit as nega. Não é imagem do produto.
+      - caminho: "lab/bancada-x86/modulos/02-politicas-sistema.sh"
+        motivo: Texto de instrução ao humano para tentar o contorno `flatpak --user` numa sessão gráfica e ver o polkit negar. Nada é instalado.
+
+  - id: terraform
+    descricao: Usar OpenTofu. O binário e a imagem do Terraform (BSL) ficam fora.
+    adr: gestao/opentofu-em-vez-de-terraform
+    padrao: '(^|[\s;&|(`])terraform\s+(-chdir\S*\s+)?(init|plan|apply|destroy|validate|fmt|output|import|workspace|state|console|providers|version)\b|\bhashicorp/terraform\b|apt[^\n]*\binstall\b[^&;|]*\bterraform\b|setup-terraform'
+
+  - id: elasticsearch
+    descricao: Elasticsearch e Kibana fora (binário sob SSPL e Elastic License 2.0). Alternativas livres.
+    adr: produto/politica-de-licencas-osi-fsf
+    instala: [elasticsearch, kibana, logstash]
+    padrao: 'docker\.elastic\.co|\belastic/(elasticsearch|kibana|logstash)\b|\belasticsearch:[0-9]'
+
+  - id: cosign-keyless
+    descricao: Assinatura sem chave (Fulcio e Rekor públicos) fica fora. A assinatura usa chave própria (minisign, ou cosign com chave local).
+    adr: gestao/assinatura-minisign-e-segredos-age
+    padrao: 'COSIGN_EXPERIMENTAL|\bfulcio\b|rekor\.sigstore|--identity-token|cosign\s+(sign|attest|sign-blob)\b(?![^\n]*--key)'
+
+  # Pinagem: começa como aviso até o dono decidir (pergunta em aberto da spec).
+  - id: acao-sem-sha
+    descricao: Ações do GitHub fixadas por SHA de 40 hex, não por tag ou ramo.
+    adr: gestao/tudo-como-codigo
+    nivel: aviso
+    onde: [".github/workflows/*.y*ml"]
+    padrao: 'uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@(?![0-9a-f]{40}(\s|$))\S+'
+
+  - id: from-sem-digest
+    descricao: Toda imagem base (FROM) fixada por digest sha256.
+    adr: gestao/tudo-como-codigo
+    nivel: aviso
+    tipo: from-sem-digest
+    onde: ["**/Containerfile*", "**/Dockerfile*", "**/*.containerfile"]

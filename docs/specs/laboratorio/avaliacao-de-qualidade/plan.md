@@ -5,7 +5,7 @@ Tudo fica em `ferramentas/avaliacao/`, em Python 3 com PyYAML e sem rede. Os alv
 
 | Módulo | Requisito | Entrada | Saída |
 |---|---|---|---|
-| `proibidos.py` | R1 | `config/nucleo/proibidos.yaml` | achados com a ADR de cada item |
+| `proibidos.py` | R1 | `config/proibidos.yaml` | achados com a ADR de cada item |
 | `rastreio.py` | R2 | `docs/specs/**/spec.md` e marcas `# CA<n> dominio/feature` nos testes | matriz por spec |
 | `pulados.py` | R3 | linhas `RESUMO ok=N falhou=N pulado=N` e contagens do `unittest` | contagem por área contra `base/pulados.json` |
 | `mutacao.sh` | R4 | baterias das políticas da estação (diretório `estacao/politicas/`) | mutações que sobrevivem |

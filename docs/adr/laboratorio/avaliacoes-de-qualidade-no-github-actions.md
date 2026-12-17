@@ -17,6 +17,6 @@ A spec define avaliações determinísticas e avaliações por IA (proibidos, te
 Aceito (decisão do dono, 17/12/2026). O modelo das avaliações por IA no Actions e a meta do Scorecard ainda estão em aberto.
 
 ## Consequências
-- Uma decisão nova do dono que proíbe algo precisa entrar em `config/nucleo/proibidos.yaml`, além da ADR.
+- Uma decisão nova do dono que proíbe algo precisa entrar em `config/proibidos.yaml`, além da ADR.
 - Pular um teste novo exige atualizar a linha de base no mesmo PR, de forma visível na revisão.
 - As avaliações por IA no Actions precisam de um modelo acessível pelo runner sem chave no repositório.
