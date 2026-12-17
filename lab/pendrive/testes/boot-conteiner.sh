@@ -28,9 +28,11 @@ docker run --rm --privileged --name beta-pendrive-boot -v "$AQUI:/repo:ro" debia
   echo "== A. ESP com shim e GRUB assinados do Debian (amd64) [pacotes reais]"
   mkdir -p $W/esp && sh $L/boot/gerar-esp.sh $W/esp >$W/esp.log 2>&1 || { cat $W/esp.log; exit 1; }
   tar --zstd -tf $W/esp/beta-esp.tar.zst | sort > $W/esp.lista
-  for f in EFI/BOOT/BOOTX64.EFI EFI/BOOT/grubx64.efi EFI/BOOT/mmx64.efi EFI/BOOT/fbx64.efi EFI/debian/grubx64.efi EFI/debian/shimx64.efi; do
+  for f in EFI/BOOT/BOOTX64.EFI EFI/BOOT/grubx64.efi EFI/BOOT/mmx64.efi EFI/debian/grubx64.efi EFI/debian/shimx64.efi; do
     grep -qx "$f" $W/esp.lista && ok "tem $f" || { echo "  FALHA falta $f"; exit 1; }
   done
+  # fbx64.efi ao lado do BOOTX64.EFI faz o shim entrar em laço de reinício em mídia removível (CI, 17/12/2026)
+  grep -qx "EFI/BOOT/fbx64.efi" $W/esp.lista && { echo "  FALHA fbx64.efi no ESP (laço de reinício)"; exit 1; } || ok "sem fbx64.efi no ESP"
   mkdir $W/esp/x && tar --zstd -xf $W/esp/beta-esp.tar.zst -C $W/esp/x
   file $W/esp/x/EFI/BOOT/BOOTX64.EFI | grep -q "x86-64.*EFI\|PE32+" && ok "BOOTX64.EFI e um executavel EFI x86-64: $(file -b $W/esp/x/EFI/BOOT/BOOTX64.EFI | cut -c1-70)" || { file $W/esp/x/EFI/BOOT/BOOTX64.EFI; exit 1; }
   file $W/esp/x/EFI/BOOT/grubx64.efi | grep -q "x86-64.*EFI\|PE32+" && ok "grubx64.efi e um executavel EFI x86-64"

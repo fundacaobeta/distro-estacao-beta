@@ -23,7 +23,7 @@ Convenção: **provado** = comando rodado nesta sessão e resultado visto; **só
 ## Achados que mudaram o desenho
 - Alma 10: `squashfs.ko` e `exfat.ko` estão em `kernel-modules`, não em `kernel-core`. A camada RPM instala `kernel-modules(-core)` da versão do kernel da imagem e reprova se faltar o driver.
 - `dracut --omit crypt` sozinho dá erro por causa de `systemd-cryptsetup`; a lista de `--omit` inclui os módulos `systemd-*setup`.
-- Os pacotes `shim-signed` e `grub-efi-amd64-signed` não trazem `mmx64`/`fbx64`: eles vêm de `shim-helpers-amd64-signed` (incluído no ESP).
+- Os pacotes `shim-signed` e `grub-efi-amd64-signed` não trazem `mmx64`/`fbx64`: eles vêm de `shim-helpers-amd64-signed`. Só o `mmx64` entra no ESP; o `fbx64` causou laço de reinício no QEMU do CI (17/12/2026) e foi retirado.
 - Um teste que falha no meio pode deixar um loop preso no kernel do Docker Desktop, que é compartilhado. O teste agora só desanexa os loops que ele mesmo criou.
 
 ## Não provado

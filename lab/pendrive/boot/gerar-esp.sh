@@ -18,7 +18,11 @@ for d in "$W"/*.deb; do dpkg-deb -x "$d" "$W/x"; ORIGEM="$ORIGEM$(dpkg-deb -f "$
 S="$W/x/usr/lib/shim"; G="$W/x/usr/lib/grub/x86_64-efi-signed"
 cp "$S/shimx64.efi.signed" "$W/esp/EFI/BOOT/BOOTX64.EFI"
 # MokManager e fallback (pacote shim-helpers-amd64-signed): so para quem precisar inscrever uma chave; nao e usado no boot normal
-for h in mmx64 fbx64; do [ -f "$S/$h.efi.signed" ] && cp "$S/$h.efi.signed" "$W/esp/EFI/BOOT/$h.efi"; done
+# Só o MokManager (mmx64). O fallback (fbx64) NÃO entra: em mídia removível, o shim chama o fbx64 quando ele está ao lado
+# do BOOTX64.EFI; o fbx64 tenta criar entradas na NVRAM e reinicia a máquina, e sem NVRAM persistente isso vira laço
+# ("Reset System" a cada boot, visto no QEMU do CI em 17/12/2026). Pendrive não precisa de entrada de boot gravada.
+for h in mmx64; do [ -f "$S/$h.efi.signed" ] && cp "$S/$h.efi.signed" "$W/esp/EFI/BOOT/$h.efi"; done
+[ ! -e "$W/esp/EFI/BOOT/fbx64.efi" ] || { echo "ERRO: fbx64.efi no ESP causa laço de reinício" >&2; exit 1; }
 cp "$G/grubx64.efi.signed" "$W/esp/EFI/BOOT/grubx64.efi"
 # o mesmo par em EFI/debian: o GRUB assinado do Debian le o grub.cfg de /EFI/debian (prefixo embutido)
 cp "$S/shimx64.efi.signed" "$W/esp/EFI/debian/shimx64.efi"; cp "$G/grubx64.efi.signed" "$W/esp/EFI/debian/grubx64.efi"
