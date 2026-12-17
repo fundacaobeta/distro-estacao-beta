@@ -1,0 +1,878 @@
+# Licenças e edições dos componentes candidatos do BETA Alicerce e da Estação Beta.
+# Coleta em 2026-12-17 (gh api de leitura, LICENSE dos repositórios e páginas oficiais).
+# Convenções:
+#   veredito: "custo zero ok" | "ok com ressalva" | "fora"
+#   "nao_verificado" marca o que não foi conferido na fonte primária nesta frente.
+#   ram_minima: só consta valor quando a documentação oficial foi lida; senão "nao_verificado".
+#   linguagem: linguagem principal do repositório (conhecimento geral, não conferida na documentação).
+#   mudou_licenca_3anos: janela de 2023-12 a 2026-12 (risco #48).
+componentes:
+  keycloak:
+    nome: Keycloak
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Não há edição paga. Red Hat build of Keycloak é o produto comercial com suporte, mesmo código."
+    atende_beta: sim. Uma instância (realm por prefeitura) operada pela Beta, sem limite de usuários.
+    versao: "26.8.3"
+    data: "2026-12-15"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Java
+    ram_minima: "1250 MB por Pod com cache de realm e 10.000 sessões (guia de dimensionamento oficial)"
+    veredito: custo zero ok
+    motivo: "Projeto CNCF, licença Apache-2.0 sem pasta enterprise."
+    fontes:
+      - https://github.com/keycloak/keycloak/blob/HEAD/LICENSE.txt
+      - https://github.com/keycloak/keycloak/releases/latest
+      - https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing
+  freeipa:
+    nome: FreeIPA
+    spdx: GPL-3.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga. Red Hat IdM é o equivalente comercial, com o mesmo código."
+    atende_beta: "sim, só para Linux. Domínio Windows exige AD (Samba AD ou UCS)."
+    versao: "4.13.7 (tag release-4-13-7)"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Python e C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0 sem camada paga. Entra só como opção Linux (R2 de identidade/servidor-de-identidade)."
+    fontes:
+      - https://github.com/freeipa/freeipa/blob/HEAD/COPYING
+      - https://github.com/freeipa/freeipa/tags
+  samba:
+    nome: Samba (inclui Samba AD DC)
+    spdx: GPL-3.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga. Suporte comercial vem de terceiros (SerNet, Catalyst)."
+    atende_beta: sim. Samba AD DC serve de reserva do UCS.
+    versao: "4.25.3"
+    data: "2026-12-10"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C e Python
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0. Versão e data lidas do diretório oficial de downloads."
+    fontes:
+      - https://github.com/samba-team/samba/blob/HEAD/COPYING
+      - https://download.samba.org/pub/samba/stable/
+  sssd:
+    nome: SSSD
+    spdx: GPL-3.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim, é o cliente de identidade da estação (Kerberos e LDAP)."
+    versao: "2.13.2"
+    data: "2026-11-06"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0 (o GitHub detecta GPL-3.0; as bibliotecas são LGPL-3.0, não conferido arquivo a arquivo)."
+    fontes:
+      - https://github.com/SSSD/sssd/blob/HEAD/COPYING
+      - https://github.com/SSSD/sssd/releases/latest
+  midpoint:
+    nome: midPoint (Evolveum)
+    spdx: EUPL-1.2
+    paga: "sim, serviço de assinatura"
+    paga_detalhe: "O código é EUPL-1.2 inteiro. A assinatura da Evolveum vende suporte e as releases de manutenção LTS são anunciadas com data de fim de suporte. A documentação é CC BY-NC-ND 4.0, não pode ser redistribuída adaptada. Se as atualizações de manutenção LTS saem só para assinantes: não verificado."
+    atende_beta: "sim em licença. Uma instância por prefeitura é possível. Escopo de IGA ainda é decisão do dono (#74)."
+    versao: "4.8.12 LTS (suporte até 2028-10-17, página de releases)"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Java
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Código livre, mas a documentação NC-ND impede reaproveitá-la nos manuais da Beta, e o acesso às atualizações LTS sem assinatura não foi confirmado."
+    fontes:
+      - https://github.com/Evolveum/midpoint/blob/HEAD/LICENSE
+      - https://docs.evolveum.com/midpoint/release/
+      - https://evolveum.com/midpoint/subscription/
+  guacamole:
+    nome: Apache Guacamole
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga. Projeto da Apache Software Foundation."
+    atende_beta: sim. Gateway HTML5 de RDP, SSH e VNC.
+    versao: "1.6.0"
+    data: nao_verificado
+    mudou_licenca_3anos: nao
+    linguagem: C (guacd) e Java (cliente web)
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0. Projeto da ASF não muda licença sem votação pública."
+    fontes:
+      - https://github.com/apache/guacamole-server/blob/HEAD/LICENSE
+      - https://guacamole.apache.org/releases/
+  openbao:
+    nome: OpenBao
+    spdx: MPL-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga. Fork do Vault feito sob a Linux Foundation depois da mudança do Vault para BSL em 2023."
+    atende_beta: sim. Cofre por prefeitura.
+    versao: "2.7.3"
+    data: "2026-11-19"
+    mudou_licenca_3anos: "nao (o fork nasceu em MPL-2.0; o risco está no Vault da HashiCorp, não no OpenBao)"
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "MPL-2.0. Alternativa livre ao Vault BSL."
+    fontes:
+      - https://github.com/openbao/openbao/blob/HEAD/LICENSE
+      - https://github.com/openbao/openbao/releases/latest
+  step-ca:
+    nome: step-ca (Smallstep)
+    spdx: Apache-2.0
+    paga: "sim, produto separado"
+    paga_detalhe: "O que é só do Smallstep pago: Certificate Manager e Smallstep Platform (hospedados), com gestão de dispositivos e integrações de MDM e IdP. A página de preços não pôde ser extraída (renderização por JavaScript), então os itens exatos de cada plano não foram verificados."
+    atende_beta: sim. A CA aberta emite, renova (ACME) e revoga. Falta painel.
+    versao: "0.31.0"
+    data: "2026-12-16"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0 no repositório da CA. O que a Beta precisa (ACME, templates, revogação) está no núcleo; conferir os planos pagos antes de depender de painel."
+    fontes:
+      - https://github.com/smallstep/certificates/blob/HEAD/LICENSE
+      - https://github.com/smallstep/certificates/releases/latest
+      - https://smallstep.com/pricing
+  fleet:
+    nome: Fleet (fleetdm)
+    spdx: "MIT (núcleo) + licença própria em ee/"
+    paga: "sim, open core"
+    paga_detalhe: "LICENSE: tudo fora de ee/ e docs/ é MIT. ee/LICENSE só permite uso em produção com assinatura (Fleet Subscription Terms). Premium custa US$ 7,00 por host por mês, cobrado anualmente; Free custa US$ 0 e vem sem suporte. A lista exata de recursos de cada plano não foi extraída da página (os marcadores estão em imagens)."
+    atende_beta: "parcial. O que fica em ee/ ou no Premium não foi inventariado. Para 7 mil hosts, o Premium custaria cerca de US$ 588 mil por ano, o que o exclui."
+    versao: "5.0.0 (tag fleet-v5.0.0)"
+    data: "2026-12-08"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go e TypeScript
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Só o núcleo MIT conta como custo zero. O binário oficial contém código de ee/, e a PoC (#54) precisa mostrar quais funções ficam travadas."
+    fontes:
+      - https://github.com/fleetdm/fleet/blob/HEAD/LICENSE
+      - https://github.com/fleetdm/fleet/blob/HEAD/ee/LICENSE
+      - https://fleetdm.com/pricing
+  headwind-mdm:
+    nome: Headwind MDM (Community)
+    spdx: Apache-2.0
+    paga: "sim, edições comerciais"
+    paga_detalhe: "Cloud US$ 19 por dispositivo por ano. Premium US$ 2.990 pagos uma vez, até 300 dispositivos, com suporte. Add-on de controle remoto e filtro de URL US$ 990. Enterprise sob cotação. Community é grátis sob Apache e hospedada por conta própria."
+    atende_beta: "em licença sim. Falta conferir se controle remoto e filtro de URL, que ficam no add-on pago, são necessários."
+    versao: "5.41.4"
+    data: "2026-11-06"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Java
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Controle remoto e filtro de URL são pagos. Plugins da pasta plugins/ do repositório não foram classificados."
+    fontes:
+      - https://github.com/h-mdm/hmdm-server/blob/HEAD/LICENSE
+      - https://h-mdm.com/pricing/
+      - https://github.com/h-mdm/hmdm-server/releases/latest
+  nanomdm:
+    nome: NanoMDM
+    spdx: MIT
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim para Apple (macOS, iOS). Só servidor de comandos; não tem painel."
+    versao: "0.9.0"
+    data: "2025-12-25"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "MIT. Pré-1.0, a API pode mudar."
+    fontes:
+      - https://github.com/micromdm/nanomdm/blob/HEAD/LICENSE
+      - https://github.com/micromdm/nanomdm/releases/latest
+  micromdm:
+    nome: MicroMDM
+    spdx: MIT
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim para Apple, com painel limitado. A mantenedora orienta novos projetos para o NanoMDM (não conferido no texto atual do README)."
+    versao: "1.13.1"
+    data: "2025-10-17"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "MIT. Preferir o NanoMDM."
+    fontes:
+      - https://github.com/micromdm/micromdm/blob/HEAD/LICENSE
+      - https://github.com/micromdm/micromdm/releases/latest
+  ansible:
+    nome: Ansible (ansible-core)
+    spdx: GPL-3.0-or-later
+    paga: "sim, produto separado"
+    paga_detalhe: "Red Hat Ansible Automation Platform (controller, hub, EDA com suporte) é pago. O ansible-core é livre."
+    atende_beta: "sim, para servidores e Windows. Não substitui o pull nas estações (#44)."
+    versao: "2.22.1"
+    data: "2026-11-30"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Python
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0. Pacote ansible-core, sem o controller."
+    fontes:
+      - https://github.com/ansible/ansible/blob/HEAD/COPYING
+      - https://github.com/ansible/ansible/releases/latest
+  awx:
+    nome: AWX
+    spdx: Apache-2.0
+    paga: "sim, produto separado"
+    paga_detalhe: "O controller comercial é o Ansible Automation Platform. O AWX é o projeto a montante, sem suporte."
+    atende_beta: "não na prática. O README declara as releases pausadas durante uma refatoração grande e a última foi em 2024-07-02. O desenvolvimento continua no ramo devel (commit de 2026-12-16). Instalação por operador do Kubernetes: o README aponta o aviso 'Upcoming changes to AWX Operator installation methods'; que o AWX exige Kubernetes não foi confirmado no INSTALL.md (a busca devolveu página vazia)."
+    versao: "24.6.1"
+    data: "2024-07-02"
+    mudou_licenca_3anos: nao
+    linguagem: Python
+    ram_minima: nao_verificado
+    veredito: fora
+    motivo: "Sem release estável há 17 meses e dependência de operador Kubernetes, que não existe no desenho (servidores/edicoes-servidor-keycloak-dokploy). Licença não é o problema."
+    fontes:
+      - https://github.com/ansible/awx/blob/HEAD/LICENSE.md
+      - https://github.com/ansible/awx/blob/HEAD/README.md
+      - https://github.com/ansible/awx/releases/latest
+  glpi:
+    nome: GLPI
+    spdx: GPL-3.0-or-later
+    paga: "sim, GLPI Network e plugins"
+    paga_detalhe: "O núcleo é livre. GLPI Network (assinatura da Teclib') inclui plugins e suporte; por exemplo o plugin GLPI AI vem 'incluído em todas as assinaturas GLPI Network' e o CancelSend vem 'a partir do nível Basic'. Os preços não foram lidos. Plugins livres existem no Marketplace."
+    atende_beta: "sim. Chamados, patrimônio e CMDB (#80) funcionam com o núcleo."
+    versao: "12.0.3"
+    data: "2026-12-02"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: PHP
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Plugins avançados (IA, fluxos) são do GLPI Network. O inventário nativo cobre o caso, o resto exige conferir plugin a plugin."
+    fontes:
+      - https://github.com/glpi-project/glpi/blob/HEAD/LICENSE
+      - https://github.com/glpi-project/glpi/releases/latest
+      - https://glpi-project.org/glpi-network/
+  glpi-agent:
+    nome: GLPI Agent
+    spdx: GPL-2.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga. O GitHub detecta GPL-2.0; a cláusula 'ou posterior' não foi conferida."
+    atende_beta: "em licença sim. Já foi descartado como agente por orçamento de RAM (#55). Serve só se o inventário vier pela API do GLPI (#80)."
+    versao: "1.22"
+    data: "2026-12-15"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Perl
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Licença livre. Restrição é técnica."
+    fontes:
+      - https://github.com/glpi-project/glpi-agent/blob/HEAD/LICENSE
+      - https://github.com/glpi-project/glpi-agent/releases/latest
+  meshcentral:
+    nome: MeshCentral
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Suporte remoto com agente próprio.
+    versao: "1.3.2"
+    data: "2026-11-25"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: JavaScript (Node.js)
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0."
+    fontes:
+      - https://github.com/Ylianst/MeshCentral/blob/HEAD/license.txt
+      - https://github.com/Ylianst/MeshCentral/releases/latest
+  rustdesk-server:
+    nome: RustDesk Server (OSS)
+    spdx: AGPL-3.0
+    paga: "sim, open core (Server Pro)"
+    paga_detalhe: "O plano Free é o servidor OSS (hbbs e hbbr), com status online e suporte da comunidade. Os planos Pro são anuais, com chave de licença e console web (usuários, dispositivos, permissões, estratégias). O cliente web só vem em plano em que usuários × 10 + dispositivos ≥ 400. Valores em dólar não vieram na extração."
+    atende_beta: "parcial. O OSS conecta dispositivos, mas não tem console de usuários, grupos ou auditoria."
+    versao: "1.1.16"
+    data: "2026-07-20"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Rust
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Controle de acesso, grupos e auditoria ficam no Pro. Para 7 mil estações com governança, o OSS não basta."
+    fontes:
+      - https://github.com/rustdesk/rustdesk-server/blob/HEAD/LICENSE
+      - https://rustdesk.com/pricing
+      - https://github.com/rustdesk/rustdesk-server/releases/latest
+  foreman:
+    nome: Foreman
+    spdx: GPL-3.0-or-later
+    paga: "sim, produto separado"
+    paga_detalhe: "Red Hat Satellite é o derivado comercial. O Foreman é livre."
+    atende_beta: "sim em licença. Já considerado desnecessário para as estações (instalador lê o manifesto)."
+    versao: "tag 3.x (versão não lida)"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Ruby
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0."
+    fontes:
+      - https://github.com/theforeman/foreman/blob/HEAD/LICENSE
+      - https://github.com/theforeman/foreman/tags
+  openscap:
+    nome: OpenSCAP
+    spdx: LGPL-2.1-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Scanner de conformidade.
+    versao: "1.4.6"
+    data: "2026-10-22"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "LGPL-2.1 (o GitHub detecta LGPL-2.1)."
+    fontes:
+      - https://github.com/OpenSCAP/openscap/blob/HEAD/COPYING
+      - https://github.com/OpenSCAP/openscap/releases/latest
+  scap-security-guide:
+    nome: SCAP Security Guide (ComplianceAsCode/content)
+    spdx: BSD-3-Clause
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim. Perfis lidos no repositório: debian13 tem cis_level1_server, cis_level1_workstation, cis_level2_server, cis_level2_workstation, anssi_bp28_* e standard. Ubuntu 24.04 tem cis_level1/2 (server e workstation) e stig. Fedora tem cis, cis_server_l1, cis_workstation_l1/l2, ospp e pci-dss. Alma 10: o repositório não tem produto almalinux10 (há almalinux9 com cis, cis_server_l1, cis_workstation_l1/l2); o rhel10 tem os mesmos perfis CIS e pode servir de base. Se o pacote do AlmaLinux 10 traz ssg-almalinux10: não verificado."
+    versao: "0.1.83"
+    data: "2026-11-27"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Python, YAML e Jinja
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Existe perfil CIS para Debian 13 (níveis 1 e 2, servidor e estação). Os perfis são feitos pela comunidade; não são o benchmark oficial do CIS, que é um PDF com licença própria."
+    fontes:
+      - https://github.com/ComplianceAsCode/content/blob/HEAD/LICENSE
+      - https://github.com/ComplianceAsCode/content/tree/master/products/debian13/profiles
+      - https://github.com/ComplianceAsCode/content/tree/master/products/ubuntu2404/profiles
+      - https://github.com/ComplianceAsCode/content/tree/master/products/fedora/profiles
+      - https://github.com/ComplianceAsCode/content/tree/master/products/rhel10/profiles
+      - https://github.com/ComplianceAsCode/content/tree/master/products/almalinux9/profiles
+  wazuh:
+    nome: Wazuh
+    spdx: "GPL-2.0-only (núcleo) + AGPL-3.0-or-later (motor) + GPL-2.0-only OR AGPL-3.0-or-later (bibliotecas)"
+    paga: "nao (serviços de suporte e nuvem)"
+    paga_detalhe: "Não há edição de código paga. O LICENSE da v5 divide o código em três faixas de licença. Suporte e nuvem são serviços da Wazuh Inc."
+    atende_beta: "sim. Servidor por prefeitura, agente nas estações (RAM do agente em #55)."
+    versao: "5.0.0"
+    data: "2026-12-15"
+    mudou_licenca_3anos: "sim. O LICENSE atual declara o motor (src/engine) em AGPL-3.0-or-later e bibliotecas compartilhadas em GPL-2.0 OU AGPL-3.0; o histórico do arquivo mostra edições em 2026-11-27. A data exata da mudança e a versão em que entrou não foram verificadas."
+    linguagem: C e C++
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "AGPL no motor obriga a oferecer o código de mudanças feitas na rede. Sem modificação própria, não pesa. Risco #48 precisa de uma decisão do dono."
+    fontes:
+      - https://github.com/wazuh/wazuh/blob/HEAD/LICENSE
+      - https://github.com/wazuh/wazuh/releases/latest
+  osquery:
+    nome: osquery
+    spdx: "Apache-2.0 OR GPL-2.0-only"
+    paga: nao
+    paga_detalhe: "Sem edição paga. Projeto da Linux Foundation."
+    atende_beta: sim. Pode ser lido pelo Fleet e pelo Wazuh.
+    versao: "5.24.1"
+    data: "2026-10-29"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C++
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Licença dupla Apache-2.0 ou GPL-2.0 (arquivos LICENSE-Apache-2.0 e LICENSE-GPL-2.0)."
+    fontes:
+      - https://github.com/osquery/osquery/blob/HEAD/LICENSE
+      - https://github.com/osquery/osquery/releases/latest
+  packetfence:
+    nome: PacketFence
+    spdx: GPL-2.0
+    paga: nao_verificado
+    paga_detalhe: "Edição paga de código: não verificado. Há suporte comercial e pacotes mantidos por terceiros, não conferidos."
+    atende_beta: "sim em licença. NAC e 802.1X por prefeitura (#77)."
+    versao: "15.2.0"
+    data: "2026-08-24"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Perl e PHP
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-2.0 no repositório inverse-inc/packetfence. O endereço packetfence/packetfence devolve 404."
+    fontes:
+      - https://github.com/inverse-inc/packetfence/blob/HEAD/LICENSE
+      - https://github.com/inverse-inc/packetfence/releases/latest
+  freeradius:
+    nome: FreeRADIUS
+    spdx: GPL-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga. A NetworkRADIUS vende suporte."
+    atende_beta: sim.
+    versao: "3.2.11 (release_3_2_11)"
+    data: "2026-11-26"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-2.0."
+    fontes:
+      - https://github.com/FreeRADIUS/freeradius-server/blob/HEAD/LICENSE
+      - https://github.com/FreeRADIUS/freeradius-server/releases/latest
+  opnsense:
+    nome: OPNsense (Community Edition)
+    spdx: BSD-2-Clause
+    paga: "sim, Business Edition"
+    paga_detalhe: "A Deciso vende a Business Edition (licença com ciclo de atualização próprio e suporte). O texto da página de preços não foi lido (a rota consultada devolveu 404 e a página inicial só cita o produto). O que ela inclui além de suporte: não verificado."
+    atende_beta: "sim. A Community Edition é o firewall completo."
+    versao: "tag 26.x (release GitHub inexistente; versão não lida)"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: PHP e Python
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "BSD-2-Clause. Usar a Community Edition."
+    fontes:
+      - https://github.com/opnsense/core/blob/HEAD/LICENSE
+      - https://opnsense.org/
+  unbound:
+    nome: Unbound
+    spdx: BSD-3-Clause
+    paga: nao
+    paga_detalhe: "Sem edição paga. Mantido pela NLnet Labs."
+    atende_beta: sim.
+    versao: "1.26.3"
+    data: "2026-12-09"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "BSD-3-Clause."
+    fontes:
+      - https://github.com/NLnetLabs/unbound/blob/HEAD/LICENSE
+      - https://github.com/NLnetLabs/unbound/releases/latest
+  squid:
+    nome: Squid
+    spdx: GPL-2.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim em licença. Proxy com inspeção TLS continua em aberto em #77."
+    versao: "7.8 (SQUID_7_8)"
+    data: "2026-10-30"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C++
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-2.0 (o GitHub detecta GPL-2.0; 'ou posterior' não conferido)."
+    fontes:
+      - https://github.com/squid-cache/squid/blob/HEAD/COPYING
+      - https://github.com/squid-cache/squid/releases/latest
+  wireguard:
+    nome: WireGuard
+    spdx: GPL-2.0 (ferramentas e módulo do kernel)
+    paga: nao
+    paga_detalhe: "Sem edição paga. O módulo está no kernel Linux."
+    atende_beta: sim.
+    versao: "wireguard-tools v1.0.20260223"
+    data: "2026-02-23"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-2.0. Data lida da tag."
+    fontes:
+      - https://github.com/WireGuard/wireguard-tools/blob/HEAD/COPYING
+      - https://github.com/WireGuard/wireguard-tools/tags
+  netbird:
+    nome: NetBird
+    spdx: "BSD-3-Clause (cliente e demais pastas) + AGPL-3.0 (management/, signal/, relay/, combined/)"
+    paga: "sim, nuvem por usuário"
+    paga_detalhe: "Nuvem: Free (€ 0, até 5 usuários e 100 máquinas), Team (€ 6 por usuário por mês, SSO e MFA com IdP corporativo, SCIM, log de auditoria), Business (€ 12, aprovação de dispositivos, controles de MDM e EDR, checagem de postura, log de tráfego). O que fica só na nuvem ou só na versão hospedada por conta própria não foi verificado."
+    atende_beta: "em licença sim, hospedando o servidor de gestão (AGPL). As funções de Business no servidor aberto: não verificado."
+    versao: "0.85.1"
+    data: "2026-12-11"
+    mudou_licenca_3anos: "nao_verificado (o repositório hoje divide BSD-3-Clause no cliente e AGPL-3.0 em management/, signal/, relay/ e combined/; quando a divisão ocorreu não foi verificado)"
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Funções de postura, aprovação de dispositivo e integração com MDM aparecem como recursos do plano Business. Conferir no servidor hospedado antes de adotar (#77)."
+    fontes:
+      - https://github.com/netbirdio/netbird/blob/HEAD/LICENSE
+      - https://netbird.io/pricing
+      - https://github.com/netbirdio/netbird/releases/latest
+  headscale:
+    nome: Headscale
+    spdx: BSD-3-Clause
+    paga: nao
+    paga_detalhe: "Sem edição paga. Implementação livre do servidor de coordenação do Tailscale, para um único tailnet. O cliente é o do Tailscale, cuja licença não foi verificada."
+    atende_beta: "sim, um tailnet por prefeitura, com uma instância por tailnet."
+    versao: "0.29.8"
+    data: "2026-11-26"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "BSD-3-Clause."
+    fontes:
+      - https://github.com/juanfont/headscale/blob/HEAD/LICENSE
+      - https://github.com/juanfont/headscale/releases/latest
+  suricata:
+    nome: Suricata e regras ET Open
+    spdx: "GPL-2.0 (Suricata); regras ET Open: BSD (SIDs 2000000 a 2799999), GPL-2.0 (SIDs 1 a 3464 e 100000000 a 100000908) e uma terceira faixa"
+    paga: "sim, regras ET Pro"
+    paga_detalhe: "O Suricata é livre (OISF). O conjunto ET Pro, da Proofpoint, é pago. O LICENSE do ET Open fala em três licenças; a terceira não foi lida."
+    atende_beta: "sim. ET Open basta para o caso, com cobertura menor que a do Pro."
+    versao: "8.0.9 (suricata-8.0.9)"
+    data: "2026-12-15"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C e Rust
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-2.0 e BSD."
+    fontes:
+      - https://github.com/OISF/suricata/blob/HEAD/COPYING
+      - https://rules.emergingthreats.net/open/suricata-7.0.3/LICENSE
+      - https://github.com/OISF/suricata/releases/latest
+  zeek:
+    nome: Zeek
+    spdx: BSD-3-Clause
+    paga: nao
+    paga_detalhe: "Sem edição paga. O COPYING é a licença BSD da Universidade da Califórnia (LBNL e ICSI)."
+    atende_beta: sim.
+    versao: "9.0.2"
+    data: "2026-12-02"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C++
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "BSD-3-Clause (o GitHub devolve NOASSERTION por causa do texto do COPYING; o texto lido é BSD)."
+    fontes:
+      - https://github.com/zeek/zeek/blob/HEAD/COPYING
+      - https://github.com/zeek/zeek/releases/latest
+  grafana:
+    nome: Grafana
+    spdx: AGPL-3.0
+    paga: "sim, Grafana Enterprise e Cloud"
+    paga_detalhe: "Plugins e recursos enterprise (por exemplo SAML e auditoria) são vendidos à parte. Quais exatamente: não verificado."
+    atende_beta: sim. O núcleo AGPL cobre painéis e alertas.
+    versao: "13.4.0"
+    data: "2026-12-08"
+    mudou_licenca_3anos: "nao (a mudança de Apache-2.0 para AGPL foi em 2021, de memória; não verificada)"
+    linguagem: Go e TypeScript
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "AGPL só pesa se a Beta modificar e oferecer o serviço sem publicar o código."
+    fontes:
+      - https://github.com/grafana/grafana/blob/HEAD/LICENSE
+      - https://github.com/grafana/grafana/releases/latest
+  prometheus:
+    nome: Prometheus
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga. Projeto da CNCF."
+    atende_beta: sim.
+    versao: "3.17.0"
+    data: "2026-12-11"
+    mudou_licenca_3anos: nao
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0."
+    fontes:
+      - https://github.com/prometheus/prometheus/blob/HEAD/LICENSE
+      - https://github.com/prometheus/prometheus/releases/latest
+  zabbix:
+    nome: Zabbix
+    spdx: AGPL-3.0
+    paga: "nao (suporte comercial)"
+    paga_detalhe: "O código é único. A Zabbix vende suporte e serviços. A documentação tem licença restritiva (cópia impressa só para uso pessoal, sem redistribuição)."
+    atende_beta: "sim. Já classificado como avaliação só para SNMP e equipamentos sem agente (#79)."
+    versao: "8.0.0"
+    data: nao_verificado
+    mudou_licenca_3anos: "sim, de memória: a série 7.0 (2024) trocou a GPL-2.0 pela AGPL-3.0. Não verificado em fonte; hoje o LICENSE do repositório é AGPL-3.0."
+    linguagem: C, PHP e Go
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Troca de licença dentro da janela de três anos e documentação sem redistribuição."
+    fontes:
+      - https://github.com/zabbix/zabbix/blob/HEAD/LICENSE
+      - https://www.zabbix.com/license
+      - https://github.com/zabbix/zabbix/tags
+  loki:
+    nome: Grafana Loki
+    spdx: AGPL-3.0
+    paga: "sim, Grafana Enterprise Logs"
+    paga_detalhe: "O produto comercial é o Grafana Enterprise Logs. O que ele tem a mais: não verificado."
+    atende_beta: sim em licença. Perdeu para o VictoriaLogs na medição de #63.
+    versao: "3.7.11"
+    data: "2026-11-27"
+    mudou_licenca_3anos: "nao (AGPL desde 2021, de memória; não verificado)"
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "AGPL-3.0."
+    fontes:
+      - https://github.com/grafana/loki/blob/HEAD/LICENSE
+      - https://github.com/grafana/loki/releases/latest
+  victorialogs:
+    nome: VictoriaLogs
+    spdx: Apache-2.0
+    paga: "sim, edição enterprise"
+    paga_detalhe: "A VictoriaMetrics vende uma edição enterprise do conjunto; o que ela tem que o VictoriaLogs aberto não tem não foi verificado."
+    atende_beta: sim. Escolhido em #63.
+    versao: "1.56.0"
+    data: "2026-12-11"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0. Conferir se alguma função necessária fica só na edição enterprise."
+    fontes:
+      - https://github.com/VictoriaMetrics/VictoriaLogs/blob/HEAD/LICENSE
+      - https://github.com/VictoriaMetrics/VictoriaLogs/releases/latest
+  netbox:
+    nome: NetBox
+    spdx: Apache-2.0
+    paga: "sim, NetBox Cloud e Enterprise (NetBox Labs)"
+    paga_detalhe: "A pasta do repositório não tem enterprise. Cloud (Starter, Professional, Premium) vende hospedagem, SSO SAML, plugins certificados, NetBox Assurance, Copilot e suporte. Preços sob contato."
+    atende_beta: sim. O núcleo livre cobre IPAM, DCIM e inventário de rede.
+    versao: "4.7.7"
+    data: "2026-12-08"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Python
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0. Os planos pagos são hospedagem e extras."
+    fontes:
+      - https://github.com/netbox-community/netbox/blob/HEAD/LICENSE.txt
+      - https://netboxlabs.com/pricing/
+      - https://github.com/netbox-community/netbox/releases/latest
+  oxidized:
+    nome: Oxidized
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Backup de configuração de equipamentos de rede.
+    versao: "0.38.1"
+    data: "2026-12-04"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Ruby
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0."
+    fontes:
+      - https://github.com/ytti/oxidized/blob/HEAD/LICENSE
+      - https://github.com/ytti/oxidized/releases/latest
+  restic:
+    nome: restic
+    spdx: BSD-2-Clause
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim.
+    versao: "0.20.0"
+    data: "2026-11-19"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "BSD-2-Clause."
+    fontes:
+      - https://github.com/restic/restic/blob/HEAD/LICENSE
+      - https://github.com/restic/restic/releases/latest
+  bareos:
+    nome: Bareos
+    spdx: AGPL-3.0-only (com exceções)
+    paga: "sim, subscription"
+    paga_detalhe: "O README lista pacotes de assinatura (download.bareos.com) e pacote da comunidade (download.bareos.org). O que está só na assinatura (plugins, versões, suporte): não verificado; a página de preços devolveu 404 e o site principal só traz um calculador."
+    atende_beta: "em licença sim. Backup em fita e catálogo grande (#78)."
+    versao: "26.0.0"
+    data: "2026-12-16"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C++
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Existe divisão entre assinatura e comunidade; o que sai do pacote livre não foi confirmado. Pode-se compilar da fonte AGPL."
+    fontes:
+      - https://github.com/bareos/bareos/blob/HEAD/LICENSE.txt
+      - https://github.com/bareos/bareos/blob/HEAD/README.md
+      - https://github.com/bareos/bareos/releases/latest
+  proxmox-ve:
+    nome: Proxmox VE
+    spdx: AGPL-3.0
+    paga: "sim, assinatura de repositório e suporte"
+    paga_detalhe: "Todo o código é AGPL. O repositório pve-enterprise exige assinatura. O pve-no-subscription é gratuito, mas a documentação diz que serve a testes e uso fora de produção e não recomenda produção. Preços de assinatura não foram lidos."
+    atende_beta: "sim em licença e funcionalidade. O repositório no-subscription tem menos teste; a Beta assume esse risco ou compra a assinatura."
+    versao: "9.3 (página de roadmap lista 9.3, 9.2 e 9.2 arm64)"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Perl e Rust
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "O caminho gratuito para produção fica fora do recomendado pelo fabricante."
+    fontes:
+      - https://pve.proxmox.com/wiki/FAQ
+      - https://pve.proxmox.com/wiki/Package_Repositories
+      - https://pve.proxmox.com/wiki/Roadmap
+  proxmox-backup-server:
+    nome: Proxmox Backup Server
+    spdx: AGPL-3.0
+    paga: "sim, assinatura de repositório e suporte"
+    paga_detalhe: "A documentação do PBS diz que o código-fonte é AGPL-3.0. O repositório de assinatura e o gratuito seguem o mesmo modelo do PVE; a página do PBS não foi lida."
+    atende_beta: sim, no mesmo regime do Proxmox VE.
+    versao: nao_verificado
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Rust
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Mesmo caveat do Proxmox VE: repositório no-subscription não recomendado para produção."
+    fontes:
+      - https://pbs.proxmox.com/docs/introduction.html
+      - https://pve.proxmox.com/wiki/Package_Repositories
+  ceph:
+    nome: Ceph
+    spdx: LGPL-2.1 OR LGPL-3.0
+    paga: nao
+    paga_detalhe: "Sem edição paga de código. Suporte comercial vem da IBM/Red Hat, SUSE e outros."
+    atende_beta: "sim em licença. Complexidade e RAM por OSD não pesquisadas (#78)."
+    versao: "Umbrella (v21.2.*) é a linha atual; Tentacle (v20.2.*) e Squid (v19.2.*) seguem"
+    data: nao_verificado
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C++
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "LGPL no arquivo debian/copyright do repositório."
+    fontes:
+      - https://github.com/ceph/ceph/blob/HEAD/COPYING
+      - https://docs.ceph.com/en/latest/releases/
+  openzfs:
+    nome: OpenZFS
+    spdx: CDDL-1.0
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: "sim com fricção de empacotamento. A CDDL é incompatível com a GPL do kernel; por isso o módulo não vem no kernel. No Debian 13 o pacote zfs-dkms fica no componente contrib; no Alma 10 vem do repositório oficial do OpenZFS (EL10 listado) e compila por DKMS ou usa kmod."
+    versao: "2.4.5"
+    data: "2026-12-03"
+    mudou_licenca_3anos: nao
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Atualizar o kernel pode quebrar o módulo (DKMS). Com Secure Boot, o módulo exige chave de assinatura própria. Não impede uso de custo zero."
+    fontes:
+      - https://github.com/openzfs/zfs/blob/HEAD/COPYRIGHT
+      - https://openzfs.github.io/openzfs-docs/Getting%20Started/Debian/index.html
+      - https://openzfs.github.io/openzfs-docs/Getting%20Started/RHEL-based%20distro/index.html
+      - https://github.com/openzfs/zfs/releases/latest
+  dfir-iris:
+    nome: DFIR-IRIS
+    spdx: LGPL-3.0
+    paga: nao_verificado
+    paga_detalhe: "Edição paga: não verificado."
+    atende_beta: sim. Resposta a incidentes (#42).
+    versao: "2.4.29"
+    data: "2026-08-10"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Python
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "LGPL-3.0 detectada pelo GitHub."
+    fontes:
+      - https://github.com/dfir-iris/iris-web/blob/HEAD/LICENSE.txt
+      - https://github.com/dfir-iris/iris-web/releases/latest
+  opa:
+    nome: Open Policy Agent
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga de código. A Styra vendia o produto comercial; mudança de mantenedor recente: não verificada."
+    atende_beta: sim. Validação de políticas em CI (#72).
+    versao: "1.23.3"
+    data: "2026-12-16"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "Apache-2.0. Projeto graduado da CNCF."
+    fontes:
+      - https://github.com/open-policy-agent/opa/blob/HEAD/LICENSE
+      - https://github.com/open-policy-agent/opa/releases/latest
+  conftest:
+    nome: conftest
+    spdx: Apache-2.0
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Roda políticas Rego contra YAML do tenant.
+    versao: "0.71.1"
+    data: "2026-10-06"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Go
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "O LICENSE traz o texto 'Licensed under the Apache License, Version 2.0'. O GitHub devolve NOASSERTION porque o arquivo tem cabeçalho de copyright."
+    fontes:
+      - https://github.com/open-policy-agent/conftest/blob/HEAD/LICENSE
+      - https://github.com/open-policy-agent/conftest/releases/latest
+  clevis:
+    nome: Clevis
+    spdx: GPL-3.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Desbloqueio do LUKS por TPM ou Tang (#73).
+    versao: "25"
+    data: "2026-11-18"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Shell e C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0."
+    fontes:
+      - https://github.com/latchset/clevis/blob/HEAD/COPYING
+      - https://github.com/latchset/clevis/releases/latest
+  tang:
+    nome: Tang
+    spdx: GPL-3.0-or-later
+    paga: nao
+    paga_detalhe: "Sem edição paga."
+    atende_beta: sim. Servidor de ligação de chaves (#73).
+    versao: "16"
+    data: "2026-10-29"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: C
+    ram_minima: nao_verificado
+    veredito: custo zero ok
+    motivo: "GPL-3.0."
+    fontes:
+      - https://github.com/latchset/tang/blob/HEAD/COPYING
+      - https://github.com/latchset/tang/releases/latest
+  teleport:
+    nome: Teleport Community Edition
+    spdx: "AGPL-3.0 (código-fonte); API: Apache-2.0; binários oficiais: licença comercial"
+    paga: "sim, open core (Enterprise, pasta e/)"
+    paga_detalhe: "A matriz de edições diz: licença 'Commercial for binaries, with restrictions: Free usage for companies with <100 employees and <US$10M annual revenue. Code on GitHub distributed via AGPL-3.0'. O README do repositório chama os binários de 'modified Apache 2.0'. Só no Enterprise: SSO por OIDC, SAML e AD, ITSM, chave de hardware, HSM, FIPS, Access Graph, failover multirregião. Não há SSO corporativo na Community Edition."
+    atende_beta: "não. Prefeituras e a Beta passam de 100 funcionários, e o regime muda conforme o tamanho de quem usa. Compilar o AGPL sem as funções do e/ é possível mas sem suporte."
+    versao: "18.11.10 (GitHub); a documentação cita v18.11.18"
+    data: "2026-11-16"
+    mudou_licenca_3anos: "sim. A restrição por tamanho da empresa nos binários da Community Edition foi introduzida na v16 (2024), de memória; a data não foi verificada em fonte."
+    linguagem: Go e Rust
+    ram_minima: nao_verificado
+    veredito: fora
+    motivo: "Binário gratuito só para empresas pequenas. Prefeituras e a Fundação Beta não se encaixam e o risco de mudança é o mesmo do #48."
+    fontes:
+      - https://github.com/gravitational/teleport/blob/HEAD/README.md
+      - https://goteleport.com/docs/feature-matrix/
+      - https://goteleport.com/docs/faq/
+  vaultwarden:
+    nome: Vaultwarden
+    spdx: AGPL-3.0
+    paga: nao
+    paga_detalhe: "Sem edição paga. É uma reimplementação não oficial da API do Bitwarden. Quais recursos do servidor oficial pago ela cobre: não verificado."
+    atende_beta: "em licença sim. Já existe decisão de adotar o Bitwarden (#70); o Vaultwarden fica como alternativa."
+    versao: "1.37.5"
+    data: "2026-11-01"
+    mudou_licenca_3anos: nao_verificado
+    linguagem: Rust
+    ram_minima: nao_verificado
+    veredito: ok com ressalva
+    motivo: "Projeto não oficial. Os clientes são do Bitwarden e a licença deles (GPL e uma licença própria nos recursos pagos) não foi verificada."
+    fontes:
+      - https://github.com/dani-garcia/vaultwarden/blob/HEAD/LICENSE.txt
+      - https://github.com/dani-garcia/vaultwarden/releases/latest
