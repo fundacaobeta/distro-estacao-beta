@@ -39,7 +39,7 @@ As licenças acima são do conhecimento geral. Cada item é conferido na entrada
 - **Indicador de uso:** horas de laboratório por escola, por `gestao/inventario-auditoria-lgpd`, sem dado pessoal do aluno.
 
 ## 4. Decisões
-- ADRs: `docs/adr/estacao/instalador-pergunta-o-uso.md`, `docs/adr/estacao/duas-edicoes-lite-e-comum.md` (a atualizar para três edições), `docs/adr/identidade/identidade-multiprovedor-keycloak.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/imutavel-preferido.md`, `docs/adr/produto/desenvolver-o-minimo.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`.
+- ADRs: `docs/adr/estacao/instalador-pergunta-o-uso.md`, `docs/adr/estacao/edicoes-lite-comum-escolar.md` (substitui `duas-edicoes-lite-e-comum`), `docs/adr/identidade/identidade-multiprovedor-keycloak.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/imutavel-preferido.md`, `docs/adr/produto/desenvolver-o-minimo.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`.
 - **Escolhas locais (premissas até o dono decidir):**
   1. O modelo para links ruins é cache local por unidade, com a estação autônoma nas funções críticas (sugestão de #30).
   2. Conviver com Google Workspace for Education, sem substituí-lo, com login Google via Keycloak (decisão do dono) e política do Chromium para os web apps.

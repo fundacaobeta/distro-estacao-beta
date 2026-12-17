@@ -84,5 +84,5 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 
 | ADR | Status |
 |---|---|
-| [Pendrives de teste bootáveis, um por distro candidata](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (existência dos pendrives); Proposto (formato e conteúdo) |
+| [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum); Proposto (formato interno) |
 | [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito |

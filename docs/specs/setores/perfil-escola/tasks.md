@@ -13,7 +13,7 @@ Legenda: `[humano]` exige pessoa (campo, hardware físico, aprovação, formaç�
 ## Fase 1: definição
 - [ ] T7 Aprovar o foco em educação como porta de entrada e o modelo de link ruim. O login Google via Keycloak e a edição Escolar com DNS restrito já estão decididos pelo dono. [humano]
 - [ ] T7a Propor a lista de categorias do DNS restrito da edição Escolar e o processo de exceção, com `servidores/dns-e-filtragem`. Resultado: lista aprovada. [humano]
-- [ ] T7b Definir a edição Escolar com `estacao/edicoes-e-ambiente-grafico` e pedir a atualização da ADR `estacao/duas-edicoes-lite-e-comum`. Resultado: definição e ADR consistentes.
+- [ ] T7b Definir a edição Escolar com `estacao/edicoes-e-ambiente-grafico` e conferir com a ADR `estacao/edicoes-lite-comum-escolar`, que já substituiu a das duas edições. Resultado: definição consistente com a ADR.
 - [ ] T8 Definir os 3 papéis e as políticas por papel. Resultado: arquivo declarativo no formato de `estacao/instalador-e-provisionamento`.
 - [ ] T9 Conferir a licença e os critérios de entrada de cada app pedagógico, e decidir Veyon. Resultado: planilha com nível e licença.
 - [ ] T10 Publicar requisitos mínimos de hardware e o modo leve. Resultado: tabela entregue a `hardware/hardware-e-obsolescencia`.

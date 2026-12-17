@@ -20,7 +20,7 @@ Os DCs encaminham o que não é do AD ao Unbound, não ao filtro.
 
 - O filtro fica na frente para ver o IP real da estação (regra por grupo e log por máquina). O diretório continua dono das zonas.
 - O Unbound fica separado do filtro: o filtro faz política, o Unbound resolve, guarda cache e valida DNSSEC. Trocar o filtro não muda a resolução.
-- Porte P: tudo na mesma máquina (filtro na porta 53, Unbound em 127.0.0.1:5335). Porte M: dois nós de filtro e Unbound em cada. Porte G: Blocky ou AdGuard atrás de dnsdist e fazenda de Unbound com RPZ por IXFR (fora do MVP). Escola: filtro e Unbound no mini-PC da escola, política central, funciona offline com a última política e cache expirado servido.
+- Porte P: tudo na mesma máquina (filtro na porta 53, Unbound em 127.0.0.1:5335). Porte M: dois nós de filtro e Unbound em cada. Porte G: Blocky atrás de dnsdist e fazenda de Unbound com RPZ por IXFR (fora do MVP). Escola: filtro e Unbound no mini-PC da escola, política central, funciona offline com a última política e cache expirado servido.
 - Variante mínima de reserva: Unbound com RPZ de malware e lista de ameaças, sem regra por grupo.
 - Política: arquivo neutro no repositório do tenant (herança núcleo Beta → consórcio ou estado → órgão → perfil), renderizado no CI para o backend, aplicado por reconciliação.
 
@@ -29,8 +29,8 @@ Os DCs encaminham o que não é do AD ao Unbound, não ao filtro.
 | Componente | Papel | Licença | Observação |
 |---|---|---|---|
 | Unbound | Recursivo validador (padrão) | BSD-3-Clause | RPZ completo desde a 1.14 |
-| AdGuard Home | Filtro candidato a padrão | GPL-3.0 | Empresa privada por trás. Sincronizador adguardhome-sync (Apache-2.0) só se a interface aceitar edição |
-| Blocky | Filtro candidato; opção no G | Apache-2.0 | YAML, sem estado, sem interface |
+| AdGuard Home | Alternativa documentada; não é o padrão (`servidores/dns-filtro-blocky`) | GPL-3.0 | Empresa privada por trás. Sincronizador adguardhome-sync (Apache-2.0) só se a interface aceitar edição |
+| Blocky | Filtro padrão (`servidores/dns-filtro-blocky`) | Apache-2.0 | YAML, sem estado, sem interface |
 | Pi-hole v6 | Compatível documentado | EUPL | Grupos e listas ficam em SQLite |
 | Technitium DNS | Fora do padrão; avaliado na prova de conceito | GPL-3.0 | Mantenedor principal único (não verificado) |
 | Samba AD DNS ou FreeIPA (BIND) | DNS do diretório | GPL ou MPL | Dono: `identidade/servidor-de-identidade` |
@@ -91,7 +91,7 @@ Escolhas locais (premissas da #51; sem decisão do dono registrada, revogáveis)
 |---|---|
 | Filtro quebra `realm join`, SRV ou atualização dinâmica | CA1 em Samba AD e FreeIPA antes de qualquer release. Lista de passagem para SOA, SRV, `_msdcs` |
 | Lista aponta para domínio legítimo e derruba serviço público | Modo auditoria para toda lista nova. Exceção com validade |
-| Interface do filtro reescreve a configuração e gera deriva | R5. Se a prova de conceito falhar, Blocky vira padrão |
+| Interface do filtro reescreve a configuração e gera deriva | Blocky é o padrão (`servidores/dns-filtro-blocky`), e a deriva só vale para o AdGuard Home, se alguém o usar |
 | Filtro único em P cai com a máquina | Cache da estação e do SSSD, segundo resolvedor opcional barato, falha aberta |
 | Log de consultas vira dado pessoal sensível (crianças) | Retenção curta, log por máquina, turma em escola, parecer jurídico, texto de uso aceitável |
 | Dependência de Quad9 (Suíça) ou do consórcio | Queda para recursão própria. Cloudflare 1.1.1.2 não entra (ADR de Cloudflare) |

@@ -64,4 +64,4 @@ Sem decisão do dono registrada em #57 ou #35:
 4. **Quem mantém o e-mail 24/7 (#57, pergunta 8).** Reputação do IP e listas de bloqueio exigem acompanhamento diário, com custo fora da licença.
 5. **Dados em nuvem pública (#57, pergunta 7).** Quais podem sair do servidor do órgão.
 
-Decidido pelo dono: Workspace na 1.0 (posição no roadmap fechada; a onda 5 do ROADMAP precisa ser revista pelo responsável do ROADMAP). Premissas adotadas pelas sugestões de #57 (sem decisão registrada): arquivos em Nextcloud, vídeo com Jitsi e chat com Nextcloud Talk (P3 e P5), referência de empacotamento do openDesk sem Kubernetes obrigatório (P6).
+Decidido pelo dono: Workspace na 1.0 (posição no roadmap fechada: Onda 3 do ROADMAP). Premissas adotadas pelas sugestões de #57 (sem decisão registrada): arquivos em Nextcloud, vídeo com Jitsi e chat com Nextcloud Talk (P3 e P5), referência de empacotamento do openDesk sem Kubernetes obrigatório (P6).

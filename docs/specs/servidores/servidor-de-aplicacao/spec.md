@@ -40,7 +40,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 
 ## 5. Fora de escopo
 
-- Serviços de base da #20 que não são do papel Aplicação: arquivos (Samba), impressão, DHCP, implantação PXE, espelho de pacotes. Precisam de spec própria (ver nota no plano).
+- Serviços de base da #20 que não são do papel Aplicação: arquivos (Samba), impressão, DHCP, implantação PXE, espelho de pacotes. São da spec `servidores/servicos-de-base`.
 - Diretório e Keycloak: dono é `identidade/servidor-de-identidade`.
 - Hipervisor por porte (Proxmox, Harvester), borda de rede (OPNsense) e UCS: não entram no MVP desta spec.
 - Contrato de operação gerenciada e preço: `produto/operacao-gerenciada`.

@@ -28,7 +28,7 @@ Entregar uma arquitetura de DNS em camadas, com política de filtragem escrita c
 ## 4. Critérios de aceite
 
 - **CA1 (R1, R2).** Teste automatizado com Samba AD e com FreeIPA: `realm join`, atualização dinâmica de DNS e resolução de `_ldap._tcp`, `_kerberos._tcp` e `_msdcs` passam pelo filtro.
-- **CA2 (R3, R7).** Da estação com a política aplicada, `dig @8.8.8.8`, `dig @1.1.1.1 +tls` e uma consulta a endpoint DoH conhecido falham. Firefox e Chromium usam o resolvedor do órgão.
+- **CA2 (R3, R7).** Da estação com a política aplicada, `dig @8.8.8.8`, `dig @1.1.1.1 +tls` e uma consulta a endpoint DoH conhecido falham. O Chromium usa o resolvedor do órgão.
 - **CA3 (R4, R5).** Uma política de exemplo renderizada para dois backends bloqueia o mesmo conjunto de domínios de teste. Uma mudança só na interface dispara alerta de deriva.
 - **CA4 (R6).** A lista de fontes tem licença e forma de obtenção por entrada. Nenhum arquivo de lista está na imagem.
 - **CA5 (R8).** A configuração aplicada tem retenção identificável de 30 dias e agregados de 13 meses. O encarregado aprovou o texto (tarefa `[humano]`).
@@ -48,7 +48,7 @@ Entregar uma arquitetura de DNS em camadas, com política de filtragem escrita c
 - IDS de rede (`seguranca/deteccao-e-resposta`).
 - Diretório em si (`identidade/servidor-de-identidade`).
 - Parecer jurídico em si (a spec só exige que exista).
-- DHCP: convivência com o DHCP do órgão é tratada na spec do papel Rede, ainda sem spec dona.
+- DHCP: convivência com o DHCP do órgão é tratada em `servidores/servicos-de-base`.
 
 ## 6. Dependências
 
@@ -59,7 +59,7 @@ Entregar uma arquitetura de DNS em camadas, com política de filtragem escrita c
 
 Pergunta 10 segue sem decisão. A pergunta 11 (filtro escolar) foi decidida pelo dono e está em R12. Um estudo mais profundo, com dimensionamento por porte, está em andamento e será anexado; ele pode fechar a pergunta 10.
 
-1. **Filtro de DNS padrão (#51, P1).** Opções: a) AdGuard Home, b) Blocky, c) Pi-hole v6, d) Technitium. **Sugestão: a para P, M e escola, com Blocky como opção no G.** A política é neutra e a troca de backend não muda o repositório do órgão. Se a prova de conceito mostrar que a interface do AdGuard reescreve o YAML e causa deriva (R5), Blocky vira o padrão. Para equipe mínima, Blocky também tem menos estado para manter, o que pesa a favor dele.
+1. **Filtro de DNS padrão (#51, P1). Decidida pelo dono em 17/12/2026: o Blocky é o padrão** (`servidores/dns-filtro-blocky`), com base na medição em `lab/dns/` (Blocky cerca de 48 mil QPS, AdGuard Home entre 3,2 mil e 8,3 mil, pico estimado de Betim cerca de 21 mil). A política continua neutra, e a troca de backend não muda o repositório do órgão. O alcance do filtro Escolar (só alunos ou também professores) segue em aberto.
 2. **Detalhe da edição Escolar.** Que categorias exatas o perfil restritivo cobre, como a edição Escolar se relaciona com as edições Lite e Comum (`estacao/duas-edicoes-lite-e-comum`) e se ela é edição de estação, de servidor ou de perfil. Sugestão: perfil de uso sobre a edição Comum, definido em `setores/perfil-escola`. Depende ainda do parecer jurídico sobre a Estação Beta como produto de acesso provável por crianças.
 
 Premissas adotadas pela sugestão da #51 (sem decisão registrada, revogáveis): posição do filtro na frente do diretório (P2), upstream DoT a Quad9 em P e escola rural com queda para recursão própria e o inverso em M e G (P3), contorno nível b (P4), retenção 30 dias mais agregados (P5), recursivo local por órgão em vez de resolvedor compartilhado (P7), falha aberta com exceção da escola, que é fechada (P8).

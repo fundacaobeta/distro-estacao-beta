@@ -99,4 +99,4 @@ Escolhas locais do plano (premissas das sugestões das issues; revogáveis):
 - **Saída:** subir o app de exemplo em Coolify ou k3s (CA8).
 - **Deriva:** alterar algo no painel e verificar detecção (CA9).
 - **Pegada:** medir memória e CPU no hardware mínimo do porte P, com e sem Incus (CA10). Medições no laboratório de `laboratorio/laboratorio-e-benchmarks`.
-- **Nota de escopo:** serviços de base da #20 (arquivos, impressão, DHCP, PXE, espelho) não têm spec dona neste plano e precisam de uma spec própria.
+- **Nota de escopo:** serviços de base da #20 (arquivos, impressão, DHCP, PXE, espelho) são da spec `servidores/servicos-de-base`.

@@ -29,11 +29,11 @@
 ## 4. Decisões
 - ADRs: `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/produto/politica-de-licencas-osi-fsf.md`, `docs/adr/produto/contribuicao-upstream-artcraft.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 - **Escolhas locais:**
-  1. Padrão de trabalho: `pcscd` + OpenSC, com módulo do fabricante por guia aprovado pela TI, até o dono decidir sobre redistribuição.
+  1. Padrão de trabalho: `pcscd` + OpenSC, com módulo do fabricante por guia aprovado pela TI, conforme `aplicativos/confianca-icp-brasil-por-finalidade` (a Beta não redistribui driver proprietário).
   2. Não escrever assinador próprio. Usar o Assinador Serpro e pedir PKCS#11 ao PdfCraft (`desenvolver-o-minimo`).
   3. A contribuição de código ao PdfCraft começa por testes e especificação, seguindo a sala limpa, e só depois por PR.
   4. Documento oficial que exija assinatura antes do PdfCraft estar pronto é assinado no Assinador Serpro ou no gov.br.
-  5. **Proposta, pendente de ADR do dono:** confiança na ICP-Brasil por finalidade, não global. Raízes de identidade entram no NSS do usuário com `T,,` (cliente), num CApath dedicado no Debian e como âncora de finalidade restrita no Fedora/Alma. A raiz SSL v10 só entra no Chromium por `CACertificatesWithConstraints`. O modo `sistema-global` fica como exceção. O protótipo está em `estacao/politicas/certificados/`.
+  5. **Decidido (ADR `aplicativos/confianca-icp-brasil-por-finalidade`, 17/12/2026):** confiança na ICP-Brasil por finalidade, não global. Raízes de identidade entram no NSS do usuário com `T,,` (cliente), num CApath dedicado no Debian e como âncora de finalidade restrita no Fedora/Alma. A raiz SSL v10 só entra no Chromium por `CACertificatesWithConstraints`. O modo `sistema-global` fica como exceção. O protótipo está em `estacao/politicas/certificados/`.
   6. A cadeia é baixada do ITI e conferida contra sha256 das raízes fixadas no manifesto. O SHA-512 que o ITI publica no mesmo servidor, sem assinatura, só detecta corrupção.
   7. Enquanto o PdfCraft não tiver PKCS#11 (pdfcraft#8192), a ponte de PAdES por token é o pyHanko (MIT), em `estacao/politicas/certificados/assinatura/pades_pkcs11.py`. Ela ainda não aplica a política AD-RB nem o carimbo do tempo.
 

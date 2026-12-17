@@ -81,7 +81,7 @@ Escolhas locais:
 
 - **Bateria de contornos (CA2):** Flatpak de usuário, AppImage, binário em `/home` e `/tmp`, script, `pip`, `npm`, troca de resolvedor, boot por pendrive, USB não aprovado, `sudo`. Para cada um: bloqueou? gerou evento? Rodada em cada finalista de `estacao/base-e-build` e na imagem final.
 - **Efeito do `noexec`:** instalar e executar Wine, ambiente Python e app Electron com `noexec` ligado, registrar as quebras.
-- **DNS e navegador:** DoH no Firefox e no Chromium, DoT em 853 e VPN por nome.
+- **DNS e navegador:** DoH no Chromium, DoT em 853 e VPN por nome.
 - **Eventos:** coletor de teste confere tipo, máquina e horário.
 - **Exceções:** CI com exceção sem `ate` e com `ate` vencida.
 - **Privacidade:** amostragem de eventos sem URL, conteúdo ou tela.

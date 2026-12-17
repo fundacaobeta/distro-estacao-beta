@@ -17,5 +17,5 @@ Aceito.
 ## Consequências
 - Fleet Premium, Ubuntu Pro, Dokploy proprietário, Stalwart Enterprise, Headwind pago, RustDesk Pro, CrossOver e Tactical RMM ficam fora.
 - Funções pagas nesses produtos (multi-tenant, papéis, auditoria, bloqueio remoto) são cobertas por componentes livres ou por uma instância por prefeitura.
-- Licenças Microsoft para Windows remoto são custo da prefeitura e só valem quando ela já as tem (`aplicativos/compatibilidade-windows-wine`).
+- Licenças Microsoft das máquinas Windows em convivência são da prefeitura, que já as tem (`aplicativos/compatibilidade-windows-wine`). A Beta não usa Windows remoto nem VM Windows.
 - Toda issue de componente novo precisa declarar que a função usada está na edição livre.

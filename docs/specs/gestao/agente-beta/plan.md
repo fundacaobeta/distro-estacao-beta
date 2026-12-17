@@ -127,9 +127,9 @@ Builds reprodutíveis quando possível, com SBOM publicado por release.
 - ADR `gestao/agente-beta-em-rust`: agente próprio em Rust, três sistemas, binário único.
 - ADR `gestao/telemetria-de-todo-o-parque`: dados da prefeitura, Fundação vê só agregado.
 - ADR `gestao/extensao-navegador-descoberta-saas`: extensão envia pelo agente.
-- ADR `estacao/kit-windows-convivencia`: níveis por versão do Windows.
+- ADR `estacao/kit-windows`: níveis por versão do Windows.
 - **Escolha local 1, metas de recursos (proposta, a medir):**
-  - PSS de repouso do agente: até 15 MB.
+  - PSS de repouso do agente: valor em R8 de `gestao/agente-beta` (ver "Meta vigente" na spec).
   - PSS de pico em ciclo de inventário: até 40 MB.
   - CPU média: até 0,5% de um núcleo. Pico de 10% por até 60 s.
   - Binário: até 8 MB comprimido.

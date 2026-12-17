@@ -52,7 +52,7 @@ Manter um laboratório em dois níveis, ambos reprodutíveis por qualquer pessoa
 
 ## 6. Dependências
 - Specs: estacao/base-e-build (imagens candidatas A, B e C), estacao/edicoes-e-ambiente-grafico (candidatos de desktop), aplicativos/beta-apps-artcraft (builds e relato ao upstream), gestao/beta-control-uem (agente de teste), gestao/inventario-auditoria-lgpd (coleta de inventário), hardware/hardware-e-obsolescencia (consome as tabelas e o inventário), estacao/travas-shadow-ti (bateria de contornos), aplicativos/certificados-e-assinatura (tokens).
-- ADRs: `docs/adr/estacao/base-da-distro.md` (Proposto; o laboratório o fecha), `docs/adr/estacao/imutavel-preferido.md` (Proposto), `docs/adr/estacao/duas-edicoes-lite-e-comum.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/fontes-metricas-livres.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
+- ADRs: `docs/adr/estacao/base-da-distro.md` (Proposto; o laboratório o fecha), `docs/adr/estacao/imutavel-preferido.md` (Proposto), `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/fontes-metricas-livres.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 
 ## 7. Perguntas em aberto
 - Q1 (#53 P3). Quem decide e confirma a regra de saída do laboratório? A regra de decisão por percentual de CPU anterior a v2 e RAM abaixo de 4 GB é proposta, não decisão.

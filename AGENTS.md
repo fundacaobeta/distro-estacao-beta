@@ -11,10 +11,14 @@ Estação Beta é a distro Linux da Fundação Beta para o setor público, e faz
 - **Sem numeração sequencial:** specs e ADRs não levam número. A ordem vem do campo `Data` da ADR e das ondas do [ROADMAP](docs/specs/ROADMAP.md).
 - **Domínios:** `produto`, `estacao`, `identidade`, `gestao`, `aplicativos`, `servidores`, `seguranca`, `hardware`, `setores` e `laboratorio`. Um domínio novo exige atualizar este arquivo, o ROADMAP e o índice de ADRs.
 - **Referências:** pelo caminho `dominio/nome`, nunca por número.
-- **Contratos entre módulos:** cada um é definido uma vez, na spec do domínio dono. Hoje são três:
+- **Contratos entre módulos:** cada um é definido uma vez, na spec do domínio dono. Hoje são sete:
   - perfil de uso: `estacao/instalador-e-provisionamento`;
   - identidade: `identidade/servidor-de-identidade`;
-  - repositório do tenant: `gestao/configuracao-como-codigo`.
+  - repositório do tenant: `gestao/configuracao-como-codigo`;
+  - telemetria (`beta.telemetria/v1`): `gestao/agente-beta`;
+  - base de compatibilidade (`compat-db`): `aplicativos/compatibilidade-windows`;
+  - resultado de bancada (`beta.bancada/v1`): `laboratorio/bancada-x86`;
+  - manifesto de pendrive (`beta.pendrive/v1`): `laboratorio/pendrives-de-teste`.
 - **Status:** ADR *Aceito* é decisão do dono do produto. *Proposto* depende de confirmação ou de medição.
 - **Tarefas:** nos `tasks.md`, as que exigem pessoa levam a marca `[humano]`.
 
@@ -28,9 +32,10 @@ Todo o núcleo vive neste repositório ([produto/monorepo](docs/adr/produto/mono
 | `estacao/politicas/` | Chromium, desktop e travas | `estacao/navegador-gerenciado`, `estacao/politicas-da-estacao`, `estacao/travas-shadow-ti` |
 | `estacao/pacotes/` | Pacotes próprios (fontes, tema) | `estacao/edicoes-e-ambiente-grafico` |
 | `estacao/instalador/` | Instalador por uso | `estacao/instalador-e-provisionamento` |
-| `alicerce/` | Componentes de servidor do BETA Alicerce (identidade, control, servidor, dns, workspace, infra) | specs de `identidade/`, `gestao/` e `servidores/` |
+| `estacao/windows/` | Kit de instalação e GPO para as máquinas Windows em convivência | `estacao/kit-windows` |
+| `alicerce/` | Componentes de servidor do BETA Alicerce (agente, control, dns, extensao-navegador, identidade, infra, senhas, servidor, workspace) | specs de `identidade/`, `gestao/` e `servidores/` |
 | `config/` | Contrato do tenant: esquema, núcleo, tenant de exemplo e ferramentas de composição e pacote | `gestao/configuracao-como-codigo` |
-| `ferramentas/` | Inventário de hardware, validador de docs e outras ferramentas | `laboratorio/laboratorio-e-benchmarks`, `hardware/hardware-e-obsolescencia` |
+| `ferramentas/` | Inventário de hardware, validador de docs, avaliações de qualidade (`ferramentas/avaliacao`) e outras ferramentas | `laboratorio/laboratorio-e-benchmarks`, `hardware/hardware-e-obsolescencia` |
 | `lab/` | Laboratório reprodutível (office, desktop, agentes, wine, corpus por manifesto, resultados) | `laboratorio/laboratorio-e-benchmarks` |
 | `pesquisa/` | Pesquisas com dados públicos (compras) | `hardware/hardware-e-obsolescencia` |
 | `modelos/` | Modelos de documentos (termo de referência de compras) | `hardware/hardware-e-obsolescencia` |
@@ -56,4 +61,4 @@ Todo o núcleo vive neste repositório ([produto/monorepo](docs/adr/produto/mono
 - Nada de push, merge ou publicação externa sem aprovação específica do dono.
 
 ## Discussões
-As issues de discussão ficam em `fundacaobeta/distro-estacao-beta`, de #1 a #60, com o épico em #13. Uma decisão nova primeiro vira comentário "Decisão do dono" na issue e depois ADR.
+As issues de discussão ficam em `fundacaobeta/distro-estacao-beta`, de #1 a #81, com o épico em #13. Uma decisão nova primeiro vira comentário "Decisão do dono" na issue e depois ADR.

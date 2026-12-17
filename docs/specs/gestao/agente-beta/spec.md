@@ -16,7 +16,8 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 - **R4. Identificação.** O dispositivo é identificado por um ID estável gerado no registro, que não é serial nem hostname. O evento não carrega usuário (`gestao/inventario-auditoria-lgpd` R8).
 - **R5. Mensagens nativas.** O agente é o host `br.beta.agente` (formato do Chromium: 4 bytes de tamanho + UTF-8) para Chromium, Chrome e Edge. Aceita as operações `eventos` (máximo 256 por mensagem) e `config`, e completa `id`, `ts`, `tenant`, `dispositivo` e `origem`.
 - **R6. Envio.** HTTPS com mTLS, `POST /v1/eventos`, corpo NDJSON em gzip. O certificado de cliente é por dispositivo e tem prazo curto com renovação automática.
-- **R7. Fila local.** A fila é durável (sobrevive a reinício e a queda de energia), limitada em tamanho (padrão 50 MB, configurável por tenant) e reenvia com backoff exponencial com jitter. Ao encher, descarta primeiro os eventos de `saude.recursos` mais antigos e só depois os de `inventario.*`. Descartes são contados em `agente.estado`.
+- **R7. Fila local.** A fila é durável (sobrevive a reinício e a queda de energia), limitada em tamanho (padrão 50 MB, configurável por tenant) e reenvia com backoff exponencial com jitter. Ao encher, descarta primeiro os eventos de `saude.recursos` mais antigos, depois os de `saas.*` e por último os de `inventario.*`. Descartes são contados em `agente.estado`.
+- **Meta vigente (memória).** O valor é o de R8 abaixo (PSS de repouso). Medido: cerca de 2,5 MB de PSS em repouso, em contêiner arm64, sem x86 real nem pico de inventário (`alicerce/agente/RESULTADOS.md`). Esta é a única linha de meta; as demais seções apontam para ela.
 - **R8. Recursos.** Em máquina de 2 GB, o agente em repouso respeita as metas do `plan.md` (proposta: PSS de repouso até 15 MB e CPU média até 0,5%), e a soma dos agentes residentes fica abaixo de 100 MB (`gestao/beta-control-uem` R4). As metas só valem depois de medidas (T2 e T3).
 - **R9. Plataformas.** Suporte completo: Windows 10 e 11, as edições Linux (Debian 13, Fedora bootc, AlmaLinux 10; x86-64-v2 e arm64) e macOS (Intel e Apple Silicon, versões com suporte da Apple). Windows 7 é tier 3 do Rust e fica fora do suporte completo. Windows XP está fora (`estacao/kit-windows-convivencia`).
 - **R10. Atualização do agente.** O agente se atualiza com artefato assinado, em canais (estável, teste, piloto), verifica a assinatura antes de instalar, mantém a versão anterior e faz rollback automático se o novo binário não reportar `agente.estado` em até 10 minutos.
@@ -55,7 +56,7 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 - `gestao/beta-control-uem`: recebe `POST /v1/eventos` e define o limite de agentes (R3, R4).
 - `gestao/inventario-auditoria-lgpd`: lista aprovada, retenção e vedações de coleta.
 - `gestao/configuracao-como-codigo`: repositório do tenant, assinatura e canais.
-- `estacao/kit-windows-convivencia`: instalação no Windows e níveis por versão.
+- `estacao/kit-windows`: instalação no Windows e níveis por versão.
 - `estacao/base-e-build`: canais e pacotes das edições Linux.
 - ADRs `gestao/agente-beta-em-rust`, `gestao/telemetria-de-todo-o-parque`, `produto/custo-zero-de-licenca`, `produto/desenvolver-o-minimo`.
 

@@ -7,7 +7,7 @@ A #36 mediu as compras públicas de computadores de 2015 a 2026 (coleta de 15/12
 Definir como a Beta classifica, certifica e prolonga a vida do hardware do setor público: pisos por edição, regra automática de classificação do inventário, lista de hardware testado, lista de periféricos com status e kit de upgrade HDD → SSD. Tudo executável com 1 IA + 1–2 pessoas + comunidade, e a parte física feita por pessoas.
 
 ## 3. Requisitos
-- R1. A distro aceita máquinas de 64 bits com 2 GB de RAM ou mais (Lite) e não aceita 32 bits, conforme a decisão das duas edições.
+- R1. A distro aceita máquinas de 64 bits com 2 GB de RAM ou mais (Lite) e não aceita 32 bits, conforme `estacao/edicoes-lite-comum-escolar` (a Escolar herda o piso do desktop que usar, segundo `estacao/base-e-build`).
 - R2. Cada edição publica um **piso de hardware** por versão: RAM, nível de instruções da CPU (x86-64 v1, v2 ou v3), tipo de disco, firmware e GPU. O piso sai de medição em máquina real (spec laboratorio/laboratorio-e-benchmarks).
 - R3. A classificação **Pleno, Estendido ou Fim de vida** é calculada por regra sobre o inventário (RAM, CPU, disco, TPM, firmware, drivers), sem depender da idade da máquina.
 - R4. Existem três níveis de certificação: **Certificada**, **Compatível** e **Não recomendada**. A lista é pública, com modelo, data, versão testada, edição recomendada e resultado por teste.
@@ -17,7 +17,7 @@ Definir como a Beta classifica, certifica e prolonga a vida do hardware do setor
 - R8. Máquina com 4 GB e HDD recebe oferta de SSD antes de ser classificada como fim de vida. O ganho do SSD é medido antes de ser prometido (laboratório L6).
 - R9. Há um procedimento de recondicionamento: coleta, apagamento seguro de dados (LGPD), teste, troca de peças, instalação da edição, selo e destino do descarte.
 - R10. O hardware novo comprado pela Beta ou indicado a órgãos tem firmware publicado no LVFS (ou compromisso de publicar), conferido por modelo.
-- R11. Existe lista de periféricos prioritários com status: **suportado**, **via VM ou acesso remoto**, **não suportado**. Impressoras e tokens são prioridade. Biometria, ponto, catraca e câmera ficam em convivência por VM ou acesso remoto no piloto.
+- R11. Existe lista de periféricos prioritários com status: **suportado**, **em convivência (máquina Windows)**, **não suportado**. Impressoras e tokens são prioridade. Biometria, ponto, catraca e câmera ficam em convivência, em máquina Windows gerenciada pelo BETA Control, no piloto (degrau 4 de `aplicativos/compatibilidade-windows`; Windows remoto e VM não são usados).
 - R16. O inventário usa os estratos de perfil de hardware das ondas de homologação Alpha, que cobrem a prefeitura inteira em ondas sorteadas (spec laboratorio/laboratorio-e-benchmarks), e a classificação de R3 é calculada sobre o parque inteiro de Betim.
 - R12. Um levantamento do parque de pelo menos dois órgãos (Betim e outro) registra quantidade, geração de CPU, RAM, disco e TPM, para estimar quantas máquinas estão abaixo do piso do Windows 11.
 - R13. A base de compras (script em `pesquisa/compras/`) identifica, por município, o que foi comprado e quando, como painel interno de mercado. Os dados são públicos.
@@ -47,7 +47,7 @@ Definir como a Beta classifica, certifica e prolonga a vida do hardware do setor
 
 ## 6. Dependências
 - Specs: laboratorio/laboratorio-e-benchmarks (medições, inventário e scripts em `pesquisa/compras/`), estacao/base-e-build (nível de CPU exigido pela base), estacao/edicoes-e-ambiente-grafico (pisos de RAM por edição), gestao/inventario-auditoria-lgpd (inventário e apagamento), setores/perfil-escola (Chromebooks), aplicativos/certificados-e-assinatura (tokens), gestao/beta-control-uem.
-- ADRs: `docs/adr/estacao/duas-edicoes-lite-e-comum.md`, `docs/adr/estacao/base-da-distro.md` (Proposto), `docs/adr/estacao/imutavel-preferido.md` (Proposto), `docs/adr/produto/produto-nacional-betim-homologacao.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`. Não há ADR de hardware na lista atual. O ADR "Linha de hardware e certificação", pedido nos critérios da #23, é uma proposta a decidir (ver tarefa T21).
+- ADRs: `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/base-da-distro.md` (Proposto), `docs/adr/estacao/imutavel-preferido.md` (Proposto), `docs/adr/produto/produto-nacional-betim-homologacao.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`. Não há ADR de hardware na lista atual. O ADR "Linha de hardware e certificação", pedido nos critérios da #23, é uma proposta a decidir (ver tarefa T21).
 
 ## 7. Perguntas em aberto
 - Q1 (#23 P1). A Beta fabrica, revende hardware de parceiros certificados (sugestão) ou só certifica?

@@ -60,7 +60,7 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 - `gestao/inventario-auditoria-lgpd`: política de dados, retenção e aviso de transparência.
 - `gestao/configuracao-como-codigo`: onde a política e o catálogo do tenant vivem.
 - `gestao/beta-control-uem`: recebe e exibe os eventos.
-- `estacao/kit-windows-convivencia`: Edge e Chrome em máquinas Windows.
+- `estacao/kit-windows`: Edge e Chrome em máquinas Windows.
 - ADR `gestao/extensao-navegador-descoberta-saas`.
 
 ## Perguntas em aberto

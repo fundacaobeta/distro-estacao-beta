@@ -6,8 +6,8 @@
 
 - [ ] T1 Montar laboratório com Samba AD e outro com FreeIPA, cada um com Unbound e um filtro. Resultado: CA1 medido para AdGuard Home, Blocky, Pi-hole v6 e Technitium.
 - [ ] T2 Medir cada filtro com 1.000 clientes simulados: latência de resolução e memória. Resultado: tabela comparativa (CA11).
-- [ ] T3 Testar a deriva: AdGuard Home com configuração gerada, edição pela interface e reconciliação. Resultado: dizer se AdGuard serve como padrão ou se Blocky assume (insumo da pergunta 1).
-- [ ] T4 Testar contorno: DoH, DoT, porta 53 externa, canário, Firefox e Chromium com política. Resultado: CA2.
+- [ ] T3 Testar a deriva: AdGuard Home com configuração gerada, edição pela interface e reconciliação. Resultado: dizer se o AdGuard Home serve como alternativa documentada (o padrão é o Blocky, `servidores/dns-filtro-blocky`).
+- [ ] T4 Testar contorno: DoH, DoT, porta 53 externa, canário e Chromium com política. Resultado: CA2.
 - [ ] T5 Testar falha e link ruim: reiniciar filtro, derrubar nó, 72 h sem internet. Resultado: CA6 e CA7 medidos.
 - [ ] T6 Confirmar licença de cada lista (HaGeZi, URLhaus, StevenBlack) e de cada upstream. Resultado: lista de fontes sem "não verificado" (R6).
 - [ ] T7 Confirmar se o AdGuard Home e o Blocky aceitam encaminhamento condicional, domínio canário e resposta a `resolver.arpa`. Resultado: tabela de capacidades.

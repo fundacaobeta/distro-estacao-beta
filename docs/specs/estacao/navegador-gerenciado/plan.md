@@ -67,7 +67,7 @@ Escolhas locais:
 5. **Interseção em máquina compartilhada.** É segura por padrão e simples de explicar. A exceção com prazo cobre o usuário legítimo bloqueado.
 
 ### Achados do protótipo de certificados e Kerberos (16/12)
-- O Chromium canonicaliza o nome do servidor (CNAME) antes de montar o SPN do Kerberos. Com `DisableAuthNegotiateCnameLookup=true`, um alias como `www` falha se `HTTP/www` não existir no KDC. A camada comum precisa decidir entre ligar a opção e cadastrar o SPN de cada alias, ou deixá-la desligada e confiar no DNS. Decisão pendente do dono.
+- O Chromium canonicaliza o nome do servidor (CNAME) antes de montar o SPN do Kerberos. Com `DisableAuthNegotiateCnameLookup=true`, um alias como `www` falha se `HTTP/www` não existir no KDC. Decisão do dono (17/12/2026): ligar a opção e cadastrar o SPN de cada alias (`estacao/kerberos-spn-sem-cname`). O renderizador do tenant gera a lista de SPN.
 - No teste, a primeira requisição de um perfil novo saiu sem Negotiate. Falta confirmar em desktop real `[humano]`.
 - O `render.py` parte listas por vírgula e não serve para `AutoSelectCertificateForUrls`, que leva objetos JSON. O protótipo usa `estacao/politicas/certificados/chromium/gerar.py`. Uma das duas ferramentas deve absorver a outra.
 

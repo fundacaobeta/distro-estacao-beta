@@ -2,7 +2,7 @@
 
 ## 1. Contexto
 
-A #6 pergunta quais políticas aplicar ao navegador, como tratar extensões, certificados, proxy e sistemas legados e como variar por secretaria. O dono decidiu que o **Chromium é o navegador padrão** em todas as edições. Na medição da #60, com 3 sites de governo abertos, o Chromium usou cerca de 665 MiB contra cerca de 1.155 MiB do Firefox ESR (cerca de 40% menos RAM). O Firefox ESR fica como exceção por perfil, para sistema legado que exija outro navegador. Decisão posterior do dono: o Chromium da Beta é **personalizado sem fork e sem rebuild**, para a equipe não ter de manter atualizações próprias. A personalização vem de políticas gerenciadas, `initial_preferences`, página inicial, favoritos e tema por extensão forçada, sobre o pacote upstream da base.
+A #6 pergunta quais políticas aplicar ao navegador, como tratar extensões, certificados, proxy e sistemas legados e como variar por secretaria. O dono decidiu que o **Chromium é o navegador padrão** em todas as edições. Na medição da #60, com 3 sites de governo abertos, o Chromium usou cerca de 665 MiB contra cerca de 1.155 MiB do Firefox ESR (cerca de 40% menos RAM). O Firefox ESR foi descartado pelo dono em 16/12/2026 e não é instalado em nenhuma edição (R12). Decisão posterior do dono: o Chromium da Beta é **personalizado sem fork e sem rebuild**, para a equipe não ter de manter atualizações próprias. A personalização vem de políticas gerenciadas, `initial_preferences`, página inicial, favoritos e tema por extensão forçada, sobre o pacote upstream da base.
 
 ## 2. Objetivo
 
@@ -12,12 +12,12 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 
 - **R1. Pacote upstream sem modificação.** O navegador é o pacote do Chromium da base, sem patch, sem fork e sem rebuild pela Beta. Toda personalização vem de arquivos de configuração e de uma extensão de tema.
 - **R2. Atualização pelo canal da Beta.** O Chromium atualiza pelo mesmo canal de `estacao/base-e-build` (estável, teste, piloto), nunca pelo atualizador interno. Atualização de segurança do pacote chega à estação dentro do SLA de CVE crítico definido em `estacao/base-e-build`.
-- **R3. Políticas gerenciadas.** As políticas ficam em `/etc/chromium/policies/managed/*.json`. Cobrem lista de extensões permitidas, DoH desligado (para o filtro de DNS funcionar), proxy, certificados e modo anônimo conforme o perfil, telemetria e sincronização desligadas.
+- **R3. Políticas gerenciadas.** As políticas ficam em `/etc/chromium/policies/managed/*.json`. Cobrem lista de extensões permitidas, `PasswordManagerEnabled=false` (o cofre é o Bitwarden de `servidores/gerenciador-de-senhas`), DoH desligado (para o filtro de DNS funcionar), proxy, certificados e modo anônimo conforme o perfil, telemetria e sincronização desligadas.
 - **R4. Sem política repetida.** Nenhuma política aparece em mais de um arquivo (a ordem de prevalência seria indefinida). Um gerador determinístico junta as camadas e emite arquivos disjuntos.
 - **R5. Personalização.** `initial_preferences`, página inicial, favoritos gerenciados e tema por extensão forçada dão a identidade visual. O tema usa nome e arte da Beta, conforme `estacao/edicoes-e-ambiente-grafico`.
-- **R6. Extensões.** Bloqueadas por padrão. Só entram as do catálogo aprovado, com ID e versão. A extensão do tema é instalada à força. Pedido de extensão nova segue o fluxo do repositório do tenant, com aprovação humana.
+- **R6. Extensões.** Bloqueadas por padrão. Só entram as do catálogo aprovado, com ID e versão. A extensão do tema e a extensão do Bitwarden (`servidores/gerenciador-de-senhas`, com a URL do servidor por managed storage) são instaladas à força em todas as edições. Pedido de extensão nova segue o fluxo do repositório do tenant, com aprovação humana.
 - **R7. PWA e web apps.** A instalação de PWA e de web apps é restrita à lista aprovada. Web apps de Microsoft 365 e Google por `WebAppInstallForceList` só entram em órgão que já tem a licença, e a lista tem dono e teste periódico.
-- **R8. Certificados.** AC interna e ACs ICP-Brasil são confiáveis no navegador. O módulo PKCS#11 do token é registrado no NSS do usuário (`~/.pki/nssdb`). O conteúdo dos middlewares de token é de `aplicativos/certificados-e-assinatura`. Kerberos para sites internos usa `AuthServerAllowlist`.
+- **R8. Certificados.** AC interna e ACs ICP-Brasil são confiáveis no navegador. O módulo PKCS#11 do token é registrado no NSS do usuário (`~/.pki/nssdb`). O conteúdo dos middlewares de token é de `aplicativos/certificados-e-assinatura`. Kerberos para sites internos usa `AuthServerAllowlist` e `DisableAuthNegotiateCnameLookup=true` na camada comum, com o SPN de cada alias cadastrado no diretório (`estacao/kerberos-spn-sem-cname`). A confiança na ICP-Brasil é por finalidade, conforme `aplicativos/certificados-e-assinatura`.
 - **R9. DNS.** `DnsOverHttpsMode` fica `off` e travado, para o resolvedor do órgão valer. O filtro é de `servidores/dns-e-filtragem`.
 - **R10. Proxy.** PAC explícito por política, ou nenhum, conforme o perfil. Proxy transparente não é padrão.
 - **R11. Edição Escolar.** A Escolar aplica política mais restrita (modo anônimo bloqueado, lista de sites e de extensões mais curta), em conjunto com o filtro de DNS mais restrito.
@@ -50,14 +50,14 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 - Esquema, camadas e precedência da política: `gestao/configuracao-como-codigo`. Aqui só se renderiza o trecho do navegador.
 - Servidor de DNS e filtragem: `servidores/dns-e-filtragem`.
 - Middleware de token e assinador ICP-Brasil: `aplicativos/certificados-e-assinatura`.
-- Escada de compatibilidade Windows e VM para IE/ActiveX: `aplicativos/compatibilidade-windows`.
+- Escada de compatibilidade Windows e convivência com máquina Windows para IE/ActiveX: `aplicativos/compatibilidade-windows`.
 - Navegador próprio para o BETA Workspace e demais aplicativos web: `servidores/beta-workspace`.
 - Detecção de comportamento por navegador (IDS): `seguranca/deteccao-e-resposta`.
 
 ## 6. Dependências
 
-- Specs: `gestao/configuracao-como-codigo` (esquema e tenant), `servidores/dns-e-filtragem`, `estacao/travas-shadow-ti` (travas de execução e eventos), `estacao/base-e-build` (canal de atualização e pacote da base), `estacao/edicoes-e-ambiente-grafico` (tema e identidade), `aplicativos/certificados-e-assinatura`, `aplicativos/compatibilidade-windows`, `identidade/identidade-na-estacao` (Kerberos e login), `gestao/inventario-auditoria-lgpd` (relatório de conformidade).
-- ADRs: `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/navegador-personalizado-sem-fork.md`, `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
+- Specs: `gestao/configuracao-como-codigo` (esquema e tenant), `servidores/dns-e-filtragem`, `estacao/travas-shadow-ti` (travas de execução e eventos), `estacao/base-e-build` (canal de atualização e pacote da base), `estacao/edicoes-e-ambiente-grafico` (tema e identidade), `aplicativos/certificados-e-assinatura`, `aplicativos/compatibilidade-windows`, `identidade/identidade-na-estacao` (Kerberos e login), `gestao/inventario-auditoria-lgpd` (relatório de conformidade), `servidores/gerenciador-de-senhas` (extensão forçada e `PasswordManagerEnabled=false`).
+- ADRs: `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/navegador-personalizado-sem-fork.md`, `docs/adr/estacao/kerberos-spn-sem-cname.md`, `docs/adr/servidores/gerenciador-de-senhas-vaultwarden.md`, `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 
 ## 7. Perguntas em aberto
 

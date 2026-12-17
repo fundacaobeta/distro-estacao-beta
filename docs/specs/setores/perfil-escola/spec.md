@@ -48,7 +48,7 @@ Definir a **edição Escolar** e o **perfil de uso Escola** (configuração esco
 - Servidor de identidade e contas de menores (`identidade/servidor-de-identidade`), exceto os requisitos listados.
 
 ## 6. Dependências
-- ADRs: `docs/adr/estacao/instalador-pergunta-o-uso.md`, `docs/adr/estacao/duas-edicoes-lite-e-comum.md` (a atualizar para incluir a edição Escolar), `docs/adr/identidade/identidade-multiprovedor-keycloak.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/imutavel-preferido.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`.
+- ADRs: `docs/adr/estacao/instalador-pergunta-o-uso.md`, `docs/adr/estacao/edicoes-lite-comum-escolar.md` (substitui `duas-edicoes-lite-e-comum`), `docs/adr/identidade/identidade-multiprovedor-keycloak.md`, `docs/adr/aplicativos/escritorio-somente-artcraft.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/imutavel-preferido.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`.
 - Specs: `estacao/instalador-e-provisionamento` (dona do contrato de perfil), `estacao/edicoes-e-ambiente-grafico`, `estacao/base-e-build`, `estacao/politicas-da-estacao`, `estacao/travas-shadow-ti`, `aplicativos/beta-apps-artcraft`, `aplicativos/compatibilidade-windows`, `gestao/beta-control-uem`, `gestao/inventario-auditoria-lgpd`, `servidores/dns-e-filtragem`, `identidade/servidor-de-identidade`, `hardware/hardware-e-obsolescencia`, `laboratorio/laboratorio-e-benchmarks`.
 
 ## 7. Perguntas em aberto
@@ -61,5 +61,5 @@ Definir a **edição Escolar** e o **perfil de uso Escola** (configuração esco
 - **PNED (Lei 14.533/2023)** não foi lida em detalhe e precisa ser lida antes dos requisitos finais (#28).
 - **Quem opera o servidor local da unidade** (#30).
 - **Lista exata de categorias do DNS restrito** e quem pode relaxá-las. O princípio está aprovado; a lista não.
-- **ADR `estacao/duas-edicoes-lite-e-comum`** precisa ser atualizada para três edições (Lite, Comum, Escolar).
+- A ADR `estacao/edicoes-lite-comum-escolar` já substituiu a das duas edições e fixa as três (Lite, Comum, Escolar).
 - **Orca nos apps ArtCraft** e leitura do PDF não foram testados com usuário (#8).

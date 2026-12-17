@@ -8,7 +8,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho (máquina fís
 - [ ] T3 Acrescentar `sha256` a cada linha de `meta.jsonl` no `corpus_pncp.py`. Resultado: campo preenchido para os 152 documentos.
 - [ ] T4 Escrever o gravador de `execucao.json` e chamá-lo no início de cada script. Resultado: arquivo com data, digest da imagem, versões e SHA-256 dos `.deb`.
 - [ ] T5 Escrever o validador de esquema dos JSONL e rodá-lo sobre os resultados da rodada 1. Resultado: todos passam ou os campos faltantes são listados.
-- [ ] T6 Copiar os resultados brutos da rodada 1 e da rodada 1b para `lab/resultados/rodada-1/` e `rodada-1b/`, sem dado pessoal. Resultado: JSONL versionados.
+- [ ] T6 Copiar os resultados brutos da rodada 1 e da rodada 1b para `lab/resultados/rodada-1/` (a 1b fica na mesma pasta), sem dado pessoal. Resultado: JSONL versionados.
 - [ ] T7 Refazer a rodada 1 em outro host e comparar com a tolerância declarada. Resultado: relatório de reprodutibilidade.
 - [ ] T8 Escrever `pesquisa/compras/README.md` com a ordem de execução (`coleta.py`, `coleta_preco.py`, `coleta_legado.py`, `analise.py`) e as fontes. Resultado: outra pessoa reproduz a tabela da #36.
 - [ ] T9 Reexecutar as páginas do PNCP que falharam e atualizar a contagem de editais e municípios como piso. Resultado: contagem nova com data.

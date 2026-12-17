@@ -29,7 +29,7 @@ A regra de classificação é um arquivo declarativo lido pelo agente do invent�
 ## 3. Contratos
 - **Regra de classificação** (`hardware/classificacao.yaml`): `edicao`, `piso` (`ram_mib`, `cpu_nivel`, `disco`, `firmware`, `gpu`), `fim_de_vida_se` (lista de condições), `suporte_ate` (por geração de CPU, GPU e navegador). Saída: `{"maquina": "<id>", "classe": "pleno|estendido|fim_de_vida", "edicao": "...", "motivos": [...]}` em JSONL. O inventário e a edição são donos dos campos de entrada (gestao/inventario-auditoria-lgpd e estacao/edicoes-e-ambiente-grafico).
 - **Registro de certificação** (`hardware/certificacao/<fabricante>-<modelo>.yaml`): `modelo`, `perfil`, `nivel`, `data`, `versao_estacao`, `edicao_recomendada`, `lvfs`, `testes` (mapa teste → passou/falhou/não testado), `observacoes`.
-- **Matriz de periféricos** (`hardware/perifericos.yaml`): `modelo`, `tipo`, `status` (suportado, via VM ou remoto, não suportado), `entrega_driver` (imagem, servidor de impressão, camada), `base_testada`.
+- **Matriz de periféricos** (`hardware/perifericos.yaml`): `modelo`, `tipo`, `status` (suportado, convivência em máquina Windows, não suportado), `entrega_driver` (imagem, servidor de impressão, camada), `base_testada`.
 - **Certificado de apagamento:** texto com número de série, método, data, responsável e hash. Dado pessoal fica fora.
 - **Dados de compras:** contrato em `pesquisa/compras/` descrito na spec laboratorio/laboratorio-e-benchmarks, que é a dona. Esta spec só consome `registros_normalizados.json`.
 - **Aviso de fim de suporte:** mensagem gerada com 12 meses de antecedência, entregue pelo BETA Control.
@@ -37,7 +37,7 @@ A regra de classificação é um arquivo declarativo lido pelo agente do invent�
 - **`beta.hardware/v1`** (`ferramentas/inventario/capturar-hardware/esquema/beta.hardware.v1.schema.json`): captura de uma máquina Windows para decidir o teste com pendrive. Traz CPU e nível x86-64, firmware UEFI ou BIOS, Secure Boot, TPM, BitLocker, virtualização, discos, vídeo, USB e um bloco de recomendações. Não coleta hostname, usuário, MAC, IP, número de série nem programas. Campos não previstos são rejeitados. É diferente do inventário de parque do `coletar.ps1`.
 
 ## 4. Decisões
-- ADR `docs/adr/estacao/duas-edicoes-lite-e-comum.md`: Lite e Comum, 2 GB, 64 bits.
+- ADR `docs/adr/estacao/edicoes-lite-comum-escolar.md`: Lite, Comum e Escolar, 2 GB, 64 bits. O piso da Escolar é o do desktop que ela usar.
 - ADR `docs/adr/estacao/base-da-distro.md` (Proposto): o nível de CPU mínimo depende da base escolhida pelo laboratório.
 - ADR `docs/adr/produto/equipe-ia-e-comunidade.md`: automação máxima e testes físicos por pessoas.
 - Escolha local: classificação por piso e suporte de componentes, não por idade (sugestão de #24 P3, a ratificar). Máquina de 2017 com SSD pode valer mais que uma de 2021 com 4 GB.
