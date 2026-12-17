@@ -34,13 +34,17 @@ grep -v '^#' "$AQUI/pendrive/inclusao.txt" | grep -v '^$' | while read -r c; do
 done
 
 echo "== podman build da edicao: $ID ($PLAT)"
-podman build --platform "$PLAT" -f "$RAIZ/estacao/imagens/$BASE/$CF" -t "localhost/beta-pendrive/$ID:base" "$RAIZ/estacao/imagens"
+# As camadas seguintes usam o ID da imagem (--iidfile), nao a tag: com --platform linux/amd64/v2 (Alma) o podman nao reconhece a
+# imagem local pela tag (a variante gravada difere da pedida), tenta puxar de docker://localhost e falha. Por ID nao ha busca em registro.
+# A camada do pendrive nao leva --platform nem puxa nada (--pull=never): herda a plataforma da base, e o host ja e x86-64.
+podman build --platform "$PLAT" --iidfile "$W/base.iid" -f "$RAIZ/estacao/imagens/$BASE/$CF" -t "localhost/beta-pendrive/$ID:base" "$RAIZ/estacao/imagens"
+BASEIMG=$(cat "$W/base.iid")
 echo "== podman build da camada do pendrive: $ID"
-podman build --platform "$PLAT" --build-arg "BASE=localhost/beta-pendrive/$ID:base" --build-arg "ID=$ID" --build-arg "ED=$ED" \
+podman build --pull=never --iidfile "$W/pendrive.iid" --build-arg "BASE=$BASEIMG" --build-arg "ID=$ID" --build-arg "ED=$ED" \
   --build-arg "BASEID=$BASE" --build-arg "VERSAO=$VERSAO" -f "$AQUI/pendrive/$CL" -t "localhost/beta-pendrive/$ID:pendrive" "$W/ctx"
 
 echo "== exportar o sistema de arquivos"
-CID=$(podman create --platform "$PLAT" "localhost/beta-pendrive/$ID:pendrive" /bin/true)
+CID=$(podman create "$(cat "$W/pendrive.iid")" /bin/true)
 podman export "$CID" | tar -xf - -C "$W/raiz" --numeric-owner
 podman rm "$CID" >/dev/null
 
@@ -60,7 +64,7 @@ echo "== squashfs (xz)"
 mksquashfs "$W/raiz" "$SAIDA/$ID.raiz.squashfs" -comp xz -Xbcj x86 -b 1M -noappend -no-progress -quiet
 TAM=$(wc -c < "$SAIDA/$ID.raiz.squashfs")
 [ "$TAM" -lt 4294967295 ] || { echo "ERRO: a raiz tem $TAM bytes e o FAT32 so aceita ate 4 GiB. Enxugue a imagem." >&2; exit 1; }
-rm -rf "${W:?}/raiz"; podman rmi -f "localhost/beta-pendrive/$ID:pendrive" "localhost/beta-pendrive/$ID:base" >/dev/null 2>&1 || true
+rm -rf "${W:?}/raiz"; podman rmi -f "$(cat "$W/pendrive.iid")" "$BASEIMG" "localhost/beta-pendrive/$ID:pendrive" "localhost/beta-pendrive/$ID:base" >/dev/null 2>&1 || true
 
 for f in vmlinuz initrd.img raiz.squashfs; do sh "$AQUI/dividir.sh" "$SAIDA/$ID.$f"; done
 python3 "$RAIZ/lab/pendrive/lib/manifesto.py" meta --candidata --id "$ID" --base "$BASE" --edicao "$ED" --arquitetura "$ARQUITETURA" --bootc "$BOOTC" \

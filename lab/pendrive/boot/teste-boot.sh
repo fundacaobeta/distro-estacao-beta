@@ -21,7 +21,9 @@ else
   sh "$AQUI/gerar-esp.sh" "$W/lote" >/dev/null
 fi
 for f in "$D"/"$ID".*; do ln -s "$(readlink -f "$f")" "$W/lote/$(basename "$f")"; done
-COMMIT=$(git -C "$LAB/../.." rev-parse HEAD 2>/dev/null || echo 0000000)
+# Sob sudo o git recusa o repo ("dubious ownership") mas ainda imprime "HEAD" no stdout; so aceito hexadecimal.
+COMMIT=$(git -c safe.directory='*' -C "$LAB/../.." rev-parse --verify HEAD 2>/dev/null || true)
+case "$COMMIT" in *[!0-9a-f]*|"") COMMIT=0000000 ;; esac
 python3 "$LAB/lib/manifesto.py" gerar --versao teste-boot --commit "$COMMIT" --bancada-commit "$COMMIT" "$W/lote/beta-esp.meta.json" "$D/$ID.meta" > "$W/lote/manifesto.json"
 MIN=$(python3 "$LAB/lib/manifesto.py" minimo "$W/lote/manifesto.json" --ids "$ID")
 MIB=$(( MIN / 1048576 + 512 ))

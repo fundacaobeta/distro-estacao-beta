@@ -25,7 +25,7 @@ RUN K=$(rpm -q --qf '%{VERSION}-%{RELEASE}' kernel-core); \
 RUN set -e; K=$(ls /usr/lib/modules | head -n1); \
     dracut --force --no-hostonly --no-hostonly-cmdline --kver "$K" \
       --add "dmsquash-live" \
-      --omit "lvm mdraid dmraid crypt systemd-cryptsetup systemd-veritysetup systemd-integritysetup multipath nfs iscsi nbd fcoe fcoe-uefi cifs resume plymouth ostree bootc composefs" \
+      --omit "lvm mdraid dmraid crypt clevis clevis-pin-null clevis-pin-sss clevis-pin-tang clevis-pin-tpm2 clevis-pin-file systemd-cryptsetup systemd-veritysetup systemd-integritysetup multipath nfs iscsi nbd fcoe fcoe-uefi cifs resume plymouth ostree bootc composefs" \
       --add-drivers "vfat nls_cp437 nls_ascii nls_iso8859_1 squashfs overlay loop usb_storage uas xhci_pci ehci_pci ohci_pci uhci_hcd sd_mod" \
       "/usr/lib/modules/$K/initramfs-beta.img" "$K"; \
     I="/usr/lib/modules/$K/initramfs-beta.img"; lsinitrd -m "$I" | grep -qx dmsquash-live; \
