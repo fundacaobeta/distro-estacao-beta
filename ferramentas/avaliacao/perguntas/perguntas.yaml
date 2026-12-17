@@ -993,16 +993,17 @@
   dominio: laboratorio
   tipo: decisao
   status_fonte: Aceito
-  pergunta: Quantos pendrives de teste existem e o que cada candidata exige?
-  resposta_esperada: 'Um pendrive universal (UEFI, x86-64) com três áreas: sistema live com a bancada, imagens das candidatas (Debian 13, Fedora bootc, AlmaLinux 10 Atomic) e resultados.'
+  pergunta: Quantos pendrives de teste existem e o pendrive leva um sistema live?
+  resposta_esperada: 'Um pendrive universal (UEFI, x86-64), sem sistema live separado: um menu GRUB dá boot direto em cada candidata, com raiz squashfs e overlay em RAM, sem tocar nos discos internos.'
   deve_conter:
   - universal
-  - três|3
+  - (sem|não há|não tem) (sistema )?live|boot direto
   nao_deve_conter:
   - um pendrive por (candidata|edição)
+  - (sobe|roda)m? (como|em) VM
   fonte:
     arquivo: docs/adr/laboratorio/pendrives-de-teste-bootaveis.md
-    trecho: (UEFI, x86-64) com três áreas
+    trecho: '**Não há sistema live separado**'
 - id: Q072
   dominio: laboratorio
   tipo: processo

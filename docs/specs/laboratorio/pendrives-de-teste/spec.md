@@ -1,33 +1,36 @@
 # Spec laboratorio/pendrives-de-teste — Pendrive universal de teste
 
 ## 1. Contexto
-O Danilo executará na máquina dele os testes que o Mac não prova (ver `laboratorio/bancada-x86`). Ele fará isso dando boot por **um pendrive universal** (o dono tem pendrives de 32 GB e de 64 GB). O hardware da máquina dele **não é conhecido**. A Beta não consegue entregar o objeto físico. Ela entrega a imagem, o manifesto assinado e o gravador, e uma pessoa grava os pendrives ([laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md)). Origem: #53 e #64.
+O Danilo executará na máquina dele os testes que o Mac não prova (ver `laboratorio/bancada-x86`). Ele fará isso dando boot por **um pendrive universal, sem sistema live** (decisão D8, 17/12/2026) (o dono tem pendrives de 32 GB e de 64 GB). O hardware da máquina dele **não é conhecido**. A Beta não consegue entregar o objeto físico. Ela entrega a imagem, o manifesto assinado e o gravador, e uma pessoa grava os pendrives ([laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md)). Origem: #53 e #64.
 
 ## 2. Objetivo
 Qualquer pessoa com uma máquina x86-64 e um pendrive grava uma imagem da Beta, dá boot sem tocar nos discos internos e devolve resultados comparáveis entre as distros.
 
 ## 3. Requisitos
-- **R1. Um pendrive universal.** Um sistema ativo na memória (live) com a bancada e as imagens de Debian 13, Fedora bootc e AlmaLinux 10 Atomic (x86-64-v2), nas edições **Lite e Comum**. O pendrive de 64 GB leva todas, e o de 32 GB leva o live e as imagens que couberem.
-- **R2. Boot UEFI x86-64.** Funciona com Secure Boot ligado quando a base o permite, e documenta o que fazer quando não permite.
-- **R3. Sem tocar nos discos internos.** O boot e os testes não gravam nos discos da máquina de teste. A instalação em disco é uma opção separada e exige confirmação explícita de quem opera.
-- **R4. Testes automáticos.** Ao dar boot, o pendrive roda os módulos aplicáveis de `lab/bancada-x86` e mostra um resumo na tela. O operador pode cancelar. As candidatas são testadas como VM com KVM (RAM limitada a 2 GB e a 4 GB). O boot nativo de uma candidata é um passo separado.
-- **R5. Resultados no próprio pendrive.** Os resultados em JSONL (`beta.bancada/v1`) são gravados numa partição `BETA-RESULTADOS` legível em Windows, macOS e Linux.
-- **R6. Integridade e origem.** Cada imagem tem sha256 num manifesto `beta.pendrive/v1` assinado com minisign (`gestao/assinatura-minisign-e-segredos-age`).
+- **R1. Um pendrive universal, boot direto.** Um menu UEFI único dá boot direto em cada candidata (Debian 13, Fedora bootc e AlmaLinux 10 Atomic x86-64-v2), nas edições **Lite e Comum**. Não há sistema live separado. O pendrive de 64 GB leva todas, e o de 32 GB leva as que couberem (Lite primeiro).
+- **R2. Boot UEFI x86-64.** Funciona com Secure Boot ligado na base Debian (shim e GRUB assinados do Debian). Fedora e Alma pedem Secure Boot desligado; o menu e o guia dizem isso. Encadear o shim de cada base é um passo posterior.
+- **R3. Sem tocar nos discos internos.** O boot e os testes não montam, ativam nem gravam nos discos da máquina de teste: a raiz fica na RAM (overlay sobre um squashfs do pendrive), o kernel marca todo disco que não é o pendrive como somente leitura, nenhuma partição é montada por tipo GPT, o `fstab` é vazio e não há swap em disco. A instalação em disco é uma opção separada e exige confirmação explícita de quem opera.
+- **R4. Testes automáticos dentro da candidata.** A bancada (`lab/bancada-x86`) roda **dentro** de cada candidata, no hardware real da máquina. O menu roda os módulos aplicáveis e o módulo `11-candidata-nativa`, que confere o isolamento e mede boot e RAM. O operador pode cancelar.
+- **R5. Resultados no próprio pendrive.** Os resultados em JSONL (`beta.bancada/v1`) são gravados na partição `BETA-RES` (FAT32), legível em Windows, macOS e Linux.
+- **R6. Integridade e origem.** Cada arquivo (ESP, kernel, initramfs e raiz de cada candidata) tem sha256 num manifesto `beta.pendrive/v2` assinado com minisign (`gestao/assinatura-minisign-e-segredos-age`). O esquema `v1` (live e imagens qcow2) foi substituído.
 - **R7. Gravador seguro.** O gravador grava só em dispositivo USB removível, recusa o disco do sistema, exige digitar o identificador do dispositivo, mostra o tamanho, verifica o conteúdo depois de gravar e funciona em macOS e Linux.
-- **R8. Rastreabilidade.** Uma etiqueta legível no pendrive informa base, edição, versão, data e hash curto.
-- **R9. Sem dados pessoais e sem segredos.** Credenciais de teste são descartáveis e geradas no primeiro boot.
-- **R10. Atualização testável.** Nos candidatos bootc, `bootc upgrade` e `rollback` são exercitados no pendrive.
+- **R8. Rastreabilidade.** Uma etiqueta legível no pendrive informa versão, candidatas gravadas, data e hash curto.
+- **R9. Sem dados pessoais e sem segredos.** Não há credencial no pendrive. O menu roda como root no console da candidata, que vive na RAM.
+- **R10. Atualização testável.** `bootc upgrade` e `rollback` não rodam no pendrive (a raiz é live, sem disco). Ficam com o módulo `05-imagens-bootc` da bancada, numa máquina com disco.
+- **R11. Firmware não livre só no laboratório.** As imagens do pendrive levam firmware e microcódigo não livres; o manifesto marca `firmware_nao_livre`. A imagem de produto não os leva.
 
 ## 4. Critérios de aceite
-- **CA1 (R2).** A imagem de cada candidata dá boot UEFI em QEMU x86-64 e chega ao serviço de teste.
-- **CA2 (R3).** Com um disco interno simulado, nada é gravado nele durante o boot e os testes (hash do disco antes e depois).
-- **CA3 (R5).** Os resultados aparecem em `BETA-RESULTADOS` e passam no validador do esquema.
-- **CA4 (R6).** O gravador recusa uma imagem com hash ou assinatura inválidos.
+- **CA1 (R1, R2).** Cada candidata dá boot UEFI em QEMU x86-64 (OVMF; Secure Boot na Debian) a partir de um pendrive virtual gravado pelo gravador, e chega à marca `BETA-PENDRIVE-PRONTO` com a raiz em `overlay`. `[CI x86]`
+- **CA2 (R3).** Com um disco interno simulado, nada é gravado nele durante o boot e os testes (hash do disco antes e depois). Provado em contêiner com `blockdev --setro`; em x86 pelo CI e em máquina real `[humano]`.
+- **CA3 (R5).** Os resultados aparecem em `BETA-RES` e passam no validador do esquema.
+- **CA4 (R6).** O gravador recusa um arquivo com hash ou assinatura inválidos e um manifesto fora do esquema `v2`.
 - **CA5 (R7).** O gravador recusa o disco do sistema e qualquer disco não removível (teste com dispositivos simulados), exige o identificador e verifica após gravar.
-- **CA6 (R2, R10).** Em máquina real `[humano]`: boot por pendrive em pelo menos 2 modelos de hardware, uma com Secure Boot ligado.
+- **CA6 (R1, R2).** Em máquina real `[humano]`: boot por pendrive em pelo menos 2 modelos de hardware, um com Secure Boot ligado, com a candidata Debian.
+- **CA7 (R3).** O menu GRUB passa em `grub-script-check`, a regra udev em `udevadm verify`, e os argumentos de kernel de isolamento são exigidos pelo validador do manifesto.
 
 ## 5. Fora de escopo
 - Gravar os pendrives físicos e entregá-los `[humano]`.
+- Subir as candidatas em VM (desenho anterior, movido para `lab/pendrive/obsoleto/`).
 - Instalar em disco como parte do teste padrão.
 - Secure Boot com chave própria.
 

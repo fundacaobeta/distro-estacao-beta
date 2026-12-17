@@ -1,0 +1,54 @@
+#!/bin/sh
+# Isola os discos da maquina de teste: nada neste boot monta ou grava em disco interno.
+#   beta-isolar            (no boot) marca TODOS os discos e particoes, menos os do pendrive, como somente leitura
+#   beta-isolar --um DEV   (regra udev) o mesmo para um dispositivo que apareceu depois do boot
+# O pendrive e o disco que tem uma particao com o rotulo BETA-BOOT. Somente leitura e do kernel (BLKROSET): uma gravacao
+# num disco marcado falha com "Operation not permitted", ate para o root.
+# Variaveis (so para teste): BETA_ISOLAR_INCLUIR (padroes de nome em /sys/class/block), BETA_ISOLAR_SYS, BETA_ISOLAR_RUN.
+set -u
+INCLUIR=${BETA_ISOLAR_INCLUIR:-"sd* nvme* vd* mmcblk* hd* xvd*"}
+SYS=${BETA_ISOLAR_SYS:-/sys/class/block}
+RUN=${BETA_ISOLAR_RUN:-/run/beta}
+mkdir -p "$RUN" 2>/dev/null
+log() { logger -t beta-isolar "$*" 2>/dev/null; echo "beta-isolar: $*" >&2; }
+
+# disco inteiro que contem a particao BETA-BOOT (vazio se nao achar)
+disco_do_pendrive() {
+  dl=$(blkid -L BETA-BOOT 2>/dev/null | head -1)
+  [ -n "$dl" ] || return 1
+  n=$(basename "$dl")
+  pai=$(basename "$(dirname "$(readlink -f "$SYS/$n")")")
+  [ "$pai" = block ] && pai=$n            # o rotulo esta no disco inteiro (sem tabela de particoes)
+  echo "$pai"
+}
+
+# 0 se o nome (sda, sda1, nvme0n1p2...) pertence ao disco do pendrive
+do_pendrive() { # nome pendrive
+  [ "$1" = "$2" ] && return 0
+  [ -e "$SYS/$2/$1" ] && return 0
+  return 1
+}
+
+casa() { for p in $INCLUIR; do case "$1" in $p) return 0 ;; esac; done; return 1; }
+
+isolar() { # nome
+  n=$1
+  casa "$n" || return 0
+  [ -e "$SYS/$n" ] || return 0
+  if ! pen=$(disco_do_pendrive); then pen=""; fi
+  if [ -n "$pen" ] && do_pendrive "$n" "$pen"; then return 0; fi
+  # disco inteiro com particoes do pendrive recem-criadas: nao trava (a particao BETA-BOOT ainda pode nao ter aparecido)
+  if [ -z "$pen" ] && [ -e "/dev/$n" ] && blkid -t PARTLABEL=BETA-BOOT "/dev/$n"* >/dev/null 2>&1; then return 0; fi
+  [ -b "/dev/$n" ] || return 0
+  if blockdev --setro "/dev/$n" 2>/dev/null; then log "somente leitura: /dev/$n"; else log "AVISO: nao consegui marcar /dev/$n como somente leitura"; fi
+}
+
+if [ "${1:-}" = "--um" ]; then
+  isolar "$(basename "${2:?dispositivo}")"
+  exit 0
+fi
+pen=$(disco_do_pendrive) && echo "$pen" > "$RUN/pendrive-disco" || { log "AVISO: nao achei a particao BETA-BOOT; todos os discos serao somente leitura, inclusive o pendrive"; : > "$RUN/pendrive-disco"; }
+for d in "$SYS"/*; do isolar "$(basename "$d")"; done
+swapoff -a 2>/dev/null
+: > "$RUN/isolado"
+exit 0

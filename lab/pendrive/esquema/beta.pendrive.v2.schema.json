@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "beta.pendrive/v2",
+  "title": "Manifesto do pendrive universal da bancada x86 da Estacao Beta",
+  "description": "Lista o ESP (shim e GRUB assinados do Debian) e as candidatas que dao boot direto do pendrive. Cada candidata e um kernel, um initramfs e uma raiz squashfs, copiados para BETA-BOOT (FAT32). Nao ha sistema live separado. Assinado com minisign (manifesto.json.minisig). Validador: lib/manifesto.py validar. Substitui o beta.pendrive/v1 (live + imagens qcow2), movido para obsoleto/esquema/.",
+  "type": "object",
+  "required": ["esquema", "versao", "data_utc", "commit", "bancada_x86", "esp", "candidatas"],
+  "properties": {
+    "esquema": {"const": "beta.pendrive/v2"},
+    "versao": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+    "data_utc": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "etiqueta": {"type": "string", "description": "Texto curto para o pendrive: versao e hash curto do manifesto."},
+    "bancada_x86": {
+      "type": "object",
+      "required": ["commit"],
+      "properties": {"commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"}}
+    },
+    "esp": {
+      "allOf": [{"$ref": "#/$defs/arquivo_base"}],
+      "required": ["tamanho_extraido"],
+      "properties": {
+        "tamanho_extraido": {"type": "integer", "minimum": 1, "description": "Bytes do conteudo do tar.zst depois de extraido em BETA-BOOT."},
+        "origem": {"type": "string", "description": "Pacotes Debian de onde vieram o shim e o GRUB assinados (nome e versao)."}
+      }
+    },
+    "candidatas": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/candidata"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "parte": {
+      "type": "object",
+      "required": ["arquivo", "tamanho", "sha256"],
+      "properties": {
+        "arquivo": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,120}$"},
+        "tamanho": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "arquivo_base": {
+      "type": "object",
+      "required": ["arquivo", "tamanho", "sha256", "partes"],
+      "properties": {
+        "arquivo": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,120}$"},
+        "tamanho": {"type": "integer", "minimum": 1, "maximum": 4294967295, "description": "Limite do FAT32: 4 GiB menos 1 byte."},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "partes": {"type": "array", "items": {"$ref": "#/$defs/parte"}, "description": "Vazio se o arquivo cabe inteiro num ativo de release (menos de 2 GiB)."}
+      }
+    },
+    "candidata": {
+      "type": "object",
+      "required": ["id", "base", "edicao", "arquitetura", "bootc", "secure_boot", "firmware_nao_livre", "arquivos", "boot"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]{3,40}$", "description": "<base>-<edicao>. Vira o diretorio /beta/<id> em BETA-BOOT."},
+        "base": {"enum": ["debian", "fedora-bootc", "alma-atomic"]},
+        "edicao": {"enum": ["lite", "comum"]},
+        "arquitetura": {"enum": ["x86-64", "x86-64-v2"]},
+        "bootc": {"type": "boolean", "description": "A imagem de origem e bootc. No pendrive ela roda como raiz live, sem bootc upgrade."},
+        "secure_boot": {"type": "boolean", "description": "O kernel e assinado por uma chave que o shim do Debian aceita (so a base Debian)."},
+        "firmware_nao_livre": {"type": "boolean", "description": "A imagem de laboratorio leva firmware nao livre. Nunca vale para a imagem de produto."},
+        "arquivos": {
+          "type": "object",
+          "required": ["kernel", "initrd", "raiz"],
+          "properties": {
+            "kernel": {"$ref": "#/$defs/arquivo_base"},
+            "initrd": {"$ref": "#/$defs/arquivo_base"},
+            "raiz": {"$ref": "#/$defs/arquivo_base"}
+          }
+        },
+        "boot": {
+          "type": "object",
+          "required": ["kernel", "initrd", "raiz", "args"],
+          "properties": {
+            "kernel": {"type": "string", "description": "Nome do kernel em /beta/<id>/."},
+            "initrd": {"type": "string"},
+            "raiz": {"type": "string", "description": "Nome do squashfs em /beta/<id>/."},
+            "args": {"type": "string", "description": "Linha de comando do kernel. Obrigatorio: systemd.gpt_auto=0, fstab=no, noresume, systemd.mask=swap.target."}
+          }
+        }
+      }
+    }
+  }
+}

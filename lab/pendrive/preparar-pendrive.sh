@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Gravador seguro do pendrive universal da bancada x86 da Estacao Beta (macOS e Linux).
+# Layout (manifesto beta.pendrive/v2, sem sistema live): GPT com BETA-BOOT (FAT32, ESP: shim e GRUB assinados do Debian, o
+# menu e as candidatas em /beta/<id>/{vmlinuz,initrd.img,raiz.squashfs}) e BETA-RES (FAT32: resultados).
 #
 # Uso:
 #   preparar-pendrive.sh --pasta PASTA --chave-publica beta.pub --dispositivo /dev/diskN [opcoes]
@@ -15,8 +17,10 @@
 #   --dispositivo ID         o pendrive, disco inteiro: /dev/diskN (macOS) ou /dev/sdX (Linux)
 #   --alvo-arquivo ARQ       grava num arquivo de imagem (teste); o arquivo e criado e anexado como disco virtual
 #   --tamanho-alvo-mib N     tamanho do arquivo de --alvo-arquivo (padrao 64)
-#   --perfil auto|lite|todas imagens a gravar: auto = as que couberem, Lite primeiro (padrao); lite = so Lite
-#   --ids a,b,c              escolhe as imagens pelo id (ex.: debian-lite,fedora-bootc-lite)
+#   --perfil auto|lite|todas candidatas a gravar: auto = as que couberem, Lite primeiro (padrao); lite = so Lite
+#   --ids a,b,c              escolhe as candidatas pelo id (ex.: debian-lite,fedora-bootc-lite)
+#   --entrada-padrao ID      (so com --alvo-arquivo, para teste de boot) entrada que o GRUB inicia sozinho, sem menu
+#   --arg-extra "args"       (so com --alvo-arquivo) argumentos extras de kernel nessa entrada, ex.: beta.auto=inventario
 #   --permitir-disco-grande  aceita dispositivo maior que 128 GiB
 #   --sem-assinatura         NAO confere a assinatura (so com --simular ou --alvo-arquivo)
 #   --simular / --executar   padrao: --simular
@@ -31,13 +35,13 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 LIB="$AQUI/lib"
 SO=$(uname -s)
 
-SIMULAR=1; PASTA=""; URL=""; CACHE=""; CHAVE=""; DEV=""; ALVO_ARQ=""; TAM_ALVO_MIB=64; PERFIL=auto; IDS=""
+SIMULAR=1; PASTA=""; URL=""; CACHE=""; CHAVE=""; DEV=""; ALVO_ARQ=""; TAM_ALVO_MIB=64; PERFIL=auto; IDS=""; PADRAO=""; EXTRA=""
 GRANDE=0; SEM_ASSIN=0
 MAX_BYTES=$((128 * 1024 * 1024 * 1024))
 
 die() { code=$1; shift; echo "ERRO: $*" >&2; exit "$code"; }
 msg() { printf '%s\n' "$*"; }
-uso() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
+uso() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,6 +54,8 @@ while [ $# -gt 0 ]; do
     --tamanho-alvo-mib) TAM_ALVO_MIB=${2:-}; shift 2 ;;
     --perfil) PERFIL=${2:-}; shift 2 ;;
     --ids) IDS=${2:-}; shift 2 ;;
+    --entrada-padrao) PADRAO=${2:-}; shift 2 ;;
+    --arg-extra) EXTRA=${2:-}; shift 2 ;;
     --permitir-disco-grande) GRANDE=1; shift ;;
     --sem-assinatura) SEM_ASSIN=1; shift ;;
     --simular) SIMULAR=1; shift ;;
@@ -66,18 +72,19 @@ done
 case "$PERFIL" in auto|lite|todas) ;; *) die 2 "perfil invalido: $PERFIL" ;; esac
 if [ "$SEM_ASSIN" = 1 ] && [ "$SIMULAR" = 0 ] && [ -z "$ALVO_ARQ" ]; then die 2 "--sem-assinatura nao vale com --executar em dispositivo real"; fi
 [ "$SEM_ASSIN" = 1 ] || [ -n "$CHAVE" ] || die 2 "informe --chave-publica (a chave publica minisign da Fundacao)"
+if [ -n "$PADRAO$EXTRA" ] && [ -z "$ALVO_ARQ" ]; then die 2 "--entrada-padrao e --arg-extra so valem com --alvo-arquivo (teste); o pendrive real sempre mostra o menu"; fi
 case "$DEV" in fixture:*) [ "$SIMULAR" = 0 ] && die 2 "fixture so existe para teste e nunca e gravado (use --simular)" ;; esac
 
 # --- ferramentas -------------------------------------------------------------------------------
 falta=""
 need() { command -v "$1" >/dev/null 2>&1 || falta="$falta $1"; }
-need python3; need zstd; need dd; need head; need cat
+need python3; need zstd; need tar; need dd; need head; need cat
 if command -v sha256sum >/dev/null 2>&1; then SHA=sha256sum; else SHA="shasum -a 256"; need shasum; fi
 [ "$SEM_ASSIN" = 1 ] || need minisign
 [ -n "$URL" ] && need curl
 case "$SO" in
-  Darwin) need diskutil; need newfs_exfat; need plutil; [ -n "$ALVO_ARQ" ] && need hdiutil ;;
-  Linux) need lsblk; need mkfs.exfat; need mount; need umount; [ -n "$ALVO_ARQ" ] && need losetup; need partprobe ;;
+  Darwin) need diskutil; need newfs_msdos; need plutil; [ -n "$ALVO_ARQ" ] && need hdiutil ;;
+  Linux) need lsblk; need mkfs.vfat; need mount; need umount; [ -n "$ALVO_ARQ" ] && need losetup; need partprobe ;;
   *) die 2 "sistema nao suportado: $SO (so macOS e Linux)" ;;
 esac
 [ -z "$falta" ] || die 2 "faltam comandos:$falta"
@@ -146,28 +153,25 @@ else
   msg "  travas: usb=sim removivel=sim fora do sistema=sim tamanho ok"
 fi
 
-# --- 3. imagens e layout -------------------------------------------------------------------------
+# --- 3. candidatas e layout ----------------------------------------------------------------------
 if [ -z "$IDS" ]; then
   IDS=$(python3 "$LIB/manifesto.py" selecionar "$MAN" --capacidade-bytes "$CAP" --perfil "$PERFIL")
-  [ "$PERFIL" = todas ] && IDS=$(python3 "$LIB/manifesto.py" lista "$MAN" | awk -F'\t' '$1!="live"{print $1}' | paste -sd, -)
+  [ "$PERFIL" = todas ] && IDS=$(python3 "$LIB/manifesto.py" lista "$MAN" | cut -f1 | paste -sd, -)
 fi
-[ -n "$IDS" ] || die 3 "nenhuma imagem cabe neste dispositivo"
-LAYOUT=$(python3 "$LIB/manifesto.py" layout "$MAN" --capacidade-bytes "$CAP" --ids "$IDS") || die 3 "as imagens escolhidas ($IDS) nao cabem em $CAP bytes com a reserva de resultados"
-P1=$(echo "$LAYOUT" | campo live); P2=$(echo "$LAYOUT" | campo imagens); P3=$(echo "$LAYOUT" | campo resultados)
+[ -n "$IDS" ] || die 3 "nenhuma candidata cabe neste dispositivo"
+LAYOUT=$(python3 "$LIB/manifesto.py" layout "$MAN" --capacidade-bytes "$CAP" --ids "$IDS") || die 3 "as candidatas escolhidas ($IDS) nao cabem em $CAP bytes com a reserva de resultados"
+P1=$(echo "$LAYOUT" | campo boot); P2=$(echo "$LAYOUT" | campo resultados)
 
-LISTA=$(python3 "$LIB/manifesto.py" lista "$MAN")
-ativo_de() { echo "$LISTA" | awk -F'\t' -v id="$1" '$1==id'; }   # id base edicao arquivo tamanho sha virtual partes
 msg "== Plano"
-msg "  1. BETA-LIVE        $((P1 / 1048576)) MiB  FAT32, sistema Debian 13 ativo na memoria (UEFI, Secure Boot via shim do Debian)"
-msg "  2. BETA-IMAGENS     $((P2 / 1048576)) MiB  exFAT: $IDS"
-msg "  3. BETA-RESULTADOS  $((P3 / 1048576)) MiB  exFAT (legivel em Windows e macOS)"
+msg "  1. BETA-BOOT  $((P1 / 1048576)) MiB  FAT32 (ESP): shim e GRUB assinados do Debian, menu unico e as candidatas: $IDS"
+msg "  2. BETA-RES   $((P2 / 1048576)) MiB  FAT32 (legivel em Windows, macOS e Linux): resultados dos testes"
+msg "  Sem sistema live: cada entrada do menu da boot direto numa candidata; a raiz sobe para a RAM e os discos internos ficam intocados."
 
 # --- 4. confere os arquivos (antes de qualquer gravacao) ---------------------------------------------
 msg "== Conferindo arquivos (sha256)"
-conferir_ativo() { # id
-  linha=$(ativo_de "$1"); [ -n "$linha" ] || die 6 "ativo ausente do manifesto: $1"
-  arq=$(echo "$linha" | cut -f4); partes=$(echo "$linha" | cut -f8)
-  esp=$(echo "$linha" | cut -f6)
+PARTES_SHA=$(python3 "$LIB/manifesto.py" partes "$MAN")
+conferir_um() { # linha de "manifesto.py arquivos": papel nome tamanho sha partes
+  papel=$(echo "$1" | cut -f1); arq=$(echo "$1" | cut -f2); esp=$(echo "$1" | cut -f4); partes=$(echo "$1" | cut -f5)
   if [ "$partes" = "-" ]; then
     [ -f "$PASTA/$arq" ] || { [ -n "$URL" ] && baixar "$arq"; }
     [ -f "$PASTA/$arq" ] || die 6 "arquivo ausente: $PASTA/$arq"
@@ -176,14 +180,24 @@ conferir_ativo() { # id
     for p in $(echo "$partes" | tr ',' ' '); do
       [ -f "$PASTA/$p" ] || { [ -n "$URL" ] && baixar "$p"; }
       [ -f "$PASTA/$p" ] || die 6 "parte ausente: $PASTA/$p"
-      pe=$(python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); a=[m["live"]]+m["imagens"]; print([q["sha256"] for x in a for q in x["partes"] if q["arquivo"]==sys.argv[2]][0])' "$MAN" "$p")
+      pe=$(echo "$PARTES_SHA" | awk -F'\t' -v p="$p" '$1==p{print $2}')
       [ "$(sha_de "$PASTA/$p")" = "$pe" ] || die 6 "sha256 DIFERENTE em $p. Nada foi gravado."
     done
   fi
   msg "  ok  $arq"
 }
-conferir_ativo live
+conferir_ativo() { # id (ou esp)
+  python3 "$LIB/manifesto.py" arquivos "$MAN" "$1" > "${TMPDIR:-/tmp}/beta-pendrive-arq.$$" || die 6 "ativo ausente do manifesto: $1"
+  while IFS= read -r linha; do conferir_um "$linha"; done < "${TMPDIR:-/tmp}/beta-pendrive-arq.$$"
+  rm -f "${TMPDIR:-/tmp}/beta-pendrive-arq.$$"
+}
+conferir_ativo esp
 for i in $(echo "$IDS" | tr ',' ' '); do conferir_ativo "$i"; done
+
+# O menu e gerado aqui a partir do manifesto (uma entrada por candidata gravada).
+GRUBCFG=$(mktemp "${TMPDIR:-/tmp}/beta-pendrive-grub.XXXXXX"); trap 'rm -f "$GRUBCFG"' EXIT
+GRUB_ARGS=""; [ -n "$PADRAO" ] && GRUB_ARGS="--padrao $PADRAO"
+python3 "$LIB/manifesto.py" grub "$MAN" --ids "$IDS" $GRUB_ARGS ${EXTRA:+--extra "$EXTRA"} > "$GRUBCFG" || die 6 "nao consegui gerar o menu do GRUB"
 
 # --- 5. confirmacao -------------------------------------------------------------------------------
 if [ -n "$DEV" ]; then
@@ -206,7 +220,6 @@ if [ "$SIMULAR" = 1 ]; then
 fi
 
 # --- 6. alvo de teste: cria e anexa o arquivo ------------------------------------------------------------
-BS=4M; [ "$SO" = Darwin ] && BS=4m
 ANEXADO=0
 if [ -n "$ALVO_ARQ" ]; then
   if [ "$SIMULAR" = 1 ]; then
@@ -241,16 +254,16 @@ desanexar() {
   if [ "$SO" = Darwin ]; then hdiutil detach "$DEV" >/dev/null 2>&1; else losetup -d "$DEV" 2>/dev/null; fi
   ANEXADO=0
 }
-trap 'desanexar' EXIT
+trap 'desanexar; rm -f "$GRUBCFG"' EXIT
 
 MONTADOS=""
-montar() { # n rotulo -> imprime o ponto de montagem
+montar() { # n -> imprime o ponto de montagem
   if [ "$SO" = Darwin ]; then
     diskutil mount "$(part "$1")" >/dev/null 2>&1 || return 1
     diskutil info -plist "$(part "$1")" | plutil -extract MountPoint raw - 2>/dev/null
   else
     d=$(mktemp -d "${TMPDIR:-/tmp}/beta-pendrive-mnt.XXXXXX") || return 1
-    $PRIV mount -t exfat -o "uid=$(id -u),gid=$(id -g)" "$(part "$1")" "$d" || return 1
+    $PRIV mount -t vfat -o "uid=$(id -u),gid=$(id -g),umask=022,flush" "$(part "$1")" "$d" || return 1
     MONTADOS="$MONTADOS $d"
     echo "$d"
   fi
@@ -264,12 +277,12 @@ desmontar() { # n ponto
 esperar_particoes() {
   i=0
   while [ $i -lt 20 ]; do
-    if [ -b "$(part 3)" ]; then return 0; fi
+    if [ -b "$(part 2)" ]; then return 0; fi
     if [ "$SO" = Linux ]; then
       $PRIV partprobe "$DEV" >/dev/null 2>&1; command -v udevadm >/dev/null 2>&1 && udevadm settle 2>/dev/null
       # Dentro de contêiner o udev nao cria os nos das particoes do loop: cria a partir do sysfs.
       b=$(basename "$DEV")
-      for n in 1 2 3; do
+      for n in 1 2; do
         pn=$(basename "$(part $n)")
         if [ ! -b "$(part $n)" ] && [ -r "/sys/block/$b/$pn/dev" ]; then
           mm=$(cat "/sys/block/$b/$pn/dev"); $PRIV mknod "$(part $n)" b "${mm%%:*}" "${mm##*:}" 2>/dev/null
@@ -278,91 +291,108 @@ esperar_particoes() {
     fi
     sleep 1; i=$((i + 1))
   done
-  [ -b "$(part 3)" ]
+  [ -b "$(part 2)" ]
 }
 
-emitir() { # id: escreve o ativo (descomprimido, se live) em stdout
-  linha=$(ativo_de "$1"); arq=$(echo "$linha" | cut -f4); partes=$(echo "$linha" | cut -f8)
+emitir() { # id papel (ou "esp esp"): escreve o conteudo do ativo em stdout (junta as partes)
+  linha=$(python3 "$LIB/manifesto.py" arquivos "$MAN" "$1" | awk -F'\t' -v p="$2" '$1==p'); arq=$(echo "$linha" | cut -f2); partes=$(echo "$linha" | cut -f5)
   if [ "$partes" = "-" ]; then cat "$PASTA/$arq"
   else for p in $(echo "$partes" | tr ',' ' '); do cat "$PASTA/$p"; done; fi
 }
+# nome do arquivo no pendrive (kernel, initrd, raiz) segundo o manifesto
+nome_boot() { python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print([c for c in m["candidatas"] if c["id"]==sys.argv[2]][0]["boot"][sys.argv[3]])' "$MAN" "$1" "$2"; }
+sha_esperado() { python3 "$LIB/manifesto.py" arquivos "$MAN" "$1" | awk -F'\t' -v p="$2" '$1==p{print $4}'; }
 
 # --- 7. gravacao ------------------------------------------------------------------------------------
 msg "== Gravando em $DEV"
 if [ "$SO" = Darwin ]; then run diskutil unmountDisk "$DEV"
 else for p in $(lsblk -nlo PATH "$DEV" 2>/dev/null | tail -n +2); do run $PRIV umount "$p" 2>/dev/null; done; fi
 
-S1=2048; S2=$((S1 + P1 / 512)); S3=$((S2 + P2 / 512)); N3=$(( (CAP / 512) - S3 - 34 ))
+S1=2048; S2=$((S1 + P1 / 512)); N2=$(( (CAP / 512) - S2 - 34 ))
 run $PRIV python3 "$LIB/gpt.py" escrever "$RAW" --tamanho-bytes "$CAP" \
-  --particao "BETA-LIVE:esp:$S1:$((P1 / 512))" --particao "BETA-IMAGENS:dados:$S2:$((P2 / 512))" --particao "BETA-RESULTADOS:dados:$S3:$N3" || falhar "tabela de particoes"
+  --particao "BETA-BOOT:esp:$S1:$((P1 / 512))" --particao "BETA-RES:dados:$S2:$N2" || falhar "tabela de particoes"
 if [ "$SIMULAR" = 0 ]; then esperar_particoes || falhar "o sistema nao reconheceu as particoes novas"; fi
 
-LIVE_SHA=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["live"]["sha256_particao"])' "$MAN")
-LIVE_TAM=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["live"]["tamanho_particao"])' "$MAN")
-msg "  gravando BETA-LIVE (descomprime o live e grava na particao 1)"
-if [ "$SIMULAR" = 1 ]; then msg "  [simulado] <live> | zstd -dc | dd of=$(rawpart 1) bs=$BS"
-else
-  emitir live | zstd -dc | $PRIV dd of="$(rawpart 1)" bs=$BS 2>/dev/null || falhar "gravacao do live"
-  [ "$(emitir live | zstd -dc | sha_stdin)" = "$LIVE_SHA" ] || falhar "o live descomprimido nao bate com sha256_particao do manifesto"
-fi
-
+# FAT32 pede no minimo ~33 MiB com clusters de 512 bytes; em volumes pequenos (so em teste) usa cluster de 1 setor.
 if [ "$SO" = Darwin ]; then
-  run $PRIV newfs_exfat -v BETA-IMG "$(rawpart 2)"; run $PRIV newfs_exfat -v BETA-RES "$(rawpart 3)"
+  C1=""; [ "$P1" -lt $((260 * 1048576)) ] && C1="-c 1"; C2=""; [ "$P2" -lt $((260 * 1048576)) ] && C2="-c 1"
+  # shellcheck disable=SC2086
+  run $PRIV newfs_msdos -F 32 $C1 -v BETA-BOOT "$(rawpart 1)" >/dev/null; run $PRIV newfs_msdos -F 32 $C2 -v BETA-RES "$(rawpart 2)" >/dev/null
 else
-  run $PRIV mkfs.exfat -L BETA-IMG "$(part 2)"; run $PRIV mkfs.exfat -L BETA-RES "$(part 3)"
+  C1=""; [ "$P1" -lt $((260 * 1048576)) ] && C1="-s 1"; C2=""; [ "$P2" -lt $((260 * 1048576)) ] && C2="-s 1"
+  # shellcheck disable=SC2086
+  run $PRIV mkfs.vfat -F 32 $C1 -n BETA-BOOT "$(part 1)" >/dev/null; run $PRIV mkfs.vfat -F 32 $C2 -n BETA-RES "$(part 2)" >/dev/null
 fi
 
 ETIQ="Estacao Beta, pendrive universal da bancada x86
 Versao: ${VERSAO%%|*}
 Etiqueta: ${VERSAO#*|}
-Imagens: $IDS
+Candidatas: $IDS
 Gravado em (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
 Perfil: $PERFIL"
 
 if [ "$SIMULAR" = 1 ]; then
-  msg "  [simulado] montar BETA-IMG; copiar para imagens/: $IDS; copiar manifesto.json, manifesto.json.minisig e a chave publica; escrever ETIQUETA.txt"
-  msg "  [simulado] montar BETA-RES; criar bancada/ e LEIA-ME.txt"
-  msg "  [simulado] desmontar, remontar e conferir o sha256 de cada arquivo copiado e da particao do live"
+  msg "  [simulado] montar BETA-BOOT; extrair o ESP (shim e GRUB assinados); escrever EFI/debian/grub.cfg e EFI/BOOT/grub.cfg (menu com: $IDS)"
+  msg "  [simulado] copiar para beta/<id>/ o kernel, o initramfs e a raiz de cada candidata; copiar manifesto.json, manifesto.json.minisig e a chave publica para beta/"
+  msg "  [simulado] montar BETA-RES; criar bancada/, ETIQUETA.txt e LEIA-ME.txt"
+  msg "  [simulado] desmontar, remontar e conferir o sha256 de cada arquivo copiado e o menu"
   msg ""
   msg "SIMULACAO CONCLUIDA. Nada foi gravado. Para gravar de verdade: repita o comando com --executar."
   exit 0
 fi
 
-MP2=$(montar 2) || falhar "nao consegui montar BETA-IMG"
-mkdir -p "$MP2/imagens" || falhar "mkdir"
+MP1=$(montar 1) || falhar "nao consegui montar BETA-BOOT"
+msg "  extraindo o ESP (shim e GRUB assinados do Debian)"
+emitir esp esp | zstd -dc | tar -xf - -C "$MP1" -o || falhar "extracao do ESP"
+mkdir -p "$MP1/EFI/debian" "$MP1/EFI/BOOT" "$MP1/beta" || falhar "mkdir"
+cp "$GRUBCFG" "$MP1/EFI/debian/grub.cfg" && cp "$GRUBCFG" "$MP1/EFI/BOOT/grub.cfg" || falhar "grub.cfg"
 for i in $(echo "$IDS" | tr ',' ' '); do
-  linha=$(ativo_de "$i"); arq=$(echo "$linha" | cut -f4)
-  msg "  copiando $arq"
-  emitir "$i" > "$MP2/imagens/$arq" || falhar "copia de $arq"
+  mkdir -p "$MP1/beta/$i" || falhar "mkdir beta/$i"
+  for papel in kernel initrd raiz; do
+    nome=$(nome_boot "$i" "$papel")
+    msg "  copiando $i/$nome"
+    emitir "$i" "$papel" > "$MP1/beta/$i/$nome" || falhar "copia de $i/$nome"
+  done
 done
-cp "$MAN" "$MP2/manifesto.json"; [ -f "$PASTA/manifesto.json.minisig" ] && cp "$PASTA/manifesto.json.minisig" "$MP2/"
-[ -n "$CHAVE" ] && cp "$CHAVE" "$MP2/chave-publica.pub"
-printf '%s\n' "$ETIQ" > "$MP2/ETIQUETA.txt"
-desmontar 2 "$MP2" || falhar "desmontagem de BETA-IMG"
+cp "$MAN" "$MP1/beta/manifesto.json"; [ -f "$PASTA/manifesto.json.minisig" ] && cp "$PASTA/manifesto.json.minisig" "$MP1/beta/"
+[ -n "$CHAVE" ] && cp "$CHAVE" "$MP1/beta/chave-publica.pub"
+printf '%s\n' "$ETIQ" > "$MP1/beta/ETIQUETA.txt"
+desmontar 1 "$MP1" || falhar "desmontagem de BETA-BOOT"
 
-MP3=$(montar 3) || falhar "nao consegui montar BETA-RES"
-mkdir -p "$MP3/bancada"
-printf '%s\n' "$ETIQ" > "$MP3/ETIQUETA.txt"
-cat > "$MP3/LEIA-ME.txt" <<'TXT'
+MP2=$(montar 2) || falhar "nao consegui montar BETA-RES"
+mkdir -p "$MP2/bancada"
+printf '%s\n' "$ETIQ" > "$MP2/ETIQUETA.txt"
+cat > "$MP2/LEIA-ME.txt" <<'TXT'
 Esta particao guarda os resultados dos testes da bancada Estacao Beta (pasta bancada/).
 Depois dos testes, devolva a pasta bancada/ inteira. Ela nao contem nome, usuario nem MAC.
 Nao ha segredos aqui. Veja o GUIA-DANILO.md.
+A particao BETA-BOOT tem o menu de boot e as candidatas: nao mexa nela.
 TXT
-desmontar 3 "$MP3" || falhar "desmontagem de BETA-RES"
+desmontar 2 "$MP2" || falhar "desmontagem de BETA-RES"
 
 # --- 8. verificacao depois de gravar ---------------------------------------------------------------------------
-msg "== Verificando o que foi gravado (releitura do dispositivo)"
-[ "$($PRIV head -c "$LIVE_TAM" "$(rawpart 1)" | sha_stdin)" = "$LIVE_SHA" ] || falhar "BETA-LIVE gravado nao bate com o sha256 do manifesto"
-msg "  BETA-LIVE: sha256 confere"
-MP2=$(montar 2) || falhar "nao consegui remontar BETA-IMG"
-for i in $(echo "$IDS" | tr ',' ' '); do
-  linha=$(ativo_de "$i"); arq=$(echo "$linha" | cut -f4); esp=$(echo "$linha" | cut -f6)
-  if [ "$(echo "$linha" | cut -f8)" = "-" ]; then want=$esp
-  else want=$(emitir "$i" | sha_stdin); [ "$want" = "$esp" ] || falhar "juncao das partes de $i nao bate com o manifesto"; fi
-  [ "$(sha_de "$MP2/imagens/$arq")" = "$want" ] || falhar "gravado de $arq NAO bate com o sha256"
-  msg "  $arq: sha256 confere"
+msg "== Verificando o que foi gravado (remontagem e releitura)"
+MP1=$(montar 1) || falhar "nao consegui remontar BETA-BOOT"
+for f in EFI/debian/grub.cfg EFI/BOOT/grub.cfg; do
+  cmp -s "$GRUBCFG" "$MP1/$f" || falhar "$f gravado difere do menu gerado"
 done
-desmontar 2 "$MP2"
+msg "  menu do GRUB: confere"
+for f in EFI/BOOT/BOOTX64.EFI EFI/BOOT/grubx64.efi; do
+  [ -s "$MP1/$f" ] || falhar "o ESP gravado nao tem $f"
+done
+msg "  ESP: shim e GRUB presentes"
+for i in $(echo "$IDS" | tr ',' ' '); do
+  for papel in kernel initrd raiz; do
+    nome=$(nome_boot "$i" "$papel")
+    want=$(sha_esperado "$i" "$papel")
+    if [ "$(python3 "$LIB/manifesto.py" arquivos "$MAN" "$i" | awk -F'\t' -v p="$papel" '$1==p{print $5}')" != "-" ]; then
+      w2=$(emitir "$i" "$papel" | sha_stdin); [ "$w2" = "$want" ] || falhar "juncao das partes de $i/$papel nao bate com o manifesto"
+    fi
+    [ "$(sha_de "$MP1/beta/$i/$nome")" = "$want" ] || falhar "gravado de $i/$nome NAO bate com o sha256"
+    msg "  $i/$nome: sha256 confere"
+  done
+done
+desmontar 1 "$MP1"
 desanexar
 msg ""
 msg "PRONTO. Pendrive gravado e verificado."

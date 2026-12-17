@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xorg xserver-xorg-input-libinput sddm \
         plasma-desktop plasma-workspace kwin-x11 kwin-wayland breeze plasma-nm kscreen dolphin konsole \
         chromium \
+        chromium-sandbox \
         pcscd libccid opensc \
         sssd-dbus \
         fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \

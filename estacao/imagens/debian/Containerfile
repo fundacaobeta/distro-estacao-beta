@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xorg xserver-xorg-input-libinput lightdm lightdm-gtk-greeter \
         xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar xfce4-terminal \
         chromium \
+        chromium-sandbox \
         pcscd libccid opensc \
         sssd-dbus \
         fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \

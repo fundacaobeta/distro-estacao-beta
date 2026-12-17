@@ -1,7 +1,8 @@
-# Constroi o pendrive universal da bancada x86: o live Debian e as 6 imagens candidatas (3 bases x Lite e Comum),
-# comprime, divide em partes de menos de 2 GiB, gera o manifesto beta.pendrive/v1 e o publica como release (rascunho).
-# Disparo: so manualmente (workflow_dispatch) e em tag pendrive-*. Nunca em push de branch nem em pull request.
-# Ver lab/pendrive/README.md (como usar), lab/pendrive/ESTUDO.md (custos e limites) e a spec laboratorio/pendrives-de-teste.
+# Constroi o pendrive universal da bancada x86 (decisao D8: sem sistema live): o ESP com o shim e o GRUB assinados do Debian e as 6
+# candidatas (3 bases x Lite e Comum), cada uma como kernel + initramfs + raiz squashfs que dao boot direto do pendrive.
+# Divide em partes de menos de 2 GiB, gera o manifesto beta.pendrive/v2 e o publica como release (rascunho).
+# Disparo: SOMENTE manual (workflow_dispatch). Nunca em push, tag, agenda nem pull request.
+# Ver lab/pendrive/README.md (como usar), lab/pendrive/ESTUDO.md (desenho, custos e limites) e a spec laboratorio/pendrives-de-teste.
 #
 # Publicacao e armazenamento (decisao do dono pendente: tornar o repositorio publico?):
 #  - Repositorio PUBLICO: os runners sao gratuitos e ilimitados; os ativos vao para o release (cada um < 2 GiB, sem limite de total).
@@ -26,8 +27,6 @@ on:
         required: false
         default: false
         type: boolean
-  push:
-    tags: ["pendrive-*"]
 
 permissions:
   contents: read
@@ -58,51 +57,35 @@ jobs:
           gh release create "$VERSAO" --draft --target "$GITHUB_SHA" --title "Pendrive universal $VERSAO" \
             --notes "Rascunho gerado pelo workflow pendrive em $GITHUB_SHA. Ainda sem revisao humana."
 
-  live:
-    name: Live Debian 13 (UEFI, Secure Boot)
+  esp:
+    name: ESP (shim e GRUB assinados do Debian 13)
     needs: preparar
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Liberar espaco do runner
-        run: sh lab/pendrive/imagens/liberar-espaco-runner.sh
-      - name: Construir o live (live-build em contêiner debian:13 privilegiado)
+      - name: Extrair o shim e o GRUB dos pacotes assinados (debian:13)
         run: |
-          sudo mkdir -p /mnt/beta/live && sudo chown "$USER" /mnt/beta
-          docker run --rm --privileged -e BETA_LIVE_VERSAO="$VERSAO" -v "$PWD:/repo:ro" -v /mnt/beta/live:/saida debian:13 \
-            sh /repo/lab/pendrive/live/construir.sh /saida
-      - name: Meta do live e partes
-        run: |
-          cd /mnt/beta/live
-          T=$(python3 -c 'import json; print(json.load(open("beta-live.meta"))["tamanho_particao"])')
-          S=$(python3 -c 'import json; print(json.load(open("beta-live.meta"))["sha256_particao"])')
-          sh "$GITHUB_WORKSPACE/lab/pendrive/imagens/dividir.sh" beta-live-fat.img.zst
-          python3 "$GITHUB_WORKSPACE/lab/pendrive/lib/manifesto.py" meta --live --arquivo beta-live-fat.img.zst --partes-dir . \
-            --tamanho-particao "$T" --sha256-particao "$S" > beta-live.meta.json
-          ls beta-live-fat.img.zst.parte-* >/dev/null 2>&1 && rm -f beta-live-fat.img.zst || true
-          ls -la
-      - name: Teste de boot UEFI com Secure Boot (QEMU, firmware OVMF com chaves da Microsoft)
-        run: sh lab/pendrive/live/teste-boot.sh /mnt/beta/live
-      - name: Enviar o live ao release
+          mkdir -p /tmp/esp
+          docker run --rm -v "$PWD:/repo:ro" -v /tmp/esp:/saida debian:13 sh -c \
+            'apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends python3 zstd tar ca-certificates >/dev/null && sh /repo/lab/pendrive/boot/gerar-esp.sh /saida'
+      - name: Enviar o ESP ao release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          cd /mnt/beta/live
-          gh release upload "$VERSAO" beta-live-fat.img.zst* beta-live.manifest --clobber
+        run: gh release upload "$VERSAO" /tmp/esp/beta-esp.tar.zst --clobber
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: meta-live
-          path: /mnt/beta/live/beta-live.meta.json
+          name: meta-esp
+          path: /tmp/esp/beta-esp.meta.json
           retention-days: 1
 
-  imagens:
+  candidatas:
     name: Candidata ${{ matrix.base }} (${{ matrix.edicao }})
     needs: preparar
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     permissions:
       contents: write
     strategy:
@@ -117,25 +100,20 @@ jobs:
       - name: Ferramentas
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-utils podman
+          sudo apt-get install -y -qq podman squashfs-tools rsync qemu-system-x86 ovmf zstd dosfstools
           sudo mkdir -p /mnt/beta/saida /mnt/beta/trabalho && sudo chown -R "$USER" /mnt/beta
-      - name: "Construir a candidata (Fedora e Alma: podman e bootc-image-builder)"
-        if: matrix.base != 'debian'
+      - name: Construir a candidata (podman, camada do pendrive, squashfs)
         run: |
-          sudo BETA_TRABALHO=/mnt/beta/trabalho sh -c 'bash lab/pendrive/imagens/gerar-ativo.sh "$0" "$1" /mnt/beta/saida' "${{ matrix.base }}" "${{ matrix.edicao }}"
-      - name: "Construir a candidata (Debian: mkosi em contêiner debian:13 privilegiado)"
-        if: matrix.base == 'debian'
-        run: |
-          docker run --rm --privileged -e BETA_TRABALHO=/trabalho -v "$PWD:/repo:ro" -v /mnt/beta/saida:/saida -v /mnt/beta/trabalho:/trabalho debian:13 sh -c '
-            apt-get update -qq && apt-get install -y -qq --no-install-recommends mkosi qemu-utils python3 apt debian-archive-keyring systemd-boot-efi systemd-ukify dosfstools mtools e2fsprogs systemd-repart kmod cpio zstd ca-certificates bash >/dev/null
-            bash /repo/lab/pendrive/imagens/gerar-ativo.sh debian "$1" /saida' sh "${{ matrix.edicao }}"
+          sudo BETA_TRABALHO=/mnt/beta/trabalho BETA_LIVE_VERSAO="$VERSAO" bash lab/pendrive/imagens/gerar-candidata.sh "${{ matrix.base }}" "${{ matrix.edicao }}" /mnt/beta/saida
+      - name: Teste de boot UEFI no QEMU (Debian com Secure Boot; as outras sem)
+        run: sudo BETA_TRABALHO_TESTE=/mnt/beta/trabalho bash lab/pendrive/boot/teste-boot.sh /mnt/beta/saida "${{ matrix.base }}-${{ matrix.edicao }}"
       - name: Enviar as partes ao release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd /mnt/beta/saida
           ls -la
-          ARQS=$(ls ./*.parte-* ./*.qcow2 2>/dev/null || true)
+          ARQS=$(ls ./*.parte-* ./*.vmlinuz ./*.initrd.img ./*.raiz.squashfs 2>/dev/null || true)
           [ -n "$ARQS" ] || { echo "nenhum ativo gerado"; exit 1; }
           # shellcheck disable=SC2086
           gh release upload "$VERSAO" $ARQS --clobber
@@ -147,7 +125,7 @@ jobs:
 
   montar:
     name: Manifesto, assinatura e publicacao
-    needs: [live, imagens]
+    needs: [esp, candidatas]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

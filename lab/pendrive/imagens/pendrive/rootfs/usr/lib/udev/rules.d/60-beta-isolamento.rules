@@ -1,0 +1,14 @@
+# Estacao Beta, pendrive da bancada: disco interno nao e montado nem gravado.
+# - UDISKS_IGNORE/UDISKS_AUTO: o udisks e o gerenciador de arquivos nunca montam sozinhos;
+# - beta-isolar marca o dispositivo como somente leitura no kernel (ele poupa as particoes do pendrive, que tem BETA-BOOT).
+# Os discos que ja existem no boot sao tratados pelo beta-isolar.service; esta regra pega os que aparecem depois (hot plug).
+ACTION=="remove", GOTO="beta_fim"
+SUBSYSTEM!="block", GOTO="beta_fim"
+KERNEL=="loop*|ram*|zram*|dm-*|sr*|nbd*|md*", GOTO="beta_fim"
+ENV{ID_FS_LABEL}=="BETA-BOOT|BETA-RES", GOTO="beta_fim"
+ENV{ID_PART_ENTRY_NAME}=="BETA-BOOT|BETA-RES", GOTO="beta_fim"
+ENV{UDISKS_IGNORE}="1"
+ENV{UDISKS_AUTO}="0"
+ENV{UDISKS_SYSTEM_INTERNAL}="1"
+RUN+="/usr/libexec/beta/pendrive/beta-isolar --um $env{DEVNAME}"
+LABEL="beta_fim"

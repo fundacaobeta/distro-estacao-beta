@@ -105,6 +105,8 @@ itens:
         motivo: O teste procura FLEET_LICENSE_KEY no compose para provar que ela não está lá.
       - caminho: "alicerce/control/poc/fleet/*semee*"
         motivo: Scripts do build sem ee/ (ADR gestao/fleet-free-compilado-pela-beta). Citam ee/ só para removê-lo e para falhar se ele aparecer no grafo de dependências.
+      - caminho: "alicerce/control/poc/fleet/build-*.sh"
+        motivo: Scripts do build sem ee/ (ADR gestao/fleet-free-compilado-pela-beta). Citam ee/ só para removê-lo e para falhar se ele aparecer no grafo de dependências.
       - caminho: "alicerce/control/poc/ferramentas/conferir-premium.sh"
         motivo: Confere que nenhuma função Premium responde no build sem ee/.
 

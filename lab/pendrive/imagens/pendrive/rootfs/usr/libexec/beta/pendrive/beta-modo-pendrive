@@ -1,0 +1,17 @@
+#!/bin/sh
+# Modo pendrive: monta BETA-RES (resultados) e deixa o resto a cargo do beta-isolar. Roda uma vez no boot.
+# A raiz deste sistema esta na RAM (overlay sobre o squashfs de BETA-BOOT); o pendrive so guarda os resultados.
+set -u
+mkdir -p /run/beta/resultados
+echo pendrive > /run/beta/modo
+r=$(blkid -L BETA-RES 2>/dev/null | head -1)
+if [ -n "$r" ] && mount -t vfat -o rw,nosuid,nodev,noexec,umask=022,iocharset=ascii,flush "$r" /run/beta/resultados 2>/dev/null; then
+  echo "$r" > /run/beta/dev-resultados
+  echo gravavel > /run/beta/resultados-estado
+else
+  # Sem a particao de resultados (ou nao montou): guarda na memoria e avisa o menu.
+  echo memoria > /run/beta/resultados-estado
+  mount -t tmpfs -o size=256m tmpfs /run/beta/resultados
+fi
+mkdir -p /run/beta/resultados/bancada
+exit 0

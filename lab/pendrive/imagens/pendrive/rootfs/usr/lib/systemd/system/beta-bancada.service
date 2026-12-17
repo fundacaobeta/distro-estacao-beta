@@ -1,0 +1,22 @@
+[Unit]
+Description=Estacao Beta: menu da bancada x86 (modo pendrive, tty1)
+After=beta-modo-pendrive.service systemd-user-sessions.service getty@tty1.service
+Wants=beta-modo-pendrive.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=idle
+Environment=BETA_MODO=pendrive
+ExecStart=/usr/libexec/beta/pendrive/beta-menu
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+Restart=on-failure
+RestartSec=2
+SuccessExitStatus=0
+
+[Install]
+WantedBy=multi-user.target

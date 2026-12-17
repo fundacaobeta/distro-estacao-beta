@@ -149,7 +149,7 @@ done < "$SAIDA/.todos"
 if [ -s "$SAIDA/.shells" ]; then
   # shellcheck disable=SC2046
   if executar shellcheck shellcheck.json 0 1 -- \
-       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-shellcheck-$2" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -f json1' _ "$SAIDA/.shells" "$$" "$FONTE" "$IMG_SHELLCHECK"; then
+       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-shellcheck-$2" --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -f json1' _ "$SAIDA/.shells" "$$" "$FONTE" "$IMG_SHELLCHECK"; then
     classificar shellcheck shellcheck.json
   fi
 fi
@@ -158,7 +158,7 @@ fi
 grep -E '(^|/)(Dockerfile|Containerfile)([.-][^/]*)?$|\.dockerfile$' "$SAIDA/.todos" > "$SAIDA/.dockerfiles" || true
 if [ -s "$SAIDA/.dockerfiles" ]; then
   if executar hadolint hadolint.sarif 0 -- \
-       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-hadolint-$2" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" hadolint --no-fail -f sarif' _ "$SAIDA/.dockerfiles" "$$" "$FONTE" "$IMG_HADOLINT"; then
+       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-hadolint-$2" --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" hadolint --no-fail -f sarif' _ "$SAIDA/.dockerfiles" "$$" "$FONTE" "$IMG_HADOLINT"; then
     classificar hadolint hadolint.sarif
   fi
 fi
@@ -170,7 +170,7 @@ if [ -s "$SAIDA/.workflows" ]; then
     classificar zizmor zizmor.sarif
   fi
   if executar actionlint actionlint.json 0 1 -- \
-       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-actionlint-$2" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -format "{{json .}}"' _ "$SAIDA/.workflows" "$$" "$FONTE" "$IMG_ACTIONLINT"; then
+       sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-actionlint-$2" --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -format "{{json .}}"' _ "$SAIDA/.workflows" "$$" "$FONTE" "$IMG_ACTIONLINT"; then
     classificar actionlint actionlint.json
   fi
 fi

@@ -1,36 +1,41 @@
-# Pendrive universal da bancada x86 (para quem vai gravar)
+# Pendrive universal da bancada x86 (boot direto, sem sistema live)
 
-Um pendrive, três áreas, para testar numa máquina x86-64 de hardware desconhecido sem tocar nos discos dela:
+Um pendrive, um menu de boot UEFI, seis candidatas. Cada candidata (Debian 13, Fedora bootc e AlmaLinux 10 Atomic x86-64-v2, nas edições Lite e Comum) dá **boot direto do pendrive**, com o hardware da máquina de teste, sem tocar nos discos dela. Decisão D8: não existe sistema live separado. A bancada (`lab/bancada-x86`) roda **dentro de cada candidata** e grava os resultados na partição `BETA-RES`.
 
 | Partição | Sistema de arquivos | Conteúdo |
 |---|---|---|
-| `BETA-LIVE` | FAT32 (tipo ESP) | Debian 13 ativo na memória, UEFI, Secure Boot pelo shim assinado do Debian. Traz a bancada (`lab/bancada-x86`) e ferramentas de hardware, QEMU e OVMF. |
-| `BETA-IMAGENS` | exFAT | Manifesto assinado e as imagens candidatas: Debian 13, Fedora bootc e AlmaLinux 10 Atomic, em Lite e Comum (qcow2 comprimido em zstd). |
-| `BETA-RESULTADOS` | exFAT | Resultados (`beta.bancada/v1`, JSONL), logs e a etiqueta do lote. Lê-se em Windows, macOS e Linux. |
+| `BETA-BOOT` | FAT32 (tipo ESP) | `shim` e GRUB assinados do Debian, o menu (`EFI/debian/grub.cfg`) e, em `beta/<id>/`, o kernel (`vmlinuz`), o `initrd.img` e a raiz `raiz.squashfs` de cada candidata. O manifesto assinado fica em `beta/`. |
+| `BETA-RES` | FAT32 | Resultados (`beta.bancada/v1`, JSONL, em `bancada/<candidata>/`), `ETIQUETA.txt` e `LEIA-ME.txt`. Lê-se em Windows, macOS e Linux. |
 
-Nomes: o nome da **partição** é `BETA-IMAGENS` e `BETA-RESULTADOS`. O **rótulo do volume** é `BETA-IMG` e `BETA-RES`, porque o exFAT aceita só 11 caracteres. Estudo e decisões: [ESTUDO.md](ESTUDO.md). Guia de quem testa: [GUIA-DANILO.md](GUIA-DANILO.md). O que foi provado no Mac: [RESULTADOS-DO-MAC.md](RESULTADOS-DO-MAC.md).
+Estudo e decisões: [ESTUDO.md](ESTUDO.md). Guia de quem testa: [GUIA-DANILO.md](GUIA-DANILO.md). O que foi provado no Mac e em contêiner: [RESULTADOS-DO-MAC.md](RESULTADOS-DO-MAC.md). O desenho antigo (live Debian + imagens qcow2 em VM) está em [obsoleto/](obsoleto/).
+
+## Como cada candidata sobe sem tocar nos discos da máquina
+1. O firmware UEFI carrega o `shim` assinado (Microsoft), que carrega o GRUB assinado do Debian. O menu único lista as candidatas.
+2. A entrada escolhida carrega `vmlinuz` e `initrd.img` de `BETA-BOOT`. O initramfs (`dmsquash-live` no Fedora e na Alma, `live-boot` no Debian, usado só como mecanismo de raiz) monta `raiz.squashfs` somente leitura e põe um **overlay em tmpfs (RAM)** por cima. Nada é gravado no pendrive durante o uso, só em `BETA-RES`.
+3. Argumentos de kernel, no manifesto e conferidos pelo validador: `systemd.gpt_auto=0 rd.systemd.gpt_auto=0 fstab=no noresume systemd.mask=swap.target` (e `rd.lvm=0 rd.md=0 rd.luks=0 rd.multipath=0 rd.dm=0` nas candidatas RPM). Nenhuma partição é montada ou ativada por tipo GPT, o `/etc/fstab` é vazio, não há swap em disco, e o initramfs nem inclui LVM, RAID, LUKS ou ostree.
+4. Cinto e suspensório no sistema: `beta-isolar.service` marca **todo disco e partição que não seja o pendrive como somente leitura no kernel** (`blockdev --setro`: uma gravação falha com "Operation not permitted", até para o root). A regra udev `60-beta-isolamento.rules` faz o mesmo com o que for plugado depois e põe `UDISKS_IGNORE=1` (nada monta sozinho). `udisks2`, LVM, mdmonitor e multipath ficam mascarados.
+5. O módulo `11-candidata-nativa` confere tudo isso no próprio boot e registra no JSONL.
 
 ## Capacidade (32 e 64 GB)
-Tamanhos **estimados** (nenhuma imagem x86 foi construída ainda; o CI grava o `CAPACIDADE.md` com os tamanhos reais em cada release). O planejamento usa 30 GB para o pendrive de "32 GB" e 60 GB para o de "64 GB", porque o tamanho útil de pendrives é menor que o nominal.
+Tamanhos **estimados** (nenhuma candidata x86 foi construída; o CI grava o `CAPACIDADE.md` com os tamanhos reais em cada release). Cada candidata = kernel + initramfs + raiz squashfs xz, com firmware não livre do laboratório. O planejamento usa 30 GB para o pendrive de "32 GB" e 60 GB para o de "64 GB", porque o tamanho útil é menor que o nominal.
 
-| Imagem | Tamanho comprimido estimado |
+| Candidata | Comprimida, estimada (GB) |
 |---|---|
-| live (partição FAT32) | 3,2 GB |
-| debian-lite / debian-comum | 0,9 / 1,4 GB |
-| fedora-bootc-lite / fedora-bootc-comum | 1,8 / 2,4 GB |
-| alma-atomic-lite / alma-atomic-comum | 1,5 / 2,0 GB |
+| debian-lite / debian-comum | 1,3 / 1,9 |
+| fedora-bootc-lite / fedora-bootc-comum | 2,1 / 2,8 |
+| alma-atomic-lite / alma-atomic-comum | 1,8 / 2,4 |
 
-| Perfil | Cabe | Imagens (GB) | Resultados e discos de escrita (GB) |
+| Perfil | Cabe | BETA-BOOT (GB) | BETA-RES (GB) |
 |---|---|---|---|
-| 32 GB | live + as 6 imagens | 10,0 | ~16,5 |
-| 64 GB | live + as 6 imagens | 10,0 | ~46,5 |
+| 32 GB | as 6 candidatas | 12,6 | 17,4 |
+| 64 GB | as 6 candidatas | 12,6 | 47,4 |
 
-A conta continua com as seis imagens em 32 GB mesmo se os tamanhos reais forem o dobro (20 GB de imagens). Se não couberem, o gravador (`--perfil auto`) grava Lite primeiro e depois o que couber, sempre com 4 GiB reservados para resultados. Reproduza a tabela com `python3 lib/manifesto.py capacidade [manifesto.json]`. Um pendrive de 16 GB não serve (live 3,2 + reserva 4,3 + imagens).
+A conta continua com as seis em 32 GB mesmo se os tamanhos reais forem 50% maiores (18,9 GB, sobram 10 GB para `BETA-RES`). Se não couberem, o gravador (`--perfil auto`) grava Lite primeiro e depois o que couber, sempre com 1 GiB reservado para resultados. Cada arquivo precisa ter menos de 4 GiB (limite do FAT32); o validador e a construção recusam o contrário. Reproduza a tabela com `python3 lib/manifesto.py capacidade [manifesto.json]`. Um pendrive de 16 GB só leva as três Lite se os tamanhos reais forem os estimados.
 
 ## Passo a passo
 1. **Obtenha os arquivos do lote**, de uma destas formas:
    - *Release do GitHub* (repositório público): baixe todos os ativos do release para uma pasta (`gh release download <versao> -D lote`). Eles incluem `manifesto.json`, `manifesto.json.minisig` e as partes `*.parte-NNN`. O gravador remonta as partes sozinho.
-   - *Construção local em x86-64* (repositório privado ou lote próprio): `sudo lab/pendrive/construir-local.sh saida/ <versao>` e use `saida/lote`. Precisa de podman, qemu-utils, mkosi, 60 GB livres e internet.
+   - *Construção local em x86-64* (repositório privado ou lote próprio): `sudo lab/pendrive/construir-local.sh saida/ <versao>` e use `saida/lote`. Precisa de podman, squashfs-tools, rsync, 60 GB livres e internet.
 2. **Baixe a chave pública minisign da Fundação** de um canal fora do release (ver "Cerimônia da chave").
 3. **Simule** (padrão; não grava nada):
    ```sh
@@ -38,21 +43,21 @@ A conta continua com as seis imagens em 32 GB mesmo se os tamanhos reais forem o
    ```
    macOS: veja o identificador com `diskutil list external physical`. Linux: `lsblk -o NAME,SIZE,TRAN,RM,MODEL`.
 4. **Grave** repetindo o comando com `--executar`. O gravador mostra marca, tamanho e partições, e pede para você **digitar o identificador completo** (ex.: `/dev/disk4`). Pede a senha de administrador no momento da gravação (`sudo`).
-5. **Cole a etiqueta** impressa no final (versão, hash curto do manifesto e as imagens gravadas). Ela também fica em `ETIQUETA.txt` nas partições.
+5. **Cole a etiqueta** impressa no final (versão, hash curto do manifesto e as candidatas gravadas). Ela também fica em `ETIQUETA.txt` nas partições.
 6. Entregue o pendrive com o [GUIA-DANILO.md](GUIA-DANILO.md).
 
 Para baixar por URL em vez de usar uma pasta: `--url https://.../ --cache pasta-grande` (HTTPS obrigatório; cada parte é conferida por sha256 ao baixar). Pede espaço livre igual ao do lote.
 
 ### Travas do gravador
-Só USB removível ou externo e disco inteiro. Recusa: o disco do sistema (dono de `/`, inclusive o disco físico do contêiner APFS), qualquer disco interno, volume montado em `/`, `/System` ou outro caminho do sistema, disco virtual, protegido contra gravação, de setor diferente de 512 bytes, menor que o necessário ou maior que 128 GiB (`--permitir-disco-grande`). Confere assinatura e sha256 **antes** de gravar e o hash do que gravou **depois**, relendo o dispositivo. No macOS recusa rodar como `root` sem digitar `ROOT-NO-MAC`. `--sem-assinatura` só vale com `--simular` ou `--alvo-arquivo` (arquivo de teste). Códigos de saída: 0 ok, 2 uso, 3 dispositivo recusado, 4 confirmação negada, 5 root no macOS, 6 arquivo ruim, 7 falha na gravação.
+Só USB removível ou externo e disco inteiro. Recusa: o disco do sistema (dono de `/`, inclusive o disco físico do contêiner APFS), qualquer disco interno, volume montado em `/`, `/System` ou outro caminho do sistema, disco virtual, protegido contra gravação, de setor diferente de 512 bytes, menor que o necessário ou maior que 128 GiB (`--permitir-disco-grande`). Confere assinatura e sha256 **antes** de gravar e o hash de cada arquivo **depois**, remontando o pendrive e relendo. Grava o menu a partir do manifesto (uma entrada por candidata gravada) e confere que o `grub.cfg` gravado é igual ao gerado. No macOS recusa rodar como `root` sem digitar `ROOT-NO-MAC`. `--sem-assinatura`, `--entrada-padrao` e `--arg-extra` só valem com `--simular` ou `--alvo-arquivo` (arquivo de teste). Códigos de saída: 0 ok, 2 uso, 3 dispositivo recusado, 4 confirmação negada, 5 root no macOS, 6 arquivo ruim (inclui manifesto no esquema antigo `v1` ou sem os argumentos de isolamento), 7 falha na gravação.
 
-Dependências: `python3`, `zstd`, `minisign`, `curl` (com `--url`). macOS: `brew install minisign zstd` (instala no seu Mac; peça a quem administra). Linux: `exfatprogs`, `parted` (`partprobe`), `util-linux`. Sem Windows (o gravador não roda lá); no Windows, use um Mac ou Linux.
+Dependências: `python3`, `zstd`, `tar`, `minisign`, `curl` (com `--url`). macOS: `brew install minisign zstd` (instala no seu Mac; peça a quem administra). Linux: `dosfstools`, `parted` (`partprobe`), `util-linux`. Sem Windows (o gravador não roda lá); no Windows, use um Mac ou Linux.
 
 ## Construção (CI)
-`.github/workflows/pendrive.yml`: manual (`workflow_dispatch`, com a versão) ou em tag `pendrive-*`. Jobs: `preparar` (testes curtos e release rascunho), `live`, `imagens` (matriz 3 bases × Lite e Comum, 6 jobs em paralelo), `montar` (manifesto, assinatura, publicação). O release fica **rascunho** até alguém revisar (`publicar: true` publica no fim). Ações fixadas por SHA. Estimativas de tempo e custo: [ESTUDO.md](ESTUDO.md), seção 5.
+`.github/workflows/pendrive.yml`: **só manual** (`workflow_dispatch`, com a versão). Jobs: `preparar` (testes curtos e release rascunho), `esp` (extrai o shim e o GRUB assinados dos pacotes do Debian), `candidatas` (matriz 3 bases × Lite e Comum, 6 jobs em paralelo: constrói com podman, exporta, gera squashfs e **dá boot no QEMU com UEFI**, com Secure Boot na Debian), `montar` (manifesto, assinatura, publicação). O release fica **rascunho** até alguém revisar (`publicar: true` publica no fim). Ações fixadas por SHA. Estimativas de tempo e custo: [ESTUDO.md](ESTUDO.md), seção 5.
 
 **Repositório público ou privado** (decisão do dono pendente):
-- *Público:* runners gratuitos, ativos no release. É o caminho previsto.
+- *Público:* runners gratuitos, ativos no release. É o caminho previsto; o teste de boot em QEMU roda aqui.
 - *Privado, plano Free:* 500 MB de artefatos e 2.000 min/mês. O workflow não passa ativos entre jobs; se ainda assim a cota apertar, use `construir-local.sh` numa máquina x86-64 e distribua a pasta `lote` por outro meio (pendrive, rede do laboratório).
 
 ### Cerimônia da chave minisign `[humano]`
@@ -63,24 +68,28 @@ O workflow assina **só quando** a variável `PENDRIVE_ASSINAR=true` e os segred
 4. Criar os segredos: `base64 < beta-pendrive.key | gh secret set MINISIGN_CHAVE_B64` e `gh secret set MINISIGN_SENHA`; depois `gh variable set PENDRIVE_ASSINAR --body true`.
 5. Rodar o workflow e conferir: `minisign -Vm manifesto.json -p beta-pendrive.pub`.
 
-## O que o pendrive roda
-- Menu no tty1 (`beta-bancada.service`, modo pendrive): rodar tudo, só o inventário, só uma candidata, shell, ligar a rede de laboratório. Cancelar com Ctrl-C. Modo automático por parâmetro de boot (`beta.auto=inventario|tudo|candidatas`), usado pelo CI.
-- Módulos locais: `01-inventario`, `02-politicas-sistema` e `03-rede` da bancada, no kernel real do live (na memória).
-- Módulo `modulos/11-pendrive-candidatas.sh` (deste diretório): sobe cada candidata em VM com KVM (2 GB e 4 GB), mede o tempo até o SSH e a RAM ociosa, confere a camada comum, o `fapolicyd` e o `bootc status`. Não altera a imagem do pendrive: usa um disco de escrita separado.
-- A imagem da candidata **difere da de produção só por duas coisas**: `sshd` ligado e console serial (`imagens/teste/Containerfile.bootc`; no Debian, o `mkosi.conf` gerado). A chave de acesso é efêmera, injetada no boot.
-- Não incluídos no live: módulos 04 (Wazuh), 06 (Wine), 07 (agente em Rust), 08 (Chromium) e 09 (ArtCraft). Pedem rede, Docker ou compilador. O 05 constrói imagens e fica para uma máquina x86 com disco; veja as sugestões em `ESTUDO.md`.
+## O que roda dentro da candidata
+- Menu no tty1 (`beta-bancada.service`): tudo, só o inventário e as medidas da candidata, políticas e rede, shell, ligar a rede de laboratório. Cancelar com Ctrl-C. Modo automático por parâmetro de boot (`beta.auto=inventario|tudo`), usado pelo CI.
+- Módulos da bancada no kernel e no hardware **reais** da máquina: `01-inventario`, `02-politicas-sistema` e `03-rede`, mais o `modulos/11-candidata-nativa.sh` deste diretório. O 11 confere o isolamento (cada disco interno somente leitura e desmontado, sem swap), a raiz em RAM, os argumentos de kernel, `systemd`, `fapolicyd`, a camada comum, e mede tempo de boot, RAM ociosa, firmware faltando e Secure Boot. Substitui o antigo módulo que subia as candidatas em VM.
+- Firmware não livre (Debian `non-free-firmware`, `linux-firmware` no Fedora e na Alma) e microcódigo entram **só nestas imagens de laboratório**; o manifesto marca `firmware_nao_livre: true`. A imagem de produto não os leva.
+- Não incluídos: módulos 04 (Wazuh), 06 (Wine), 07 (agente em Rust), 08 (Chromium) e 09 (ArtCraft), que pedem rede, Docker ou compilador, e o 05, que constrói imagens. O 08 pode ser tentado pelo shell, depois de ligar a rede.
+- Uma candidata bootc roda aqui como **raiz live**: `bootc upgrade` e `rollback` (R10) ficam com o módulo `05-imagens-bootc`, numa máquina com disco.
+- **Secure Boot:** só o Debian passa pelo shim assinado do Debian. Fedora e Alma têm kernel assinado pela chave deles; o menu avisa "desligue o Secure Boot" nessas entradas. Encadear o shim de cada base (`chainloader`) é um passo posterior, descrito em `ESTUDO.md`.
 
 ## Arquivos
 | Caminho | Para quê |
 |---|---|
 | `preparar-pendrive.sh` | gravador seguro (macOS e Linux) |
-| `lib/dispositivo.py`, `lib/gpt.py`, `lib/manifesto.py`, `lib/candidata.sh` | travas de dispositivo, tabela GPT, manifesto `beta.pendrive/v1`, argumentos do QEMU |
-| `esquema/beta.pendrive.v1.schema.json` | esquema do manifesto |
-| `live/` | construção do live (live-build), `montar-fat.sh`, `teste-boot.sh`, serviços e menu |
-| `modulos/11-pendrive-candidatas.sh` | módulo das candidatas (formato da bancada) |
-| `imagens/` | geração dos discos (`gerar-ativo.sh`), qcow2, partes, manifesto, camada de teste |
+| `lib/dispositivo.py`, `lib/gpt.py`, `lib/manifesto.py` | travas de dispositivo, tabela GPT, manifesto `beta.pendrive/v2` (inclui o gerador do menu GRUB e os argumentos de kernel) |
+| `esquema/beta.pendrive.v2.schema.json` | esquema do manifesto |
+| `boot/gerar-esp.sh`, `boot/teste-boot.sh` | ESP (shim e GRUB assinados) e teste de boot de uma candidata em QEMU/UEFI (CI) |
+| `imagens/gerar-candidata.sh` | constrói kernel, initramfs e raiz de uma candidata |
+| `imagens/pendrive/` | camada do pendrive sobre as imagens da Beta: `Containerfile.debian`, `Containerfile.rpm` e `rootfs/` (isolamento, regra udev, serviços, menu) |
+| `imagens/dividir.sh`, `montar-release.sh` | partes de menos de 2 GiB, manifesto e arquivos de apoio |
+| `modulos/11-candidata-nativa.sh` | módulo da bancada (formato `beta.bancada/v1`) |
 | `construir-local.sh` | alternativa ao CI |
-| `testar.sh`, `testes/` | testes (`make test-lab` roda o `testar.sh`; `BETA_COM_DOCKER=1` inclui os contêineres) |
+| `testar.sh`, `testes/` | testes (`make test-lab` roda o `testar.sh`; `BETA_COM_DOCKER=1` inclui os contêineres: gravador, `boot-conteiner.sh`, `initramfs-conteiner.sh`) |
+| `obsoleto/` | desenho antigo (live Debian, imagens qcow2 em VM, esquema `v1`), movido e não apagado |
 | `ESTUDO.md`, `GUIA-DANILO.md`, `RESULTADOS-DO-MAC.md` | estudo, guia de quem testa, prova e lacunas |
 
-Edição Comum das três bases: `estacao/imagens/<base>/Containerfile.comum` (Plasma + SDDM, mesma camada comum). `EDICAO=comum estacao/imagens/construir.sh <base>` constrói localmente.
+Edição Comum das três bases: `estacao/imagens/<base>/Containerfile.comum` (Plasma + SDDM, mesma camada comum). `EDICAO=comum estacao/imagens/construir.sh <base>` constrói localmente. No pendrive a candidata sobe em modo texto (`multi-user.target`); a tela gráfica é conferida por uma pessoa (passo `[humano]` do módulo 11).

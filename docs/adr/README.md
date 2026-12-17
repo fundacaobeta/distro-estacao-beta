@@ -98,5 +98,5 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 
 | ADR | Status |
 |---|---|
-| [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum); Proposto (formato interno) |
+| [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum; boot direto sem live, D8); Proposto (formato interno) |
 | [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito (modelo de IA e meta do Scorecard: Aceito (delegado)) |

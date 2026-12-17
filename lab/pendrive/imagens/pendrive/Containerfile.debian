@@ -1,0 +1,44 @@
+# Camada do PENDRIVE sobre a candidata Debian 13 (Lite ou Comum). So para o laboratorio, nunca para o produto.
+# Acrescenta, sobre a imagem de estacao/imagens/debian: kernel, initramfs com live-boot (so como mecanismo de raiz: squashfs + overlay
+# na RAM), firmware nao livre, as ferramentas da bancada e os servicos que isolam os discos internos.
+# Contexto de build: a pasta montada por imagens/gerar-candidata.sh (rootfs/ e repo/).
+ARG BASE
+FROM ${BASE}
+ARG ID
+ARG ED
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Firmware nao livre (non-free-firmware) e microcodigo: SO nesta imagem de laboratorio (decisao D8). A imagem de produto nao os leva.
+RUN if [ -f /etc/apt/sources.list.d/debian.sources ]; then sed -i 's/^Components: main$/Components: main non-free-firmware/' /etc/apt/sources.list.d/debian.sources; \
+    else sed -i 's/ main$/ main non-free-firmware/' /etc/apt/sources.list; fi \
+    && grep -rq non-free-firmware /etc/apt/
+
+# initramfs-tools e live-boot ANTES do kernel, para o initramfs ja nascer com o mecanismo de raiz.
+RUN apt-get update && apt-get install -y --no-install-recommends initramfs-tools live-boot udev kmod \
+    && apt-get install -y --no-install-recommends linux-image-amd64 \
+        firmware-linux-nonfree firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-misc-nonfree \
+        amd64-microcode intel-microcode \
+    && apt-get install -y --no-install-recommends \
+        python3 jq pciutils usbutils dmidecode lshw smartmontools nvme-cli hdparm lm-sensors ethtool efibootmgr \
+        nftables iproute2 iputils-ping bind9-dnsutils curl ca-certificates openssl sudo less nano tmux kbd gawk sed grep coreutils tar zstd \
+        util-linux dosfstools systemd-resolved dnsmasq-base dnsdist stunnel4 auditd stress-ng memtester cpuid rsync \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# O pendrive e FAT32 (BETA-BOOT): o initramfs precisa ler vfat e montar squashfs + overlay. MODULES=most cobre os controladores USB e de disco.
+RUN printf 'vfat\nnls_cp437\nnls_ascii\nnls_iso8859_1\nsquashfs\noverlay\nloop\nusb_storage\nuas\nxhci_pci\nehci_pci\nohci_pci\nuhci_hcd\n' >> /etc/initramfs-tools/modules \
+    && printf 'MODULES=most\n' > /etc/initramfs-tools/conf.d/beta.conf \
+    && update-initramfs -u -k all
+
+COPY rootfs/ /
+COPY repo/ /opt/beta/repo/
+ARG VERSAO=dev
+RUN set -e; \
+    echo "$VERSAO" > /opt/beta/versao; chmod -R go-w /opt/beta; \
+    printf '%s %s %s\n' "$ID" debian "$ED" > /etc/beta-pendrive.id; \
+    : > /etc/fstab; : > /etc/machine-id; \
+    systemctl set-default multi-user.target; \
+    systemctl enable beta-isolar.service beta-modo-pendrive.service beta-bancada.service beta-pronto.service; \
+    for s in dnsdist stunnel4 dnsmasq auditd usbguard systemd-networkd systemd-resolved lightdm sddm; do systemctl disable "$s.service" 2>/dev/null || true; done; \
+    systemctl mask swap.target udisks2.service lvm2-monitor.service lvm2-lvmpolld.service mdmonitor.service multipathd.service dm-event.service; \
+    ls /boot/vmlinuz-* /boot/initrd.img-* >/dev/null
+LABEL br.beta.pendrive="candidata de laboratorio: firmware nao livre, sem uso em producao"

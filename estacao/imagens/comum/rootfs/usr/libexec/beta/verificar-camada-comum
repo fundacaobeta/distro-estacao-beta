@@ -12,6 +12,10 @@ command -v usbguard >/dev/null && ok usbguard-instalado || nok usbguard-instalad
 command -v flatpak >/dev/null && nok flatpak-presente || ok flatpak-ausente
 [ -f /etc/profile.d/beta-flatpak.sh ] && ok flatpak-aviso || nok flatpak-aviso
 command -v chromium >/dev/null || command -v chromium-browser >/dev/null && ok chromium || nok chromium
+# Com user namespaces bloqueados (estacao/travas-userns-noexec-run-user-e-doh), o Chromium precisa do
+# helper setuid chrome-sandbox: Debian /usr/lib/chromium, Fedora e Alma /usr/lib64/chromium-browser.
+sb=$(ls /usr/lib/chromium/chrome-sandbox /usr/lib64/chromium-browser/chrome-sandbox 2>/dev/null | head -1)
+[ -n "$sb" ] && [ -u "$sb" ] && ok chrome-sandbox-setuid || nok chrome-sandbox-setuid
 command -v pcscd >/dev/null && ok pcscd || nok pcscd
 command -v pkcs11-tool >/dev/null && ok opensc || nok opensc
 for f in Carlito Caladea Liberation; do fc-list | grep -qi "$f" && ok "fonte-$f" || nok "fonte-$f"; done

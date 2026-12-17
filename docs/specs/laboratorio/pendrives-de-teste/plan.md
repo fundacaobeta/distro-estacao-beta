@@ -1,25 +1,30 @@
 # Plano — laboratorio/pendrives-de-teste
 
 ## 1. Arquitetura
-- **Imagem de pendrive** é um disco bootável (`raw`) com a edição Lite da candidata, uma unidade `beta-bancada.service` e uma partição `BETA-RESULTADOS` (vfat ou exfat). Em bootc, a imagem vem do `bootc-image-builder --type raw`. No Debian, de `mkosi` ou `debos` (a ferramenta é escolhida no estudo do agente).
-- **Pendrive de bancada universal:** Linux ativo na memória (live), que roda o `inventario`, o `preparar.sh` e os módulos que não dependem da distro candidata.
-- **Serviço de teste:** `beta-bancada.service` roda `lab/bancada-x86/preparar.sh` e os módulos aplicáveis em **modo pendrive**: somente leitura nos discos da máquina, só rede de laboratório, resultado em `BETA-RESULTADOS`.
-- **Manifesto `beta.pendrive/v1`:** lista cada imagem com base, edição, versão, data, tamanho, sha256 e a versão do `bancada-x86` embarcada, assinado com minisign.
-- **Gravador `gravar-pendrive`:** script que escolhe o dispositivo com travas de segurança (R7).
-- **Construção:** de preferência no CI em runner x86-64. No Mac arm64, a construção exige emulação amd64 e é só prova de viabilidade.
+Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
+- **Layout do pendrive (GPT):** `BETA-BOOT` (FAT32, tipo ESP) e `BETA-RES` (FAT32). `BETA-BOOT` leva `EFI/BOOT/BOOTX64.EFI` (shim assinado do Debian), `grubx64.efi` (GRUB assinado), `EFI/debian/grub.cfg` (o menu) e `beta/<id>/{vmlinuz,initrd.img,raiz.squashfs}` por candidata. `BETA-RES` leva `bancada/<candidata>/<execucao>/*.jsonl`.
+- **Boot direto, sem live:** cada entrada do menu carrega kernel e initramfs do FAT32. O initramfs monta o squashfs somente leitura e põe um overlay em tmpfs (RAM): `dmsquash-live` (`rd.live.overlay.overlayfs=1`) no Fedora e na Alma; `live-boot` só como mecanismo de raiz no Debian.
+- **Candidata = imagem da Beta + camada do pendrive** (`lab/pendrive/imagens/pendrive/`): kernel e initramfs live, firmware não livre, ferramentas e cópia da bancada, serviços `beta-isolar`, `beta-modo-pendrive`, `beta-bancada` (menu no tty1) e `beta-pronto`, regra udev `60-beta-isolamento.rules`, `fstab` vazio, `multi-user.target`.
+- **Isolamento dos discos internos (R3), em camadas:** argumentos de kernel (`systemd.gpt_auto=0 rd.systemd.gpt_auto=0 fstab=no noresume systemd.mask=swap.target`, e `rd.lvm=0 rd.md=0 rd.luks=0 rd.multipath=0 rd.dm=0` nas bases RPM); initramfs sem LVM, RAID, LUKS, multipath e ostree; `blockdev --setro` em tudo que não é o pendrive (no boot e por regra udev); `UDISKS_IGNORE`; serviços de disco mascarados; módulo `11-candidata-nativa` confere.
+- **Serviço de teste:** `beta-bancada.service` roda o menu, que chama `lab/bancada-x86/preparar.sh` e os módulos aplicáveis dentro da candidata. Resultado em `BETA-RES`. Modo automático por `beta.auto=` para o CI.
+- **Manifesto `beta.pendrive/v2`:** lista o ESP e, por candidata, os três arquivos (nome, tamanho, sha256, partes), os argumentos de kernel e as marcas `secure_boot`, `firmware_nao_livre`, `bootc`, `arquitetura`. Assinado com minisign. Substitui o `v1`.
+- **Gravador `preparar-pendrive.sh`:** trava de dispositivo (R7), confere assinatura e hash, gera o menu a partir do manifesto e das candidatas escolhidas, copia, remonta e confere cada hash.
+- **Construção:** CI em runner x86-64 (`workflow_dispatch`): `esp`, `candidatas` (6 em paralelo, cada uma com teste de boot em QEMU/OVMF), `montar`. No Mac arm64 só se provam as peças sem x86.
 
 ## 2. Componentes e licenças
 | Peça | Candidato | Licença |
 |---|---|---|
-| Imagem raw bootc | `bootc-image-builder` | Apache-2.0 |
-| Imagem raw Debian | `mkosi` ou `debos` | LGPL-2.1 / Apache-2.0 |
-| Boot de teste sem hardware | QEMU com OVMF | GPL-2.0 / BSD |
+| Carregador | `shim-signed` e `grub-efi-amd64-signed` (Debian 13) | BSD-2-Clause / GPL-3.0-or-later |
+| Raiz live | `dracut` (`dmsquash-live`), `live-boot` | GPL-2.0-or-later / GPL-3.0-or-later |
+| Raiz comprimida | `squashfs-tools` (`xz`) | GPL-2.0-or-later |
+| Construção | `podman` | Apache-2.0 |
+| Boot de teste | QEMU com OVMF | GPL-2.0 / BSD-2-Clause-Patent |
 | Assinatura | minisign | ISC |
-| Gravação | `dd` com verificação (macOS e Linux) | — |
+| Firmware não livre (só no laboratório) | `linux-firmware`, `firmware-linux-nonfree`, microcódigo | licenças de redistribuição próprias; **não verificado** caso a caso `[humano]` |
 
 ## 3. Contratos
 - **`beta.bancada/v1`:** definido em `laboratorio/bancada-x86`. O pendrive só o consome.
-- **`beta.pendrive/v1`:** definido aqui (manifesto das imagens).
+- **`beta.pendrive/v2`:** definido aqui (manifesto do ESP e das candidatas). Esquema em `lab/pendrive/esquema/beta.pendrive.v2.schema.json`. O `v1` está em `lab/pendrive/obsoleto/esquema/` e nunca foi publicado.
 
 ## 4. Decisões
 [laboratorio/pendrives-de-teste-bootaveis](../../../adr/laboratorio/pendrives-de-teste-bootaveis.md) e [gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md).
@@ -28,13 +33,17 @@
 | Risco | Mitigação |
 |---|---|
 | O gravador escreve no disco errado | Só USB removível, recusa o disco do sistema, exige digitar o identificador e mostra marca e tamanho |
-| O boot altera o disco da máquina de teste | Montagem somente leitura e teste de hash antes e depois (CA2) |
+| O boot altera o disco da máquina de teste | Camadas de isolamento (seção 1), módulo que confere e teste de hash antes e depois (CA2) |
 | Imagem adulterada | Manifesto assinado e verificação no gravador |
-| Hardware do Danilo sem UEFI ou sem boot por USB | Descobrir na pergunta 1 antes de gerar imagens |
-| Imagens grandes demais para o CI ou o repositório | Pacote em registro de contêiner ou armazenamento externo, a decidir (pergunta 3) |
-| Emulação amd64 no Mac inviável | Construir no CI x86 |
+| Secure Boot só na base Debian | O menu avisa nas entradas Fedora e Alma. Encadear o shim de cada base fica como passo posterior |
+| Squashfs maior que 4 GiB (limite do FAT32) | `gerar-candidata.sh` e o validador do manifesto recusam |
+| `squashfs.ko` ausente no initramfs da Alma | A camada instala `kernel-modules` da versão do kernel e reprova a construção se faltar driver |
+| Corrida do `RUN` da regra udev no hot plug | O `beta-isolar.service` cobre o que já existe no boot; o módulo 11 confere |
+| Hardware do Danilo sem UEFI ou sem boot por USB | Descobrir na pergunta 1 antes de gravar |
+| Imagens grandes demais para o CI ou o repositório | Partes de menos de 2 GiB em release; `construir-local.sh` como alternativa |
+| Firmware não livre fora do laboratório | Só nas camadas do pendrive; o manifesto marca; a imagem de produto não muda |
 
 ## 6. Estratégia de teste
-- QEMU x86-64 com OVMF (emulação lenta, só prova de boot), no contêiner.
-- Gravador testado com dispositivos de loop e arquivos, nunca com disco real.
-- Hash do disco simulado antes e depois do teste (CA2).
+- **Mac e contêiner arm64 (feitos):** gravador contra dispositivos simulados e discos virtuais (macOS `hdiutil`, Linux `losetup`); `grub-script-check`; `udevadm verify`; isolamento com `blockdev --setro` em loops; overlay sobre squashfs em FAT32; receita do initramfs em Fedora, Alma e Debian.
+- **CI x86 (`boot/teste-boot.sh`):** QEMU com OVMF e um pendrive virtual gravado pelo gravador; Debian com Secure Boot; espera `BETA-PENDRIVE-PRONTO` com a raiz em overlay.
+- **Máquina real `[humano]`:** CA6.

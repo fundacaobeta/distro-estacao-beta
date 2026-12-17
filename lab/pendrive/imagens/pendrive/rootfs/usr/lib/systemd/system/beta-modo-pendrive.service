@@ -1,0 +1,14 @@
+[Unit]
+Description=Estacao Beta: modo pendrive (BETA-RES montada para os resultados)
+DefaultDependencies=no
+After=beta-isolar.service local-fs.target
+Wants=beta-isolar.service
+Before=beta-bancada.service sysinit.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/beta/pendrive/beta-modo-pendrive
+
+[Install]
+WantedBy=sysinit.target

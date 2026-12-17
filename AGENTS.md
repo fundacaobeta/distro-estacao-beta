@@ -18,7 +18,7 @@ Estação Beta é a distro Linux da Fundação Beta para o setor público, e faz
   - telemetria (`beta.telemetria/v1`): `gestao/agente-beta`;
   - base de compatibilidade (`compat-db`): `aplicativos/compatibilidade-windows`;
   - resultado de bancada (`beta.bancada/v1`): `laboratorio/bancada-x86`;
-  - manifesto de pendrive (`beta.pendrive/v1`): `laboratorio/pendrives-de-teste`.
+  - manifesto de pendrive (`beta.pendrive/v2`): `laboratorio/pendrives-de-teste`.
 - **Status:** ADR *Aceito* é decisão do dono do produto. *Aceito (delegado)* é decisão tomada pelo coordenador por delegação expressa do dono (17/12/2026), revisável por ele a qualquer momento. *Proposto* depende de confirmação ou de medição.
 - **Tarefas:** nos `tasks.md`, as que exigem pessoa levam a marca `[humano]`.
 

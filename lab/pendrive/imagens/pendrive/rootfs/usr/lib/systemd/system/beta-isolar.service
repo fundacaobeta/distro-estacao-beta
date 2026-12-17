@@ -1,0 +1,14 @@
+[Unit]
+Description=Estacao Beta: discos da maquina em somente leitura (nada monta nem grava em disco interno)
+DefaultDependencies=no
+After=systemd-udevd.service
+Before=local-fs-pre.target sysinit.target beta-modo-pendrive.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/beta/pendrive/beta-isolar
+
+[Install]
+WantedBy=sysinit.target
