@@ -161,7 +161,8 @@ while IFS= read -r f; do
 done < "$SAIDA/.todos"
 if [ -s "$SAIDA/.shells" ]; then
   # shellcheck disable=SC2046
-  if executar shellcheck shellcheck.json 0 1 -- \
+  # O ShellCheck sai 1 com achados; o xargs do GNU repassa isso como 123, o do macOS como 1.
+  if executar shellcheck shellcheck.json 0 1 123 -- \
        sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-shellcheck-$2" --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -f json1' _ "$SAIDA/.shells" "$$" "$FONTE" "$IMG_SHELLCHECK"; then
     classificar shellcheck shellcheck.json
   fi
