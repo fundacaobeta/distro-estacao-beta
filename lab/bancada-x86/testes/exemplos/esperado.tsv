@@ -1,0 +1,12 @@
+# arquivo	fragmento da mensagem de erro esperada (rode com --privacidade)
+invalido-pulado-sem-motivo.jsonl	exige 'motivo'
+invalido-campo-extra.jsonl	campo desconhecido 'hostname'
+invalido-humano-sem-criterio.jsonl	exige 'criterio'
+invalido-resultado.jsonl	resultado fora de
+invalido-medida-texto.jsonl	valor deve ser numero
+invalido-sem-ambiente.jsonl	primeira linha deve ser tipo 'ambiente'
+invalido-ambiente-incompleto.jsonl	ambiente: falta 'kernel'
+invalido-privacidade-email.jsonl	e-mail
+invalido-privacidade-home.jsonl	caminho de usuario
+invalido-privacidade-mac.jsonl	endereco MAC
+invalido-json.jsonl	JSON invalido

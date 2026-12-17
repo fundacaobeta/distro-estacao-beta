@@ -1,0 +1,1 @@
+{"esquema": "beta.bancada/v1", "execucao": "20260101T000000Z", "modulo": "02-politicas-sistema", "data_utc": "2026-01-01T00:00:00Z", "tipo": "teste", "teste": "lite.polkit.flatpak-comum", "descricao": "[lite] polkit: usuario comum NEGADO em Flatpak app-install", "resultado": "ok", "esperado": "pkcheck=1", "obtido": "pkcheck=1"}
