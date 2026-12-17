@@ -15,3 +15,6 @@ for f in "$AQUI"/*.py "$AQUI"/lib/*.py "$AQUI"/testes/*.py; do
 done
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "$AQUI/testes" -q
 if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then sh "$AQUI/testes/docker/rodar.sh"; else echo "testes em conteiner pulados (BETA_COM_DOCKER=1 para rodar)"; fi
+
+# Caminho de instalacao Debian + politicas da Beta (estatico; a VM roda a parte)
+sh "$(dirname "$0")/instalar-debian/testar.sh"

@@ -124,7 +124,7 @@ cd distro-estacao-beta
 sudo bash lab/bancada-x86/instalar-debian/aplicar-beta.sh --edicao lite
 ```
 
-O `git clone` pede usuário e **token** do GitHub (seção 4). Depois do clone, apague o token do histórico do terminal e não o cole em lugar nenhum.
+O repositório é público: o `git clone` não pede login nem token.
 
 O script pede a palavra `sim` antes de cada passo que pode prender a pessoa fora da máquina:
 1. instalar pacotes e gravar as políticas (Chromium, USBGuard, fapolicyd e as demais);
@@ -139,7 +139,7 @@ Depois:
 3. use o Chromium. Em `/home` e `/tmp`, nenhum programa executa (isso é proposital);
 4. depois de alguns dias, `sudo journalctl -u fapolicyd | grep dec=deny` mostra o que seria negado. Só com essa lista limpa, rode `--endurecer-fapolicyd`.
 
-**Desfazer:** `sudo bash lab/bancada-x86/instalar-debian/aplicar-beta.sh --desfazer`. Ele restaura os arquivos trocados, remove os arquivos novos, a conta da TI e os pacotes que ele instalou, e devolve o sudo de quem o perdeu. O registro de tudo que mudou fica em `/var/lib/beta-instalacao/registro.log`. Dependências que o apt trouxe ficam; `sudo apt autoremove --purge` as remove, depois de você ler a lista. O `--desfazer` **não** desfaz a instalação do Debian nem o particionamento.
+**Desfazer:** `sudo bash lab/bancada-x86/instalar-debian/aplicar-beta.sh --desfazer`. Ele restaura os arquivos trocados, remove os arquivos novos, a conta da TI e os pacotes que ele instalou, e devolve o sudo de quem o perdeu. O registro de tudo que mudou fica em `/var/lib/beta-instalacao/registro.log`. Reinicie depois. Dependências que o apt trouxe ficam; `sudo apt autoremove --purge` as remove, depois de você ler a lista (ela pode incluir pacotes que já estavam sobrando antes). O `--desfazer` **não** desfaz a instalação do Debian nem o particionamento.
 
 ### 5.6 O que fotografar ou anexar na #68
 - a tela de revisão do Calamares antes de *Instalar* (5.4);
@@ -150,4 +150,4 @@ Depois:
 - `sudo cat /var/lib/beta-instalacao/registro.log`;
 - o que funcionou ou não: Wi-Fi, som, webcam, touchpad, brilho, mouse e teclado USB com o USBGuard ligado.
 
-**Não anexe:** a chave do BitLocker, a senha da TI, o token do GitHub, nem o número de série da máquina.
+**Não anexe:** a chave do BitLocker, a senha da TI, nenhuma outra senha, nem o número de série da máquina.
