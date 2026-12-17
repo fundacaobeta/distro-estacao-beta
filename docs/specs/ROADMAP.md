@@ -11,6 +11,7 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | [estacao/base-e-build](estacao/base-e-build/spec.md) | laboratorio-e-benchmarks, que decide a base |
 | [laboratorio/bancada-x86](laboratorio/bancada-x86/spec.md) | laboratorio-e-benchmarks, estacao/travas-shadow-ti |
 | [laboratorio/pendrives-de-teste](laboratorio/pendrives-de-teste/spec.md) | bancada-x86, estacao/base-e-build |
+| [laboratorio/avaliacao-de-qualidade](laboratorio/avaliacao-de-qualidade/spec.md) | laboratorio-e-benchmarks, seguranca/cadeia-de-software-segura |
 | [produto/governanca-e-licencas](produto/governanca-e-licencas/spec.md) | — |
 
 ## Onda 1: Estação

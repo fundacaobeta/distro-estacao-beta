@@ -29,7 +29,16 @@ for p in glob.glob(f"{R}/docs/adr/*/*.md"):
         erros.append(f"ADR fora do índice: {rel}")
 
 # 3) Links relativos em todos os .md
-for p in glob.glob(f"{R}/**/*.md", recursive=True):
+import subprocess
+def _versionaveis():
+    # Só arquivos versionados ou novos não ignorados; pastas ignoradas (.venv, bin/, caches) ficam de fora.
+    try:
+        s = subprocess.run(["git", "-C", R, "ls-files", "-co", "--exclude-standard", "*.md"], capture_output=True, text=True, check=True).stdout
+        return [os.path.join(R, l) for l in s.splitlines() if l and os.path.exists(os.path.join(R, l))]
+    except Exception:
+        return glob.glob(f"{R}/**/*.md", recursive=True)
+
+for p in _versionaveis():
     t = open(p).read()
     for m in re.finditer(r"\]\(([^)#\s]+)(#[^)]*)?\)", t):
         alvo = m.group(1)
