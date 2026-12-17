@@ -1,0 +1,6 @@
+T12 (2026-12-17): barrar tabelas no agente com osquery --disable_tables (Fleet v5.0.0, fleetd 1.65.0, osquery 5.24.1, Debian 13 arm64)
+Arquivo /opt/orbit/osquery.flags: --disable_tables=google_chrome_profiles,users,chrome_extensions ; systemctl restart orbit
+Antes (linha de base, mesma estação):  google_chrome_profiles -> 0 linhas ok | users -> 20 | chrome_extensions -> 0 | osquery_registry tabelas ativas -> 201
+Depois: google_chrome_profiles -> error nosuchtable:google_chrome_profiles | users -> nosuchtable:users | chrome_extensions -> nosuchtable:chrome_extensions
+        processes -> ok | osquery_registry ainda lista google_chrome_profiles como active=1 e conta 201 tabelas
+Servidor (refetch do host): 3 erros "extra query executed with errors ... no such table: users" (vscode_extensions, python_packages_with_users_dir, jetbrains_plugins); host segue online, 126 pacotes de software, detail_updated_at atualizado.

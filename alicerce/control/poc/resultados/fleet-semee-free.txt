@@ -1,0 +1,20 @@
+Fleet v5.0.0 compilado SEM ee/ (fleet/build-semee.sh), linux/arm64 nativo, CGO_ENABLED=0, no lugar do servidor oficial,
+mesmo MySQL e Redis, mesmas 2 estações (2026-12-17). sha256 do binário: e58eb6e4ba0070b4c8e4175b6ea99c259ea8dffb6c53e16fe76d12307252ae58
+go list -deps ./cmd/fleet: 0 pacotes .../v4/ee/ (oficial: 21, em resultados/fleet-pacotes-ee-no-binario-oficial.txt)
+== versão e licença
+tier: free | sso: True
+== hosts (check-in depois da troca de servidor)
+beta-control-est-debian-1 online 2026-12-17T01:52:07Z
+beta-control-est-fedora-1 online 2026-12-17T01:52:07Z
+== consulta ao vivo (POST /reports/{id}/run)
+responderam 2 de 2 [[{'name': 'Fedora Linux', 'version': 'Fedora release 42 (Adams)'}], [{'name': 'Debian GNU/Linux', 'version': '13 (trixie)'}]]
+== SAML Keycloak 26.4 (fleet/testar-saml.py)
+1 Fleet -> IdP: http://localhost:8413/realms/beta/protocol/saml
+2 formulário de login do Keycloak: ok
+3 SAMLResponse recebido, ACS: http://localhost:8412/api/v1/fleet/sso/callback
+4 callback do Fleet: HTTP 200
+5 /me: auditor@beta.lab papel global: observer sso: True
+6 escrita pelo observer: HTTP 403
+== rotas Premium e Free: ver fleet-semee-premium.txt
+== painel web: GET /login derruba a conexão (panic "Assets may not be used when running Fleet as a library"):
+   o build não usou a tag "full" nem gerou o frontend (make generate). Não é efeito da remoção de ee/.

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Compila o servidor Fleet a partir do fonte da tag, SEM o diretório ee/ (decisão D5, ESTUDO.md §11).
+# 1. baixa fleet-v5.0.0; 2. copia sem ee/ e sem frontend/; 3. reescreve os imports .../v4/ee/... para .../v4/semee/...;
+# 4. põe os substitutos da Beta (fleet/semee, 20 pacotes, só o que o código MIT chama); 5. go build linux/arm64 e nativo.
+# Rede e ~4 GB (fonte, módulos Go e cache em segredos/). Sem a tag "full": API completa, sem painel web (ver §11).
+set -eu
+cd "$(dirname "$0")/.."
+TAG=fleet-v5.0.0; S=segredos/fleet-src; D=segredos/fleet-noee
+export GOCACHE="$PWD/segredos/gocache" GOMODCACHE="$PWD/segredos/gomod" GOFLAGS=-mod=mod
+[ -f $S/go.mod ] || { mkdir -p $S; curl -fsSL "https://github.com/fleetdm/fleet/archive/refs/tags/$TAG.tar.gz" | tar xz -C $S --strip-components=1; }
+[ -d $D ] || rsync -a --exclude node_modules --exclude frontend/ --exclude ee/ $S/ $D/
+[ ! -d $D/ee ] || { echo "ERRO: $D/ee existe" >&2; exit 1; }
+grep -rl '"github.com/fleetdm/fleet/v4/ee/' --include='*.go' $D | xargs sed -i.orig 's#"github.com/fleetdm/fleet/v4/ee/#"github.com/fleetdm/fleet/v4/semee/#' || true
+find $D -name '*.go.orig' -exec rm {} +
+rsync -a --delete fleet/semee/ $D/semee/
+( cd $D
+  go list -tags fts5,netgo -deps ./cmd/fleet | grep 'fleet/v4/ee/' && { echo "ERRO: pacote ee/ no grafo" >&2; exit 1; }
+  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags fts5,netgo -trimpath -o ../fleet-noee-linux-arm64 ./cmd/fleet
+  CGO_ENABLED=1 go build -tags fts5,netgo -o ../fleet-noee.bin ./cmd/fleet )
+shasum -a 256 segredos/fleet-noee-linux-arm64 segredos/fleet-noee.bin

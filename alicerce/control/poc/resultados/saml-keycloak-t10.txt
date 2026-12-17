@@ -1,0 +1,6 @@
+1 Fleet -> IdP: http://localhost:8413/realms/beta/protocol/saml
+2 formulário de login do Keycloak: ok
+3 SAMLResponse recebido, ACS: http://localhost:8412/api/v1/fleet/sso/callback
+4 callback do Fleet: HTTP 200
+5 /me: auditor@beta.lab papel global: observer sso: True
+6 escrita pelo observer: HTTP 403

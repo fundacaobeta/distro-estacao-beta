@@ -1,0 +1,22 @@
+ee/pkg/hostidentity/types: 1 símbolos em 5 arquivos MIT: HostIdentityCertificate
+ee/fleetctl: 2 símbolos em 2 arquivos MIT: LocalWixDirFlag, UpdatesCommand
+ee/server/licensing: 1 símbolos em 2 arquivos MIT: LoadLicense
+ee/server/service/certissue: só usado por outro pacote ee/
+ee/server/service/digicert: 2 símbolos em 2 arquivos MIT: NewService, WithLogger
+ee/server/service/ejbca: 2 símbolos em 2 arquivos MIT: NewService, WithLogger
+ee/server/service/scep: 5 símbolos em 5 arquivos MIT: IsTerminalNDESChallengeError, NDESChallengeErrorToDetail, NDESChallengeErrorToScriptDetail, NewSCEPConfigService, NewSCEPProxyService
+ee/maintained-apps: 2 símbolos em 1 arquivos MIT: FMAManifestApp, FMAManifestFile
+ee/server/service/hostidentity/httpsig: 4 símbolos em 4 arquivos MIT: FromContext, IsSigAuthEndpoint, Middleware, VerifyHostIdentity
+ee/server/googleworkspace: 2 símbolos em 1 arquivos MIT: Limits, NewDirectoryFactory
+ee/server/mdm/android: 1 símbolos em 1 arquivos MIT: NewService
+ee/server/scim: 2 símbolos em 1 arquivos MIT: RegisterSCIM, RegisterValidationRoutes
+ee/server/service/googlecas: 2 símbolos em 1 arquivos MIT: NewService, WithLogger
+ee/server/calendar: 3 símbolos em 1 arquivos MIT: GoogleCalendarConfig, NewGoogleCalendar, RemoteError
+ee/server/service: 5 símbolos em 2 arquivos MIT: AutoUpdateFleetMaintainedApps, NewService, ReconcileAppStoreAppConfigurations, UninstallSoftwareMigration, UpgradeCodeMigration
+ee/server/service/condaccess/depot: 1 símbolos em 1 arquivos MIT: NewConditionalAccessSCEPDepot
+ee/server/service/hostidentity/depot: 1 símbolos em 1 arquivos MIT: NewHostIdentitySCEPDepot
+ee/server/service/condaccess: 2 símbolos em 1 arquivos MIT: RegisterIdP, RegisterSCEP
+ee/server/service/est: 2 símbolos em 1 arquivos MIT: NewService, WithLogger
+ee/server/service/hostidentity: 1 símbolos em 1 arquivos MIT: RegisterSCEP
+ee/server/webhooks: 1 símbolos em 1 arquivos MIT: NewMapper
+total de símbolos ee/ usados pelo código MIT: 42

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sobe o OpenUEM pelo compose oficial (open-uem/openuem-docker, Apache-2.0) num commit fixo.
-# Escrito, NÃO executado: o Docker ficou somente-leitura por falta de disco antes desta etapa (ESTUDO.md).
+# Executado em 2026-12-17: os 6 serviços sobem (o notification-worker fica de fora). Agente: openuem/inscrever-agente.sh.
 # Serviços do compose oficial: postgres:17, cert-manager (one-shot), ocsp-responder, nats, 3 workers e console.
 # Mínimo viável para a PoC: os mesmos 7; o notification-worker pode ficar parado (só SMTP).
 set -eu

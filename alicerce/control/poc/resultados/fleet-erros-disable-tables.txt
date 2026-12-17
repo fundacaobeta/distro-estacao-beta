@@ -1,0 +1,3 @@
+{"ts":"2026-12-17T01:04:25Z","level":"error","msg":"extra query executed with errors","query":"fleet_detail_query_software_vscode_extensions","message":"no such table: users","hostID":1}
+{"ts":"2026-12-17T01:04:25Z","level":"error","msg":"extra query executed with errors","query":"fleet_detail_query_software_python_packages_with_users_dir","message":"no such table: users","hostID":1}
+{"ts":"2026-12-17T01:04:25Z","level":"error","msg":"extra query executed with errors","query":"fleet_detail_query_software_jetbrains_plugins","message":"no such table: users","hostID":1}

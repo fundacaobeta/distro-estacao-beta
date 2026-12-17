@@ -1,0 +1,12 @@
+SEM-EE POST /api/latest/fleet/hosts/1/lock -> 402 {  "message": "Requires Fleet Premium license",  "errors": [    {      "name": "base",      "reason": "Requires Fleet Premium license"    }  ],  "uuid": "289036
+
+SEM-EE POST /api/latest/fleet/hosts/1/wipe -> 402 {  "message": "Requires Fleet Premium license",  "errors": [    {      "name": "base",      "reason": "Requires Fleet Premium license"    }  ],  "uuid": "289036
+
+SEM-EE POST /api/latest/fleet/fleets -> 402 {  "message": "Requires Fleet Premium license",  "errors": [    {      "name": "base",      "reason": "Requires Fleet Premium license"    }  ],  "uuid": "289036
+
+SEM-EE POST /api/latest/fleet/scripts/run -> 422 {  "message": "Unprocessable Entity",  "errors": [    {      "name": "base",      "reason": "Couldn't run script. To run a script, deploy the fleetd agent with 
+
+SEM-EE GET /api/latest/fleet/software/titles -> 200 {  "meta": {    "has_next_results": false,    "has_previous_results": false  },  "count": 0,  "counts_updated_at": null,  "software_titles": []}
+SEM-EE GET /api/latest/fleet/activities -> 200 {  "meta": {    "has_next_results": false,    "has_previous_results": false  },  "activities": [    {      "id": 84,      "created_at": "2026-12-17T01:52:23.655
+
+SEM-EE GET /login -> 000 0B
