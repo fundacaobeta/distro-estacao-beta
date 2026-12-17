@@ -1,0 +1,37 @@
+## ssh
+[DATA] attacking ssh://beta-deteccao-estacao:22/
+1 of 1 target completed, 0 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-17 00:53:36
+5551	10	4.42	estacao-01	PAM: Multiple failed logins in a small period of time.
+5760	5	6.26	estacao-01	sshd: authentication failed.
+5763	10	6.45	estacao-01	sshd: brute force trying to get access to the system. Authentication failed.
+## keycloak
+401 401 401 401 401 401 401 401 401 401 401 401 401 401 
+100601	-	SEM ALERTA em 30s	-	-
+100602	-	SEM ALERTA em 30s	-	-
+## varredura
+22/tcp open  ssh
+Nmap done: 1 IP address (1 host up) scanned in 0.26 seconds
+100574	-	SEM ALERTA em 30s	-	-
+100575	-	SEM ALERTA em 30s	-	-
+## binario-tmp
+executou
+100610	-	SEM ALERTA em 30s	-	-
+554	5	0.72	estacao-01	File added to the system.
+## binario-home
+executou
+100610	-	SEM ALERTA em 30s	-	-
+554	5	0.18	estacao-01	File added to the system.
+## sudoers
+100565	-	SEM ALERTA em 30s	-	-
+100611	12	0.26	estacao-01	Beta: sudoers alterado: /etc/sudoers.d/99-lab. Sobe de 10 (100565) para 12 porque concede 
+554	-	SEM ALERTA em 30s	-	-
+## usb
+sed: /Users/jobs/Dev/3-betim/distro-estacao-beta/lab/deteccao/ataques/../../estacao/politicas/eventos/amostras/usbguard-audit.log: No such file or directory
+100521	-	SEM ALERTA em 30s	-	-
+## sudo-negado
+uid=0(root) gid=0(root) groups=0(root)
+100531	-	SEM ALERTA em 30s	-	-
+5405	-	SEM ALERTA em 30s	-	-
+## fapolicyd
+100510	10	0.63	estacao-01	Beta: fapolicyd negou execute de /home/comum/solto (usuario auid 2001).

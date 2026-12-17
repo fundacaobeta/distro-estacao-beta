@@ -1,0 +1,25 @@
+## keycloak
+401 401 401 401 401 401 401 401 401 401 401 401 401 401 
+100601	5	2.59	identidade-01	Beta: login recusado no Keycloak (realm master, erro invalid_user_credentials) de 172.22.0
+100602	10	4.55	identidade-01	Beta: 8 logins recusados no Keycloak em 1 minuto vindos de 172.22.0.6 (forca bruta).
+## binario-tmp
+executou
+100610	9	0.16	estacao-01	Beta: arquivo executavel novo em area de usuario: /tmp/novo-binario.
+## binario-home
+executou
+100610	9	0.10	estacao-01	Beta: arquivo executavel novo em area de usuario: /home/servidor/novo-binario.
+## sudoers
+100611	12	0.10	estacao-01	Beta: sudoers alterado: /etc/sudoers.d/99-lab. Sobe de 10 (100565) para 12 porque concede 
+## usb
+100521	8	1.72	estacao-01	Beta: USBGuard BLOQUEOU um dispositivo USB (destino block ou reject).
+## sudo-negado
+sudo: 1 incorrect password attempt
+100531	10	3.15	estacao-01	Beta: sudo NEGADO a servidor: /usr/bin/id.
+## fapolicyd
+100510	10	1.19	estacao-01	Beta: fapolicyd negou execute de /home/comum/solto (usuario auid 2001).
+## varredura
+Not shown: 999 filtered tcp ports (no-response)
+22/tcp open  ssh
+Nmap done: 1 IP address (1 host up) scanned in 61.83 seconds
+100574	4	3.13	estacao-01	Beta: conexao de entrada negada de 172.22.0.6 para a estacao.
+100575	9	3.15	estacao-01	Beta: 10 entradas negadas em 1 minuto vindas de 172.22.0.6 (varredura).

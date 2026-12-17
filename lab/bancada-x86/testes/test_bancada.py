@@ -55,11 +55,13 @@ class TestEsquema(unittest.TestCase):
         self.assertEqual(set(p), v.CAMPOS)
         self.assertEqual(set(amb["properties"]), set(v.AMB_OBRIG) | set(v.AMB_OPC))
 
+    # CA2 laboratorio/bancada-x86
     def test_exemplo_valido(self):
         n, erros = v.validar_arquivo(os.path.join(AQUI, "exemplos", "valido.jsonl"), True, True)
         self.assertEqual(erros, [])
         self.assertEqual(n, 8)
 
+    # CA2 laboratorio/bancada-x86
     def test_exemplos_invalidos_sao_recusados_pela_razao_certa(self):
         linhas = [l.split("\t") for l in ler(os.path.join(AQUI, "exemplos", "esperado.tsv")).splitlines() if not l.startswith("#") and l.strip()]
         self.assertGreaterEqual(len(linhas), 10)
@@ -134,6 +136,7 @@ b_fim
         self.assertIn("comando-que-nao-existe-xyz", testes[0]["motivo"])
         self.assertIn("requisito desconhecido", testes[0]["motivo"])
 
+    # CA3 laboratorio/bancada-x86
     def test_confirmacao_recusa_sem_terminal_e_sem_variavel(self):
         r = sh(f'. "{RAIZ_BANCADA}/lib/bancada.sh"; amb_detectar; b_confirmar_descartavel "teste" </dev/null; echo rc=$?', self.env)
         self.assertIn("rc=1", r.stdout)

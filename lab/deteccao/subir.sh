@@ -35,12 +35,15 @@ agente() { # nome-container nome-agente arquivo-conf extra-args...
   docker run -d --name $P-$C --hostname $N --network $P-rede --memory 512m --cap-add NET_ADMIN \
     -e BETA_NOME=$N -e BETA_CONF_AGENTE=/lab/$CF \
     -v "$AQUI/wazuh":/lab:ro -v "$EV/rsyslog/10-beta-eventos.conf":/etc/rsyslog.d/10-beta-eventos.conf:ro \
-    -v "$AQUI/imagens/entrada-estacao.sh":/entrada.sh:ro "$@" $P-estacao sh /entrada.sh >/dev/null
+    -v "$AQUI/imagens":/lab-imagens:ro -v "$AQUI/imagens/entrada-estacao.sh":/entrada.sh:ro "$@" $P-estacao sh /entrada.sh >/dev/null
 }
 echo "== estacao"
 agente estacao estacao-01 agente-estacao.conf
 docker exec $P-estacao sh -c "echo servidor:$SENHA | chpasswd"
+docker exec -e LIMITE="${BETA_NFT_LIMITE:-sem}" $P-estacao sh /lab-imagens/nft-lab.sh
 echo "== keycloak e agente da identidade"
+# o volume nasce root:root e o Keycloak roda como uid 1000; sem isto o arquivo de log nao e criado
+docker run --rm -v $P-kclog:/logs $P-estacao chmod 1777 /logs
 docker run -d --name $P-keycloak --hostname keycloak --network $P-rede --memory 1g -v $P-kclog:/logs \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$SENHA" \
   quay.io/keycloak/keycloak:26.4 start-dev --log=console,file --log-file=/logs/keycloak.log >/dev/null

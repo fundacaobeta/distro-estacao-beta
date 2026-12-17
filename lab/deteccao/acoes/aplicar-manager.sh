@@ -14,6 +14,14 @@ for b in blocos:
     if nome not in nomes:
         s = s.replace(b, '')
 s = re.sub(r'  <active-response>\s*<disabled>[^<]*</disabled>\s*</active-response>\n', '', s)
+# liga cada acao as regras que a disparam sozinha (location local: roda no agente que gerou o alerta)
+txt = open(lista).read()
+for nome, exp, regras in re.findall(r'comando_wazuh:\s*([\w.-]+).*?expira_segundos:\s*(\d+).*?regras_automaticas:\s*\[([^\]]*)\]', txt, re.S):
+    ids = ','.join(i.strip() for i in regras.split(','))
+    bloco = (f'  <active-response>\n    <command>{nome}</command>\n    <location>local</location>\n'
+             f'    <rules_id>{ids}</rules_id>\n    <timeout>{exp}</timeout>\n  </active-response>\n')
+    s = s.replace('</ossec_config>', bloco + '</ossec_config>', 1)
+    print('resposta automatica:', nome, 'regras', ids, 'expira', exp, 's')
 open(conf, 'w').write(s)
 print('comandos de resposta ativa mantidos:', nomes)
 P

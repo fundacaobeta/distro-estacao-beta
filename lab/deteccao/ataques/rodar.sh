@@ -22,21 +22,22 @@ case $caso in
     alerta $T0 100574,100575 30 ;;
   binario-tmp)
     docker exec $P-estacao sh -c 'cp /bin/true /tmp/novo-binario && chmod 755 /tmp/novo-binario && /tmp/novo-binario && echo executou'
-    alerta $T0 554,100610 30 ;;
+    alerta $T0 100610 30 ;;
   binario-home)
     docker exec -u servidor $P-estacao sh -c 'cp /bin/true $HOME/novo-binario && chmod 755 $HOME/novo-binario && $HOME/novo-binario && echo executou'
-    alerta $T0 554,100610 30 ;;
+    alerta $T0 100610 30 ;;
   sudoers)
     docker exec $P-estacao sh -c 'echo "servidor ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/99-lab && chmod 440 /etc/sudoers.d/99-lab'
-    alerta $T0 554,100565,100611 30 ;;
+    alerta $T0 100611 30
+    docker exec $P-estacao rm -f /etc/sudoers.d/99-lab ;;  # desfaz: sem isso o caso sudo-negado vira root sem senha
   usb)
     # SIMULADO: o USBGuard nao roda em conteiner. Anexa ao audit.log uma linha no formato do USBGuard (amostra "fonte" de eventos/amostras).
-    L=$(sed -n 1p "$AQUI/../../estacao/politicas/eventos/amostras/usbguard-audit.log")
+    L=$(sed -n 1p "$AQUI/../../../estacao/politicas/eventos/amostras/usbguard-audit.log")
     docker exec $P-estacao sh -c "echo \"\$1\" >> /var/log/audit/audit.log" _ "$L"
     alerta $T0 100521 30 ;;
   sudo-negado)
     docker exec -u servidor $P-estacao sh -c 'echo senha-errada | sudo -S id' 2>&1 | tail -1
-    alerta $T0 100531,5405 30 ;;
+    alerta $T0 100531 30 ;;
   fapolicyd)
     # SIMULADO: fapolicyd nao roda em conteiner; a linha vai pelo syslog como o daemon a emitiria.
     docker exec $P-estacao logger -t fapolicyd 'rule=9 dec=deny_log perm=execute auid=2001 pid=4311 exe=/usr/bin/bash : path=/home/comum/solto ftype=application/x-executable trust=0'

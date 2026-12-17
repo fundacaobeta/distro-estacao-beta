@@ -6,6 +6,7 @@ acoes:
     comando_wazuh: firewall-drop        # script active-response/bin/firewall-drop (iptables/nftables no agente)
     alvo: ip de origem
     expira_segundos: 600                # reversao automatica
+    regras_automaticas: [5763, 100602, 100575]   # ssh, Keycloak e varredura; viram <active-response> no manager
     quem_autoriza: automatico por regra do SOC (5763, 100602, 100575) ou analista; nunca o tenant
     reverter: expira sozinha; manual com agent_control -b <ip> -f firewall-drop0 -u <agente> (delete)
     registro: [ator, tenant, alvo, acao, horario, autorizacao, resultado]   # active-responses.log do agente + alerta 651/652 no manager

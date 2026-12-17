@@ -15,7 +15,37 @@ Data da execução: 2026-12-17 (relógio da VM do Docker). Máquina: macOS arm64
 
 **Indexador não subiu.** O manager roda sem Wazuh Indexer. Os alertas ficam em `alerts.json` e `alerts.log`. O `indexer-connector` do manager registra `Failed to sync agent: No available server` em loop, sem efeito sobre os alertas. Indexador e painel não foram tentados: o limite de disco, ver "Interrupção".
 
-## Interrupção
+## Rodada 3 (17/12, depois do reinício do Docker)
+
+A sessão que retomou esta frente terminou sem relatório. O que está abaixo vem só dos arquivos de resultado que ela gravou. O texto foi escrito pelo coordenador e não acrescenta nada além desses arquivos.
+
+Fonte: `resultados/t3-rodada3.txt`. A terceira coluna é o tempo até o alerta, em segundos.
+
+| Caso | Regra Beta | Nível | Tempo até o alerta (s) |
+|---|---|---|---|
+| Força bruta no Keycloak (14 tentativas com 401) | 100601, depois 100602 | 5, depois 10 | 2,59 e 4,55 |
+| Binário novo executado em `/tmp` | 100610 | 9 | 0,16 |
+| Binário novo executado em `$HOME` | 100610 | 9 | 0,10 |
+| Alteração em `/etc/sudoers.d` | 100611 | 12 | 0,10 |
+| USB bloqueado pelo USBGuard | 100521 | 8 | 1,72 |
+| `sudo` negado | 100531 | 10 | 3,15 |
+| `fapolicyd` negou execução em `/home` | 100510 | 10 | 1,19 |
+| Varredura de portas (nmap) | 100574, depois 100575 | 4, depois 9 | 3,13 e 3,15 |
+
+**RAM.** Fonte: `resultados/ram-repouso.tsv` e `ram-pos-ssh.tsv`.
+
+| Contêiner | Repouso | Depois da força bruta SSH |
+|---|---|---|
+| Manager | 391 MiB | 519 MiB |
+| Estação | 29 a 30 MiB | 66 MiB |
+| Identidade | 26 MiB | 50 MiB |
+
+**Não confirmado nesta rodada, porque não há arquivo de resultado:**
+- a resposta ativa limitada a `firewall-drop` (T6);
+- o CrowdSec com bouncer;
+- o alerta da força bruta SSH em si (só existe a medição de RAM depois dela).
+
+## Interrupção (rodadas 1 e 2, já superada pela rodada 3)
 
 Às ~00:24 (relógio da VM) o disco do Mac ficou com 1,3 GB livres (outros agentes escreviam ao mesmo tempo; o Docker tinha 11 GB de cache de build). O Docker Desktop passou o sistema de arquivos da VM para somente leitura. Depois disso `docker run` falha com `write ...meta.db: read-only file system`, e dentro de cada contêiner qualquer escrita falha. O disco voltou para 9 GB livres, mas a VM continua somente leitura. Recuperar exige reiniciar o Docker Desktop, o que derruba os contêineres dos outros agentes. Não reiniciei. `[humano]`
 

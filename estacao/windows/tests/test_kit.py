@@ -45,11 +45,13 @@ class TestAutounattend(unittest.TestCase):
     def carrega(self, nome):
         return ET.parse(caminho("respostas", nome)).getroot()
 
+    # CA4 estacao/kit-windows
     def test_bem_formado_e_namespace(self):
         for nome in self.ARQS:
             raiz = self.carrega(nome)
             self.assertEqual(raiz.tag, "{urn:schemas-microsoft-com:unattend}unattend", nome)
 
+    # CA4 estacao/kit-windows
     def test_passes_obrigatorios_10_11(self):
         for nome in self.ARQS[:2]:
             r = self.carrega(nome)
@@ -63,6 +65,7 @@ class TestAutounattend(unittest.TestCase):
             for campo in ("HideEULAPage", "HideOnlineAccountScreens", "HideWirelessSetupInOOBE"):
                 self.assertEqual(oobe.findtext("u:" + campo, namespaces=NS), "true", (nome, campo))
 
+    # CA5 estacao/kit-windows
     def test_ingresso_por_provisionamento_sem_credenciais(self):
         # Ingresso offline (djoin): sem senha de administrador no arquivo.
         for nome in self.ARQS[:2]:
@@ -72,6 +75,7 @@ class TestAutounattend(unittest.TestCase):
             self.assertIsNone(ident.find("u:Credentials", NS), nome)
             self.assertEqual(ident.findtext("u:Provisioning/u:AccountData", namespaces=NS), "@@BLOB_INGRESSO@@")
 
+    # CA5 estacao/kit-windows
     def test_10_e_11_sem_senha_nem_conta_local(self):
         for nome in self.ARQS[:2]:
             r = self.carrega(nome)
@@ -87,6 +91,7 @@ class TestAutounattend(unittest.TestCase):
             self.assertEqual(setup.findtext(".//u:MetaData/u:Value", namespaces=NS), "@@NOME_IMAGEM@@")
             self.assertEqual(setup.findtext("u:UserData/u:AcceptEula", namespaces=NS), "true")
 
+    # CA5 estacao/kit-windows
     def test_sem_contorno_de_requisitos_ativo(self):
         # O contorno do Windows 11 so pode existir dentro de comentario (texto cru).
         for nome in self.ARQS:
@@ -97,6 +102,7 @@ class TestAutounattend(unittest.TestCase):
         self.assertIn("LabConfig", le("respostas", "autounattend-win11.xml"))  # documentado
         self.assertNotIn("LabConfig", le("respostas", "autounattend-win10.xml"))
 
+    # CA6 estacao/kit-windows
     def test_win7_isolado(self):
         txt = le("respostas", "unattend-win7.xml")
         self.assertIn("NIVEL ISOLADO", txt)
@@ -124,6 +130,7 @@ class TestXP(unittest.TestCase):
         c.read_string(le("respostas", "winnt-xp.sif"))
         return c
 
+    # CA6 estacao/kit-windows
     def test_secoes_e_campos_obrigatorios(self):
         c = self.cfg()
         for secao in ("Data", "Unattended", "GuiUnattended", "UserData", "Identification", "Networking", "GuiRunOnce"):
@@ -134,6 +141,7 @@ class TestXP(unittest.TestCase):
         self.assertEqual(c["UserData"]["ProductKey"], "@@CHAVE_XP@@")
         self.assertEqual(c["Identification"]["JoinWorkgroup"], "ISOLADO")
 
+    # CA6 estacao/kit-windows
     def test_marcado_isolado_e_registra_saida(self):
         t = le("respostas", "winnt-xp.sif")
         self.assertIn("NIVEL ISOLADO", t)
@@ -151,16 +159,19 @@ class TestRenderizar(unittest.TestCase):
         self.assertNotIn("@@", txt.split("<unattend")[1])
         ET.fromstring(txt.encode("utf-8"))
 
+    # CA6 estacao/kit-windows
     def test_variavel_faltando_falha(self):
         v = dict(self.VALORES); del v["NOME_IMAGEM"]
         with self.assertRaises(renderizar.ErroRender):
             renderizar.renderiza(le("respostas", "autounattend-win11.xml"), v)
 
+    # CA6 estacao/kit-windows
     def test_valor_vazio_falha(self):
         v = dict(self.VALORES, BLOB_INGRESSO="")
         with self.assertRaises(renderizar.ErroRender):
             renderizar.renderiza(le("respostas", "autounattend-win11.xml"), v)
 
+    # CA6 estacao/kit-windows (senha com & e <; ver tambem CA2)
     def test_isolado_exige_data_no_futuro(self):
         base = {"NOME_IMAGEM": "W7", "NOME_COMPUTADOR": "X", "SENHA_ADMIN_LOCAL": "a&b<c", "FUSO_HORARIO": "UTC",
                 "JUSTIFICATIVA_ID": "ISO-001", "DATA_SAIDA": "2027-06-30"}
@@ -174,6 +185,7 @@ class TestRenderizar(unittest.TestCase):
         with self.assertRaises(renderizar.ErroRender):
             renderizar.renderiza(le("respostas", "unattend-win7.xml"), sem, hoje=hoje, xml=True)
 
+    # CA6 estacao/kit-windows
     def test_recusa_saida_dentro_de_repo_git(self):
         saida = caminho("respostas", "saida-teste.xml")
         rc = renderizar.main([caminho("respostas", "unattend-win7.xml"), saida, "--var", "X=1"])
@@ -196,6 +208,7 @@ class TestGpo(unittest.TestCase):
         d = caminho("gpo", "lgpo")
         return sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".txt"))
 
+    # CA7 estacao/kit-windows
     def test_todos_os_lgpo_text_sao_validos(self):
         arquivos = self.todos()
         nomes = {os.path.basename(a) for a in arquivos}
@@ -204,6 +217,7 @@ class TestGpo(unittest.TestCase):
             with open(a, encoding="utf-8") as f:
                 self.assertTrue(lgpo.le_lgpo(f.read(), a), a)
 
+    # CA7 estacao/kit-windows
     def test_cobertura_das_politicas(self):
         todas = []
         for a in self.todos():
@@ -220,6 +234,7 @@ class TestGpo(unittest.TestCase):
         self.assertEqual(achados[("SOFTWARE\\Policies\\Chromium", "DnsOverHttpsMode")]["dado"], "off")
         self.assertIn(("SOFTWARE\\Policies\\Chromium\\ExtensionInstallBlocklist", "1"), achados)
 
+    # CA8 estacao/kit-windows (parte sem VM)
     def test_chromium_txt_e_gerado_do_json(self):
         with open(caminho("gpo", "chromium", "politicas-minimas.json"), encoding="utf-8") as f:
             pol = json.load(f)
@@ -240,6 +255,7 @@ class TestGpo(unittest.TestCase):
         e = lgpo.le_lgpo(txt)
         self.assertEqual(lgpo.le_lgpo(lgpo.escreve_lgpo(e)), e)
 
+    # CA8 estacao/kit-windows (parte sem VM)
     def test_samba_json(self):
         itens = lgpo.para_samba(lgpo.le_lgpo(le("gpo", "lgpo", "smb.txt")))
         self.assertTrue(all(set(i) == {"keyname", "valuename", "class", "type", "data"} for i in itens))
@@ -263,6 +279,7 @@ class TestGpo(unittest.TestCase):
         self.assertGreaterEqual(int(c["System Access"]["MinimumPasswordLength"]), 12)
         self.assertEqual(c["Registry"]["MACHINE\\System\\CurrentControlSet\\Control\\Lsa\\LmCompatibilityLevel"], "4,5")
 
+    # CA9 estacao/kit-windows (parte sem VM)
     def test_applocker_so_auditoria(self):
         r = ET.parse(caminho("gpo", "applocker", "auditoria.xml")).getroot()
         cols = r.findall("RuleCollection")
@@ -278,6 +295,7 @@ class TestGpo(unittest.TestCase):
 
 
 class TestLegado(unittest.TestCase):
+    # CA10 estacao/kit-windows (parte sem VM)
     def test_reg_tem_cabecalho_e_hex_bem_formado(self):
         d = caminho("gpo", "legado")
         regs = [f for f in os.listdir(d) if f.endswith(".reg")]
@@ -295,6 +313,7 @@ class TestLegado(unittest.TestCase):
                     self.assertEqual(b[-2:], ["00", "00"], (f, l))
                     self.assertEqual(len(b) % 2, 0)
 
+    # CA10 estacao/kit-windows (parte sem VM)
     def test_win7_desliga_smb1_e_xp_nao_promete(self):
         self.assertIn('"SMB1"=dword:00000000', le("gpo", "legado", "isolado-win7.reg"))
         cmd = le("gpo", "legado", "aplicar-isolado.cmd")
@@ -316,12 +335,14 @@ class TestLegado(unittest.TestCase):
 class TestRepositorio(unittest.TestCase):
     PROIBIDAS = {".iso", ".wim", ".esd", ".exe", ".msi", ".cab", ".dll", ".zip", ".img", ".vhd", ".vhdx", ".pol"}
 
+    # CA3 estacao/kit-windows
     def test_sem_midia_nem_binario(self):
         for raiz, _, fs in os.walk(AQUI):
             for f in fs:
                 self.assertNotIn(os.path.splitext(f)[1].lower(), self.PROIBIDAS, os.path.join(raiz, f))
                 self.assertLess(os.path.getsize(os.path.join(raiz, f)), 200 * 1024, f)
 
+    # CA3 estacao/kit-windows
     def test_sem_segredos_nem_chaves(self):
         chave = re.compile(r"\b[A-Z0-9]{5}(-[A-Z0-9]{5}){4}\b")
         for raiz, _, fs in os.walk(AQUI):

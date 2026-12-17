@@ -1,18 +1,39 @@
 <!-- Decoders de deteccao-e-resposta (T3, T11). Faixa de regras 100600 a 100699 e da frente deteccao. -->
 
-<!-- Keycloak 26.4, console/arquivo, evento de erro (logger org.keycloak.events, nivel WARN por padrao):
+<!-- Linha real do Keycloak 26.4 (lab, 2026-12-17) confere com o formato abaixo.
+     Keycloak 26.4, console/arquivo, evento de erro (logger org.keycloak.events, nivel WARN por padrao):
 2026-12-16 22:41:42,123 WARN  [org.keycloak.events] (executor-thread-1) type="LOGIN_ERROR", realmId="abc", realmName="master", clientId="security-admin-console", userId="null", ipAddress="172.18.0.5", error="user_not_found", auth_method="openid-connect", ... -->
+<!-- Medido em 2026-12-17: o regex no pai nao entrega campos quando ha filhos, e o ^ com carimbo falha porque o
+     pre-decoder ja tirou o carimbo. Por isso: pai so com prematch e filhos irmaos (mesmo nome), um campo cada. -->
 <decoder name="beta-keycloak">
-  <prematch type="pcre2">^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d,\d+ \w+\s+\[org\.keycloak\.events\] \(\S+\) </prematch>
-  <regex type="pcre2" offset="after_prematch">type="(\w+)", realmId="[^"]*", realmName="([^"]*)", clientId="([^"]*)", userId="[^"]*", ipAddress="([^"]*)"</regex>
-  <order>keycloak.tipo,keycloak.realm,keycloak.cliente,srcip</order>
+  <prematch type="pcre2">\[org\.keycloak\.events\] \(\S+\) </prematch>
 </decoder>
-<decoder name="beta-keycloak-erro">
+<decoder name="beta-keycloak-campos">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">type="(\w+)"</regex>
+  <order>keycloak.tipo</order>
+</decoder>
+<decoder name="beta-keycloak-campos">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">realmName="([^"]*)"</regex>
+  <order>keycloak.realm</order>
+</decoder>
+<decoder name="beta-keycloak-campos">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">clientId="([^"]*)"</regex>
+  <order>keycloak.cliente</order>
+</decoder>
+<decoder name="beta-keycloak-campos">
+  <parent>beta-keycloak</parent>
+  <regex type="pcre2">ipAddress="([^"]*)"</regex>
+  <order>srcip</order>
+</decoder>
+<decoder name="beta-keycloak-campos">
   <parent>beta-keycloak</parent>
   <regex type="pcre2">error="([^"]*)"</regex>
   <order>keycloak.erro</order>
 </decoder>
-<decoder name="beta-keycloak-usuario">
+<decoder name="beta-keycloak-campos">
   <parent>beta-keycloak</parent>
   <regex type="pcre2">username="([^"]*)"</regex>
   <order>srcuser</order>
