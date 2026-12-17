@@ -81,7 +81,7 @@
   deve_conter:
   - upstream
   - sala limpa|clean-room
-  - não
+  - (não|sem) (faz )?fork
   nao_deve_conter:
   - fork (mantido|próprio)
   fonte:
@@ -622,8 +622,8 @@
   pergunta: Como a estação recebe a configuração do órgão?
   resposta_esperada: Por um pacote assinado, gerado do Git, sem clonar o repositório. A estação recusa pacote de outro órgão, adulterado ou com assinatura expirada.
   deve_conter:
-  - pacote assinado
-  - sem clonar
+  - pacote( \w+){0,3} assinado
+  - (sem|não) clon
   nao_deve_conter:
   - (?<!sem )clona o repositório
   fonte:
@@ -997,7 +997,7 @@
   resposta_esperada: 'Um pendrive universal (UEFI, x86-64) com três áreas: sistema live com a bancada, imagens das candidatas (Debian 13, Fedora bootc, AlmaLinux 10 Atomic) e resultados.'
   deve_conter:
   - universal
-  - três
+  - três|3
   nao_deve_conter:
   - um pendrive por (candidata|edição)
   fonte:
