@@ -18,6 +18,7 @@ Qualquer pessoa com uma máquina x86-64 e um pendrive grava uma imagem da Beta, 
 - **R9. Sem dados pessoais e sem segredos.** Não há credencial no pendrive. O menu roda como root no console da candidata, que vive na RAM.
 - **R10. Atualização testável.** `bootc upgrade` e `rollback` não rodam no pendrive (a raiz é live, sem disco). Ficam com o módulo `05-imagens-bootc` da bancada, numa máquina com disco.
 - **R11. Firmware não livre só no laboratório.** As imagens do pendrive levam firmware e microcódigo não livres; o manifesto marca `firmware_nao_livre`. A imagem de produto não os leva.
+- **R12. Imagem de disco de laboratório para pendrive de 8 GB.** Para o testador que usa Windows, o CI gera uma imagem pronta (`beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz`, com `.sha256`), gravada com o Rufus em modo DD ou com o balenaEtcher. Ela sai do próprio gravador (`--alvo-arquivo`, modo laboratório, `--sem-assinatura`), com cerca de 7,0 GiB (os pendrives de "8 GB" rendem de 7,2 a 7,5 GiB), só com `debian-lite` e `debian-comum`, entrada padrão `debian-lite`, e `BETA-RES` com o espaço que sobra. O manifesto não tem assinatura: o nome do arquivo, as notas do release e o guia dizem isso, a imagem só vai para release **rascunho** e nunca é produto. O gravador oficial continua recusando manifesto sem assinatura.
 
 ## 4. Critérios de aceite
 - **CA1 (R1, R2).** Cada candidata dá boot UEFI em QEMU x86-64 (OVMF; Secure Boot na Debian) a partir de um pendrive virtual gravado pelo gravador, e chega à marca `BETA-PENDRIVE-PRONTO` com a raiz em `overlay`. `[CI x86]`
@@ -27,12 +28,22 @@ Qualquer pessoa com uma máquina x86-64 e um pendrive grava uma imagem da Beta, 
 - **CA5 (R7).** O gravador recusa o disco do sistema e qualquer disco não removível (teste com dispositivos simulados), exige o identificador e verifica após gravar.
 - **CA6 (R1, R2).** Em máquina real `[humano]`: boot por pendrive em pelo menos 2 modelos de hardware, um com Secure Boot ligado, com a candidata Debian.
 - **CA7 (R3).** O menu GRUB passa em `grub-script-check`, a regra udev em `udevadm verify`, e os argumentos de kernel de isolamento são exigidos pelo validador do manifesto.
+- **CA8 (R12).** `imagem-8gb.sh` gera a imagem em arquivo (GPT com `BETA-BOOT` e `BETA-RES`, 7,0 GiB, só as duas candidatas Debian, menu com `debian-lite` como padrão), o `.xz` volta byte a byte à imagem gravada, o `.sha256` confere, e a imagem final descomprimida dá boot em QEMU com Secure Boot até a marca `BETA-PENDRIVE-PRONTO` na entrada padrão. `[CI x86]` (o job `imagem-8gb`). Rufus e balenaEtcher em Windows real: `[humano]`.
+
+## 4.1 O que o 8º build do CI provou (17/12/2026)
+Execução 50119154256 (commit `1bf47eef`), release rascunho `pendrive-2026.12.17-8`, todos os jobs verdes:
+- **CA1 em x86:** as 6 candidatas deram boot UEFI no QEMU, a partir de um pendrive virtual gravado pelo gravador, e chegaram a `BETA-PENDRIVE-PRONTO` com `raiz=overlay` (debian-lite em 20 s, debian-comum em 25 s, fedora-bootc e alma-atomic em 40 a 50 s, com KVM).
+- **Secure Boot:** `debian-lite` e `debian-comum` deram boot com `secureboot=1` (OVMF com as chaves da Microsoft, shim e GRUB assinados do Debian). As quatro candidatas RPM deram boot com `secureboot=0`, como previsto em R2.
+- **Capacidade medida** (kernel + initramfs + raiz, comprimidos): debian-lite 0,6 GB; debian-comum 0,9 GB; alma-atomic-lite 1,2 GB; alma-atomic-comum 1,5 GB; fedora-bootc-lite 1,4 GB; fedora-bootc-comum 1,7 GB. ESP de 8 MB e reserva mínima de `BETA-RES` de 1,1 GB. Os pendrives de 32 GB e de 64 GB levam as 6 (`BETA-BOOT` de 7,7 GB; `BETA-RES` de 22,3 GB e de 52,3 GB). Todos os arquivos ficaram abaixo de 2 GiB, então não houve partes `.parte-NNN`.
+- **Manifesto sem assinatura**, porque a cerimônia da chave (T10) ainda não aconteceu. O gravador oficial o recusa, como deve.
+- **Ainda não provado:** CA2 em x86 (hash de um disco interno simulado antes e depois do boot), CA6 (máquina real), e o boot das entradas RPM com Secure Boot ligado (não é esperado que funcione).
 
 ## 5. Fora de escopo
 - Gravar os pendrives físicos e entregá-los `[humano]`.
 - Subir as candidatas em VM (desenho anterior, movido para `lab/pendrive/obsoleto/`).
 - Instalar em disco como parte do teste padrão.
 - Secure Boot com chave própria.
+- Distribuir a imagem de 8 GB como produto, assiná-la ou publicá-la em release público (R12).
 
 ## 6. Dependências
 - `laboratorio/bancada-x86`: os módulos que o pendrive executa.

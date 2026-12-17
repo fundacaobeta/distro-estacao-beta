@@ -17,7 +17,7 @@ for f in testar.sh imagens/dividir.sh imagens/montar-release.sh imagens/liberar-
   sh -n "$f" || erro "sintaxe sh: $f"
 done
 if command -v bash >/dev/null 2>&1; then
-  for f in preparar-pendrive.sh imagens/gerar-candidata.sh boot/teste-boot.sh modulos/11-candidata-nativa.sh "$R/beta-menu" \
+  for f in preparar-pendrive.sh imagens/gerar-candidata.sh boot/teste-boot.sh boot/teste-boot-imagem.sh imagem-8gb.sh testes/imagem-8gb.sh modulos/11-candidata-nativa.sh "$R/beta-menu" \
            testes/gravador.sh testes/criterios.sh testes/gerar-fixtures.sh testes/gravador-conteiner.sh testes/boot-conteiner.sh testes/initramfs-conteiner.sh; do
     bash -n "$f" || erro "sintaxe bash: $f"
   done
@@ -55,6 +55,9 @@ if command -v zstd >/dev/null 2>&1; then
   tail -1 "$T/gravador.txt"
   bash testes/criterios.sh >"$T/criterios.txt" 2>&1 || { tail -15 "$T/criterios.txt" >&2; erro "criterios de aceite (menu, udev, isolamento)"; }
   tail -1 "$T/criterios.txt"
+  # imagem de 8 GB para Windows (recusas em qualquer sistema; simulacao e gravacao em arquivo so no macOS)
+  bash testes/imagem-8gb.sh >"$T/img8.txt" 2>&1 || { tail -15 "$T/img8.txt" >&2; erro "imagem-8gb.sh"; }
+  tail -1 "$T/img8.txt"
   # grava num disco virtual quando da (macOS: hdiutil; Linux: so como root, com losetup e exFAT)
   if [ "$(uname -s)" = Darwin ]; then
     BETA_PENDRIVE_RESERVA_MIB=40 BETA_PENDRIVE_FOLGA_MIB=3 BETA_PENDRIVE_BOOT_MIN_MIB=40 bash preparar-pendrive.sh --pasta "$T/p" --sem-assinatura --alvo-arquivo "$T/alvo.img" --tamanho-alvo-mib 200 --executar >"$T/grava.txt" 2>&1 \
@@ -82,6 +85,9 @@ if [ -f "$W" ]; then
   grep -E '^\s*-?\s*uses:' "$W" | grep -vE '@[0-9a-f]{40}( |$)' && erro "acao do workflow sem SHA fixado"
   grep -qE '^\s+workflow_dispatch:' "$W" || erro "workflow sem workflow_dispatch"
   grep -qE 'pull_request|schedule:|branches:|^  push:|tags:' "$W" && erro "workflow nao deve disparar em PR, agenda ou push de branch"
+  grep -q '^  imagem-8gb:' "$W" || erro "workflow sem o job imagem-8gb"
+  grep -q 'teste-boot-imagem.sh' "$W" || erro "job imagem-8gb sem o teste de boot da imagem final"
+  grep -q "inputs.publicar != true" "$W" || erro "a imagem de laboratorio nao pode ir para um release publicado"
   grep -q "PENDRIVE_ASSINAR == 'true'" "$W" || erro "assinatura deveria estar desativada ate PENDRIVE_ASSINAR=true"
 fi
 if grep -rIl -e 'BEGIN [A-Z ]*PRIVATE KEY' -e 'untrusted comment: minisign encrypted secret key' "$AQUI" "$W" 2>/dev/null | grep -v 'testar.sh' | grep -q .; then erro "possivel chave privada no repositorio"; fi

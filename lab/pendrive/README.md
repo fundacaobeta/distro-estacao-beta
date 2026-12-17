@@ -54,7 +54,22 @@ Só USB removível ou externo e disco inteiro. Recusa: o disco do sistema (dono 
 Dependências: `python3`, `zstd`, `tar`, `minisign`, `curl` (com `--url`). macOS: `brew install minisign zstd` (instala no seu Mac; peça a quem administra). Linux: `dosfstools`, `parted` (`partprobe`), `util-linux`. Sem Windows (o gravador não roda lá); no Windows, use um Mac ou Linux.
 
 ## Construção (CI)
-`.github/workflows/pendrive.yml`: **só manual** (`workflow_dispatch`, com a versão). Jobs: `preparar` (testes curtos e release rascunho), `esp` (extrai o shim e o GRUB assinados dos pacotes do Debian), `candidatas` (matriz 3 bases × Lite e Comum, 6 jobs em paralelo: constrói com podman, exporta, gera squashfs e **dá boot no QEMU com UEFI**, com Secure Boot na Debian), `montar` (manifesto, assinatura, publicação). O release fica **rascunho** até alguém revisar (`publicar: true` publica no fim). Ações fixadas por SHA. Estimativas de tempo e custo: [ESTUDO.md](ESTUDO.md), seção 5.
+`.github/workflows/pendrive.yml`: **só manual** (`workflow_dispatch`, com a versão). Jobs: `preparar` (testes curtos e release rascunho), `esp` (extrai o shim e o GRUB assinados dos pacotes do Debian), `candidatas` (matriz 3 bases × Lite e Comum, 6 jobs em paralelo: constrói com podman, exporta, gera squashfs e **dá boot no QEMU com UEFI**, com Secure Boot na Debian), `montar` (manifesto, assinatura, publicação) e `imagem-8gb` (imagem de laboratório para pendrive de 8 GB, só no rascunho; ver abaixo). O release fica **rascunho** até alguém revisar (`publicar: true` publica no fim). Ações fixadas por SHA. Estimativas de tempo e custo: [ESTUDO.md](ESTUDO.md), seção 5.
+
+
+## Imagem de disco para pendrive de 8 GB (LABORATÓRIO, SEM ASSINATURA)
+> **Esta imagem não tem assinatura e nunca é produto.** O manifesto dela não passa pela chave da Fundação (a cerimônia ainda não aconteceu). Ela existe só para quem usa Windows e tem um pendrive de 8 GB. O gravador oficial (`preparar-pendrive.sh`) continua recusando manifesto sem assinatura em pendrive real.
+
+- **O que é:** `beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz` (cerca de 1,5 GB) mais `.img.xz.sha256`. Ao descomprimir, são 7,0 GiB: `BETA-BOOT` (menu, `debian-lite` e `debian-comum`; padrão `debian-lite`) e `BETA-RES` (o que sobra, cerca de 5,3 GiB).
+- **Como o testador grava:** Rufus em modo DD ou balenaEtcher (os dois leem `.xz`), depois de conferir o SHA-256 com `Get-FileHash`. Passo a passo: [lab/bancada-x86/GUIA-DANILO-8GB.md](../bancada-x86/GUIA-DANILO-8GB.md).
+- **Onde sai:** o job `imagem-8gb` do `pendrive.yml` envia os dois arquivos ao release **rascunho** e acrescenta o aviso às notas. Com `publicar: true` o job não roda.
+- **Gerar sem rodar o pipeline inteiro** (a partir de um release já criado; precisa de `gh`, `python3`, `zstd`, `xz`; no Linux, root; no macOS, `sudo` onde o gravador pedir):
+  ```sh
+  GH_REPO=fundacaobeta/distro-estacao-beta lab/pendrive/imagem-8gb.sh --versao pendrive-2026.12.17-8 --saida ./saida-imagem-8gb
+  lab/pendrive/imagem-8gb.sh --pasta PASTA_COM_OS_ATIVOS --saida ./saida-imagem-8gb --simular   # so mostra o plano
+  ```
+  O script grava só em arquivo, nunca em dispositivo, e não apaga nada (se a imagem já existir, recusa).
+- **Teste de boot:** `boot/teste-boot-imagem.sh IMAGEM.img debian-lite secureboot` (QEMU com OVMF, só em x86-64 com `qemu-system-x86` e `ovmf`).
 
 **Repositório público ou privado** (decisão do dono pendente):
 - *Público:* runners gratuitos, ativos no release. É o caminho previsto; o teste de boot em QEMU roda aqui.

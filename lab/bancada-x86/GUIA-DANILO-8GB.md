@@ -5,7 +5,11 @@ Este guia é para a máquina descrita na #68:
 - UEFI com Secure Boot desligado e virtualização ligada;
 - SSD NVMe de 256 GB e HD de 1 TB, os dois em modo **RAID** (Intel RST).
 
-O pendrive universal da Beta (`lab/pendrive/`) precisa de 32 GB e ainda não foi construído para x86. Até lá, o teste usa o **Debian 13 oficial**, que é uma das bases candidatas, rodando **direto do pendrive, sem instalar nada**. A instalação no disco é uma etapa separada, no fim, e só acontece com decisão explícita.
+O pendrive universal da Beta (`lab/pendrive/`) precisa de 32 GB. Para o pendrive de 8 GB há duas opções, na seção 1:
+- **A (recomendada):** uma **imagem de laboratório da Beta** com o Debian Lite e o Debian Comum. Ela já traz o menu e a pasta de resultados.
+- **B:** o **Debian 13 oficial** (live), como antes.
+
+Em nenhuma das duas o teste instala nada nem altera os discos da máquina. A instalação no disco é uma etapa separada, no fim, e só acontece com decisão explícita.
 
 ## 0. Antes de tudo, no Windows (5 minutos)
 1. Abra o PowerShell **como administrador** e rode `manage-bde -status C:`.
@@ -14,6 +18,38 @@ O pendrive universal da Beta (`lab/pendrive/`) precisa de 32 GB e ainda não foi
 3. Faça backup do que for importante. Este guia não apaga nada, mas a etapa de instalação apaga.
 
 ## 1. Gravar o pendrive de 8 GB (no Windows)
+Escolha **uma** das opções. O Rufus apaga tudo o que estiver no pendrive escolhido, então confira o tamanho dele antes de gravar.
+
+### Opção A: imagem de laboratório da Beta (Debian Lite e Debian Comum)
+Esta imagem é **só para teste de laboratório e não tem assinatura** (a chave da Fundação ainda não foi criada). Ela não é o produto. Use-a só com o arquivo e o código de conferência que a Beta enviou a você.
+
+O que ela contém:
+- um menu de boot com **Debian Lite** e **Debian Comum** (a primeira entrada, o Debian Lite, é a escolhida sozinha depois de 30 segundos);
+- o volume **BETA-BOOT** (o menu e os sistemas; não mexa nele);
+- o volume **BETA-RES** (o espaço que sobra, cerca de 5 GB, onde ficam os resultados dos testes).
+
+Passos:
+1. Baixe os dois arquivos que a Beta indicou (o release ainda é rascunho, e só quem tem acesso ao repositório o enxerga, então o link vem de quem coordena a Beta):
+   - `beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz` (cerca de 1,5 GB);
+   - `beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz.sha256`.
+2. Confira o SHA-256 no PowerShell, na pasta onde baixou:
+   ```powershell
+   $h = (Get-FileHash .\beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz -Algorithm SHA256).Hash
+   $e = (Get-Content .\beta-pendrive-8gb-debian-LAB-sem-assinatura.img.xz.sha256).Split(' ')[0]
+   if ($h -eq $e) { 'IGUAL: pode gravar' } else { 'DIFERENTE: nao use este arquivo' }
+   ```
+   Confira também se o valor de `$e` é o mesmo que a Beta enviou por outro canal (por exemplo, na #68). Se aparecer `DIFERENTE`, **não use**: baixe de novo.
+3. Abra o **Rufus** (https://rufus.ie, GPL-3.0, versão atual) e grave:
+   - **Dispositivo:** o pendrive de 8 GB.
+   - **Seleção de boot:** clique em **SELECIONAR** e escolha o arquivo `.img.xz`. Não precisa descompactar: o Rufus lê o `.xz`.
+   - Os campos de esquema e sistema de arquivos ficam em branco ou travados. Isso é normal numa imagem de disco.
+   - Clique em **INICIAR**. Se o Rufus perguntar o modo, escolha **modo DD** (gravar como imagem de disco).
+   - Se o Rufus disser que a imagem é maior que o pendrive, o seu pendrive tem menos de 7,0 GiB úteis. Use outro pendrive ou a opção B.
+   - Espere o fim. A gravação leva alguns minutos.
+4. Alternativa ao Rufus: o **balenaEtcher** (https://etcher.balena.io) também grava `.img.xz` (*Flash from file*). A Beta testou a imagem em QEMU, e não testou nem o Rufus nem o Etcher.
+5. Depois de gravar, o Windows pode oferecer **formatar** uma unidade do pendrive. Clique em **Cancelar** sempre. Formatar apaga a imagem.
+
+### Opção B: Debian 13 live oficial
 1. Baixe o **Debian 13 live com Xfce** e os arquivos de verificação em https://cdimage.debian.org/debian-cd/current-live/amd64/iso-hybrid/:
    - `debian-live-13.*-amd64-xfce.iso`
    - `SHA512SUMS`
@@ -31,7 +67,13 @@ O pendrive universal da Beta (`lab/pendrive/`) precisa de 32 GB e ainda não foi
    - **Não mude** a opção de armazenamento (RAID/Optane ou AHCI). Mudar isso agora pode fazer o Windows não iniciar mais.
    - Salve com **F10**.
 3. Ligue de novo apertando **F12** e escolha a entrada **UEFI** do pendrive.
-4. No menu do Debian, escolha **Live system**. O Debian sobe na memória, e os discos não são alterados.
+4. O que aparece depende da opção da seção 1:
+   - **Opção A:** o menu da Beta lista `Debian 13, Lite [Secure Boot ok]` e `Debian 13, Comum [Secure Boot ok]`. Escolha com as setas e Enter (sem tecla em 30 segundos, o Lite entra sozinho) e **espere de 1 a 3 minutos**: o sistema sobe para a memória. Depois aparece o menu de texto da Estação Beta. Comece pela **opção 2** (inventário e medidas, 3 minutos); ela confere que nenhum disco da máquina ficou gravável nem montado. Se aparecer `FALHA` nessa conferência, pare e avise. Para testar o outro sistema, use a opção 0 (reiniciar) e escolha a outra entrada. As seções 3 e 4 abaixo valem para a opção B; na opção A, o menu de texto já roda a bancada.
+   - **Opção B:** no menu do Debian, escolha **Live system**.
+   Nas duas, o sistema sobe na memória, **nenhum disco interno é tocado** (o kernel os marca como somente leitura) e, ao desligar, nada fica guardado nele.
+
+### Onde ficam os resultados (opção A)
+Os resultados dos testes ficam no volume **BETA-RES** do próprio pendrive, na pasta `bancada`, com uma subpasta por candidata testada. Para devolvê-los, desligue pelo menu (opção 0), espere a mensagem de desligamento e espete o pendrive no Windows. Abra o volume **BETA-RES** no Explorador de Arquivos, copie a pasta `bancada` inteira, compacte e anexe na #68. Não há nome de máquina, usuário nem MAC nos arquivos. Não mexa no BETA-BOOT. Detalhes e a lista de erros comuns: `lab/pendrive/GUIA-DANILO.md`.
 
 ## 3. O primeiro teste que importa: os discos aparecem?
 No Debian live, abra o Terminal e rode:
@@ -83,7 +125,7 @@ Responda essas três perguntas na #68 antes de rodar o instalador. Os passos aba
 4. **Só se for dividir o disco do Windows:** em *Gerenciamento de Disco*, clique com o botão direito na partição do Windows e escolha *Reduzir Volume*. Deixe pelo menos 60 GB livres, sem criar partição nova nesse espaço. Não use o instalador do Debian para reduzir uma partição com BitLocker ligado.
 
 ### 5.2 O pendrive de 8 GB e o instalador oficial
-Use o mesmo pendrive da seção 1 (Debian 13 live Xfce). O live traz o instalador **Calamares**: na área de trabalho do live há o atalho *Install Debian*. Se ele não aparecer, grave o **netinst** (`debian-13.*-amd64-netinst.iso`, cerca de 700 MB, mesma conferência de SHA512 da seção 1). O netinst precisa de rede (cabo ou Wi-Fi sem firmware proprietário) durante a instalação.
+Para instalar, use o pendrive da **opção B** da seção 1 (Debian 13 live Xfce). A imagem da opção A não traz instalador. O live traz o instalador **Calamares**: na área de trabalho do live há o atalho *Install Debian*. Se ele não aparecer, grave o **netinst** (`debian-13.*-amd64-netinst.iso`, cerca de 700 MB, mesma conferência de SHA512 da seção 1). O netinst precisa de rede (cabo ou Wi-Fi sem firmware proprietário) durante a instalação.
 
 Dê o boot como na seção 2 e **não instale ainda**: faça primeiro a seção 3 (os discos aparecem?).
 

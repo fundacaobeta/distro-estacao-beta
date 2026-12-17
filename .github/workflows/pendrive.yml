@@ -10,6 +10,9 @@
 #    em artefatos; este workflow nao passa ativos grandes entre jobs (cada job envia as partes direto ao release e so os
 #    .meta, pequenos, vao como artefato). Se o release privado tambem pesar na cota, use a alternativa local:
 #    lab/pendrive/construir-local.sh numa maquina x86-64.
+# Imagem de disco para pendrive de 8 GB (job imagem-8gb): so Debian Lite e Comum, para o testador que usa Windows e grava com o
+# Rufus (modo DD) ou o balenaEtcher. Sai do proprio gravador em modo laboratorio (SEM assinatura), so no release RASCUNHO, e
+# NUNCA e produto (por isso o job nao roda quando "publicar" esta ligado). Ver lab/pendrive/imagem-8gb.sh.
 # Assinatura minisign: DESATIVADA ate existir a chave (variavel PENDRIVE_ASSINAR=true e segredos MINISIGN_CHAVE_B64 e
 # MINISIGN_SENHA). Sem ela o manifesto sai SEM assinatura e o gravador recusa grava-lo. Cerimonia da chave: [humano],
 # ver lab/pendrive/README.md.
@@ -174,3 +177,55 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: gh release edit "$VERSAO" --draft=false
+
+  imagem-8gb:
+    name: Imagem de disco para pendrive de 8 GB (LABORATORIO, sem assinatura)
+    needs: montar
+    # So no rascunho: a imagem nao tem assinatura e nunca vira produto.
+    if: ${{ inputs.publicar != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 ovmf zstd dosfstools xz-utils
+          sudo mkdir -p /mnt/beta/imagem /mnt/beta/trabalho && sudo chown -R "$USER" /mnt/beta
+      - name: Gerar a imagem com o gravador (so Debian Lite e Comum, 7,0 GiB, modo laboratorio)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout e precisa saber o repositorio
+        run: |
+          # root so para o losetup do gravador; o script devolve os arquivos finais ao usuario do runner (SUDO_UID) e libera a leitura
+          sudo --preserve-env=GH_TOKEN,GH_REPO bash lab/pendrive/imagem-8gb.sh --versao "$VERSAO" --saida /mnt/beta/imagem
+          ls -la /mnt/beta/imagem
+      - name: Descomprimir o .xz final e conferir que e a mesma imagem
+        run: |
+          cd /mnt/beta/imagem
+          N=beta-pendrive-8gb-debian-LAB-sem-assinatura.img
+          sha256sum -c "$N.xz.sha256"
+          xz -dc "$N.xz" | dd of=/mnt/beta/trabalho/teste.img bs=4M conv=sparse status=none
+          A=$(sha256sum "$N" | cut -d' ' -f1); B=$(sha256sum /mnt/beta/trabalho/teste.img | cut -d' ' -f1)
+          echo "imagem gravada:        $A"; echo "imagem do .xz final:   $B"
+          [ "$A" = "$B" ] || { echo "FALHA: o .xz nao descomprime na imagem gravada"; exit 1; }
+      - name: Teste de boot UEFI no QEMU, com Secure Boot, da imagem final (entrada padrao do menu, debian-lite)
+        run: sudo BETA_TRABALHO_TESTE=/mnt/beta/trabalho bash lab/pendrive/boot/teste-boot-imagem.sh /mnt/beta/trabalho/teste.img debian-lite secureboot
+      - name: Enviar a imagem e o sha256 ao release rascunho, com o aviso de laboratorio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
+        run: |
+          cd /mnt/beta/imagem
+          N=beta-pendrive-8gb-debian-LAB-sem-assinatura.img
+          gh release upload "$VERSAO" "$N.xz" "$N.xz.sha256" --clobber
+          CORPO=$(gh release view "$VERSAO" --json body --jq .body)
+          case "$CORPO" in *"IMAGEM DE LABORATORIO"*) exit 0 ;; esac
+          {
+            echo "> **IMAGEM DE LABORATORIO, SEM ASSINATURA.** \`$N.xz\` e so para o teste do Danilo (pendrive de 8 GB, Debian Lite e Comum, gravada com o Rufus em modo DD ou o balenaEtcher). O manifesto desta imagem nao tem assinatura minisign. Nunca e produto. Confira o SHA-256 com o arquivo \`$N.xz.sha256\`. Guia: lab/bancada-x86/GUIA-DANILO-8GB.md."
+            echo
+            printf '%s\n' "$CORPO"
+          } > /mnt/beta/trabalho/notas.md
+          gh release edit "$VERSAO" --notes-file /mnt/beta/trabalho/notas.md

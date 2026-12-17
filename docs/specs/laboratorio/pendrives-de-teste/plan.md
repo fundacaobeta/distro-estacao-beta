@@ -9,6 +9,7 @@ Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
 - **Serviço de teste:** `beta-bancada.service` roda o menu, que chama `lab/bancada-x86/preparar.sh` e os módulos aplicáveis dentro da candidata. Resultado em `BETA-RES`. Modo automático por `beta.auto=` para o CI.
 - **Manifesto `beta.pendrive/v2`:** lista o ESP e, por candidata, os três arquivos (nome, tamanho, sha256, partes), os argumentos de kernel e as marcas `secure_boot`, `firmware_nao_livre`, `bootc`, `arquitetura`. Assinado com minisign. Substitui o `v1`.
 - **Gravador `preparar-pendrive.sh`:** trava de dispositivo (R7), confere assinatura e hash, gera o menu a partir do manifesto e das candidatas escolhidas, copia, remonta e confere cada hash.
+- **Imagem de disco de 8 GB (R12):** `lab/pendrive/imagem-8gb.sh` baixa do release (ou lê de uma pasta) o manifesto, o ESP e as candidatas `debian-lite` e `debian-comum`, e chama o próprio `preparar-pendrive.sh --sem-assinatura --alvo-arquivo --tamanho-alvo-mib 7168 --ids debian-lite,debian-comum --entrada-padrao debian-lite`. Resultado: `BETA-BOOT` de 1761 MiB e `BETA-RES` de 5405 MiB (medido com o 8º build). A imagem é comprimida em `.xz` (um bloco, `-6`): o Rufus aceita `.xz` e `.zst` (extensões lidas no código-fonte do Rufus), e o balenaEtcher aceita `.xz`, então `.xz` é o formato comum mais antigo. O `.sha256` é `<hash>  <nome>`. Sem nenhum `rm`: a imagem bruta fica na pasta de saída.
 - **Construção:** CI em runner x86-64 (`workflow_dispatch`): `esp`, `candidatas` (6 em paralelo, cada uma com teste de boot em QEMU/OVMF), `montar`. No Mac arm64 só se provam as peças sem x86.
 
 ## 2. Componentes e licenças
@@ -20,6 +21,8 @@ Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
 | Construção | `podman` | Apache-2.0 |
 | Boot de teste | QEMU com OVMF | GPL-2.0 / BSD-2-Clause-Patent |
 | Assinatura | minisign | ISC |
+| Compressão da imagem de 8 GB | `xz-utils` | 0BSD (liblzma) e GPL-2.0-or-later (ferramentas); **não verificado** na fonte |
+| Gravação no Windows (fora do repositório) | Rufus (GPL-3.0, README do projeto); balenaEtcher (Apache-2.0, **não verificado**) | o testador os baixa; a Beta não os redistribui |
 | Firmware não livre (só no laboratório) | `linux-firmware`, `firmware-linux-nonfree`, microcódigo | licenças de redistribuição próprias; **não verificado** caso a caso `[humano]` |
 
 ## 3. Contratos
@@ -46,4 +49,6 @@ Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
 ## 6. Estratégia de teste
 - **Mac e contêiner arm64 (feitos):** gravador contra dispositivos simulados e discos virtuais (macOS `hdiutil`, Linux `losetup`); `grub-script-check`; `udevadm verify`; isolamento com `blockdev --setro` em loops; overlay sobre squashfs em FAT32; receita do initramfs em Fedora, Alma e Debian.
 - **CI x86 (`boot/teste-boot.sh`):** QEMU com OVMF e um pendrive virtual gravado pelo gravador; Debian com Secure Boot; espera `BETA-PENDRIVE-PRONTO` com a raiz em overlay.
-- **Máquina real `[humano]`:** CA6.
+- **CI x86, imagem de 8 GB (`boot/teste-boot-imagem.sh`, job `imagem-8gb`):** gera a imagem pelo `imagem-8gb.sh`, confere o `.sha256`, descomprime o `.xz` final, compara com a imagem gravada e dá boot nela em QEMU com Secure Boot (entrada padrão `debian-lite`). A entrada `debian-comum` do menu final não é iniciada nesse teste (as duas deram boot separadas no 8º build, com os mesmos arquivos).
+- **Mac:** `testes/imagem-8gb.sh` (chamado por `testar.sh`): recusas, simulação e, no macOS, a imagem inteira com um lote de mentira (GPT, `.xz`, `.sha256`, volta byte a byte). Em 17/12/2026, também com o lote real do 8º build: 7,0 GiB, `.xz` de 1.556.021.880 bytes.
+- **Máquina real `[humano]`:** CA6, e a gravação da imagem com o Rufus e o balenaEtcher em Windows.
