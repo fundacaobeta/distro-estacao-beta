@@ -1,0 +1,28 @@
+# Avaliações semanais (laboratorio/avaliacoes-de-qualidade-no-github-actions):
+# todas as avaliações determinísticas, inclusive a mutação, e a conferência do placar.
+# As avaliações por IA entram aqui quando o dono decidir o modelo (pergunta 2 da spec).
+name: avaliacoes
+on:
+  schedule:
+    - cron: "17 6 * * 1"  # segunda, 03:17 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Dependências
+        run: python -m pip install -r config/ferramentas/requirements.txt
+      - name: Testes de todas as áreas (gera a contagem de pulados)
+        run: make test PY=python
+      - name: Avaliações, com mutação
+        run: make avaliar PY=python
+      - name: Placar atualizado em relação aos resultados
+        run: sh ferramentas/avaliacao/placar/avaliar.sh
