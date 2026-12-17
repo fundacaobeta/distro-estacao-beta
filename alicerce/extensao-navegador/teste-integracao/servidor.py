@@ -21,6 +21,8 @@ def criar(porta, cert, chave):
             self.wfile.write(b)
 
         def _redir(self, destino):
+            if "\r" in destino or "\n" in destino:  # sem quebra de cabeçalho (response splitting)
+                raise ValueError("destino de redirecionamento com CR/LF")
             self.send_response(302)
             self.send_header("Location", destino)
             self.send_header("Content-Length", "0")
@@ -47,6 +49,7 @@ def criar(porta, cert, chave):
 
     srv = http.server.ThreadingHTTPServer(("0.0.0.0", porta), H)
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_cert_chain(cert, chave)
     srv.socket = ctx.wrap_socket(srv.socket, server_side=True)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
