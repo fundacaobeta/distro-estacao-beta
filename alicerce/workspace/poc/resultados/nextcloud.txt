@@ -1,0 +1,18 @@
+OK    redirecionado ao Keycloak | http://beta-workspace-keycloak:8080/realms/beta-3106705/protocol/openid-connect/auth
+OK    volta ao Nextcloud após login | https://nextcloud.teste.beta.test/apps/dashboard/
+OK    sessão do Nextcloud é o usuário ana do Keycloak | ana
+OK    senha de aplicativo emitida para ana | 200
+OK    WebDAV PUT arquivo | 201
+OK    WebDAV GET devolve o mesmo conteúdo | 200
+OK    WebDAV PROPFIND lista o arquivo | 207
+OK    WebDAV PUT de arquivo em formato aberto (.odt, o que o ArtCraft abre) | 204
+OK    WebDAV com Bearer do Keycloak (bruno, provisionado no primeiro acesso) | 207
+OK    CalDAV PUT evento | 204
+OK    CalDAV GET evento | 200
+OK    CardDAV PUT contato | 204
+OK    CardDAV GET contato | 200
+OK    EICAR recusado no upload (files_antivirus + ClamAV) | (415, ' OCA\\DAV\\Connector\\Sabre\\Exception\\UnsupportedMediaType Virus Eicar-Test-Signature is detected in the file. Upload cannot be completed. ')
+OK    arquivo limpo aceito (controle) | 204
+OK    Talk: conversa criada | 201
+OK    Talk: mensagem enviada | 201
+OK    Talk: mensagem lida de volta | 200

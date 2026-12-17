@@ -83,3 +83,14 @@ Escolhas locais (premissas de #57; sem decisão do dono, revogáveis):
 - **Fatiamento:** instalações com só um serviço (CA1).
 - **Dimensionamento:** carga de 500 caixas em laboratório (CA10).
 - **Saída:** subir o alternativo de cada componente com dados migrados (CA8).
+
+## 7. Achados da prova de conceito (17/12/2026)
+
+Detalhe, medidas e fontes em [`alicerce/workspace/poc/ESTUDO.md`](../../../../alicerce/workspace/poc/ESTUDO.md). Valem como premissas até a decisão do dono; nada aqui fecha uma pergunta em aberto.
+
+- **Stalwart 1.x** guarda só o repositório de dados em arquivo. O restante entra por plano NDJSON idempotente do `stalwart-cli apply`, o que pede um renderizador do tenant. A edição aberta atende o caso de um domínio. O binário aceita objetos Enterprise (por exemplo `Tenant`) sem chave, então R2 depende de verificação nossa.
+- **Login do e-mail no Keycloak** é por token (OAUTHBEARER, XOAUTH2, Bearer). Senha de IMAP e Basic não valem com diretório OIDC. Sem SCIM, as contas têm de existir antes do primeiro e-mail.
+- **Antivírus (R15):** `clamav-milter` com o `clamd` rejeita o EICAR no SMTP (`550 5.7.1`). A "quarentena" do milter só marca o cabeçalho e entrega, então vale a rejeição. O mesmo `clamd` atende o `files_antivirus` do Nextcloud. A imagem oficial do ClamAV não tem arm64.
+- **Nextcloud 35** exige HTTPS para o `user_oidc`. Traz de fábrica o app `office` (visão geral, não editor) e o `text` (Markdown). O Talk aponta por padrão para um STUN externo. O cache de JWKS (1 h) quebra o login se o Keycloak trocar de chaves. O bloqueio por força bruta por IP é perigoso com NAT.
+- **Jitsi** valida o JWT do Keycloak pelo JWKS (uma linha a mais no modelo do Prosody). Falta o componente que leva o navegador ao Keycloak e devolve o token à sala.
+- **RAM em repouso:** Stalwart 126 a 165 MiB, ClamAV cerca de 1 GiB, Nextcloud 135 MiB parado e 410 MiB com 20 clientes, Jitsi cerca de 450 MiB, soma do Workspace cerca de 1,8 GiB, mais 460 MiB do Keycloak.

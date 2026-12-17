@@ -1,0 +1,13 @@
+== RAM e-mail (Stalwart + ClamAV + Keycloak) (2026-12-17T10:15Z)
+beta-workspace-clamav                1009.0 MiB
+beta-workspace-jitsi-jicofo           170.9 MiB
+beta-workspace-jitsi-jvb              203.8 MiB
+beta-workspace-jitsi-prosody           35.7 MiB
+beta-workspace-jitsi-web               14.1 MiB
+beta-workspace-keycloak               457.1 MiB
+beta-workspace-nextcloud              148.5 MiB
+beta-workspace-postgres                33.7 MiB
+beta-workspace-proxy                   14.7 MiB
+beta-workspace-stalwart               174.1 MiB
+beta-workspace-valkey                   5.2 MiB
+SOMA                                 2266.8 MiB

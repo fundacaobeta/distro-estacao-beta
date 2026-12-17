@@ -1,0 +1,19 @@
+OK    token Keycloak ana e bruno | app-stalwart
+OK    token inválido recusado no JMAP | 401
+OK    JMAP sessão (ana) | 200
+OK    JMAP anuncia calendars e contacts
+OK    SMTP envio ana->bruno (465 TLS implícito, XOAUTH2) | ('aceita', {})
+OK    IMAP login XOAUTH2 (bruno, 993)
+OK    IMAP recebimento da mensagem de ana | prova-feb58a1f
+OK    JMAP Email/query encontra a mensagem (bruno) | (200, ['h9eaaab1z'])
+OK    SMTP porta 25 recebe de remetente externo
+OK    CalDAV PUT evento (ana) | 201
+OK    CalDAV GET evento (ana) | 200
+OK    CalDAV REPORT calendar-query acha o evento | 207
+OK    CalDAV isolamento: bruno não lê o calendário de ana | 403
+OK    CardDAV PUT contato (ana) | 201
+OK    CardDAV GET contato (ana) | 200
+OK    EICAR recusado no SMTP (milter ClamAV) | ('recusada', (550, b'5.7.1 Mensagem rejeitada: malware detectado (Eicar-Test-Signature)'))
+OK    anexo limpo aceito (controle) | ('aceita', {})
+OK    EICAR recusado na porta 25 (entrada externa) | (550, b'5.7.1 Mensagem rejeitada: malware detectado (Eicar-Test-Signature)')
+OK    nenhuma mensagem EICAR chegou à caixa de bruno | [b'']

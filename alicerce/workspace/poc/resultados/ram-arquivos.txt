@@ -1,0 +1,13 @@
+== RAM arquivos (Nextcloud + Postgres + Valkey + ClamAV + Keycloak) (2026-12-17T10:15Z)
+beta-workspace-clamav                1009.0 MiB
+beta-workspace-jitsi-jicofo           171.9 MiB
+beta-workspace-jitsi-jvb              199.9 MiB
+beta-workspace-jitsi-prosody           35.7 MiB
+beta-workspace-jitsi-web               14.1 MiB
+beta-workspace-keycloak               460.1 MiB
+beta-workspace-nextcloud              219.9 MiB
+beta-workspace-postgres                34.0 MiB
+beta-workspace-proxy                   30.9 MiB
+beta-workspace-stalwart               138.6 MiB
+beta-workspace-valkey                   5.4 MiB
+SOMA                                 2319.5 MiB

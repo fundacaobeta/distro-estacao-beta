@@ -1,0 +1,65 @@
+== apps habilitados
+activity app_api appstore bruteforcesettings calendar circles cloud_federation_api comments contacts contactsinteraction dashboard dav federatedfilesharing federation files files_antivirus files_downloadlimit files_lock files_pdfviewer files_reminders files_sharing files_trashbin files_versions logreader lookup_server_connector notifications oauth2 password_policy photos privacy profile provisioning_api recommendations related_resources serverinfo settings sharebymail sharing spreed support systemtags text theming twofactor_backupcodes twofactor_totp updatenotification user_oidc user_status viewer webhook_listeners workflowengine 
+OK    nenhum app de edição online habilitado (richdocuments richdocumentscode onlyoffice officeonline collabora euro_office libreoffice)
+== licença declarada por app habilitado (info.xml)
+appstore agpl
+calendar agpl
+cloud_federation_api agpl
+comments agpl
+contactsinteraction agpl
+dashboard agpl
+dav agpl
+federatedfilesharing agpl
+federation agpl
+files agpl
+files_antivirus agpl
+files_pdfviewer agpl
+files_reminders agpl
+files_sharing agpl
+files_trashbin agpl
+files_versions agpl
+logreader agpl
+lookup_server_connector agpl
+oauth2 agpl
+password_policy agpl
+photos agpl
+provisioning_api agpl
+recommendations agpl
+related_resources agpl
+settings agpl
+sharebymail agpl
+systemtags agpl
+text agpl
+theming agpl
+twofactor_backupcodes agpl
+twofactor_totp agpl
+updatenotification agpl
+user_oidc agpl
+user_status agpl
+viewer agpl
+webhook_listeners agpl
+workflowengine agpl
+notifications AGPL-3.0-only
+activity AGPL-3.0-or-later
+app_api AGPL-3.0-or-later
+bruteforcesettings AGPL-3.0-or-later
+circles AGPL-3.0-or-later
+contacts AGPL-3.0-or-later
+files_downloadlimit AGPL-3.0-or-later
+files_lock AGPL-3.0-or-later
+privacy AGPL-3.0-or-later
+profile AGPL-3.0-or-later
+serverinfo AGPL-3.0-or-later
+sharing AGPL-3.0-or-later
+spreed AGPL-3.0-or-later
+support AGPL-3.0-or-later
+-- resumo:
+1 AGPL-3.0-only
+13 AGPL-3.0-or-later
+37 agpl
+== edition (config)
+  - version: 35.0.4.3
+  - versionstring: 35.0.4
+  - edition: 
+== chave de assinatura Enterprise (support/subscription)
+(sem chave)

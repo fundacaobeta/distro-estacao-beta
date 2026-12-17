@@ -1,0 +1,14 @@
+== sala sala-15ffa7
+OK    sem token: autenticação recusada | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>token required</text></failure>
+OK    token do cliente app-stalwart (aud errada): recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>invalid &apos;aud&apos; claim</text></failure>
+OK    token com assinatura adulterada: recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>Invalid signature</text></failure>
+OK    token do Keycloak (app-jitsi) aceito pelo Prosody | 947c0c98-97ff-462b-b69a-6c3128195f6f@meet.jitsi/-N82KowomKPW
+OK    Jicofo aceita a sala (conference-request ready=true) | <iq type='result' xml:lang='en-US' to='947c0c98-97ff-462b-b69a-6c3128195f6f@meet.jitsi/-N82KowomKPW' xmlns='jabber:client' id='c1' from='focus.meet.jitsi'><conference room='sala-15ffa7@muc.meet.jitsi'
+OK    ana e bruno autenticados com o JWT do Keycloak | ('c32276a1-7a18-45e8-83d4-44f7208fa102@meet.jitsi/4lKxbn4ho1mH', '189b45ea-4481-44e8-a3b9-406fc26c6374@meet.jitsi/lOrOIDtveKiC')
+OK    ana e bruno entram na sala (MUC, presença própria status 110) | ok
+OK    Jitsi web responde por HTTPS (via proxy) | 200
+OK    config.js aponta para xmpp-websocket
+pontes registradas: 1
+  jvbbrewery@internal-muc.meet.jitsi/91f05abc8b4b saudavel= True operacional= True versao= 2.3.295-g8d5c0037b
+autoridade de autenticação do Jicofo: ExternalJWTAuthority
+OK    JVB saudável e registrado no Jicofo

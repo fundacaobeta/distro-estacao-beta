@@ -2,7 +2,7 @@
 
 BETA Workspace: e-mail, arquivos, vídeo e chat, opcional por prefeitura.
 
-Este diretório ainda não tem código. Os arquivos entram aqui ao executar as tarefas das specs.
+A prova de conceito em contêiner (Stalwart, Nextcloud, Jitsi, ClamAV e Keycloak) está em [`poc/`](poc/README.md). Os módulos do catálogo entram aqui ao executar as tarefas das specs.
 
 **Specs**
 - [servidores/beta-workspace](../../docs/specs/servidores/beta-workspace/spec.md)

@@ -1,0 +1,4 @@
+RAM antes:  135.3MiB / 7.748GiB
+RAM durante: 403.4MiB / 7.748GiB (31 processos apache2)
+clientes=20 duração=30s ciclos(PUT+PROPFIND+GET) ok=1148 erro=0 (38.3 ciclos/s)
+RAM depois: 412.3MiB / 7.748GiB

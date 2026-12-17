@@ -1,0 +1,13 @@
+== RAM vídeo (Jitsi + proxy + Keycloak) (2026-12-17T10:16Z)
+beta-workspace-clamav                1010.0 MiB
+beta-workspace-jitsi-jicofo           195.2 MiB
+beta-workspace-jitsi-jvb              197.0 MiB
+beta-workspace-jitsi-prosody           43.6 MiB
+beta-workspace-jitsi-web               15.8 MiB
+beta-workspace-keycloak               470.2 MiB
+beta-workspace-nextcloud              155.3 MiB
+beta-workspace-postgres                39.4 MiB
+beta-workspace-proxy                   38.7 MiB
+beta-workspace-stalwart               132.0 MiB
+beta-workspace-valkey                   5.7 MiB
+SOMA                                 2302.9 MiB

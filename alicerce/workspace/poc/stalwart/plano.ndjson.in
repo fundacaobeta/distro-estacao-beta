@@ -1,0 +1,6 @@
+{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"dom-a":{"name":"@MAIL_DOMAIN@","certificateManagement":{"@type":"Manual"},"dkimManagement":{"@type":"Automatic"},"dnsManagement":{"@type":"Manual"},"subAddressing":{"@type":"Enabled"}}}}
+{"@type":"update","object":"SystemSettings","value":{"defaultHostname":"mail.@MAIL_DOMAIN@","defaultDomainId":"#dom-a"}}
+{"@type":"upsert","object":"Directory","matchOn":["description"],"value":{"dir-kc":{"@type":"Oidc","description":"Keycloak BETA Identity","issuerUrl":"http://beta-workspace-keycloak:8080/realms/@REALM@","claimUsername":"preferred_username","usernameDomain":"@MAIL_DOMAIN@","claimName":"name","acceptedAudiences":{"app-stalwart":true}}}}
+{"@type":"update","object":"Authentication","value":{"directoryId":"#dir-kc"}}
+{"@type":"upsert","object":"Account","matchOn":["name","domainId"],"value":{"u-ana":{"@type":"User","name":"ana","domainId":"#dom-a"},"u-bruno":{"@type":"User","name":"bruno","domainId":"#dom-a"}}}
+{"@type":"upsert","object":"MtaMilter","matchOn":["host","port"],"value":{"mil-clam":{"host":"beta-workspace-clamav","port":7357,"stages":{"data":true},"enable":{"else":"true"},"tempFailOnError":true}}}

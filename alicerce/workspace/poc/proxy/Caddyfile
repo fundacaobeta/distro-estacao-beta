@@ -1,0 +1,13 @@
+# TLS interno (CA do próprio Caddy, só laboratório) na frente do Nextcloud e do Jitsi. Em produção o proxy do servidor de aplicação faz este papel.
+{
+	auto_https disable_redirects
+	local_certs
+}
+nextcloud.teste.beta.test {
+	tls internal
+	reverse_proxy beta-workspace-nextcloud:80
+}
+jitsi.teste.beta.test {
+	tls internal
+	reverse_proxy beta-workspace-jitsi-web:80
+}

@@ -1,0 +1,152 @@
+# Laboratório do BETA Workspace (arm64). Nomes com prefixo beta-workspace-. Sem portas públicas além do loopback.
+# Fases (profiles): base (Keycloak), email (Stalwart + ClamAV), arquivos (Nextcloud + Postgres + Valkey + ClamAV), video (Jitsi).
+name: beta-workspace
+
+networks:
+  rede:
+    name: beta-workspace-rede
+
+volumes:
+  keycloak-dados: { name: beta-workspace-keycloak-dados }
+  clamav-banco: { name: beta-workspace-clamav-banco }
+  stalwart-dados: { name: beta-workspace-stalwart-dados }
+  nextcloud-dados: { name: beta-workspace-nextcloud-dados }
+  postgres-dados: { name: beta-workspace-postgres-dados }
+  proxy-dados: { name: beta-workspace-proxy-dados }
+
+services:
+  keycloak:
+    profiles: [base]
+    image: quay.io/keycloak/keycloak:26.4
+    container_name: beta-workspace-keycloak
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_SENHA}
+      KC_HOSTNAME: http://beta-workspace-keycloak:8080
+      KC_HTTP_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms64m -Xmx400m"
+    volumes:
+      - ./estado/realm.json:/opt/keycloak/data/import/realm.json:ro
+    networks: [rede]
+
+  clamav:
+    profiles: [email, arquivos]
+    image: beta-workspace-clamav:1
+    container_name: beta-workspace-clamav
+    volumes:
+      - clamav-banco:/var/lib/clamav
+    networks: [rede]
+
+  stalwart:
+    profiles: [email]
+    image: stalwartlabs/stalwart:latest
+    container_name: beta-workspace-stalwart
+    hostname: mail.teste.beta.test
+    environment:
+      STALWART_RECOVERY_MODE: ${STALWART_RECOVERY_MODE:-}
+      STALWART_RECOVERY_ADMIN: ${STALWART_RECOVERY_ADMIN:-}
+    volumes:
+      - stalwart-dados:/var/lib/stalwart
+      - ./stalwart/config.json:/etc/stalwart/config.json:ro
+    networks: [rede]
+
+  proxy:
+    profiles: [arquivos, video]
+    image: caddy:2-alpine
+    container_name: beta-workspace-proxy
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-dados:/data
+    networks:
+      rede:
+        aliases: [nextcloud.teste.beta.test, jitsi.teste.beta.test]
+
+  postgres:
+    profiles: [arquivos]
+    image: postgres:17
+    container_name: beta-workspace-postgres
+    environment:
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${PG_SENHA}
+      POSTGRES_DB: nextcloud
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=60"]
+    volumes: [postgres-dados:/var/lib/postgresql/data]
+    networks: [rede]
+
+  valkey:
+    profiles: [arquivos]
+    image: valkey/valkey:8.1.13-alpine3.25
+    container_name: beta-workspace-valkey
+    command: ["valkey-server", "--maxmemory", "64mb", "--requirepass", "${PG_SENHA}"]
+    networks: [rede]
+
+  nextcloud:
+    profiles: [arquivos]
+    image: nextcloud:apache
+    container_name: beta-workspace-nextcloud
+    hostname: beta-workspace-nextcloud
+    environment:
+      POSTGRES_HOST: beta-workspace-postgres
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${PG_SENHA}
+      REDIS_HOST: beta-workspace-valkey
+      REDIS_HOST_PASSWORD: ${PG_SENHA}
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_SENHA}
+      NEXTCLOUD_TRUSTED_DOMAINS: nextcloud.teste.beta.test beta-workspace-nextcloud localhost
+      OVERWRITEHOST: nextcloud.teste.beta.test
+      OVERWRITEPROTOCOL: https
+      TRUSTED_PROXIES: 172.16.0.0/12
+      PHP_MEMORY_LIMIT: 512M
+    volumes: [nextcloud-dados:/var/www/html]
+    networks: [rede]
+
+  jitsi-prosody:
+    profiles: [video]
+    image: jitsi/prosody:stable
+    container_name: beta-workspace-jitsi-prosody
+    env_file: [jitsi/jitsi.env]
+    environment:
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD}
+      JWT_ACCEPTED_ISSUERS: http://beta-workspace-keycloak:8080/realms/${REALM}
+      # Chaves públicas do Keycloak (JWKS) em vez de segredo compartilhado. Ver ESTUDO.md, seção 5: o mod_auth_token aceita cache_keys_url, o modelo docker não o expõe.
+      JWT_CACHE_KEYS_URL: http://beta-workspace-keycloak:8080/realms/${REALM}/protocol/openid-connect/certs
+    volumes:
+      - ./estado/jitsi-meet.cfg.lua:/defaults/conf.d/jitsi-meet.cfg.lua:ro
+    networks:
+      rede:
+        aliases: [xmpp.meet.jitsi]
+
+  jitsi-jicofo:
+    profiles: [video]
+    image: jitsi/jicofo:stable
+    container_name: beta-workspace-jitsi-jicofo
+    env_file: [jitsi/jitsi.env]
+    environment:
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD}
+      JICOFO_MAX_MEMORY: 256m
+    depends_on: [jitsi-prosody]
+    networks: [rede]
+
+  jitsi-jvb:
+    profiles: [video]
+    image: jitsi/jvb:stable
+    container_name: beta-workspace-jitsi-jvb
+    env_file: [jitsi/jitsi.env]
+    environment:
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD}
+      VIDEOBRIDGE_MAX_MEMORY: 512m
+      JVB_ADVERTISE_IPS: 127.0.0.1
+    depends_on: [jitsi-prosody]
+    networks: [rede]
+
+  jitsi-web:
+    profiles: [video]
+    image: jitsi/web:stable
+    container_name: beta-workspace-jitsi-web
+    env_file: [jitsi/jitsi.env]
+    depends_on: [jitsi-prosody]
+    networks: [rede]
