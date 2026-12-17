@@ -1,0 +1,20 @@
+# Cópia de trabalho da proposta de tabelas do osquery.
+# Fonte: docs/specs/gestao/inventario-auditoria-lgpd/plan.md, seção 3.1 ("Proposta inicial (a aprovar)").
+# O arquivo canônico previsto é docs/dados/osquery-tabelas-aprovadas.md (dono: gestao/inventario-auditoria-lgpd),
+# que ainda não existe. Quando existir, conferir-tabelas.sh deve ler dele (ver README).
+# Uma tabela por linha. Linhas com # são comentário.
+system_info
+os_version
+uptime
+cpu_info
+memory_info
+disk_info
+mounts
+interface_addresses
+deb_packages
+rpm_packages
+flatpak
+listening_ports
+usb_devices
+file
+systemd_units

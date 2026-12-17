@@ -1,0 +1,4 @@
+FROM fedora:42
+RUN dnf install -y systemd procps-ng curl ca-certificates iproute && dnf clean all
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

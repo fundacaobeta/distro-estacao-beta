@@ -1,0 +1,6 @@
+policies:
+  - name: Processos
+    query: |
+      select name
+        FROM Processes
+       where name = 'x';

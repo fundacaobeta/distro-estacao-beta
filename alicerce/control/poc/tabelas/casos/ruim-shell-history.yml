@@ -1,0 +1,3 @@
+reports:
+  - name: Histórico (proibido)
+    query: SELECT * FROM shell_history;

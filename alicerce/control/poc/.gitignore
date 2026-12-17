@@ -1,0 +1,6 @@
+.env*
+segredos/
+openuem/certificates/
+openuem/nats/
+resultados/bruto/
+bin/

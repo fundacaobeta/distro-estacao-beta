@@ -1,0 +1,6 @@
+# Estação Debian 13 com systemd (para testar MemoryMax/CPUQuota como na estação real).
+FROM debian:13
+RUN apt-get update && apt-get install -y --no-install-recommends systemd systemd-sysv dbus procps curl ca-certificates iproute2 \
+    && rm -rf /var/lib/apt/lists/*
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

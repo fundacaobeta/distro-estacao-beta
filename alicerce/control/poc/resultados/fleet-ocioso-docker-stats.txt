@@ -1,0 +1,4 @@
+beta-control-fleet-server cpu=0.06% mem=177.2MiB / 7.748GiB
+beta-control-fleet-mysql cpu=0.00% mem=0B / 0B
+beta-control-fleet-redis cpu=0.47% mem=11.7MiB / 7.748GiB
+beta-control-est-fedora-1 cpu=0.24% mem=33.36MiB / 7.748GiB

@@ -1,0 +1,44 @@
+# Fleet Free mínimo para a PoC. Sem chave de licença (Premium fora, custo zero).
+name: beta-control-fleet
+services:
+  mysql:
+    container_name: beta-control-fleet-mysql
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${BETA_FLEET_DB_SENHA:?gere com subir.sh}
+      MYSQL_DATABASE: fleet
+      MYSQL_USER: fleet
+      MYSQL_PASSWORD: ${BETA_FLEET_DB_SENHA}
+    command: ["--innodb-buffer-pool-size=128M", "--max-connections=200"]
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 3s
+      retries: 40
+    networks: [beta-control-fleet]
+  redis:
+    container_name: beta-control-fleet-redis
+    image: redis:7-alpine
+    networks: [beta-control-fleet]
+  fleet:
+    container_name: beta-control-fleet-server
+    image: fleetdm/fleet:v5.0.0
+    platform: linux/amd64   # a imagem oficial só existe em amd64 (emulada no Mac arm64)
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_started}
+    environment:
+      FLEET_MYSQL_ADDRESS: mysql:3306
+      FLEET_MYSQL_DATABASE: fleet
+      FLEET_MYSQL_USERNAME: fleet
+      FLEET_MYSQL_PASSWORD: ${BETA_FLEET_DB_SENHA}
+      FLEET_REDIS_ADDRESS: redis:6379
+      FLEET_SERVER_ADDRESS: 0.0.0.0:8080
+      FLEET_SERVER_TLS: "false"
+      FLEET_LOGGING_JSON: "true"
+    ports: ["127.0.0.1:8412:8080"]
+    networks: [beta-control-fleet]
+volumes:
+  mysql: {name: beta-control-fleet-mysql}
+networks:
+  beta-control-fleet: {name: beta-control-fleet}

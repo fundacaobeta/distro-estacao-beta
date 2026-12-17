@@ -1,0 +1,72 @@
+Premium | Managed cloud | 
+Free | Self-hosted | 
+Premium | Multi-tenancy | 
+Free | Deployment tools  | 
+Premium | Private update registry | 
+Premium | Control agent versions | 
+Free | Command line tool (CLI) | 
+Free | GitOps | 
+Premium | Two-factor authentication | 
+Premium | Role-based access control | 
+Premium | Audit logging | 
+Free | Scope transparency | 
+Free | Multi-platform MDM support | 
+Premium | MDM migration | 
+Premium | Zero-touch setup | 
+Free | Bring your own device (BYOD) enrollment | 
+Free | Work profiles for personal (BYOD) Android | 
+Premium | Fully-managed for employee-issued Android | 
+Premium | Account-based user enrollment for iOS/iPadOS | 
+Premium | User account sync | 
+Premium | Account creation & password sync | 
+Free | Human-endpoint mapping | 
+Premium | Human-endpoint mapping (IdP groups) | 
+Free | Device inventory | 
+Free | Search inventory | 
+Premium | AI sessions | 
+Premium | Targeted device scoping | 
+Premium | Enforce disk encryption | 
+Premium | Recovery lock passcodes | 
+Premium | Enforce operating system (OS) updates | 
+Free | Enforce OS settings | 
+Free | Declarative Device Management (DDM) support for configuration profiles | 
+Premium | Conditional access | 
+Premium | Application deployment | 
+Premium | Self-service application installation | 
+Premium | Application management | 
+Free | Script execution | 
+Premium | Device remediation | 
+Premium | Maintenance windows | 
+Premium | Send lock and wipe commands | 
+Free | Dashboard widgets | 
+Free | Reports | 
+Free | Performance impact monitoring | 
+Premium | Custom tables | 
+Free | Remote settings | 
+Premium | Fleets | 
+Free | Labels | 
+Free | Policies | 
+Free | File integrity monitoring (FIM) # Short industry phrase | 
+Free | File carving | 
+Free | Binary authorization | 
+Premium | Report on groups of devices | 
+Free | Incident response | 
+Free | Custom logging | 
+Free | Malware detection (YARA/custom IoCs)  # TODO: consider: technically more than YARA, consider generalizing this and including the concept of comparing known binary hashes and other IoCs (either via live query or in the data lake to compare threat intel feed) | 
+Free | Continuous scanning | 
+Premium | Vulnerability scores | 
+Premium | CISA KEVs | 
+Premium | Asset discovery | 
+Free | REST API | 
+Free | Webhooks | 
+Free | Grant API-only access | 
+Free | Single sign-on (SSO) | 
+Premium | Automatic user creation (JIT, SCIM) | 
+Premium | Deploy certificates | 
+Free | Third-party automation | 
+Premium | Third-party orchestration | 
+Premium | Munki compatibility + visibility | 
+Free | Open-source issue tracker (GitHub) | 
+Free | Community Slack channel | 
+Premium | Unlimited email support (confidential) | 
+Premium | Phone and video call support

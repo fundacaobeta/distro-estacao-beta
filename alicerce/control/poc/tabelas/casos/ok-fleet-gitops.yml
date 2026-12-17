@@ -1,0 +1,17 @@
+# Formato de fleetctl gitops (default.yml). Só tabelas da lista.
+reports:
+  - name: Inventário básico
+    query: SELECT hostname, cpu_brand, physical_memory FROM system_info;
+    interval: 3600
+  - name: Pacotes Debian
+    query: |
+      SELECT name, version
+      FROM deb_packages
+      WHERE name LIKE 'chromium%';
+policies:
+  - name: Política do Chromium presente
+    query: >
+      SELECT 1 FROM file
+      WHERE path = '/etc/chromium/policies/managed/beta.json';
+  - name: Disco com espaço e serviço ativo
+    query: SELECT 1 FROM mounts m JOIN systemd_units u ON u.id = 'osqueryd.service' WHERE m.path = '/';
