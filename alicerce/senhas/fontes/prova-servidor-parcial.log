@@ -1,0 +1,22 @@
+== servidor vaultwarden/server:1.37.5 no ar com TLS (Vaultwarden 1.37.5
+Web-Vault 2026.10.1)
+== 1. registrar duas contas (API, como o cliente web)
+{"registrado":"alice@teste.beta.local"}
+{"registrado":"bob@teste.beta.local"}
+== 2. login com o bw oficial
+Could not find data file, "/tmp/alice/data.json"; creating it instead.
+Could not find data file, "/tmp/bob/data.json"; creating it instead.
+{"serverUrl":"https://beta-senhas-vw","lastSync":"2026-12-17T00:16:45.230Z","userEmail":"...","userId":"d7176f33-b2b2-412c-8e9e-6b9859efc450","status":"unlocked"}== 3. criar organizacao (API) e colecao (bw)
+org=d0b6b0fd-511f-4b1c-9fa7-d6f5613d2334
+colecao=1a17e0d4-4fae-4d8a-be72-9a55676cc29f
+"name":"Geral"
+"name":"Secretaria de Saude"
+== 4. convidar bob (API) e confirmar (bw)
+{"convidado":"bob@teste.beta.local"}
+"email":"alice@teste.beta.local", "status":2
+"email":"bob@teste.beta.local", "status":1
+
+"email":"alice@teste.beta.local", "status":2
+"email":"bob@teste.beta.local", "status":2
+== 5. compartilhar item
+You do not have permission to add items to this collection.

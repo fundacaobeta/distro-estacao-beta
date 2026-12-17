@@ -1,0 +1,4 @@
+# Cliente oficial `bw` (CLI) em contêiner arm64. Versao fixada.
+FROM node:22-slim
+ARG BW_VERSAO=2026.11.2
+RUN npm install -g @bitwarden/cli@${BW_VERSAO} && npm cache clean --force
