@@ -245,6 +245,7 @@ ACOES_TI = [
     "org.freedesktop.Flatpak.app-install", "org.freedesktop.policykit.exec",
     "org.freedesktop.systemd1.manage-unit-files", "org.freedesktop.NetworkManager.settings.modify.system",
     "org.estacaobeta.rede.configurar", "org.estacaobeta.certificado.instalar-ac",
+    "org.freedesktop.udisks2.filesystem-mount-system", "org.freedesktop.udisks2.filesystem-fstab", "org.freedesktop.udisks2.modify-device",
 ]
 ACOES_ESCOLAR = ["org.freedesktop.udisks2.filesystem-mount", "org.freedesktop.login1.power-off", "org.freedesktop.NetworkManager.settings.modify.own"]
 if node:
@@ -265,6 +266,10 @@ if node:
                 continue
             confere(res[a]["ti"] in ("AUTH_SELF_KEEP", "AUTH_SELF", "AUTH_ADMIN", "AUTH_ADMIN_KEEP"), f"polkit [{ed}]: {a} exige autenticacao da TI (resultado: {res[a]['ti']})")
         confere(res["org.exemplo.qualquer"]["aluno"] == "NOT_HANDLED", f"polkit [{ed}]: acao fora da lista nao e tratada")
+        if ed != "escolar":
+            # D23: o pendrive removivel monta (so leitura, pela regra udev); a Beta nao nega o mount comum
+            r2 = subprocess.run([node, harness] + arqs, input=json.dumps(["org.freedesktop.udisks2.filesystem-mount"]), capture_output=True, text=True)
+            confere(json.loads(r2.stdout)["org.freedesktop.udisks2.filesystem-mount"]["aluno"] == "NOT_HANDLED", f"polkit [{ed}]: montar pendrive removivel segue o padrao do udisks (so leitura vem do udev)")
 else:
     print("PULOU polkit: sem node, comportamento das regras nao conferido")
 # Sem node, e sempre: nenhuma regra devolve YES nem trata todos como TI
@@ -334,6 +339,168 @@ for p in arquivos("desktop/sudoers.d/*"):
     confere(all(re.match(r"%beta-ti\s", l) for l in ls), f"sudoers: {rel(p)} so concede ao grupo %beta-ti")
     texto = "\n".join(util(open(p).read()))
     confere(not re.search(r"NOPASSWD|!authenticate", texto), f"sudoers: {rel(p)} sempre pede senha")
+
+# ---------------------------------------------------------------------------------------------
+# D23: armazenamento USB so leitura por padrao. Exige regra do USBGuard, regra udev e excecao com prazo.
+# ---------------------------------------------------------------------------------------------
+ug_ed = {}
+for ed in ("lite", "comum", "escolar"):
+    arqs = arquivos("desktop/usbguard/camada-comum/*.conf") + arquivos(f"desktop/usbguard/edicoes/{ed}/*.conf")
+    arqs.sort(key=os.path.basename)
+    ug_ed[ed] = [l for p in arqs for l in util(open(p).read())]
+for ed in ("lite", "comum"):
+    alw08 = [l for l in ug_ed[ed] if l.startswith("allow") and "08:" in l]
+    confere(alw08 == ["allow with-interface equals { 08:*:* }"], f"D23 USBGuard [{ed}]: armazenamento so entra como classe 08 pura (composto ja rejeitado)")
+    i08 = next((i for i, l in enumerate(ug_ed[ed]) if l in alw08), -1)
+    confere(i08 > max(i for i, l in enumerate(ug_ed[ed]) if l.startswith("reject")), f"D23 USBGuard [{ed}]: o allow de armazenamento vem depois de todo reject")
+confere(not any("08:" in l and l.startswith("allow") for l in ug_ed["escolar"]), "D23 USBGuard [escolar]: segue sem armazenamento (aluno nao monta disco)")
+
+# Simulador minimo do udev: avalia a regra, em ordem, para um disco USB. IMPORT{program} roda de verdade
+# o auxiliar com BETA_USB_DIR e BETA_HOJE de prova.
+UDEV = os.path.join(RAIZ, "desktop/armazenamento/udev/70-beta-usb-somente-leitura.rules")
+HELPER = os.path.join(RAIZ, "desktop/armazenamento/libexec/usb-escrita-permitida")
+
+
+def udev_casa(padrao, valor):
+    import fnmatch
+    return any(fnmatch.fnmatchcase(valor, alt) for alt in padrao.split("|"))
+
+
+def simula_udev(disp, dirx, hoje):
+    """disp: dict com subsystems, idVendor, idProduct, serial. Devolve (env, run)."""
+    env = {"DEVTYPE": "disk"}
+    run = []
+    linhas = [l.strip() for l in open(UDEV) if l.strip() and not l.strip().startswith("#")]
+    pulando = None
+    for l in linhas:
+        if l.startswith("LABEL="):
+            if pulando == l.split("=", 1)[1].strip('"'):
+                pulando = None
+            continue
+        if pulando:
+            continue
+        casou, goto, atrib = True, None, []
+        for m in re.finditer(r'(\w+)(?:\{([^}]*)\})?\s*(==|!=|\+=|=)\s*"([^"]*)"', l):
+            chave, sub, op, val = m.groups()
+            if op in ("==", "!="):
+                atual = {"ACTION": "add", "SUBSYSTEM": "block", "SUBSYSTEMS": disp["subsystems"]}.get(chave)
+                if chave == "ENV":
+                    atual = env.get(sub, "")
+                if chave == "ATTRS":
+                    atual = disp.get(sub, "")
+                ok_ = udev_casa(val, atual if atual is not None else "")
+                if ok_ != (op == "=="):
+                    casou = False
+                    break
+            else:
+                atrib.append((chave, sub, op, val))
+        if not casou:
+            continue
+        for chave, sub, op, val in atrib:
+            if chave == "ENV":
+                env[sub] = val
+            elif chave == "GOTO":
+                goto = val
+            elif chave == "RUN":
+                run.append(val)
+            elif chave == "IMPORT":
+                cmd = val.replace("$attr{idVendor}", disp["idVendor"]).replace("$attr{idProduct}", disp["idProduct"]).replace("$attr{serial}", disp.get("serial", ""))
+                cmd = cmd.replace("/usr/libexec/beta/usb-escrita-permitida", HELPER).split()
+                e = dict(os.environ, BETA_USB_DIR=dirx, BETA_HOJE=hoje)
+                for linha in subprocess.run(["sh"] + cmd, capture_output=True, text=True, env=e).stdout.splitlines():
+                    k, _, v = linha.partition("=")
+                    env[k] = v
+        if goto:
+            pulando = goto
+    return env, run
+
+
+tdir = tempfile.mkdtemp()
+try:
+    def excecao(nome, **campos):
+        with open(os.path.join(tdir, nome + ".conf"), "w") as f:
+            for k, v in campos.items():
+                f.write(f"{k}={v}\n")
+    excecao("valida", id="a", vendor="0951", product="1666", ate="2026-12-31")
+    excecao("vencida", id="b", vendor="0bda", product="0316", ate="2026-06-30")
+    excecao("sem-prazo", id="c", vendor="aaaa", product="0001")
+    excecao("serial", id="d", vendor="bbbb", product="0002", serial="ABC", ate="2026-12-31")
+    excecao("maiuscula", id="e", vendor="CCCC", product="0003", ate="2026-12-31")
+    excecao("injecao", id="f", vendor="dddd", product="0004; touch /tmp/x", ate="2026-12-31")
+    base_usb = {"subsystems": "usb"}
+    casos = [
+        ("USB sem excecao", dict(base_usb, idVendor="1234", idProduct="5678"), False),
+        ("USB com excecao valida", dict(base_usb, idVendor="0951", idProduct="1666"), True),
+        ("excecao valida no ultimo dia (ate inclusivo)", dict(base_usb, idVendor="0951", idProduct="1666"), True),
+        ("excecao vencida", dict(base_usb, idVendor="0bda", idProduct="0316"), False),
+        ("excecao sem prazo (ate)", dict(base_usb, idVendor="aaaa", idProduct="0001"), False),
+        ("excecao com serial, serial errado", dict(base_usb, idVendor="bbbb", idProduct="0002", serial="XYZ"), False),
+        ("excecao com serial, serial certo", dict(base_usb, idVendor="bbbb", idProduct="0002", serial="ABC"), True),
+        ("vendor em maiuscula no arquivo", dict(base_usb, idVendor="cccc", idProduct="0003"), True),
+        ("campo malformado no arquivo", dict(base_usb, idVendor="dddd", idProduct="0004"), False),
+    ]
+    for nome, disp, esperado_rw in casos:
+        hoje = "2026-12-31"
+        env, run = simula_udev(disp, tdir, hoje)
+        opcoes = env.get("UDISKS_MOUNT_OPTIONS_DEFAULTS", "").split(",")
+        seguras = {"nodev", "nosuid", "noexec"} <= set(opcoes)
+        if esperado_rw:
+            ok_ = "rw" in opcoes and seguras and any("--setrw" in r for r in run) and not any("--setro" in r for r in run)
+        else:
+            ok_ = "ro" in opcoes and "rw" not in opcoes and seguras and any("--setro" in r for r in run) and not any("--setrw" in r for r in run)
+        confere(ok_, f"D23 udev: {nome} -> {'escrita liberada' if esperado_rw else 'so leitura (ro + blockdev --setro)'}; sempre nodev,nosuid,noexec")
+    env, run = simula_udev(dict(base_usb, idVendor="0951", idProduct="1666"), tdir, "2027-01-01")
+    confere("ro" in env.get("UDISKS_MOUNT_OPTIONS_DEFAULTS", "").split(",") and any("--setro" in r for r in run), "D23 udev: no dia seguinte ao prazo a mesma excecao volta a so leitura")
+    env, run = simula_udev(dict(subsystems="pci", idVendor="0951", idProduct="1666"), tdir, "2026-12-31")
+    confere(not run and "UDISKS_MOUNT_OPTIONS_DEFAULTS" not in env, "D23 udev: disco que nao e USB nao e tocado")
+    confere(not os.path.exists("/tmp/x"), "D23 auxiliar: valor malformado no arquivo de excecao nao vira comando")
+finally:
+    shutil.rmtree(tdir, ignore_errors=True)
+confere(os.access(HELPER, os.X_OK), "D23 auxiliar usb-escrita-permitida e executavel")
+timer_ug = open(os.path.join(RAIZ, "desktop/armazenamento/systemd/beta-usb-escrita-expirar.timer")).read()
+confere("OnUnitActiveSec=" in timer_ug and "WantedBy=timers.target" in timer_ug, "D23 timer de vencimento da excecao reavalia periodicamente")
+confere("udevadm trigger" in open(os.path.join(RAIZ, "desktop/armazenamento/systemd/beta-usb-escrita-expirar.service")).read(), "D23 servico de vencimento reaciona o udev")
+
+# ---------------------------------------------------------------------------------------------
+# D25: sem namespace de usuario para o comum, /run/user sem execucao, timer de DoH (rede/).
+# ---------------------------------------------------------------------------------------------
+def sysctls(p):
+    return {k.strip(): v.strip() for k, _, v in (l.partition("=") for l in util(open(p).read()))}
+
+confere(sysctls(os.path.join(RAIZ, "desktop/sysctl/50-beta-userns.debian.conf")) == {"kernel.unprivileged_userns_clone": "0"}, "D25 sysctl [debian]: kernel.unprivileged_userns_clone = 0")
+confere(sysctls(os.path.join(RAIZ, "desktop/sysctl/50-beta-userns.fedora.conf")) == {"user.max_user_namespaces": "0"}, "D25 sysctl [fedora]: user.max_user_namespaces = 0")
+ru = open(os.path.join(RAIZ, "desktop/run-user/10-beta-noexec.conf")).read()
+m_ru = re.search(r"^ExecStartPost=(\S+)\s+(.*)$", ru, re.M)
+confere(bool(m_ru) and "remount" in m_ru.group(2) and "noexec" in re.search(r"-o\s+(\S+)", m_ru.group(2)).group(1).split(",") and m_ru.group(2).split()[-1] == "/run/user/%i",
+        "D25 /run/user: o drop-in de user-runtime-dir@ remonta /run/user/%i com noexec")
+confere(re.search(r"^\[Service\]", ru, re.M) is not None, "D25 /run/user: drop-in com secao [Service]")
+fap = "\n".join(util(open(os.path.join(RAIZ, "desktop/fapolicyd/rules.d/05-beta-areas-gravaveis.rules")).read()))
+confere(re.search(r"^deny\w* perm=execute all : dir=/run/user/", fap, re.M) is not None, "D25 /run/user: o fapolicyd tambem nega execucao (camada dupla)")
+tmp2 = tempfile.mkdtemp()
+try:
+    for base, os_id, esperado in (("debian", "debian", "kernel.unprivileged_userns_clone"), ("fedora", "fedora", "user.max_user_namespaces"), ("auto-fedora", "fedora", "user.max_user_namespaces"),
+                                  ("auto-rhel", 'rhel\nID_LIKE="rhel centos fedora"', "user.max_user_namespaces"), ("auto-debian", "debian", "kernel.unprivileged_userns_clone")):
+        d = os.path.join(tmp2, base); os.makedirs(os.path.join(d, "etc"))
+        open(os.path.join(d, "etc/os-release"), "w").write(f"ID={os_id}\n")
+        cmd = ["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", "comum", "--sem-chromium", "--destino", d]
+        if not base.startswith("auto"):
+            cmd += ["--base", base]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        alvo = os.path.join(d, "etc/sysctl.d/50-beta-userns.conf")
+        confere(r.returncode == 0 and os.path.isfile(alvo) and list(sysctls(alvo)) == [esperado], f"instalar.sh [{base}] instala o sysctl de userns da base ({esperado})")
+        if base == "debian":
+            for rel_, modo in (("usr/libexec/beta/usb-escrita-permitida", 0o755), ("etc/udev/rules.d/70-beta-usb-somente-leitura.rules", 0o644),
+                               ("etc/systemd/system/user-runtime-dir@.service.d/10-beta-noexec.conf", 0o644), ("etc/systemd/system/beta-usb-escrita-expirar.timer", 0o644)):
+                f = os.path.join(d, rel_)
+                confere(os.path.isfile(f) and stat.S_IMODE(os.stat(f).st_mode) == modo, f"instalar.sh instala {rel_} ({oct(modo)})")
+            confere(os.path.isdir(os.path.join(d, "etc/beta/usb-escrita.d")), "instalar.sh cria /etc/beta/usb-escrita.d para as excecoes do tenant")
+    d = os.path.join(tmp2, "permitir"); os.makedirs(os.path.join(d, "etc"))
+    r = subprocess.run(["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", "comum", "--sem-chromium", "--destino", d, "--userns", "permitir"], capture_output=True, text=True)
+    confere(r.returncode == 0 and not os.path.exists(os.path.join(d, "etc/sysctl.d/50-beta-userns.conf")), "instalar.sh --userns permitir nao instala o sysctl de userns")
+    r = subprocess.run(["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", "comum", "--sem-chromium", "--destino", d, "--userns", "talvez"], capture_output=True, text=True)
+    confere(r.returncode != 0, "instalar.sh rejeita --userns invalido")
+finally:
+    shutil.rmtree(tmp2, ignore_errors=True)
 
 print(f"\nResumo estatico: {len(falhas)} falha(s)")
 sys.exit(1 if falhas else 0)

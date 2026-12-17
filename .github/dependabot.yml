@@ -1,0 +1,49 @@
+# Atualizações semanais. O Dependabot só lê arquivos chamados Dockerfile*; os Containerfile
+# (estacao/imagens/*) ficam de fora e têm os digests propostos em .github/DIGESTS-PROPOSTOS.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: cargo
+    directory: /alicerce/agente
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      cargo:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /config/ferramentas
+    schedule:
+      interval: weekly
+      day: monday
+  - package-ecosystem: pip
+    # requisitos-ci.in é o arquivo de entrada do uv pip compile; o .txt com hashes é regerado a partir dele.
+    directory: /.github
+    schedule:
+      interval: weekly
+      day: monday
+  - package-ecosystem: docker
+    directories:
+      - /alicerce/control/poc/agentes
+      - /alicerce/extensao-navegador/teste-integracao
+      - /alicerce/identidade/laboratorio-ad/dc
+      - /alicerce/identidade/laboratorio-ad/estacao
+      - /alicerce/senhas/lab
+      - /alicerce/senhas/lab/chromium
+      - /estacao/politicas/testes
+      - /estacao/politicas/eventos/testes
+      - /estacao/politicas/rede/testes
+      - /estacao/politicas/certificados/testes
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      imagens-base:
+        patterns: ["*"]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uso: sh ci/cadeia/varrer.sh [-s SAIDA] [-c CONFIG_GITLEAKS] [-H] ALVO
+# Uso: sh ci/cadeia/varrer.sh [-s SAIDA] [-c CONFIG] [-H] [-g|--gate] [-b|--atualizar-base] [-B BASE] ALVO
 #
 # Varre ALVO com gitleaks, Grype, Checkov, ShellCheck, hadolint, zizmor e
 # actionlint, cada um em contêiner com versão e digest fixados (versoes.env).
@@ -11,6 +11,10 @@
 # checkov.json, shellcheck.json, hadolint.sarif, zizmor.sarif,
 # actionlint.json, achados.tsv e resumo.tsv.
 # -H  também varre o histórico git do ALVO com gitleaks (gitleaks-historico.sarif).
+# -g  modo gate (gate.py): bloqueia só o achado que excede a linha de base (BASE, padrão
+#     ci/cadeia/base/achados.json). Segredo e CVE crítico corrigível sempre bloqueiam.
+#     O que sumiu da base vira aviso. Achado coberto por [[cadeia.excecoes]] do CONFIG é "isenta".
+# -b  regrava a base com os bloqueios atuais (implica -g; não grava se uma ferramenta falhou).
 # Código de saída: 0 sem bloqueio; 1 com bloqueio; 2 erro de uso ou de ferramenta.
 # Requer Docker e python3. O Grype baixa a base de CVE (rede). Os demais rodam
 # com --network none. BETA_CADEIA_OFFLINE=1 usa só a base já em cache.
@@ -19,9 +23,21 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=versoes.env
 . "$AQUI/versoes.env"
 
-SAIDA=; CONFIG="$AQUI/permitidos.toml"; HISTORICO=0
-while getopts "s:c:H" o; do
+SAIDA=; CONFIG="$AQUI/permitidos.toml"; HISTORICO=0; GATE=0; ATUALIZAR=0; BASE="$AQUI/base/achados.json"
+# Opções longas viram curtas (o getopts do sh não as conhece).
+for a in "$@"; do
+  shift
+  case $a in
+    --gate) set -- "$@" -g ;;
+    --atualizar-base) set -- "$@" -b ;;
+    *) set -- "$@" "$a" ;;
+  esac
+done
+while getopts "s:c:B:Hgb" o; do
   case $o in
+    g) GATE=1 ;;
+    b) GATE=1; ATUALIZAR=1 ;;
+    B) BASE=$OPTARG ;;
     s) SAIDA=$OPTARG ;;
     c) CONFIG=$OPTARG ;;
     H) HISTORICO=1 ;;
@@ -79,7 +95,7 @@ executar() {
 }
 
 classificar() {
-  python3 "$AQUI/classificar.py" "$1" "$SAIDA/$2" >> "$SAIDA/achados.tsv" ||
+  python3 "$AQUI/classificar.py" "$1" "$SAIDA/$2" "$CONFIG" >> "$SAIDA/achados.tsv" ||
     { echo "ERRO: saida invalida de $1" >&2; ERROS=$((ERROS + 1)); }
 }
 
@@ -173,6 +189,13 @@ BLOQ=$(awk -F'\t' '$2=="bloqueia"' "$SAIDA/achados.tsv" | wc -l | tr -d ' ')
 cat "$SAIDA/resumo.tsv"
 echo "saida: $SAIDA"
 if [ "$ERROS" -gt 0 ]; then echo "FALHA: $ERROS ferramenta(s) com erro" >&2; exit 2; fi
+if [ "$GATE" = 1 ]; then
+  [ "$ATUALIZAR" = 1 ] && set -- --atualizar-base || set --
+  st=0
+  python3 "$AQUI/gate.py" --achados "$SAIDA/achados.tsv" --fonte "$FONTE" --base "$BASE" "$@" || st=$?
+  if [ "$st" = 0 ]; then echo "OK: gate sem achado novo"; else echo "GATE: bloqueado (status $st)" >&2; fi
+  exit "$st"
+fi
 if [ "$BLOQ" -gt 0 ]; then
   echo "BLOQUEIA: $BLOQ achado(s)" >&2
   awk -F'\t' '$2=="bloqueia" {printf "  %s %s %s %s\n", $1, $3, $4, $5}' "$SAIDA/achados.tsv" | head -20 >&2

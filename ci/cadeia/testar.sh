@@ -48,8 +48,8 @@ fi
 # Toda entrada precisa de targetRules (sem ela o gitleaks ignora o arquivo inteiro).
 n=$(grep -c '^\[\[allowlists\]\]' "$AQUI/permitidos.toml")
 t=$(grep -c '^targetRules *=' "$AQUI/permitidos.toml")
-[ "$n" = 2 ] && [ "$t" = "$n" ] && grep -q 'AKIAABCDEFGHIJKLMNOP' "$AQUI/permitidos.toml" &&
-  ok "permitidos.toml com 2 entradas presas a regra" || falha "permitidos.toml inesperado"
+[ "$n" = 3 ] && [ "$t" = "$n" ] && grep -q 'AKIAABCDEFGHIJKLMNOP' "$AQUI/permitidos.toml" &&
+  ok "permitidos.toml com 3 entradas presas a regra" || falha "permitidos.toml inesperado"
 
 # Classificador com saídas sintéticas: crítico corrigível bloqueia, sem correção avisa.
 cat > "$TMP/g.json" <<'J'
@@ -66,6 +66,58 @@ cat > "$TMP/c.json" <<'J'
 J
 saida=$(python3 "$AQUI/classificar.py" checkov "$TMP/c.json" | cut -f2,4 | tr '\t' ' ' | tr '\n' ';')
 [ "$saida" = "bloqueia CKV_DOCKER_3;avisa CKV_DOCKER_2;" ] && ok "classificador checkov" || falha "classificador checkov: $saida"
+
+# Exceções do gate (classificar.py): laboratório e testes ficam isentos de CKV_DOCKER_3,
+# produto bloqueia, o trecho sem FROM sai do hadolint e toda exceção tem motivo.
+cat > "$TMP/e.json" <<'J'
+[{"check_type":"dockerfile","results":{"failed_checks":[
+ {"check_id":"CKV_DOCKER_3","severity":null,"file_path":"/lab/dns/Dockerfile","file_line_range":[1,2],"check_name":"u"},
+ {"check_id":"CKV_DOCKER_3","severity":null,"file_path":"/estacao/politicas/rede/testes/Dockerfile","file_line_range":[1,2],"check_name":"u"},
+ {"check_id":"CKV_DOCKER_3","severity":null,"file_path":"/alicerce/senhas/lab/Dockerfile.bw","file_line_range":[1,2],"check_name":"u"},
+ {"check_id":"CKV_DOCKER_3","severity":null,"file_path":"/estacao/imagens/debian/Containerfile","file_line_range":[1,2],"check_name":"u"},
+ {"check_id":"CKV_DOCKER_3","severity":null,"file_path":"/alicerce/identidade/laboratorio-ad/dc/Dockerfile","file_line_range":[1,2],"check_name":"u"}]}}]
+J
+saida=$(python3 "$AQUI/classificar.py" checkov "$TMP/e.json" "$AQUI/permitidos.toml" | cut -f2 | tr '\n' ';')
+[ "$saida" = "isenta;isenta;isenta;bloqueia;bloqueia;" ] && ok "CKV_DOCKER_3: lab e testes isentos, produto bloqueia" || falha "isenção de Dockerfile: $saida"
+cat > "$TMP/h.sarif" <<'J'
+{"runs":[{"results":[{"ruleId":"DL3061","level":"error","message":{"text":"m"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"estacao/instalador/firstboot/Containerfile.trecho"},"region":{"startLine":4}}}]},
+ {"ruleId":"DL3061","level":"error","message":{"text":"m"},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"estacao/imagens/debian/Containerfile"},"region":{"startLine":4}}}]}]}]}
+J
+saida=$(python3 "$AQUI/classificar.py" hadolint "$TMP/h.sarif" "$AQUI/permitidos.toml" | cut -f2 | tr '\n' ';')
+[ "$saida" = "isenta;bloqueia;" ] && ok "Containerfile.trecho isento do hadolint" || falha "isenção do trecho: $saida"
+printf '[[cadeia.excecoes]]\nferramenta = "checkov"\nregra = "*"\ncaminho = "x"\n' > "$TMP/sem-motivo.toml"
+if python3 "$AQUI/classificar.py" checkov "$TMP/e.json" "$TMP/sem-motivo.toml" >/dev/null 2>&1; then
+  falha "exceção sem motivo aceita"; else ok "exceção sem motivo é recusada"
+fi
+
+# gate.py com achados sintéticos: base, achado novo, deslocamento de linha, ganho e bloqueio permanente.
+G="$TMP/gate"; mkdir -p "$G/src"
+printf 'a=1\ncd /x\nb=2\n' > "$G/src/a.sh"
+printf 'shellcheck\tbloqueia\tsrc/a.sh:2\tSC2164\twarning\tcd\n' > "$G/achados.tsv"
+gate() { python3 "$AQUI/gate.py" --achados "$G/achados.tsv" --fonte "$G" --base "$G/base.json" "$@"; }
+gate --atualizar-base >/dev/null && grep -q '"SC2164"' "$G/base.json" && ! grep -q '"linha"' "$G/base.json" &&
+  ok "gate: base gravada sem número de linha" || falha "gate: base"
+gate >/dev/null 2>&1 && ok "gate: achado da base passa" || falha "gate: achado da base bloqueou"
+printf 'novo=0\na=1\ncd /x\nb=2\n' > "$G/src/a.sh"
+printf 'shellcheck\tbloqueia\tsrc/a.sh:3\tSC2164\twarning\tcd\n' > "$G/achados.tsv"
+gate >/dev/null 2>&1 && ok "gate: achado que mudou de linha continua na base" || falha "gate: deslocamento de linha bloqueou"
+printf 'shellcheck\tbloqueia\tsrc/a.sh:3\tSC2164\twarning\tcd\nshellcheck\tbloqueia\tsrc/a.sh:1\tSC2034\twarning\tnovo\n' > "$G/achados.tsv"
+st=0; gate >/dev/null 2>"$TMP/gate.err" || st=$?
+[ "$st" = 1 ] && grep -q 'NOVO shellcheck src/a.sh:1 SC2034' "$TMP/gate.err" && ok "gate: achado novo bloqueia" || falha "gate: achado novo (status $st)"
+printf 'shellcheck\tbloqueia\tsrc/a.sh:3\tSC2164\twarning\tcd\nshellcheck\tbloqueia\tsrc/a.sh:3\tSC2164\twarning\tcd\n' > "$G/achados.tsv"
+st=0; gate >/dev/null 2>&1 || st=$?
+[ "$st" = 1 ] && ok "gate: segunda ocorrência igual bloqueia" || falha "gate: multiconjunto (status $st)"
+: > "$G/achados.tsv"
+st=0; gate >/dev/null 2>"$TMP/gate.err" || st=$?
+[ "$st" = 0 ] && grep -q 'AVISO: 1 achado' "$TMP/gate.err" && ok "gate: achado que sumiu gera aviso" || falha "gate: ganho (status $st)"
+printf 'gitleaks\tbloqueia\tsrc/a.sh:1\taws-access-token\terror\ts\ngrype\tbloqueia\tp\tGHSA-x\tCRITICAL\tp\n' > "$G/achados.tsv"
+st=0; gate --atualizar-base >/dev/null 2>&1 || st=$?
+[ "$st" = 1 ] && ! grep -q 'aws-access-token\|GHSA-x' "$G/base.json" && ok "gate: segredo e CVE nunca entram na base e sempre bloqueiam" || falha "gate: bloqueio permanente (status $st)"
+python3 - "$AQUI/permitidos.toml" <<'PY' && ok "permitidos.toml: toda exceção tem motivo" || falha "permitidos.toml: exceção sem motivo"
+import sys, tomllib
+e = tomllib.load(open(sys.argv[1], "rb"))["cadeia"]["excecoes"]
+assert e and all(all(str(x.get(k, "")).strip() for k in ("ferramenta", "regra", "caminho", "motivo")) for x in e)
+PY
 
 # --- Docker ---------------------------------------------------------------
 if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then
@@ -105,6 +157,23 @@ if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then
   printf 'chave = "AKIA%s"\n' "$(LC_ALL=C tr -dc 'A-Z2-7' </dev/urandom | head -c 16)" > "$TMP/perm/config/ferramentas/tests/test_pacote.py"
   st=0; sh "$AQUI/varrer.sh" -s "$TMP/s-perm2" "$TMP/perm" >/dev/null 2>&1 || st=$?
   [ "$st" = 1 ] && ok "outro segredo no mesmo arquivo bloqueia" || falha "outro segredo não bloqueou (status $st)"
+
+  # Gate por linha de base (varrer.sh --gate): o shell plantado bloqueia sem base, passa
+  # depois de gravar a base e o segredo continua bloqueando mesmo com a base.
+  d="$TMP/d-gate"; rm -rf "$d"; sh "$AQUI/plantar.sh" plantados "$d" shell
+  st=0; sh "$AQUI/varrer.sh" --gate -B "$TMP/base-gate.json" -s "$TMP/s-g0" "$d" >/dev/null 2>&1 || st=$?
+  [ "$st" = 2 ] && ok "gate sem base: erro (status 2)" || falha "gate sem base: status $st"
+  st=0; sh "$AQUI/varrer.sh" --atualizar-base -B "$TMP/base-gate.json" -s "$TMP/s-g1" "$d" >/dev/null 2>&1 || st=$?
+  [ "$st" = 0 ] && grep -q SC2045 "$TMP/base-gate.json" && ok "gate: --atualizar-base grava a base" || falha "gate: atualizar base (status $st)"
+  st=0; sh "$AQUI/varrer.sh" --gate -B "$TMP/base-gate.json" -s "$TMP/s-g2" "$d" >/dev/null 2>&1 || st=$?
+  [ "$st" = 0 ] && ok "gate: achado da base passa" || falha "gate: achado da base (status $st)"
+  printf 'for f in $(ls /tmp); do echo $f; done\n' > "$d/shell/novo.sh"
+  st=0; sh "$AQUI/varrer.sh" --gate -B "$TMP/base-gate.json" -s "$TMP/s-g3" "$d" >/dev/null 2>&1 || st=$?
+  [ "$st" = 1 ] && ok "gate: achado novo de shell bloqueia" || falha "gate: achado novo (status $st)"
+  rm -f "$d/shell/novo.sh"
+  sh "$AQUI/plantar.sh" plantados "$d" segredo
+  st=0; sh "$AQUI/varrer.sh" --gate -B "$TMP/base-gate.json" -s "$TMP/s-g4" "$d" >/dev/null 2>&1 || st=$?
+  [ "$st" = 1 ] && ok "gate: segredo bloqueia mesmo com base" || falha "gate: segredo (status $st)"
 
   # T3: SBOM, cargo-audit/deny e minisign com chave efêmera verificada sem rede.
   st=0; sh "$AQUI/sbom.sh" -s "$TMP/sbom" >"$TMP/log-sbom" 2>&1 || st=$?

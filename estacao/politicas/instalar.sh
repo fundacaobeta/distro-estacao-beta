@@ -4,11 +4,15 @@
 # e um diretorio temporario ou o proprio conteiner.
 #
 # Uso: instalar.sh --edicao lite|comum|escolar [--destino RAIZ] [--vars arquivo.env]
-#                  [--desktop xfce|kde|ambos] [--sem-chromium]
-# Padroes: destino=/ , desktop=ambos, vars=chromium/exemplo.env
+#                  [--desktop xfce|kde|ambos] [--sem-chromium] [--base debian|fedora]
+#                  [--userns bloquear|permitir]
+# Padroes: destino=/ , desktop=ambos, vars=chromium/exemplo.env, base=lida de DESTINO/etc/os-release
+# (Fedora, RHEL e derivados = fedora; o resto = debian). A base escolhe o sysctl de namespace de usuario.
+# --userns bloquear (padrao, D25) instala o sysctl; permitir nao o instala (Flatpak de sistema e o bwrap
+# precisam de namespace de usuario: ver README, secao D25).
 set -euo pipefail
 aqui="$(cd "$(dirname "$0")" && pwd)"
-edicao=""; destino="/"; vars="$aqui/chromium/exemplo.env"; desktop="ambos"; chromium=1
+edicao=""; destino="/"; vars="$aqui/chromium/exemplo.env"; desktop="ambos"; chromium=1; base=""; userns="bloquear"
 while [ $# -gt 0 ]; do
   case "$1" in
     --edicao) edicao="$2"; shift 2;;
@@ -16,11 +20,19 @@ while [ $# -gt 0 ]; do
     --vars) vars="$2"; shift 2;;
     --desktop) desktop="$2"; shift 2;;
     --sem-chromium) chromium=0; shift;;
+    --base) base="$2"; shift 2;;
+    --userns) userns="$2"; shift 2;;
     *) echo "argumento desconhecido: $1" >&2; exit 2;;
   esac
 done
 case "$edicao" in lite|comum|escolar) ;; *) echo "informe --edicao lite|comum|escolar" >&2; exit 2;; esac
 D="${destino%/}"
+if [ -z "$base" ]; then
+  base=debian
+  if [ -f "$D/etc/os-release" ] && grep -qiE '^ID(_LIKE)?=.*(fedora|rhel|centos|almalinux|rocky)' "$D/etc/os-release"; then base=fedora; fi
+fi
+case "$userns" in bloquear|permitir) ;; *) echo "--userns: bloquear|permitir" >&2; exit 2;; esac
+case "$base" in debian|fedora) ;; *) echo "base invalida: $base (debian|fedora)" >&2; exit 2;; esac
 # mkdir + install em vez de "install -D": funciona tambem no macOS (BSD) ao testar
 inst() { mkdir -p "$(dirname "$D$3")"; install -m "$1" "$2" "$D$3"; }
 d="$aqui/desktop"
@@ -81,6 +93,16 @@ inst 0644 "$d/montagem/systemd/dev-shm.mount.d/10-beta-noexec.conf" /etc/systemd
 inst 0644 "$d/montagem/systemd/var-tmp.mount" /etc/systemd/system/var-tmp.mount
 inst 0644 "$d/montagem/systemd/home.mount" /etc/systemd/system/home.mount
 inst 0644 "$d/montagem/systemd/var-home.mount" /etc/systemd/system/var-home.mount
+
+# D23: armazenamento USB so leitura. Excecao de escrita: arquivos do tenant em /etc/beta/usb-escrita.d/.
+inst 0644 "$d/armazenamento/udev/70-beta-usb-somente-leitura.rules" /etc/udev/rules.d/70-beta-usb-somente-leitura.rules
+inst 0755 "$d/armazenamento/libexec/usb-escrita-permitida" /usr/libexec/beta/usb-escrita-permitida
+inst 0644 "$d/armazenamento/systemd/beta-usb-escrita-expirar.service" /etc/systemd/system/beta-usb-escrita-expirar.service
+inst 0644 "$d/armazenamento/systemd/beta-usb-escrita-expirar.timer" /etc/systemd/system/beta-usb-escrita-expirar.timer
+mkdir -p "$D/etc/beta/usb-escrita.d"
+# D25: sem namespace de usuario para o usuario comum e /run/user sem execucao.
+[ "$userns" = bloquear ] && inst 0644 "$d/sysctl/50-beta-userns.$base.conf" /etc/sysctl.d/50-beta-userns.conf
+inst 0644 "$d/run-user/10-beta-noexec.conf" /etc/systemd/system/user-runtime-dir@.service.d/10-beta-noexec.conf
 
 inst 0440 "$d/sudoers.d/10-beta-ti" /etc/sudoers.d/10-beta-ti
 echo "politicas instaladas em ${D:-/} (edicao=$edicao)"

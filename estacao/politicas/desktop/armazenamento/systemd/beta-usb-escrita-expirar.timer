@@ -1,0 +1,7 @@
+[Unit]
+Description=Vencimento das excecoes de escrita em USB (a cada hora)
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+[Install]
+WantedBy=timers.target

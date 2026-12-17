@@ -34,10 +34,10 @@ while IFS=$'\t' read -r id nome versao forn arquivo url tipo args nativo_url nat
     else
       # 2. instalacao silenciosa
       case "$tipo" in
-        exe) cmd=(wine "$f" $args) ;;
+        exe) read -ra args_a <<< "$args"; cmd=(wine "$f" ${args_a[@]+"${args_a[@]}"}) ;;
         msi) cmd=(wine msiexec /i "$f" /qn) ;;
         zip) mkdir -p "$WORK/zip-$id"; unzip -oq "$f" -d "$WORK/zip-$id"
-             inst=$(find "$WORK/zip-$id" -iname '*.exe' | head -1); cmd=(wine "$inst" $args) ;;
+             inst=$(find "$WORK/zip-$id" -iname '*.exe' | head -1); read -ra args_a <<< "$args"; cmd=(wine "$inst" ${args_a[@]+"${args_a[@]}"}) ;;
       esac
       antes="$WORK/$id.antes"; depois="$WORK/$id.depois"
       find "$WINEPREFIX/drive_c" -iname '*.exe' 2>/dev/null | sort > "$antes"
@@ -62,8 +62,6 @@ while IFS=$'\t' read -r id nome versao forn arquivo url tipo args nativo_url nat
           done
           sleep 3; njan=$(xdotool search --onlyvisible --name '.' 2>/dev/null | wc -l)
           if [ "$njan" -gt 0 ]; then abriu=true; t_abrir=$(( $(agora)-t0 )); exe_aberto=${exe#"$WINEPREFIX/drive_c/"}
-            # so a contagem e os titulos de janela (sem captura de tela, sem dados pessoais)
-            titulos=$(xdotool search --onlyvisible --name '.' 2>/dev/null | head -5 | xargs -r -n1 xdotool getwindowname | tr '\n' '|')
             resultado="funciona"; break; fi
           wineserver -k 2>/dev/null; sleep 1
         done <<< "$novos"

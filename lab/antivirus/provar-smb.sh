@@ -47,7 +47,7 @@ id servidor >/dev/null 2>&1 || useradd -M servidor
 SENHA=$(head -c 18 /dev/urandom | base64); printf '%s\n%s\n' "$SENHA" "$SENHA" | smbpasswd -c /tmp/smb.conf -s -a servidor >/dev/null
 smbd -s /tmp/smb.conf -D; sleep 2
 : > /tmp/beta-av-smb.jsonl; chmod 666 /tmp/beta-av-smb.jsonl  # no host real o evento vai ao journald, que aceita qualquer usuário
-cd /tmp; printf '%s' "$EICAR" > eicar.com; rm -f eicar.zip; zip -q eicar.zip eicar.com; printf 'oficio limpo\n' > oficio.txt
+cd /tmp || exit 1; printf '%s' "$EICAR" > eicar.com; rm -f eicar.zip; zip -q eicar.zip eicar.com; printf 'oficio limpo\n' > oficio.txt
 A="-U servidor%$SENHA -p 4455"
 {
 echo "== envio de arquivo limpo"; smbclient //127.0.0.1/setor $A -c 'put oficio.txt' 2>&1 | tail -1; echo "rc=$?"

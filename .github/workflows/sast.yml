@@ -1,0 +1,46 @@
+# Análise estática sem licença paga. O CodeQL fica fora: em repositório privado exige GitHub Code
+# Security (docs.github.com, "About code scanning"). Aqui rodam Bandit (Python), ShellCheck (sh) e
+# zizmor (workflows). Os achados vão para um artefato e não bloqueiam; o resultado não é SARIF porque
+# o upload para o code scanning também exige a licença.
+name: sast
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 6 * * 1"  # segunda, 03:41 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  analise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Ferramentas (versões e hashes fixos)
+        run: python -m pip install --require-hashes -r .github/requisitos-ci.txt
+      - name: Bandit (severidade média ou alta)
+        run: |
+          mkdir -p saida-sast
+          bandit -r alicerce ferramentas config ci lab estacao -ll \
+            -x '*/target/*,*/fleet-src/*,*/test_*' \
+            -f txt -o saida-sast/bandit.txt || true
+          tail -n 20 saida-sast/bandit.txt
+      - name: ShellCheck (aviso ou pior)
+        run: |
+          find . -name '*.sh' -not -path '*/target/*' -not -path '*/fleet-src/*' -not -path './.venv/*' -print0 \
+            | xargs -0 shellcheck -S warning -f gcc > saida-sast/shellcheck.txt || true
+          echo "achados do ShellCheck: $(wc -l < saida-sast/shellcheck.txt)"
+      - name: zizmor (workflows)
+        run: zizmor --no-progress --offline .github/workflows > saida-sast/zizmor.txt 2>&1 || true; tail -n 5 saida-sast/zizmor.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sast
+          path: saida-sast/
+          retention-days: 30

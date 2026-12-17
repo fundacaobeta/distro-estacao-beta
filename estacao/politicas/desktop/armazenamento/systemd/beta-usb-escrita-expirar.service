@@ -1,0 +1,6 @@
+# Reavalia a regra udev do armazenamento USB: excecao vencida volta a so leitura.
+[Unit]
+Description=Reavalia excecoes de escrita em USB da Estacao Beta
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/udevadm trigger --action=change --subsystem-match=block --property-match=ID_BUS=usb

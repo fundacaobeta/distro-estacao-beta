@@ -17,11 +17,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
       - name: Dependências do contrato do tenant
-        run: python -m pip install -r config/ferramentas/requirements.txt
+        run: python -m pip install --require-hashes -r .github/requisitos-ci.txt
       - name: Documentação, contrato do tenant e áreas sem dependência externa
         run: |
           make test-docs
@@ -32,3 +33,17 @@ jobs:
       - name: Avaliações de qualidade (decisões das ADRs e testes pulados contra a base)
         # A mutação (R4) leva cerca de 1,5 min e roda só no job semanal.
         run: make avaliar PY=python PULAR=mutacao
+  cadeia:
+    # Varredura da cadeia de software (ci/cadeia, spec seguranca/cadeia-de-software-segura).
+    # Gate por linha de base: bloqueia achado novo; segredo e CVE crítico corrigível sempre bloqueiam.
+    # O ubuntu-latest traz Docker; as ferramentas rodam em contêineres com digest fixado.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gate da cadeia (gitleaks no histórico, Grype, Checkov, ShellCheck, hadolint, zizmor, actionlint)
+        run: sh ci/cadeia/varrer.sh --gate -H -s "$RUNNER_TEMP/cadeia" .

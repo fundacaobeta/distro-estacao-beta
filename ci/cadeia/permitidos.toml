@@ -28,3 +28,38 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^(/src/)?alicerce/extensao-navegador/manifest\.json$''']
 regexes = ['''MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA40ID5Wk5GwAVnSk2nN1wi8rceX''']
+
+[[allowlists]]
+description = "Falso positivo: a regra generic-api-key casa com a palavra 'valkey' no nome da imagem do Valkey; não é segredo"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^(/src/)?alicerce/control/poc/fleet/compose\.yml$''']
+regexes = ['''valkey/valkey:[0-9][0-9a-z.\-]*''']
+
+# Exceções do gate para os demais scanners (lidas por classificar.py; o gitleaks
+# ignora esta tabela). Um achado coberto vira classe "isenta" e não bloqueia.
+# Cada entrada exige ferramenta, regra ("*" vale para todas), caminho (regex
+# sobre o caminho relativo à raiz) e motivo. Segredo nunca é isento.
+[[cadeia.excecoes]]
+ferramenta = "checkov"
+regra = "CKV_DOCKER_3"
+caminho = '''(^|/)lab/'''
+motivo = "Dockerfile de laboratório: contêiner descartável que roda como root de propósito (decisão do dono, gate da cadeia)"
+
+[[cadeia.excecoes]]
+ferramenta = "checkov"
+regra = "CKV_DOCKER_3"
+caminho = '''(^|/)(testes|tests)/'''
+motivo = "Dockerfile de teste: contêiner descartável que roda como root de propósito (decisão do dono, gate da cadeia)"
+
+[[cadeia.excecoes]]
+ferramenta = "checkov"
+regra = "CKV_DOCKER_3"
+caminho = '''^alicerce/extensao-navegador/teste-integracao/Dockerfile$'''
+motivo = "Imagem do teste de integração da extensão (Chromium headless em contêiner descartável); não é imagem de produto"
+
+[[cadeia.excecoes]]
+ferramenta = "hadolint"
+regra = "*"
+caminho = '''^estacao/instalador/firstboot/Containerfile\.trecho$'''
+motivo = "Trecho sem FROM: a imagem de estacao/imagens o anexa ao próprio Containerfile, que define a base; o hadolint não consegue analisá-lo isolado (DL3061)"

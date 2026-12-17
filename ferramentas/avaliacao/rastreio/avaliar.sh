@@ -8,7 +8,7 @@ RAIZ=$(cd "$AQUI/../../.." && pwd)
 if [ -n "${PY:-}" ]; then PYC=$PY
 elif [ -x "$RAIZ/.venv/bin/python" ]; then PYC="$RAIZ/.venv/bin/python"
 else PYC=python3; fi
-cd "$RAIZ"
+cd "$RAIZ" || exit 1
 echo "--- rastreio: CA das specs contra os testes (R2)"
 "$PYC" "$AQUI/rastreio.py" || echo "AVISO: rastreio.py falhou (não bloqueia)"
 echo "--- rastreio: números com evidência (R5)"

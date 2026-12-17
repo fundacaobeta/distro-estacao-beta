@@ -1,10 +1,17 @@
-# Atualiza os conjuntos DoH a partir da lista da comunidade, sem recarregar a tabela.
-# So roda se o tenant ativar o timer. Se a lista vier curta, atualizar-doh.sh recusa e o arquivo anterior fica.
+# Atualiza os conjuntos DoH a partir da lista que o PACOTE do tenant entrega (D25). A estacao nao
+# abre conexao de rede para isto: o pacote (repositorio do tenant, assinado) traz doh-ipv4.txt,
+# doh-ipv6.txt e MANIFESTO com sha256. Lista curta, hash errado ou MANIFESTO ausente: o arquivo
+# anterior fica e a unidade falha (visivel no journal). Resolvedor do orgao e descartado da lista.
 [Unit]
-Description=Atualiza a lista de DoH publico do firewall da Estacao Beta
-After=network-online.target
-Wants=network-online.target
+Description=Atualiza a lista de DoH publico do firewall da Estacao Beta (a partir do pacote do tenant)
 [Service]
 Type=oneshot
 EnvironmentFile=-/etc/beta/nftables/vars.env
-ExecStart=/bin/sh -c '/usr/libexec/beta/atualizar-doh.sh --baixar --excluir "$BETA_DNS_RESOLVEDORES_V4 $BETA_DNS_RESOLVEDORES_V6" --saida /var/lib/beta/doh-sets.nft && /usr/sbin/nft -f /var/lib/beta/doh-sets.nft'
+# Sem acesso a rede: so netlink (nft) e socket local. Sem IPv4/IPv6 nem DNS.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+IPAddressDeny=any
+ProtectSystem=strict
+ReadWritePaths=/var/lib/beta
+ProtectHome=true
+PrivateTmp=true
+ExecStart=/bin/sh -c 'set -e; /usr/libexec/beta/atualizar-doh.sh --pacote /var/lib/beta/pacote/doh --excluir "$BETA_DNS_RESOLVEDORES_V4 $BETA_DNS_RESOLVEDORES_V6" --saida /var/lib/beta/doh-sets.nft.novo; /usr/sbin/nft -c -f /var/lib/beta/doh-sets.nft.novo; /usr/sbin/nft -f /var/lib/beta/doh-sets.nft.novo; mv /var/lib/beta/doh-sets.nft.novo /var/lib/beta/doh-sets.nft'

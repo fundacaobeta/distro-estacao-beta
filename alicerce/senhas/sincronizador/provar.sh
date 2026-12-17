@@ -10,7 +10,7 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 S=$(openssl rand -hex 3)   # sufixo: o volume de dados e reaproveitado entre rodadas
 ADM=diana-$S@teste.beta.local; CARLA=carla-$S@teste.beta.local; DAVI=davi-$S@teste.beta.local; EVA=eva-$S@teste.beta.local
 SADM=$(openssl rand -hex 10); SC=$(openssl rand -hex 10); SD=$(openssl rand -hex 10)
-KCADM=$(openssl rand -hex 10); SEG=$(openssl rand -hex 16); UP=$(openssl rand -hex 10)
+KCADM=$(openssl rand -hex 10); SEG=$(openssl rand -hex 16)
 
 docker network inspect $REDE >/dev/null 2>&1 || docker network create $REDE >/dev/null
 openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TMP/ca.key" -out "$TMP/ca.pem" -days 2 -subj "/CN=Beta Senhas AC de teste" 2>/dev/null

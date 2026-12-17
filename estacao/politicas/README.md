@@ -66,7 +66,12 @@ Legenda dos testes: **E** = `testes/validar_estatico.py` (sem Docker, roda no `t
 | Papel de parede travado | `desktop/dconf/`, `desktop/xfce/xfconf/xfce4-desktop.xml` | politicas R2 (prova 1), CA2 | S (dconf: chave `non-writable`; Xfce: usuário comum não muda) |
 | Bloqueio de tela por inatividade | `dconf` (`idle-delay`, `lock-enabled`), `xfce4-screensaver.xml`, `kde/kscreenlockerrc` | politicas R2 (prova 2) | S (dconf, xfconf, KDE `[$i]`; TI consegue mudar no Xfce) |
 | Classe `impedir` (trava na origem) | `locks/00-travas`, canais Xfce travados, `[$i]` do KDE, kiosk | politicas R3 | S (3 mecanismos). Classes `reverter` e `alertar`: sem política |
-| USB bloqueado por padrão, exceção por grupo | `desktop/usbguard/` | travas R9, CA6 | E e S (parser, `reject` antes de `allow`, nenhum `allow` de armazenamento, daemon carrega). Exceção real de mesa digitalizadora: só o modelo |
+| USB bloqueado por padrão (exceção por grupo); armazenamento só leitura (D23) na Lite e na Comum | `desktop/usbguard/` | travas R9, CA6 | E e S (parser, `reject` antes de `allow`, `allow` de armazenamento só como classe 08 pura e na Lite e na Comum, daemon carrega). Exceção real de mesa digitalizadora: só o modelo |
+| Armazenamento USB só leitura, escrita por exceção com prazo (D23) | `desktop/armazenamento/` (regra udev, auxiliar `usb-escrita-permitida`, timer de vencimento), `desktop/usbguard/edicoes/{lite,comum}/`, `desktop/polkit/camada-comum/` | decisão D23; travas R9 | E (simulador da regra udev com o auxiliar real: só leitura, exceção válida, vencida, sem prazo, serial, campo malformado; `allow` da classe 08; udisks do disco interno negado) e S (`udevadm verify`; `blockdev --setro` no bloco: `mount -o rw` falha, `ro` lê, `--setrw` libera) no Debian 13 e no Fedora 42 |
+| Sem namespace de usuário para o comum (D25) | `desktop/sysctl/50-beta-userns.{debian,fedora}.conf` (`instalar.sh` escolhe pela base) | decisão D25; travas CA14 | E (valor por base, instalação por base). S: `user.max_user_namespaces=0` num namespace descartável (`unshare -U` e `unshare -rm` + tmpfs falham; controle antes do limite); Chromium abre com o helper setuid sob seccomp que nega `CLONE_NEWUSER` e **não** abre sem ele. O interruptor do Debian só em máquina real |
+| `noexec` em `/run/user/UID` (D25) | `desktop/run-user/10-beta-noexec.conf` (drop-in de `user-runtime-dir@.service`) | decisão D25; travas R5 | E e S (comando do drop-in remonta uma `/run/user/UID` real: binário negado, gravação e leitura seguem) |
+| Lista ampla de DoH vinda do pacote do tenant, sem rede (D25) | `rede/systemd/beta-doh-atualizar.{service,timer}`, `rede/atualizar-doh.sh --pacote` | decisão D25 | E (`rede/testar.sh`: sem `AF_INET`, hash, lista curta e manifesto ausente mantêm o arquivo anterior) |
+| Filtro e saída restritos só para aluno (D24) | `rede/renderizar.sh --perfil` | decisão D24 | E (`escola` restrito; `escola-professor` e `escola-secretaria` saem como a Comum; DNS e DoH bloqueados em todos) |
 | Elevação polkit (pacote, Flatpak de sistema, rede, AC interna, pkexec) | `desktop/polkit/` | politicas R2 (prova 4); travas R4, R7, CA5 | S (usuário comum negado, TI pede autenticação, `pkexec` negado, nas 3 edições) |
 | Evento de negação e de elevação | `polkit.service.d/10-beta-log.conf` | travas R12 | S (mensagem `beta-trava` na saída do `polkitd`). Coleta pelo Wazuh: não testada |
 | Escolar: sem rede própria, disco e desligamento | `polkit/edicoes/escolar/` | travas R16, CA12 (parcial) | S |
@@ -79,7 +84,8 @@ Legenda dos testes: **E** = `testes/validar_estatico.py` (sem Docker, roda no `t
 
 ```sh
 sh testar.sh                    # estático e render.py: sem rede, sem Docker (cerca de 1 s)
-BETA_COM_DOCKER=1 sh testar.sh  # inclui Chromium real e travas de sistema (cerca de 5 min)
+BETA_COM_DOCKER=1 sh testar.sh  # inclui Chromium real, travas de sistema, USB só leitura, userns e Fedora (cerca de 8 min)
+BETA_SEM_FEDORA=1 BETA_COM_DOCKER=1 sh testar.sh  # sem a parte Fedora (ela baixa pacotes com dnf)
 ```
 
 `make test-estacao` roda o `testar.sh` (por `ci/testar.sh`). O teste em contêiner usa a imagem `pol-estacao-beta:debian13` (variável `BETA_IMAGEM_TESTE`); se faltar, constrói de `testes/Dockerfile.debian13` (cerca de 1,6 GB).
@@ -92,3 +98,12 @@ BETA_COM_DOCKER=1 sh testar.sh  # inclui Chromium real e travas de sistema (cerc
 - Coleta dos eventos pelo Wazuh e conteúdo dos eventos (R12, CA8, CA10).
 - AC interna e ICP-Brasil, token PKCS#11 e Kerberos em VM (R8, CA7).
 - Medição de RAM em máquina de 2 GB (CA14).
+- USB só leitura com pendrive físico (D23): o udev real aplica `70-beta-usb-somente-leitura.rules` no `add` do dispositivo; o teste usa um simulador da regra e um bloco `loop`. O udisks lendo `UDISKS_MOUNT_OPTIONS_DEFAULTS` e o gerenciador de arquivos gravando num pendrive real não foram vistos. Disco já montado em escrita quando a exceção vence fica em erro de E/S até ser desmontado.
+- Namespace de usuário (D25): o interruptor `kernel.unprivileged_userns_clone` do Debian só existe em kernel de máquina real (o do Docker Desktop não o alterna sem afetar a VM inteira). Flatpak de sistema, que usa `bwrap` e depende de namespace de usuário, não foi medido em sessão real: ver a seção D25 abaixo.
+- `/run/user` com `noexec` em sessão gráfica real (Xfce, KDE, Flatpak, Wine, Electron): só o remount foi medido.
+
+## D23, D24 e D25 em uma página
+
+- **USB (D23).** Lite e Comum: o USBGuard deixa passar armazenamento de classe 08 pura (dispositivo composto segue rejeitado) e a regra udev marca o bloco como `ro` e monta com `ro,nodev,nosuid,noexec`. Escolar: armazenamento segue barrado (aluno não monta disco; o polkit da Escolar já nega o udisks inteiro). HID e token PKCS#11 não mudam. Exceção de escrita: o pacote do tenant gera `/etc/beta/usb-escrita.d/<id>.conf` (modelo em `desktop/armazenamento/excecao-escrita-exemplo.conf.exemplo`), com `vendor`, `product`, `serial` opcional e `ate` obrigatório (sem `ate`, a exceção é ignorada). Vale até o fim do dia `ate`; o timer `beta-usb-escrita-expirar` reavalia a cada hora.
+- **Namespace de usuário (D25).** Debian: `kernel.unprivileged_userns_clone=0`. Fedora e RHEL: `user.max_user_namespaces=0`. **Achado:** o Chromium 156 do Debian 13 só abre sem `--no-sandbox` se houver o helper setuid `chrome-sandbox` (pacote `chromium-sandbox`, que a imagem precisa instalar junto). Medido: com `CLONE_NEWUSER` negado, o Chromium abre com o helper e dá "No usable sandbox!" sem ele. A exceção da ADR (perfil AppArmor) não é necessária para o Chromium; o helper setuid basta. `bwrap` do Flatpak: ver `test_userns_chromium.sh` (linhas INFO). Quem monta a imagem tem de instalar `chromium-sandbox` (Debian) e conferir `chrome-sandbox` setuid (Fedora).
+- **Filtro do aluno (D24).** `renderizar.sh --perfil <id>`: a saída restrita (lista de permissão) vale na edição Escolar para perfil de aluno (`escola` ou perfil não informado, falha fechada). `escola-professor` e `escola-secretaria` saem como a Comum. O filtro de DNS por grupo e por VLAN é do servidor (`servidores/dns-e-filtragem`); aqui só o firewall local muda.

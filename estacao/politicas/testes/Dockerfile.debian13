@@ -10,3 +10,7 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends \
       sudo systemd util-linux procps jq libnss3-tools opensc openssl \
       ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
+# D25: helper setuid do sandbox do Chromium (o Debian 13 nao o instala junto do chromium). E a excecao
+# que mantem o navegador abrindo quando o namespace de usuario esta bloqueado.
+RUN apt-get update -qq && apt-get install -y --no-install-recommends chromium-sandbox e2fsprogs \
+    && rm -rf /var/lib/apt/lists/*

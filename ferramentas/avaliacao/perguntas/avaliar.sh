@@ -2,7 +2,7 @@
 # Checagem do golden set no repositório real. Aviso não bloqueia: sai 0 mesmo com divergência de fonte.
 # Com RESPONDER="comando" (ou RESPOSTAS=arquivo.jsonl) também pontua as respostas.
 set -u
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 PY=.venv/bin/python
 [ -x "$PY" ] || PY=python3
 mkdir -p ferramentas/avaliacao/saida

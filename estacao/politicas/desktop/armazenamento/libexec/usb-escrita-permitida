@@ -1,0 +1,34 @@
+#!/bin/sh
+# Diz se um armazenamento USB tem excecao de escrita valida hoje (D23).
+# Uso (chamado pelo udev): usb-escrita-permitida VENDOR PRODUCT [SERIAL]
+# Saida: "BETA_USB_ESCRITA=1" se houver excecao valida; nada, caso contrario. Sai sempre com 0.
+#
+# Excecoes: /etc/beta/usb-escrita.d/*.conf, geradas pelo pacote do tenant (nunca a mao). Cada
+# arquivo tem linhas chave=valor (nao e executado como shell):
+#   id=...  vendor=056a  product=0374  serial=OPCIONAL  ate=AAAA-MM-DD
+# Vale ate o fim do dia "ate". Sem "ate", data invalida, vendor/product invalidos: ignorada.
+# BETA_USB_DIR e BETA_HOJE existem so para teste.
+DIR=${BETA_USB_DIR:-/etc/beta/usb-escrita.d}
+HOJE=${BETA_HOJE:-$(date +%Y-%m-%d)}
+V=$(printf '%s' "${1-}" | tr 'A-F' 'a-f'); P=$(printf '%s' "${2-}" | tr 'A-F' 'a-f'); S=${3-}
+case $HOJE in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) exit 0 ;; esac
+for f in "$DIR"/*.conf; do
+  [ -f "$f" ] || continue
+  v= p= s= ate=
+  while IFS='=' read -r k val; do
+    case $k in
+      vendor) v=$(printf '%s' "$val" | tr 'A-F' 'a-f') ;;
+      product) p=$(printf '%s' "$val" | tr 'A-F' 'a-f') ;;
+      serial) s=$val ;;
+      ate) ate=$val ;;
+    esac
+  done < "$f"
+  case $v in [0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) continue ;; esac
+  case $p in [0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) continue ;; esac
+  case $ate in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) continue ;; esac
+  [ "$v" = "$V" ] && [ "$p" = "$P" ] || continue
+  [ -z "$s" ] || [ "$s" = "$S" ] || continue
+  # AAAA-MM-DD sem os tracos vira numero de 8 digitos (comparacao POSIX)
+  if [ "$(printf '%s' "$HOJE" | tr -d -)" -le "$(printf '%s' "$ate" | tr -d -)" ]; then echo "BETA_USB_ESCRITA=1"; exit 0; fi
+done
+exit 0

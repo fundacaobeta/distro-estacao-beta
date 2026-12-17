@@ -33,7 +33,7 @@ travas:
     regra: ordem
     ordem: [liberar, alertar, bloquear-por-padrao, bloquear]
     valor: bloquear-por-padrao
-    motivo: USBGuard bloqueia por padrao. Excecao por classe e grupo, com vencimento (arquivo em excecoes/).
+    motivo: USBGuard bloqueia por padrao. Armazenamento so entra somente leitura (D23); escrita e excecao por classe e grupo, com vencimento (arquivo em excecoes/).
     adr: estacao/nenhuma-instalacao-sem-ti
 
   - caminho: travas.sudo_local

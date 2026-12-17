@@ -33,6 +33,6 @@ echo "-- segunda passada (deve sair limpo):"; BETA_AV_CLAMD_CONF=/tmp/clamd-usb.
 echo "-- sem clamd (clamscan, carrega o banco):"; pkill -x clamd; sleep 1
 printf '%s' "$EICAR" > /mnt/usb/novo.com
 /usr/bin/time -f "clamscan tempo=%e s rss=%M kB" env BETA_AV_CLAMD_CONF=/tmp/clamd-usb.conf BETA_AV_EVENTO=/usr/local/bin/beta-av-evento beta-av-pendrive /mnt/usb; echo "rc=$?"
-echo "-- quarentena após clamscan:"; ls /var/lib/beta-av/quarentena | grep -vc meta; tail -1 /var/log/beta-av.jsonl; ls /mnt/usb
+echo "-- quarentena após clamscan:"; find /var/lib/beta-av/quarentena -mindepth 1 -maxdepth 1 ! -name '.*' ! -name '*meta*' | wc -l; tail -1 /var/log/beta-av.jsonl; ls /mnt/usb
 } 2>&1 | tee "$OUT/pendrive.txt"
 umount /mnt/usb

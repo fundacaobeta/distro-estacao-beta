@@ -1,0 +1,710 @@
+{
+ "achados": [
+  {
+   "arquivo": ".github/workflows/pendrive.yml",
+   "ferramenta": "checkov",
+   "id": "1fea0ffb48e0fd4a",
+   "n": 1,
+   "regra": "CKV_GHA_7",
+   "trecho": "versao:"
+  },
+  {
+   "arquivo": "alicerce/control/poc/agentes/Dockerfile.debian",
+   "ferramenta": "checkov",
+   "id": "038c6cff8823b2b7",
+   "n": 1,
+   "regra": "CKV_DOCKER_3",
+   "trecho": ""
+  },
+  {
+   "arquivo": "alicerce/control/poc/agentes/Dockerfile.fedora",
+   "ferramenta": "checkov",
+   "id": "ac67473ca783cf0c",
+   "n": 1,
+   "regra": "CKV_DOCKER_3",
+   "trecho": ""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/dc/Dockerfile",
+   "ferramenta": "checkov",
+   "id": "4707d7b528e8ad86",
+   "n": 1,
+   "regra": "CKV_DOCKER_3",
+   "trecho": ""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/estacao/Dockerfile",
+   "ferramenta": "checkov",
+   "id": "d860908504b831f6",
+   "n": 1,
+   "regra": "CKV_DOCKER_3",
+   "trecho": ""
+  },
+  {
+   "arquivo": "alicerce/control/poc/ferramentas/carga-fleet.sh",
+   "ferramenta": "shellcheck",
+   "id": "d56acb146d69c22f",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "for i in 1 2 3 4 5; do /usr/bin/time -p bin/fleetctl get hosts --json >/dev/null 2>>\"resultados/bruto/carga-$N-latencia.txt\"; done"
+  },
+  {
+   "arquivo": "alicerce/control/poc/ferramentas/conferir-premium.sh",
+   "ferramenta": "shellcheck",
+   "id": "90fc8c1f5570a0b7",
+   "n": 1,
+   "regra": "SC2164",
+   "trecho": "cd \"$(dirname \"$0\")/..\""
+  },
+  {
+   "arquivo": "alicerce/control/poc/ferramentas/medir.sh",
+   "ferramenta": "shellcheck",
+   "id": "2152257608e3795e",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "docker stats --no-stream --format '{{.Name}};{{.CPUPerc}};{{.MemUsage}}' $(docker ps --filter name=beta-control- --filter name=openuem- -q) > \"resultados/bruto/$r-servidores.txt\""
+  },
+  {
+   "arquivo": "alicerce/control/poc/testar.sh",
+   "ferramenta": "shellcheck",
+   "id": "4f8ed74ecb63b5b6",
+   "n": 1,
+   "regra": "SC2044",
+   "trecho": "for f in $(find fleet/semee -name '*.go'); do grep -q 'substituto da Beta' \"$f\" || erro \"$f sem cabeçalho de substituto\"; done"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "0905886745df02ea",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "docker start $DC >/dev/null; t0=$(agora); espera_dc; res \"DC voltou a responder LDAP\" \"$(dif $t0 $(agora))s\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "09b69a064f51cb61",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "t=$(agora); if auth revoga.off; then res \"OFFLINE: revoga.off já desativada no DC, estação isolada\" \"aceita em $(dif $t $(agora))s (cache)\"; else res \"OFFLINE: revoga.off isolada\" \"recusada\"; fi"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "6d9fa5025d5e4b27",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "t=$(agora); if auth carla.saude; then res \"offline 2ª tentativa, conhecido\" \"aceito em $(dif $t $(agora))s\"; else res \"offline 2ª tentativa, conhecido\" \"RECUSADO\"; fi"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "a62a4e37222547ce",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "res \"OFFLINE: da volta da rede até a recusa\" \"$(dif $t0 $(agora))s ($n aceites, sondagem a cada ~2s)\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "ca0cdd87c7aade9b",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "t=$(agora); if authsenha carla.saude 'SenhaErrada1!x'; then res \"offline, conhecido, senha ERRADA\" \"ACEITO (falha)\"; else res \"offline, conhecido, senha errada\" \"recusado em $(dif $t $(agora))s\"; fi"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "ca3a00066452ef2a",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "res \"DC de volta: usuário novo passa a logar após\" \"$(dif $t1 $(agora))s ($n recusas)\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "e8a91cecc2cad9f4",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "res \"ONLINE: da desativação até a recusa (inclui a tentativa)\" \"$(dif $t0 $(agora))s ($n aceites antes)\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "f2f39deccc5304ab",
+   "n": 2,
+   "regra": "SC2046",
+   "trecho": "t=$(agora); if auth carla.saude; then res \"offline 1ª tentativa, conhecido (carla.saude), senha certa\" \"aceito em $(dif $t $(agora))s\"; else res \"offline 1ª tentativa, conhecido\" \"RECUSADO em $(dif $t"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/05-testes-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "f8096a6198f70003",
+   "n": 1,
+   "regra": "SC2046",
+   "trecho": "t=$(agora); if auth novo.offline; then res \"offline, usuário novo (novo.offline), senha certa\" \"ACEITO (falha)\"; else res \"offline, usuário novo, senha certa\" \"recusado em $(dif $t $(agora))s\"; fi"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/08-medir-ram.sh",
+   "ferramenta": "shellcheck",
+   "id": "8a1cf53b1421ee3f",
+   "n": 2,
+   "regra": "SC2046",
+   "trecho": "echo \"## Keycloak 26.4 (start-dev, H2): cgroup total $(mib $(cg $KC)) MiB, anon $(mib $(anon $KC)) MiB; RSS do java $(docker exec $KC sh -c \"sed -n 's/^VmRSS:[ \\t]*//p' /proc/1/status\")\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/08-medir-ram.sh",
+   "ferramenta": "shellcheck",
+   "id": "a0a5e334160d2ec9",
+   "n": 2,
+   "regra": "SC2046",
+   "trecho": "echo \"## DC (Samba AD): cgroup total $(mib $(cg $DC)) MiB, anon $(mib $(anon $DC)) MiB\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "29d0f9ff487b0287",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "KC=beta-ident-keycloak"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "4beae0e4dc4ee838",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "IP_EST=172.29.77.20"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "4c13f8b9dd1609c1",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "REDE=beta-ident-rede"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "6a6e8501b483525b",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "IP_DC=172.29.77.10"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "773bdc6602c38a7f",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "RAIZ=$(cd \"$AQUI/../../..\" && pwd)"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "a86e7e4eb0cb3c29",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "IP_KC=172.29.77.30"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "da98452478200a7e",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "DOMINIO_NB=BETIMEX"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "dce491b5e806b0d3",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "SUBREDE=172.29.77.0/24"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "de90a3cc3a88a31e",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "FQDN=dc1.$DOMINIO"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "e53653de94dabeca",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "BASE_DN=\"DC=ad,DC=betim-exemplo,DC=mg,DC=gov,DC=br\""
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "fe6462f990d358ac",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "REINO=AD.BETIM-EXEMPLO.MG.GOV.BR"
+  },
+  {
+   "arquivo": "alicerce/identidade/laboratorio-ad/scripts/lib.sh",
+   "ferramenta": "shellcheck",
+   "id": "c14c12022eeb2fbf",
+   "n": 1,
+   "regra": "SC2148",
+   "trecho": "# Variáveis comuns do laboratório. Sem segredos: as senhas são geradas e ficam em $ESTADO (fora do repositório)."
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_icp_oficial.sh",
+   "ferramenta": "shellcheck",
+   "id": "3ebc5073f966bfc9",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "certutil -L -d \"sql:$HOME/.pki/nssdb\" | grep -q \"ICP-Brasil v10\" && falha \"NSS: raiz SSL v10 entrou\" || ok \"NSS: raiz SSL v10 nao entrou\""
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_icp_oficial.sh",
+   "ferramenta": "shellcheck",
+   "id": "49d232a9d86e478c",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "for v in v5 v12; do certutil -L -d \"sql:$HOME/.pki/nssdb\" | grep -q \"^ICP-Brasil $v *T,,\" && ok \"NSS: raiz $v com T,,\" || falha \"NSS: raiz $v\"; done"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_icp_oficial.sh",
+   "ferramenta": "shellcheck",
+   "id": "fa6feb11425201bf",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "for v in v4 v6 v7 v13; do certutil -L -d \"sql:$HOME/.pki/nssdb\" | grep -q \"^ICP-Brasil $v \" && echo \"INFO NSS importou $v (mudou?)\" || echo \"INFO NSS nao importa a raiz $v (esperado)\"; done"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_icp_oficial.sh",
+   "ferramenta": "shellcheck",
+   "id": "fdb397940753cf6f",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "certutil -L -d \"sql:$HOME/.pki/nssdb\" | grep -E \"^ICP-Brasil v[0-9]+ +[A-Za-z,]*C[A-Za-z,]* *$\" | grep -q . && falha \"NSS: alguma raiz tem C (TLS de servidor)\" || ok \"NSS: nenhuma raiz com C (confianc"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_kerberos.sh",
+   "ferramenta": "shellcheck",
+   "id": "6d5a740a2f0d1df2",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "IP=127.0.0.1"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_kerberos.sh",
+   "ferramenta": "shellcheck",
+   "id": "ec9be6e4e47b3be0",
+   "n": 1,
+   "regra": "SC2155",
+   "trecho": "export KRB5CCNAME=$(klist | sed -n 's/^Ticket cache: //p')"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_kerberos.sh",
+   "ferramenta": "shellcheck",
+   "id": "20dbb2850d7e12d0",
+   "n": 2,
+   "regra": "SC2337",
+   "trecho": "cr http://www.beta.teste:8080/ | grep -q \"area restrita\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_kerberos.sh",
+   "ferramenta": "shellcheck",
+   "id": "4899a4915df65b98",
+   "n": 2,
+   "regra": "SC2337",
+   "trecho": "cr http://web.beta.teste:8080/ | grep -q \"area restrita\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_kerberos.sh",
+   "ferramenta": "shellcheck",
+   "id": "6669d6ad0b9ea65c",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "curl -sI http://web.beta.teste:8080/ | grep -qi \"www-authenticate: negotiate\" && ok \"servidor anuncia WWW-Authenticate: Negotiate\" || falha \"sem Negotiate no cabecalho\""
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_token.sh",
+   "ferramenta": "shellcheck",
+   "id": "0284f7177d18c0f6",
+   "n": 1,
+   "regra": "SC1007",
+   "trecho": "OPENSSL_CONF= openssl x509 -in \"$T/usuario.crt\" -pubkey -noout > \"$T/pub.pem\""
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_token.sh",
+   "ferramenta": "shellcheck",
+   "id": "518d44c4ca12d01e",
+   "n": 1,
+   "regra": "SC1007",
+   "trecho": "OPENSSL_CONF= openssl x509 -req -in \"$T/usuario.csr\" -CA \"$T/pki/inter.crt\" -CAkey \"$T/pki/inter.key\" -CAcreateserial -days 2 -sha256 -extfile \"$T/usuario.ext\" -out \"$T/usuario.crt\" 2>/dev/null"
+  },
+  {
+   "arquivo": "estacao/politicas/certificados/testes/test_token.sh",
+   "ferramenta": "shellcheck",
+   "id": "7889487db00b131b",
+   "n": 1,
+   "regra": "SC1007",
+   "trecho": "OPENSSL_CONF= openssl x509 -req -in \"$T/c.csr\" -CA \"$T/pki/inter.crt\" -CAkey \"$T/pki/inter.key\" -CAcreateserial -days 2 -sha256 -extfile \"$T/usuario.ext\" -out \"$T/c.crt\" 2>/dev/null"
+  },
+  {
+   "arquivo": "estacao/politicas/desktop/armazenamento/libexec/usb-escrita-permitida",
+   "ferramenta": "shellcheck",
+   "id": "a3902bd3a2d055ed",
+   "n": 3,
+   "regra": "SC1007",
+   "trecho": "v= p= s= ate="
+  },
+  {
+   "arquivo": "estacao/politicas/eventos/testes/gerar-amostras.sh",
+   "ferramenta": "shellcheck",
+   "id": "9af5479a2bbda09e",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "for i in 1 2 3; do python3 -c \""
+  },
+  {
+   "arquivo": "estacao/politicas/rede/atualizar-doh.sh",
+   "ferramenta": "shellcheck",
+   "id": "5147e8e6682e7bda",
+   "n": 3,
+   "regra": "SC1007",
+   "trecho": "MODO= SAIDA= EXCLUIR= MINIMO=50 PACOTE="
+  },
+  {
+   "arquivo": "estacao/politicas/rede/renderizar.sh",
+   "ferramenta": "shellcheck",
+   "id": "71500a36aa8ce81e",
+   "n": 3,
+   "regra": "SC1007",
+   "trecho": "EDICAO= VARS= SAIDA= PERFIL="
+  },
+  {
+   "arquivo": "estacao/politicas/rede/renderizar.sh",
+   "ferramenta": "shellcheck",
+   "id": "a680a1c6f637841b",
+   "n": 1,
+   "regra": "SC2154",
+   "trecho": "[ \"$a\" = \"__nao_definida__\" ] || eval \"$v=\\$a\""
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_armazenamento_userns.sh",
+   "ferramenta": "shellcheck",
+   "id": "58203d86f5933b16",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "echo \"$RES\" | grep -q \"antes=ok\" && ok \"controle: antes do limite, unshare -U funciona\" || falha \"controle de userns: $RES\""
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_armazenamento_userns.sh",
+   "ferramenta": "shellcheck",
+   "id": "596bf0b041586abb",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "echo \"$RES\" | grep -q \"depois=negado\" && ok \"com user.max_user_namespaces=$VALOR (valor instalado na base Fedora), unshare -U falha\" || falha \"userns ainda aberto: $RES\""
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_armazenamento_userns.sh",
+   "ferramenta": "shellcheck",
+   "id": "a5d1fdfe41d272fb",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "echo \"$RES\" | grep -q \"contorno=negado\" && ok \"contorno 'unshare -rm + tmpfs proprio + executar' fechado\" || falha \"contorno de userns passou: $RES\""
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "1ec9100a3c8a99f9",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "sudo -l -U comum 2>&1 | grep -q \"not allowed to run sudo\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "3380f6fc68d3dfe6",
+   "n": 2,
+   "regra": "SC2337",
+   "trecho": "echo \"$r\" | grep -q \"non-writable\" && echo \"$r\" | grep -q \"valor=true\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "77964b113777728b",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "cp /usr/bin/true /home/comum/solto; fapolicyd-cli --dump-db 2>/dev/null | grep -a -q \"/home/comum/solto\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "90939053e43f5bcf",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "fapolicyd-cli --dump-db 2>/dev/null | grep -a -q \" /usr/bin/true \\| /usr/bin/true$\\|/usr/bin/true\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "c9a58629ec889f1d",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "sudo -l -U ti 2>&1 | grep -q \"(ALL : ALL) ALL\" \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "cf203a3ce7686d29",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "grep -a \"ERROR\" \"$TRABALHO/fap.log\" | grep -a -v \"fanotify mark\" | head -3 | grep -q . && falha \"[$ED] fapolicyd com ERROR de regra\" || ok \"[$ED] fapolicyd sem erro de sintaxe nas regras\""
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "f62ea0b821a6d32c",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "grep -v \"^$\" \"$TRABALHO/sa.log\" | grep -i -E \"error|invalid|unknown|bad\" | grep -v -i \"dbus\\|bus\\|connect\" | head -3 | grep -q . \\"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_sistema.sh",
+   "ferramenta": "shellcheck",
+   "id": "ff43b1fc5c9b7352",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "grep -E '^allow.*\\{.*08:.*[0-9a-f][0-9a-f]:\\*:\\*.*\\}' \"$tudo\" | grep -v 'equals { 08:\\*:\\* }' | grep -q . && falha \"[$ED] allow de armazenamento misturado com outra classe\" || ok \"[$ED] USBGuard: nenh"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_userns_chromium.sh",
+   "ferramenta": "shellcheck",
+   "id": "ef04150313ba9a52",
+   "n": 1,
+   "regra": "SC2120",
+   "trecho": "abre() { # [args extras]: abre o Chromium COM sandbox e devolve o HTML"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_userns_chromium.sh",
+   "ferramenta": "shellcheck",
+   "id": "03795d544e0e9c48",
+   "n": 2,
+   "regra": "SC2337",
+   "trecho": "! echo \"$S2\" | grep -q '<html' && echo \"$S2\" | grep -qE 'No usable sandbox|SUID sandbox helper binary was found, but is not configured correctly' && ok \"sem o helper setuid o Chromium NAO abre (a exce"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_userns_chromium.sh",
+   "ferramenta": "shellcheck",
+   "id": "619caae7758ecd8c",
+   "n": 2,
+   "regra": "SC2337",
+   "trecho": "echo \"$S\" | grep -q '<html' && ! echo \"$S\" | grep -q 'No usable sandbox' && ok \"Chromium abre COM sandbox (setuid) com userns negado\" || { falha \"Chromium nao abriu com userns negado\"; echo \"$S\" | hea"
+  },
+  {
+   "arquivo": "estacao/politicas/testes/test_userns_chromium.sh",
+   "ferramenta": "shellcheck",
+   "id": "f6f16fdc260c02c8",
+   "n": 1,
+   "regra": "SC2337",
+   "trecho": "abre | grep -q '<html' && ok \"controle: sem o helper setuid, o Chromium abre pelo sandbox de userns\" || falha \"controle: Chromium nao abriu\""
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "1443577622d92768",
+   "n": 1,
+   "regra": "SC1090",
+   "trecho": "AMB_DISTRO_VER=$( (. \"$_os\" 2>/dev/null; echo \"${VERSION_ID:-}\") )"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "2b6ebed079b3608d",
+   "n": 1,
+   "regra": "SC1090",
+   "trecho": "AMB_DISTRO_ID=$( (. \"$_os\" 2>/dev/null; echo \"${ID:-desconhecida}\") )"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "8e625075f9dc5957",
+   "n": 1,
+   "regra": "SC1090",
+   "trecho": "AMB_DISTRO_LIKE=$( (. \"$_os\" 2>/dev/null; echo \"${ID_LIKE:-}\") )"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "2b8127aed4eb32fd",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_CPU_NUCLEOS=$(grep -c '^processor' \"$_cpuinfo\" 2>/dev/null || echo 0)"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "36dc97134fc8a949",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_KVM_EXISTE=0; [ -c /dev/kvm ] && AMB_KVM_EXISTE=1"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "3d1af41b49b1ff94",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "case \"$(mokutil --sb-state 2>&1)\" in *enabled*) AMB_SECUREBOOT=ativado ;; *disabled*) AMB_SECUREBOOT=desativado ;; esac"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "6fc7d505db5eba01",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_HYPERV=0; case \"$AMB_VIRT\" in microsoft) AMB_HYPERV=1 ;; esac; [ \"$AMB_WSL\" = 1 ] && AMB_HYPERV=1"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "723d543e88d5992f",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_DISTRO=\"$AMB_DISTRO_ID${AMB_DISTRO_VER:+ $AMB_DISTRO_VER}\""
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "8e552e74dc41c8b5",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_SUDO=0; amb__tem sudo && AMB_SUDO=1"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "983b3107c1805f4b",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "case \"$(cat /sys/class/tpm/tpm0/tpm_version_major 2>/dev/null)\" in 2) AMB_TPM=2.0 ;; 1) AMB_TPM=1.2 ;; *) AMB_TPM=2.0 ;; esac"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "9c30aea60c3f183b",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_KERNEL=$(uname -r 2>/dev/null || echo desconhecido)"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "a97e9ac7ceee01df",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "case \"$_t\" in *v4*) AMB_X86_NIVEL_LDSO=4 ;; *v3*) AMB_X86_NIVEL_LDSO=3 ;; *v2*) AMB_X86_NIVEL_LDSO=2 ;; esac"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "d111169183d17c56",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "*\" suse \"*|*\" opensuse \"*) AMB_FAMILIA=suse ;;"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "e379c50c74e8a6d7",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "case \" $AMB__FLAGS \" in *\" vmx \"*) AMB_VT=vmx ;; *\" svm \"*) AMB_VT=svm ;; esac"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "e920e8f0116c915c",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "AMB_SESSAO_GRAFICA=0; [ -n \"${DISPLAY:-}\" ] || [ -n \"${WAYLAND_DISPLAY:-}\" ] && AMB_SESSAO_GRAFICA=1"
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/ambiente.sh",
+   "ferramenta": "shellcheck",
+   "id": "44bb86ff28807da0",
+   "n": 1,
+   "regra": "SC2148",
+   "trecho": "# lib/ambiente.sh: detecta o ambiente da bancada. Para ser lido com \".\" por preparar.sh e pelos modulos."
+  },
+  {
+   "arquivo": "lab/bancada-x86/lib/bancada.sh",
+   "ferramenta": "shellcheck",
+   "id": "7d3ea245a626caf6",
+   "n": 1,
+   "regra": "SC2148",
+   "trecho": "# lib/bancada.sh: funcoes comuns dos modulos da bancada (JSONL beta.bancada/v1, confirmacoes, requisitos)."
+  },
+  {
+   "arquivo": "lab/bancada-x86/modulos/09-artcraft.sh",
+   "ferramenta": "shellcheck",
+   "id": "2ccfbfa263d1d18e",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "python3 \"$AQUI/../lib/baixar_artcraft.py\" \"$PK\" --canal \"$CANAL\" >\"$B_DIR/pacotes.txt\" 2>&1; RC=$?"
+  },
+  {
+   "arquivo": "lab/bancada-x86/preparar.sh",
+   "ferramenta": "shellcheck",
+   "id": "51b410109bba33aa",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "B_MOD=preparar; B_ARQ=$BANCADA_SAIDA/preparar.jsonl; : > \"$B_ARQ\""
+  },
+  {
+   "arquivo": "lab/bancada-x86/preparar.sh",
+   "ferramenta": "shellcheck",
+   "id": "ab1b6ccf6a14c545",
+   "n": 5,
+   "regra": "SC2034",
+   "trecho": "B_N_OK=0; B_N_FALHA=0; B_N_PULADO=0; B_N_INFO=0; B_N_HUMANO=0"
+  },
+  {
+   "arquivo": "lab/deteccao/ataques/rodar.sh",
+   "ferramenta": "shellcheck",
+   "id": "064c84b83b4b8176",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "SENHA=$(cat \"${BETA_SEGREDOS:-/tmp}/$P-senha-ssh\")"
+  },
+  {
+   "arquivo": "lab/deteccao/imagens/entrada-estacao.sh",
+   "ferramenta": "shellcheck",
+   "id": "30e81e1cd1f0382e",
+   "n": 1,
+   "regra": "SC2034",
+   "trecho": "for i in 1 2 3 4 5 6 7 8 9 10; do"
+  },
+  {
+   "arquivo": "lab/pendrive/imagens/pendrive/rootfs/usr/libexec/beta/pendrive/beta-isolar",
+   "ferramenta": "shellcheck",
+   "id": "ef0bcce486dc6f89",
+   "n": 1,
+   "regra": "SC2254",
+   "trecho": "casa() { for p in $INCLUIR; do case \"$1\" in $p) return 0 ;; esac; done; return 1; }"
+  },
+  {
+   "arquivo": "lab/pendrive/obsoleto/lib/candidata.sh",
+   "ferramenta": "shellcheck",
+   "id": "3a556ccdd1d955c4",
+   "n": 1,
+   "regra": "SC2148",
+   "trecho": "# lib/candidata.sh: funcoes puras para subir uma imagem candidata como VM com KVM a partir do pendrive."
+  }
+ ],
+ "total": 106,
+ "versao": 1
+}

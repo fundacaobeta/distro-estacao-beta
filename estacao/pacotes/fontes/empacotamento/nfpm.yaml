@@ -1,5 +1,8 @@
 # Esboco de pacote deb/rpm com nfpm (https://nfpm.goreleaser.com, MIT).
 # Uso: VERSAO=0.1.0 nfpm package -f empacotamento/nfpm.yaml -p deb   (ou -p rpm)
+# Build reproduzivel: passe SOURCE_DATE_EPOCH, a data do ultimo commit do pacote
+# (SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- estacao/pacotes/fontes)). Sem a variavel o
+# sha256 do .deb muda a cada build (provado por ci/cadeia/reproduzir-deb.sh).
 # Executar de dentro de estacao/pacotes/fontes, depois de baixar as fontes em build/fontes.
 # Nao testado nesta fase (ver README.md).
 name: beta-fontes-metricas

@@ -1,0 +1,9 @@
+# EXEMPLO de excecao de escrita em armazenamento USB (nao e lido: a extensao .exemplo nao e .conf).
+# O pacote do tenant gera o arquivo real em /etc/beta/usb-escrita.d/<id>.conf, a partir de um
+# pedido aprovado pela TI. Sem "ate" (AAAA-MM-DD) a excecao e ignorada. Vale ate o fim desse dia.
+id=escrita-2026-001
+vendor=0951
+product=1666
+# serial opcional: sem ele vale para qualquer pendrive desse modelo
+serial=
+ate=2026-12-31

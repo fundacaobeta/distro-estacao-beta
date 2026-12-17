@@ -109,7 +109,9 @@ for ED in $EDICOES; do
            org.freedesktop.Flatpak.modify-repo org.freedesktop.packagekit.package-install \
            org.freedesktop.policykit.exec org.estacaobeta.rede.configurar \
            org.estacaobeta.certificado.instalar-ac \
-           org.freedesktop.NetworkManager.settings.modify.system; do
+           org.freedesktop.NetworkManager.settings.modify.system \
+           org.freedesktop.udisks2.filesystem-mount-system org.freedesktop.udisks2.filesystem-fstab \
+           org.freedesktop.udisks2.modify-device; do
     nega_pk comum "$a"; desafio_pk ti "$a"
   done
   if [ "$ED" = escolar ]; then
@@ -146,7 +148,13 @@ for ED in $EDICOES; do
   prim_allow="$(grep -n '^allow' "$tudo" | head -1 | cut -d: -f1)"; ult_reject="$(grep -n '^reject' "$tudo" | tail -1 | cut -d: -f1)"
   [ "$ult_reject" -lt "$prim_allow" ] && ok "[$ED] USBGuard: todo reject vem antes do primeiro allow" || falha "[$ED] USBGuard: allow antes de reject"
   grep -q '^ImplicitPolicyTarget=block' /etc/usbguard/usbguard-daemon.conf && ok "[$ED] USBGuard: padrao e bloquear" || falha "[$ED] USBGuard sem ImplicitPolicyTarget=block"
-  if grep -E '^allow.*\{ *08:' "$tudo" >/dev/null; then falha "[$ED] USBGuard permite armazenamento (08)"; else ok "[$ED] USBGuard: nenhuma regra libera armazenamento (classe 08)"; fi
+  # D23: armazenamento so entra (so leitura, pela regra udev) em Lite e Comum, como classe 08 pura; na Escolar segue fora.
+  if [ "$ED" = escolar ]; then
+    if grep -E '^allow.*\{ *08:' "$tudo" >/dev/null; then falha "[$ED] USBGuard permite armazenamento (08) na Escolar"; else ok "[$ED] USBGuard: Escolar sem armazenamento (classe 08)"; fi
+  else
+    [ "$(grep -E '^allow.*08:' "$tudo")" = "allow with-interface equals { 08:*:* }" ] && ok "[$ED] USBGuard: armazenamento so como classe 08 pura (D23, so leitura pela regra udev)" || falha "[$ED] USBGuard: regra de armazenamento inesperada"
+    grep -E '^allow.*\{.*08:.*[0-9a-f][0-9a-f]:\*:\*.*\}' "$tudo" | grep -v 'equals { 08:\*:\* }' | grep -q . && falha "[$ED] allow de armazenamento misturado com outra classe" || ok "[$ED] USBGuard: nenhum allow mistura armazenamento com outra classe"
+  fi
   if [ "$ED" = escolar ]; then
     grep -E '^allow.*\{ *(07|0e):' "$tudo" >/dev/null && falha "[$ED] Escolar permite impressora ou camera" || ok "[$ED] Escolar: sem impressora nem camera"
   else

@@ -91,7 +91,7 @@ Executada em contêiner privilegiado de Debian 13 com `/home`, `/tmp`, `/var/tmp
 
 - **Interpretadores** (`python3`, `sh` por pipe, `node`): o `noexec` não cobre. O fapolicyd cobre arquivo de script em área gravável, mas nenhuma trava cobre código passado por `-c` ou pelo stdin. Só detecção (EDR) ou tirar o interpretador do perfil Escolar e Lite.
 - **`/run/user/UID`**: sugerir `noexec` nessa montagem (a spec `estacao/politicas-da-estacao` decide; medir custo em Flatpak e Chromium).
-- **`unshare -rm`**: `user.max_user_namespaces=0` fecha, mas o sandbox do Chromium e o Flatpak usam namespace de usuário. Compromisso a decidir pelo dono. Restrição por LSM (AppArmor ou SELinux) no Debian 13: **não verificada**.
+- **`unshare -rm`**: `user.max_user_namespaces=0` fecha, mas o sandbox do Chromium e o Flatpak usam namespace de usuário. Decidido em D25 (ADR `estacao/travas-userns-noexec-run-user-e-doh`): `desktop/sysctl/` fecha o namespace de usuário; o Chromium segue abrindo pelo helper setuid `chrome-sandbox`, e o Flatpak de sistema (`bwrap`) deixa de rodar (medido em `testes/test_userns_chromium.sh`, ver README das políticas). Esta bateria roda sem o sysctl aplicado, por isso a linha continua "passa". Restrição por LSM (AppArmor ou SELinux) no Debian 13: **não verificada**.
 - **`memfd`**: `vm.memfd_noexec` (kernel 6.3 ou mais) pode fechar. **Não verificado**.
 - **`pip` e `npm` instalam**: o bloqueio é na execução. Instalar em si não é impedido.
 

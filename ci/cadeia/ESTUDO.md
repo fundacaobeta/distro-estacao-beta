@@ -32,6 +32,11 @@ Decisão D7 (17/12): Grype (CVE) e Checkov (configuração); o Trivy saiu. Pinos
   - com `SOURCE_DATE_EPOCH` = data do último commit de `estacao/pacotes/fontes`: IDÊNTICO, sha256 `eb0edd8e...5ff000`.
 - **Antes da queda do Docker:** OSV-Scanner 2.7.1 em `alicerce/agente/Cargo.lock` (188 pacotes, 0 vulnerabilidades) e Scorecard v5.7.0 (nota 4,0; arquivo `scorecard-linha-de-base.json`). Pinned-Dependencies 3/10 (imagens `FROM` sem hash), Branch-Protection, Code-Review e SAST 0. Mede o `main` remoto.
 
+## Gate por linha de base (17/12)
+- Correções de ShellCheck sem mudar comportamento em `ferramentas/avaliacao`, `estacao/imagens`, `estacao/instalador`, `lab/dns`, `lab/office`, `lab/wine`, `lab/antivirus` e `alicerce/senhas`: nenhum bloqueio de ShellCheck restou nessas áreas.
+- Com as exceções de `permitidos.toml`, o monorepo caiu de 140 para 94 bloqueios (varredura de 17/12 à tarde), todos em áreas de outras frentes (`estacao/politicas`, `lab/bancada-x86`, `alicerce/identidade`, `alicerce/control`, `lab/deteccao`, `lab/pendrive`) mais `CKV_GHA_7` em `pendrive.yml`. Esses ficam na base e saem quando a frente dona corrigir (o gate avisa o ganho).
+- Os testes de `testar.sh` cobrem gate, exceções e `--atualizar-base` (estático e com Docker).
+
 ## Não verificado
 - Assinatura dos digests das imagens (cosign não instalado): os digests foram fixados, não conferidos contra assinatura.
 - Grype só foi testado com uma base de CVE baixada na hora; o modo offline (`BETA_CADEIA_OFFLINE=1`) não foi medido.

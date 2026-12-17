@@ -22,7 +22,7 @@ printf 'x' > "$NOME_HOSTIL"
 CLAM_VIRUSEVENT_FILENAME="$NOME_HOSTIL" CLAM_VIRUSEVENT_VIRUSNAME='Teste.Assinatura' \
   BETA_AV_QUARENTENA="$T/q" BETA_AV_LOG_FALLBACK="$T/ev.jsonl" sh estacao/beta-av-evento
 test ! -e "$NOME_HOSTIL" || falha "arquivo não saiu do lugar"
-[ "$(ls "$T/q" | grep -vc meta)" = 1 ] || falha "quarentena vazia"
+[ "$(find "$T/q" -mindepth 1 -maxdepth 1 ! -name '.*' ! -name '*meta*' | wc -l | tr -d ' ')" = 1 ] || falha "quarentena vazia"
 [ "$(wc -l < "$T/ev.jsonl" | tr -d ' ')" = 1 ] || falha "evento quebrou em mais de uma linha"
 python3 -c 'import json,sys; e=json.loads(open(sys.argv[1]).read()); assert e["acao"]=="quarentena", e; assert "\n" not in e["arquivo"]' "$T/ev.jsonl" || falha "JSON do evento"
 # arquivo sumido: só registra

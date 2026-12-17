@@ -6,7 +6,7 @@ docker run -d --name dl-$N --network $NET --ip $IP --cpus $CPUS --shm-size 512m 
  -e FTLCONF_webserver_api_password=lab-only-123 -e FTLCONF_dns_upstreams=172.29.0.2 -e FTLCONF_dns_listeningMode=ALL \
  -e FTLCONF_dns_rateLimit_count=0 -e FTLCONF_dns_cache_size=1000000 -e TZ=UTC pihole/pihole >/dev/null
 A="docker run --rm --network $NET dnslab-tools curl -s -m 60"
-for i in $(seq 60); do $A -o /dev/null -w '%{http_code}' http://$IP/api/info/version 2>/dev/null | grep -q 200 && break; sleep 3; done
+for _ in $(seq 60); do $A -o /dev/null -w '%{http_code}' http://$IP/api/info/version 2>/dev/null | grep -q 200 && break; sleep 3; done
 sleep 10
 docker exec dl-$N pihole-FTL --version
 echo "## $N: RAM ociosa sem lista: $(mem dl-$N)" | tee -a $LAB/results/summary.txt

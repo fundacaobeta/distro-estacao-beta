@@ -11,5 +11,5 @@ run(){ app=$1; arq=$2; $app "$arq" >"$LOGDIR/$app.log" 2>&1 & pid=$!; sleep "$ES
 run wordcraft-nightly "$CORPUS/pncp/docx/0001.docx"
 run wordcraft-nightly "$CORPUS/pncp/docx/0050.docx"
 run gridcraft-nightly "$CORPUS/pncp/xlsx/0001.xlsx"
-run deckcraft-nightly "$(ls "$CORPUS"/poi/pptx/*.pptx | grep -v fuzz | head -1)"
+run deckcraft-nightly "$(printf '%s\n' "$CORPUS"/poi/pptx/*.pptx | grep -v fuzz | head -1)"
 run pdfcraft-nightly "$CORPUS/pncp/pdf/001.pdf"

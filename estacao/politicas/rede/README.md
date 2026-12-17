@@ -34,8 +34,12 @@ Specs donas: `estacao/travas-shadow-ti` (R11, R17, CA7) e `servidores/dns-e-filt
 ./renderizar.sh --edicao comum --vars exemplo.env --saida /tmp/fw
 # copiar para /etc/beta/nftables/ e ativar:
 systemctl enable --now beta-nftables.service
-# atualizar a lista de DoH sem recarregar a tabela:
-./atualizar-doh.sh --baixar --excluir "10.20.0.53" --saida /var/lib/beta/doh-sets.nft && nft -f /var/lib/beta/doh-sets.nft
+# edicao Escolar: informe o perfil. So aluno (escola) recebe a saida restrita (D24):
+./renderizar.sh --edicao escolar --perfil escola-professor --vars exemplo.env --saida /tmp/fw
+# lista ampla de DoH (D25): a pipeline do tenant empacota (com rede); a estacao so le o pacote (sem rede):
+./atualizar-doh.sh --empacotar /caminho/do/pacote/doh        # no repositorio/pipeline do tenant
+./atualizar-doh.sh --pacote /var/lib/beta/pacote/doh --excluir "10.20.0.53" --saida /var/lib/beta/doh-sets.nft.novo && nft -c -f /var/lib/beta/doh-sets.nft.novo
+# em producao o timer beta-doh-atualizar faz isto todo dia, sem acesso a rede (RestrictAddressFamilies sem AF_INET)
 ```
 
 ## Mapa: requisito, arquivo, teste

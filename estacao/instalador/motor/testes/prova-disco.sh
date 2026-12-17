@@ -29,7 +29,7 @@ confere "modo do selo"                "$(modo $E/instalacao.sha256)" 644
 confere "modo da config composta"     "$(modo $E/config-composta.json)" 600
 confere "modo do perfil.json"         "$(modo $DEP/var/lib/estacao-beta/inventario/perfil.json)" 644
 confere "dono do manifesto"           "$(stat -c %u:%g $E/instalacao.json)" 0:0
-confere "pacote do tenant em /var"    "$(ls $DEP/var/lib/estacao-beta/pacote | grep -c '^pacote-.*\.tar\.')" 1
+confere "pacote do tenant em /var"    "$(find $DEP/var/lib/estacao-beta/pacote -maxdepth 1 -name 'pacote-*.tar.*' | wc -l | tr -d ' ')" 1
 confere "unidade na imagem"           "$(test -f $DEP/usr/lib/systemd/system/beta-firstboot.service && echo sim)" sim
 confere "unidade habilitada (symlink)" "$(readlink $DEP/etc/systemd/system/sysinit.target.wants/beta-firstboot.service)" /usr/lib/systemd/system/beta-firstboot.service
 confere "script na imagem (0755)"     "$(modo $DEP/usr/libexec/beta/beta-firstboot)" 755

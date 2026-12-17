@@ -3,6 +3,8 @@
 //
 // Regra geral: so a TI (grupo beta-ti) instala pacote, instala Flatpak de sistema,
 // muda repositorio, executa pkexec ou configura rede e autoridade certificadora.
+// Armazenamento USB: o udisks monta so leitura (regra udev da Beta); o usuario comum nao
+// monta disco interno nem formata (D23). Montar pendrive removivel segue o padrao do udisks.
 // Para os demais o resultado e NO, e cada negacao vai ao journal (polkit.log),
 // de onde o agente Wazuh a coleta (R12). O Flatpak de usuario (--user) nao passa
 // pelo polkit; ele e fechado por noexec e fapolicyd.
@@ -22,6 +24,9 @@ var NEGADAS_SE_NAO_TI = [
   "org.freedesktop.hostname1.set-",
   "org.freedesktop.timedate1.set-",
   "org.freedesktop.locale1.set-",
+  "org.freedesktop.udisks2.filesystem-mount-system", // disco que nao e removivel
+  "org.freedesktop.udisks2.filesystem-fstab",        // montagem pedida pelo fstab
+  "org.freedesktop.udisks2.modify-device",           // formatar e mexer em particao (D23)
   "org.estacaobeta.rede.configurar",
   "org.estacaobeta.certificado.instalar-ac"
 ];

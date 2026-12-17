@@ -1,0 +1,22 @@
+# Armazenamento USB so leitura por padrao (D23; spec estacao/travas-shadow-ti R9).
+# Instalado em /etc/udev/rules.d/. Vale para disco e particao em dispositivo USB.
+#  1. O kernel marca o dispositivo de bloco como somente leitura (blockdev --setro). Montar com
+#     "rw" falha, mesmo que alguem peca "rw" ao udisks.
+#  2. O udisks monta com ro,nodev,nosuid,noexec (opcoes padrao lidas desta variavel).
+# Excecao de escrita: so por arquivo do pacote do tenant em /etc/beta/usb-escrita.d/, com "ate"
+# (validade). O auxiliar usb-escrita-permitida diz se vale hoje; vencida, volta a so leitura.
+# O timer beta-usb-escrita-expirar reavalia a cada hora (evento "change").
+ACTION!="add|change", GOTO="beta_usb_fim"
+SUBSYSTEM!="block", GOTO="beta_usb_fim"
+ENV{DEVTYPE}!="disk|partition", GOTO="beta_usb_fim"
+SUBSYSTEMS!="usb", GOTO="beta_usb_fim"
+
+ENV{BETA_USB_ESCRITA}=""
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="?*", ATTRS{idProduct}=="?*", IMPORT{program}="/usr/libexec/beta/usb-escrita-permitida $attr{idVendor} $attr{idProduct} $attr{serial}"
+
+ENV{BETA_USB_ESCRITA}=="1", ENV{UDISKS_MOUNT_OPTIONS_DEFAULTS}="rw,nodev,nosuid,noexec", RUN+="/usr/sbin/blockdev --setrw $devnode", GOTO="beta_usb_fim"
+
+ENV{UDISKS_MOUNT_OPTIONS_DEFAULTS}="ro,nodev,nosuid,noexec"
+RUN+="/usr/sbin/blockdev --setro $devnode"
+
+LABEL="beta_usb_fim"

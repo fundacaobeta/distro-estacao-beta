@@ -148,31 +148,92 @@ def sondas_entrada():
 
 
 tmp = tempfile.mkdtemp()
-for ed in ("lite", "comum", "escolar"):
-    r = subprocess.run(["sh", os.path.join(AQUI, "renderizar.sh"), "--edicao", ed, "--vars", os.path.join(AQUI, "exemplo.env"), "--saida", os.path.join(tmp, ed)], capture_output=True, text=True)
+# (edicao, perfil, saida restrita?). D24: a saida restrita vale so para aluno na edicao Escolar.
+CASOS = [("lite", None, False), ("comum", None, False), ("comum", "escola-secretaria", False),
+         ("escolar", None, True), ("escolar", "escola", True),
+         ("escolar", "escola-professor", False), ("escolar", "escola-secretaria", False)]
+for ed, perfil, restrita in CASOS:
+    rot = ed + (f"/{perfil}" if perfil else "")
+    cmd = ["sh", os.path.join(AQUI, "renderizar.sh"), "--edicao", ed, "--vars", os.path.join(AQUI, "exemplo.env"), "--saida", os.path.join(tmp, rot.replace("/", "_"))]
+    if perfil:
+        cmd += ["--perfil", perfil]
+    r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        confere(False, f"[{ed}] renderizacao: {r.stderr.strip()[:200]}")
+        confere(False, f"[{rot}] renderizacao: {r.stderr.strip()[:200]}")
         continue
-    cadeias = le_cadeias(open(os.path.join(tmp, ed, "beta.nft")).read())
+    cadeias = le_cadeias(open(os.path.join(tmp, rot.replace("/", "_"), "beta.nft")).read())
     ent, sai = cadeias.get("entrada"), cadeias.get("saida")
-    confere(bool(ent and sai), f"[{ed}] cadeias entrada e saida existem")
+    confere(bool(ent and sai), f"[{rot}] cadeias entrada e saida existem")
     if not (ent and sai):
         continue
-    confere(ent["politica"] == "drop", f"[{ed}] entrada: politica padrao drop")
+    confere(ent["politica"] == "drop", f"[{rot}] entrada: politica padrao drop")
     for nome, kw, esperado in sondas_entrada():
         v = veredito(ent, **kw)
-        confere(v == esperado, f"[{ed}] entrada: {nome} -> {esperado} (resultado: {v})")
+        confere(v == esperado, f"[{rot}] entrada: {nome} -> {esperado} (resultado: {v})")
     for nome, kw, esperado in sondas_saida():
         v = veredito(sai, **kw)
-        confere(v == esperado, f"[{ed}] saida: {nome} -> {esperado} (resultado: {v})")
+        confere(v == esperado, f"[{rot}] saida: {nome} -> {esperado} (resultado: {v})")
+    # D24: saida restrita (lista de permissao) so para aluno; professor e secretaria saem como a Comum.
+    for nome, kw, esp_restrita, esp_padrao in (("web tcp/443", dict(dport=443), "accept", "accept"),
+                                               ("tcp/8080 qualquer", dict(dport=8080), "drop", "accept"),
+                                               ("SMTP tcp/25", dict(dport=25), "drop", "accept")):
+        esperado = esp_restrita if restrita else esp_padrao
+        v = veredito(sai, **kw)
+        confere(v == esperado, f"[{rot}] saida: {nome} -> {esperado} ({'aluno: restrita' if restrita else 'saida padrao'}; resultado: {v})")
     # Gestao (1514/1515): toda regra que aceita essas portas fica limitada ao conjunto da gestao.
     for regra in sai["regras"]:
         if regra.endswith("accept") and re.search(r"\b151[45]\b", regra):
-            confere("daddr @gestao4" in regra, f"[{ed}] saida: aceite de 1514/1515 limitado a @gestao4: {regra}")
+            confere("daddr @gestao4" in regra, f"[{rot}] saida: aceite de 1514/1515 limitado a @gestao4: {regra}")
     # Entrada: toda regra que aceita porta de destino exige origem restrita a um conjunto
     for regra in ent["regras"]:
         if regra.endswith("accept") and re.search(r"(tcp|th) dport", regra):
-            confere("saddr @" in regra, f"[{ed}] entrada: aceite de porta tcp exige origem em conjunto: {regra}")
+            confere("saddr @" in regra, f"[{rot}] entrada: aceite de porta tcp exige origem em conjunto: {regra}")
+
+# ---------------------------------------------------------------------------------------------
+# D25: o timer de DoH usa so o pacote do tenant (sem rede) e mantem a lista anterior se algo falha.
+# ---------------------------------------------------------------------------------------------
+def sem_comentario(txt):
+    return "\n".join(l for l in txt.splitlines() if not l.lstrip().startswith("#"))
+
+srv = sem_comentario(open(os.path.join(AQUI, "systemd/beta-doh-atualizar.service")).read())
+confere("--pacote" in srv and "--baixar" not in srv and not re.search(r"curl|wget|https?://", srv),
+        "DoH: o servico da estacao le o pacote do tenant e nao baixa nada")
+fam = re.search(r"^RestrictAddressFamilies=(.*)$", srv, re.M)
+confere(bool(fam) and not ({"AF_INET", "AF_INET6"} & set(fam.group(1).split())), "DoH: servico sem AF_INET nem AF_INET6 (sem rede direta)")
+confere(re.search(r"^IPAddressDeny=any$", srv, re.M) is not None, "DoH: servico com IPAddressDeny=any")
+confere(srv.find("nft -c -f") != -1 and srv.find("nft -c -f") < srv.find("nft -f /var") and srv.find("nft -f /var") < srv.find("mv "),
+        "DoH: valida (nft -c), carrega e so entao substitui o arquivo anterior")
+tmr = sem_comentario(open(os.path.join(AQUI, "systemd/beta-doh-atualizar.timer")).read())
+confere(re.search(r"^OnCalendar=\S+", tmr, re.M) is not None and "Persistent=true" in tmr and "WantedBy=timers.target" in tmr, "DoH: timer com calendario, Persistent e WantedBy=timers.target")
+
+def gera_pacote(d, v4, v6, manifesto=True, adultera=False):
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "doh-ipv4.txt"), "w").write(v4)
+    open(os.path.join(d, "doh-ipv6.txt"), "w").write(v6)
+    if manifesto:
+        import hashlib
+        with open(os.path.join(d, "MANIFESTO"), "w") as m:
+            m.write("# MANIFESTO beta.doh/v1\n# origem: teste\n# data: 2026-12-17T00:00:00Z\n")
+            for n in ("doh-ipv4.txt", "doh-ipv6.txt"):
+                m.write(hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() + "  " + n + "\n")
+    if adultera:
+        open(os.path.join(d, "doh-ipv4.txt"), "a").write("9.9.9.9\n")
+
+ips4 = "".join(f"198.51.100.{i}\n" for i in range(1, 61))
+def roda_pacote(d, saida, minimo="50", excluir=""):
+    return subprocess.run(["sh", os.path.join(AQUI, "atualizar-doh.sh"), "--pacote", d, "--saida", saida, "--minimo", minimo, "--excluir", excluir], capture_output=True, text=True)
+
+bom = os.path.join(tmp, "pac-bom"); gera_pacote(bom, ips4, "2001:db8::1\n")
+s_ok = os.path.join(tmp, "doh-ok.nft")
+r = roda_pacote(bom, s_ok, excluir="198.51.100.7")
+conteudo = open(s_ok).read() if os.path.exists(s_ok) else ""
+confere(r.returncode == 0 and "198.51.100.1," in conteudo and "198.51.100.7," not in conteudo and "pacote do tenant" in conteudo and "sha256" in conteudo,
+        "DoH: pacote valido gera os conjuntos, descarta o resolvedor do orgao e registra origem e hash")
+for rotulo, kw, minimo in (("hash adulterado", dict(adultera=True), "50"), ("sem MANIFESTO", dict(manifesto=False), "50"), ("lista curta", {}, "500")):
+    d = os.path.join(tmp, "pac-" + rotulo.replace(" ", "-")); gera_pacote(d, ips4, "2001:db8::1\n", **kw)
+    saida = os.path.join(tmp, "doh-" + rotulo.replace(" ", "-") + ".nft"); open(saida, "w").write("ANTERIOR\n")
+    r = roda_pacote(d, saida, minimo)
+    confere(r.returncode != 0 and open(saida).read() == "ANTERIOR\n", f"DoH: pacote com {rotulo} falha e mantem o arquivo anterior")
 
 print(f"\nResumo rede estatico: {len(falhas)} falha(s)")
 sys.exit(1 if falhas else 0)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prova os CA do módulo perguntas com fixtures próprias. Sem rede, sem tocar no repositório real.
 set -u
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 PY=.venv/bin/python
 [ -x "$PY" ] || PY=python3
 out=$("$PY" -m unittest discover -s ferramentas/avaliacao/perguntas -p 'test_*.py' 2>&1)
