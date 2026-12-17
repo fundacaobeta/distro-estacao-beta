@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+dir=${1:?uso: caso.sh DIR}
+for f in "$dir"/*; do
+    printf '%s\n' "$f"
+done

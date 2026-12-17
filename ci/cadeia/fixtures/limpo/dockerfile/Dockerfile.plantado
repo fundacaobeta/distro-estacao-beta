@@ -1,0 +1,9 @@
+FROM debian:13-slim
+# hadolint ignore=DL3008
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd --system --no-create-home app
+USER app
+HEALTHCHECK CMD ["true"]
+CMD ["sleep", "infinity"]

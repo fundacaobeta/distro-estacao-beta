@@ -1,0 +1,19 @@
+# Lista de permissão do gitleaks para o monorepo (ci/cadeia/varrer.sh).
+# Só entram aqui os dados de teste propositais, cada um preso a um arquivo e a
+# um valor exatos. Qualquer outro segredo continua bloqueando.
+title = "Estacao Beta: permissoes explicitas"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Chave AWS de teste em config/ferramentas/tests/test_pacote.py (valor propositalmente falso)"
+condition = "AND"
+paths = ['''^config/ferramentas/tests/test_pacote\.py$''']
+regexes = ['''AKIAABCDEFGHIJKLMNOP''']
+
+[[allowlists]]
+description = "CPF de teste em config/ferramentas/tests/test_validar.py (digitos validos, pessoa inexistente)"
+condition = "AND"
+paths = ['''^config/ferramentas/tests/test_validar\.py$''']
+regexes = ['''123\.456\.789-09''']

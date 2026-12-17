@@ -1,0 +1,4 @@
+#!/bin/sh
+dir=$1
+rm -rf $dir/*
+for f in `ls $dir`; do echo $f; done
