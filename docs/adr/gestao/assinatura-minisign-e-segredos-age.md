@@ -2,17 +2,17 @@
 
 - **Domínio:** gestao
 - **Data:** 2026-12-16
-- **Status:** Proposto
+- **Status:** Aceito
 - **Fontes:** issues #43, #45 (fundacaobeta/distro-estacao-beta)
 
 ## Contexto
 O pacote que as estações puxam, o ponteiro do canal e a lista de revogação precisam de assinatura verificável por um agente de baixo consumo, sem depender de serviço de terceiros. O protótipo de `config/assinatura/` comparou minisign, cosign (com chave e keyless) e age/SOPS para segredos, com testes de adulteração, chave revogada, ponteiro antigo reapresentado e rollback.
 
 ## Decisão
-**Proposta, a confirmar pelo dono.** A assinatura usa **minisign com Ed25519** e chaves próprias da Fundação e de cada tenant, com autorização do tenant assinada pela Fundação e lista de revogação com número de série monotônico. O **cosign keyless não é usado**, porque depende do Sigstore público e grava metadados no Rekor público, o que fere a soberania. Cosign com chave local não traz ganho sobre o minisign. Os **segredos** ficam em **SOPS com age**. O BETA Agente verifica com a crate `minisign-verify` (MIT, sem dependências).
+A assinatura usa **minisign com Ed25519** e chaves próprias da Fundação e de cada tenant, com autorização do tenant assinada pela Fundação e lista de revogação com número de série monotônico. O **cosign keyless não é usado**, porque depende do Sigstore público e grava metadados no Rekor público, o que fere a soberania. Cosign com chave local não traz ganho sobre o minisign. Os **segredos** ficam em **SOPS com age**. O BETA Agente verifica com a crate `minisign-verify` (MIT, sem dependências).
 
 ## Status
-Proposto.
+Aceito (decisão do dono, 17/12/2026).
 
 ## Consequências
 - O ponteiro do canal só avança e tem `valido_ate`. Sem isso, um espelho malicioso congelaria a estação.

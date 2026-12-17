@@ -51,6 +51,6 @@ Medições automáticas, com nota que evolui por versão, que mostram se o repos
 `laboratorio/laboratorio-e-benchmarks`, `seguranca/cadeia-de-software-segura` (Scorecard e varredura), `estacao/travas-shadow-ti` (baterias), `aplicativos/beta-apps-artcraft` (corpus).
 
 ## 7. Perguntas em aberto
-1. Os limiares bloqueiam desde já ou começam só como aviso?
-2. Qual modelo ou comando roda as avaliações por IA (R8) e o executor do golden set (R7), e com que frequência?
-3. A meta do Scorecard e o prazo para chegar a ela.
+1. ~~Os limiares bloqueiam desde já ou começam só como aviso?~~ Decidido em [laboratorio/avaliacoes-de-qualidade-no-github-actions](../../../adr/laboratorio/avaliacoes-de-qualidade-no-github-actions.md): R1 e R3 bloqueiam já; imagens base e ações sem hash fixo bloqueiam a partir de 16/01/2027.
+2. Qual modelo roda as avaliações por IA no GitHub Actions? O local já foi decidido (Actions, semanal).
+3. Qual é a meta do Scorecard, e em que prazo?

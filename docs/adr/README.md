@@ -34,6 +34,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [Chromium personalizado para a Beta, sem fork](estacao/navegador-personalizado-sem-fork.md) | Aceito |
 | [Nenhuma instalação pelo usuário sem aprovação da TI](estacao/nenhuma-instalacao-sem-ti.md) | Aceito |
 | [Visual inspirado no Zorin, sem derivar do Zorin](estacao/visual-inspirado-no-zorin.md) | Proposto |
+| [Kerberos no Chromium sem canonicalização por CNAME](estacao/kerberos-spn-sem-cname.md) | Aceito |
 
 ## identidade
 
@@ -47,7 +48,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | ADR | Status |
 |---|---|
 | [BETA Agente próprio em Rust para Windows, Linux e macOS](gestao/agente-beta-em-rust.md) | Aceito |
-| [Assinatura de pacotes com minisign e segredos com SOPS e age](gestao/assinatura-minisign-e-segredos-age.md) | Proposto |
+| [Assinatura de pacotes com minisign e segredos com SOPS e age](gestao/assinatura-minisign-e-segredos-age.md) | Aceito |
 | [BETA Control: UEM multiplataforma sobre componentes livres](gestao/beta-control-uem-multiplataforma.md) | Aceito |
 | [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito (existência); Proposto (escopo de coleta) |
 | [Git: GitHub por padrão ou Git próprio da prefeitura](gestao/git-github-ou-git-da-prefeitura.md) | Aceito |
@@ -61,6 +62,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 |---|---|
 | [Compatibilidade com Windows: Wine ao máximo, ReactOS em alfa e convivência com Windows](aplicativos/compatibilidade-windows-wine.md) | Aceito |
 | [Escritório somente com ArtCraft](aplicativos/escritorio-somente-artcraft.md) | Aceito |
+| [Confiança na ICP-Brasil por finalidade e drivers de token só por guia](aplicativos/confianca-icp-brasil-por-finalidade.md) | Aceito |
 
 ## servidores
 
@@ -69,9 +71,18 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [Cloudflare somente para Workers e Access](servidores/cloudflare-somente-workers-e-access.md) | Aceito |
 | [Edições servidor com Keycloak e Dokploy no núcleo Apache](servidores/edicoes-servidor-keycloak-dokploy.md) | Aceito |
 | [BETA Workspace na versão 1.0, com a edição servidor e os módulos OpenTofu](servidores/workspace-na-versao-1.md) | Aceito |
+| [Bitwarden nas estações com servidor Vaultwarden](servidores/gerenciador-de-senhas-vaultwarden.md) | Aceito |
+| [Blocky como servidor DNS com filtragem padrão](servidores/dns-filtro-blocky.md) | Aceito |
+
+## seguranca
+
+| ADR | Status |
+|---|---|
+| [Aceitar o Wazuh 5.x com o motor em AGPL-3.0](seguranca/wazuh-5-agpl.md) | Aceito |
 
 ## laboratorio
 
 | ADR | Status |
 |---|---|
 | [Pendrives de teste bootáveis, um por distro candidata](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (existência dos pendrives); Proposto (formato e conteúdo) |
+| [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito |
