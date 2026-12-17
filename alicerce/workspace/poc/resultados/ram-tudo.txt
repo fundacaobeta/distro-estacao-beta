@@ -1,13 +1,14 @@
-== RAM tudo ligado, depois das provas (2026-12-17T10:17Z)
-beta-workspace-clamav                1009.0 MiB
-beta-workspace-jitsi-jicofo           174.5 MiB
-beta-workspace-jitsi-jvb              202.7 MiB
-beta-workspace-jitsi-prosody           37.1 MiB
+== RAM tudo ligado (Workspace + Keycloak + adaptador OIDC), depois das provas finais (2026-12-17T10:35Z). A tabela inclui todos os contêineres beta-workspace-* em execução naquele momento.
+beta-workspace-clamav                 868.4 MiB
+beta-workspace-jitsi-jicofo           160.0 MiB
+beta-workspace-jitsi-jvb               87.3 MiB
+beta-workspace-jitsi-oidc              75.7 MiB
+beta-workspace-jitsi-prosody           33.9 MiB
 beta-workspace-jitsi-web               14.1 MiB
-beta-workspace-keycloak               457.0 MiB
-beta-workspace-nextcloud              151.4 MiB
-beta-workspace-postgres                33.5 MiB
-beta-workspace-proxy                   16.2 MiB
-beta-workspace-stalwart               125.7 MiB
-beta-workspace-valkey                   5.2 MiB
-SOMA                                 2226.4 MiB
+beta-workspace-keycloak               501.1 MiB
+beta-workspace-nextcloud              276.1 MiB
+beta-workspace-postgres                22.0 MiB
+beta-workspace-proxy                   31.5 MiB
+beta-workspace-stalwart               251.2 MiB
+beta-workspace-valkey                   5.1 MiB
+SOMA                                 2326.3 MiB

@@ -1,14 +1,22 @@
-== sala sala-15ffa7
-OK    sem token: autenticação recusada | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>token required</text></failure>
-OK    token do cliente app-stalwart (aud errada): recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>invalid &apos;aud&apos; claim</text></failure>
-OK    token com assinatura adulterada: recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>Invalid signature</text></failure>
-OK    token do Keycloak (app-jitsi) aceito pelo Prosody | 947c0c98-97ff-462b-b69a-6c3128195f6f@meet.jitsi/-N82KowomKPW
-OK    Jicofo aceita a sala (conference-request ready=true) | <iq type='result' xml:lang='en-US' to='947c0c98-97ff-462b-b69a-6c3128195f6f@meet.jitsi/-N82KowomKPW' xmlns='jabber:client' id='c1' from='focus.meet.jitsi'><conference room='sala-15ffa7@muc.meet.jitsi'
-OK    ana e bruno autenticados com o JWT do Keycloak | ('c32276a1-7a18-45e8-83d4-44f7208fa102@meet.jitsi/4lKxbn4ho1mH', '189b45ea-4481-44e8-a3b9-406fc26c6374@meet.jitsi/lOrOIDtveKiC')
-OK    ana e bruno entram na sala (MUC, presença própria status 110) | ok
+== salas sala-7e3423 sala-79908a
+OK    1. sem token: autenticação recusada | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>token required</text></failure>
+OK    1. token RS256 do Keycloak (o caminho antigo, room=*) já não vale: recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>Invalid or incorrect alg</text></failure>
+OK    1. JWT HS256 assinado com outro segredo: recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>Invalid signature</text></failure>
+OK    1. JWT sem assinatura (alg none): recusado | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>Invalid token</text></failure>
+OK    2. navegador: Jitsi -> adaptador -> formulário do Keycloak -> volta à sala com o JWT (ana) | ok -> https://jitsi.teste.beta.test/sala-7e3423
+OK    2. o JWT é da sala pedida (room=<sala>, nunca *), com aud=iss=beta-jitsi | {'room': 'sala-7e3423', 'aud': 'beta-jitsi', 'iss': 'beta-jitsi', 'sub': 'jitsi.teste.beta.test', 'exp': 1797507294}
+OK    2. com o JWT do adaptador o Prosody autentica ana | 20573235-3952-4399-8aaf-5b514e364b0a@meet.jitsi/Tw1E5O6MR1XD
+OK    2. o Jicofo aceita a sala (conference-request ready=true) | <iq from='focus.meet.jitsi' id='c1' xmlns='jabber:client' to='20573235-3952-4399-8aaf-5b514e364b0a@meet.jitsi/Tw1E5O6MR1XD' xml:lang='en-US' type='result'><conf
+OK    2. ana cria e entra na sala (MUC, presença própria status 110) | ok
+OK    3. bruno (fora do grupo beta-gestor): o Keycloak nega e nenhum JWT é emitido | sem jwt (parou em http://beta-workspace-keycloak:8080/realms/beta-3106705/login-actions/authenticate, HTTP 401) |  Entrar em prefeitura-betim-exemplo { "imports": { "rfc4648": "/resources/bbyq1/common/keycloak/vend
+OK    3. bruno sem JWT também não entra na sala da ana | <failure xmlns='urn:ietf:params:xml:ns:xmpp-sasl'><not-allowed/><text>token required</text></failure>
+OK    4. o JWT da sala A não deixa entrar na sala B (o MUC recusa) | <presence to='ed745271-c130-4764-b52f-264f756c5b09@meet.jitsi/BP4LqEmDp1K-' xmlns='jabber:client' type='error' from='sala-79908a@muc.meet.jitsi/ana'><error type='cancel'><not-allowed xmlns='urn:ietf:p
+OK    4. ana pede a sala B e recebe outro JWT, só da sala B, que entra | ok -> https://jitsi.teste.beta.test/sala-79908a
+OK    4. e o JWT da sala B não deixa entrar na sala A | <presence to='595e651a-42f9-4350-bbe1-4aa021fca7eb@meet.jitsi/gUhNu3_a7qYC' xmlns='jabber:client' type='error' from='sala-7e3423@muc.meet.jitsi/ana'><error type='cancel'><not-allowed xmlns='urn:ietf:p
 OK    Jitsi web responde por HTTPS (via proxy) | 200
 OK    config.js aponta para xmpp-websocket
+OK    config.js tem o tokenAuthUrl do adaptador | ["tokenAuthUrl = 'https://jitsi.teste.beta.test/oidc/auth?state={state}'"]
 pontes registradas: 1
-  jvbbrewery@internal-muc.meet.jitsi/91f05abc8b4b saudavel= True operacional= True versao= 2.3.295-g8d5c0037b
-autoridade de autenticação do Jicofo: ExternalJWTAuthority
+  jvbbrewery@internal-muc.meet.jitsi/95e2f782606a saudavel= True operacional= True versao= 2.3.295-g8d5c0037b
+autoridade de autenticação do Jicofo: null
 OK    JVB saudável e registrado no Jicofo

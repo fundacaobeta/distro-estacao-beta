@@ -1,0 +1,6 @@
+# Controle positivo (17/12/2026): a verificação contra o volume antigo beta-workspace-stalwart-dados, onde o laboratório anterior criou o Tenant prefeitura-b, tem de FALHAR.
+FALHA 1 objeto(s) Tenant: prefeitura-b
+FALHA Domain ligado a tenant: b.teste.beta.test
+OK    nenhum Account ligado a tenant
+OK    sem chave de licença nem de API da Enterprise
+saída: 1

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Jitsi (web, prosody, jicofo, jvb): sobe e roda a prova de login por JWT do Keycloak.
+# Jitsi (web, prosody, jicofo, jvb, adaptador OIDC): sobe e roda a prova de login pelo Keycloak e das salas.
 set -eu
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 . lib/rodar-py.sh
-sh jitsi/gerar-modelo.sh >/dev/null
-docker compose --profile video up -d proxy jitsi-prosody jitsi-jicofo jitsi-jvb jitsi-web
+docker compose --profile video up -d proxy jitsi-prosody jitsi-jicofo jitsi-jvb jitsi-web jitsi-oidc
+docker exec beta-workspace-proxy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1   # o Caddyfile é montado por arquivo: o proxy já no ar precisa recarregar
 sleep 45
 py prova_jitsi.py | tee resultados/jitsi.txt
 sh jitsi/verificar-jvb.sh | tee -a resultados/jitsi.txt

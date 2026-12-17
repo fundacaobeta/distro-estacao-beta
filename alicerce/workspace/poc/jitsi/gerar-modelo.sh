@@ -1,4 +1,6 @@
 #!/bin/sh
+# OBSOLETO desde a decisão 3 (adaptador OIDC, JWT HS256): o Prosody não lê mais o JWKS do Keycloak e o compose não monta este modelo.
+# Fica como registro do caminho antigo (ESTUDO, seção 5). Nenhuma fase o chama.
 # Gera estado/jitsi-meet.cfg.lua: o modelo do jitsi/prosody:stable com UMA linha a mais (cache_keys_url, só no VirtualHost principal),
 # para o Prosody validar o JWT do Keycloak pelo JWKS. O mod_auth_token já suporta a opção; o modelo docker não a expõe.
 set -eu

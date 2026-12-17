@@ -9,7 +9,7 @@
 - [x] T2 Subir Nextcloud comunitário sem aplicativo de edição online, integrado ao Keycloak. Resultado: login único funcionando (parte do CA3).
       Provado em 17/12/2026 (`alicerce/workspace/poc/ESTUDO.md`, `alicerce/workspace/poc/resultados/nextcloud.txt`): Nextcloud 35.0.4 com Postgres, Valkey e `user_oidc`, WebDAV, CalDAV, CardDAV, Talk (chat) e antivírus; nenhum app de edição online. A federação ao Samba AD e ao AD Microsoft fica em T4.
 - [ ] T3 Subir Jitsi Meet e Nextcloud Talk com login Keycloak. Resultado: reunião de teste com 10 participantes.
-      Parcial (17/12/2026, `alicerce/workspace/poc/ESTUDO.md`): Jitsi (web, prosody, jicofo, jvb) aceita JWT assinado pelo Keycloak e o Jicofo abre a sala; Talk cria conversa e troca mensagem. Faltam o componente que leva o navegador ao Keycloak antes da sala, a reunião com áudio, vídeo e 10 participantes `[humano]` e o STUN e TURN próprios.
+      Parcial (17/12/2026, `alicerce/workspace/poc/ESTUDO.md`, seção 5): login do Jitsi pelo Keycloak antes da sala, por adaptador OIDC, com JWT por sala e só o grupo `beta-gestor` cria sala; quatro casos provados com um cliente HTTP (`resultados/jitsi.txt`, 18 OK). Talk cria conversa e troca mensagem. Faltam o fluxo num navegador real, a reunião com áudio, vídeo e 10 participantes `[humano]` e o STUN e TURN próprios.
 - [ ] T4 Federar Keycloak a Samba AD e a AD Microsoft e entrar nos quatro serviços. Resultado: CA3.
 - [ ] T5 Testar migração de 20 caixas de teste do Microsoft 365 e do Google, e de volta (e-mail, agenda, contatos). Resultado: CA6. `[humano]` cria os tenants de teste e as contas.
 - [ ] T6 Confirmar a licença do imapsync e a lista de funções de cada componente que a issue marca como "não verificado". Resultado: CA9.
@@ -26,7 +26,10 @@
 - [ ] T12 Escrever o backup e o teste de restauração de caixa e de pasta. Resultado: CA7.
 - [ ] T13 Guardar a última versão aberta de cada componente e testar a alternativa. Resultado: CA8.
 - [ ] T14 Escrever o teste de varredura que reprova LibreOffice, Collabora, OnlyOffice e item pago. Resultado: CA2.
-      Parcial (17/12/2026): `alicerce/workspace/poc/nextcloud/verificar-sem-editor.sh` e a varredura de `poc/testar.sh` cobrem o Nextcloud e os arquivos do laboratório. Falta cobrir imagens e SBOM, e o Stalwart (o binário aceita objetos Enterprise sem chave: ESTUDO, seção 2).
+      Parcial (17/12/2026): `alicerce/workspace/poc/nextcloud/verificar-sem-editor.sh` (agora reprova também `text` e `office`) e a varredura de `poc/testar.sh` cobrem o Nextcloud e os arquivos do laboratório. `poc/stalwart/verificar-sem-enterprise.sh` cobre `Tenant`, domínio de tenant e chave Enterprise no Stalwart (R2), com controle positivo provado. Falta cobrir imagens e SBOM, rodar a checagem do Stalwart na rotina do módulo e varrer as outras funções Enterprise.
+- [ ] T26 Prever no esquema do tenant a faixa de NAT ou de gestão (`BETA_FAIXA_NAT` hoje) e gerar a exceção de força bruta do Nextcloud a partir dela (L8). Dono do contrato: `gestao/configuracao-como-codigo`.
+- [ ] T27 Levar o cliente `app-jitsi` (fluxo que nega quem não tem `beta-gestor`) e a ligação do grupo `beta-gestor` ao papel para o renderizador do Keycloak. Dono: `identidade/servidor-de-identidade`.
+- [ ] T28 `[humano]` Abrir a sala do Jitsi num navegador real pelo login do Keycloak e confirmar o diálogo e o redirecionamento do `tokenAuthUrl`.
 - [ ] T15 Verificar que nenhum DNS ou proxy do Workspace passa por Cloudflare. Resultado: CA4.
 
 ## Fase 3 — Aprovações e jurídico

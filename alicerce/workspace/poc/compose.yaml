@@ -9,7 +9,7 @@ networks:
 volumes:
   keycloak-dados: { name: beta-workspace-keycloak-dados }
   clamav-banco: { name: beta-workspace-clamav-banco }
-  stalwart-dados: { name: beta-workspace-stalwart-dados }
+  stalwart-dados: { name: beta-workspace-stalwart-dados-v2 }   # o volume sem o sufixo guarda o Tenant de teste do estudo anterior (ver ESTUDO, seção 2)
   nextcloud-dados: { name: beta-workspace-nextcloud-dados }
   postgres-dados: { name: beta-workspace-postgres-dados }
   proxy-dados: { name: beta-workspace-proxy-dados }
@@ -111,11 +111,7 @@ services:
     environment:
       JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD}
       JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD}
-      JWT_ACCEPTED_ISSUERS: http://beta-workspace-keycloak:8080/realms/${REALM}
-      # Chaves públicas do Keycloak (JWKS) em vez de segredo compartilhado. Ver ESTUDO.md, seção 5: o mod_auth_token aceita cache_keys_url, o modelo docker não o expõe.
-      JWT_CACHE_KEYS_URL: http://beta-workspace-keycloak:8080/realms/${REALM}/protocol/openid-connect/certs
-    volumes:
-      - ./estado/jitsi-meet.cfg.lua:/defaults/conf.d/jitsi-meet.cfg.lua:ro
+      JWT_APP_SECRET: ${JITSI_APP_SECRET}
     networks:
       rede:
         aliases: [xmpp.meet.jitsi]
@@ -148,5 +144,21 @@ services:
     image: jitsi/web:stable
     container_name: beta-workspace-jitsi-web
     env_file: [jitsi/jitsi.env]
+    depends_on: [jitsi-prosody]
+    networks: [rede]
+
+  # Adaptador OIDC do Jitsi (decisão 3). Imagem fixada por digest (índice multiarquitetura, v20261216).
+  jitsi-oidc:
+    profiles: [video]
+    image: ghcr.io/jitsi-contrib/jitsi-oidc-adapter@sha256:caab15c16b3bccb603707c9beae0cb913bf98fce24ff039d95f8a446953759fd
+    container_name: beta-workspace-jitsi-oidc
+    environment:
+      OIDC_ISSUER_URL: http://beta-workspace-keycloak:8080/realms/${REALM}
+      OIDC_CLIENT_ID: app-jitsi
+      OIDC_CLIENT_SECRET: ""
+      JWT_APP_ID: beta-jitsi
+      JWT_APP_SECRET: ${JITSI_APP_SECRET}
+      JWT_EXP_SECOND: "3600"
+      GUEST_ON_LOGIN_FAILURE: "false"
     depends_on: [jitsi-prosody]
     networks: [rede]

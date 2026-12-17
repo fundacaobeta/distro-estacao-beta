@@ -9,5 +9,6 @@ i=0; until docker exec -u www-data beta-workspace-nextcloud php occ status 2>/de
 sh nextcloud/configurar.sh
 i=0; until docker exec beta-workspace-clamav sh -c 'test -S /run/clamav/clamd.ctl' 2>/dev/null; do i=$((i+1)); [ $i -gt 180 ] && exit 1; sleep 5; done
 py prova_nextcloud.py | tee resultados/nextcloud.txt
+py prova_nat.py | tee resultados/nat.txt
 sh nextcloud/verificar-sem-editor.sh | tee resultados/nextcloud-apps.txt
 sh lib/medir-ram.sh "arquivos (Nextcloud + Postgres + Valkey + ClamAV + Keycloak)" | tee resultados/ram-arquivos.txt

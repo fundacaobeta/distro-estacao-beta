@@ -1,6 +1,6 @@
 == apps habilitados
-activity app_api appstore bruteforcesettings calendar circles cloud_federation_api comments contacts contactsinteraction dashboard dav federatedfilesharing federation files files_antivirus files_downloadlimit files_lock files_pdfviewer files_reminders files_sharing files_trashbin files_versions logreader lookup_server_connector notifications oauth2 password_policy photos privacy profile provisioning_api recommendations related_resources serverinfo settings sharebymail sharing spreed support systemtags text theming twofactor_backupcodes twofactor_totp updatenotification user_oidc user_status viewer webhook_listeners workflowengine 
-OK    nenhum app de edição online habilitado (richdocuments richdocumentscode onlyoffice officeonline collabora euro_office libreoffice)
+activity app_api appstore bruteforcesettings calendar circles cloud_federation_api comments contacts contactsinteraction dashboard dav federatedfilesharing federation files files_antivirus files_downloadlimit files_lock files_pdfviewer files_reminders files_sharing files_trashbin files_versions logreader lookup_server_connector notifications oauth2 password_policy photos privacy profile provisioning_api recommendations related_resources serverinfo settings sharebymail sharing spreed support systemtags theming twofactor_backupcodes twofactor_totp updatenotification user_oidc user_status viewer webhook_listeners workflowengine 
+OK    nenhum app de edição online habilitado (richdocuments richdocumentscode onlyoffice officeonline collabora euro_office libreoffice text office)
 == licença declarada por app habilitado (info.xml)
 appstore agpl
 calendar agpl
@@ -29,7 +29,6 @@ related_resources agpl
 settings agpl
 sharebymail agpl
 systemtags agpl
-text agpl
 theming agpl
 twofactor_backupcodes agpl
 twofactor_totp agpl
@@ -56,7 +55,7 @@ support AGPL-3.0-or-later
 -- resumo:
 1 AGPL-3.0-only
 13 AGPL-3.0-or-later
-37 agpl
+36 agpl
 == edition (config)
   - version: 35.0.4.3
   - versionstring: 35.0.4

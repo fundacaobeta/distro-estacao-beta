@@ -141,6 +141,13 @@ class Keycloak(Base):
             for u in c["redirectUris"]:
                 self.assertTrue(u.startswith("https://") and "*" not in u, u)
 
+    def test_redirect_do_nextcloud_e_o_do_user_oidc(self):
+        r = self.realm()
+        uris = {c["clientId"]: c["redirectUris"] for c in r["clients"]}
+        self.assertEqual(uris["app-nextcloud"], ["https://nextcloud.betim-exemplo.mg.gov.br/apps/user_oidc/code"])
+        self.assertEqual(uris["app-glpi"], ["https://glpi.betim-exemplo.mg.gov.br/oauth2/callback"])
+        self.assertEqual(uris["beta-portal"], ["https://portal.betim-exemplo.mg.gov.br/oauth2/callback"])
+
     def test_claims_e_papeis_do_contrato(self):
         r = self.realm()
         mapeadores = {m["name"]: m for m in r["clients"][0]["protocolMappers"]}

@@ -1,0 +1,5 @@
+OK    plano estado/plano.ndjson sem Tenant, sem domínio de tenant e sem chave Enterprise
+OK    nenhum objeto Tenant
+OK    nenhum Domain ligado a tenant
+OK    nenhum Account ligado a tenant
+OK    sem chave de licença nem de API da Enterprise

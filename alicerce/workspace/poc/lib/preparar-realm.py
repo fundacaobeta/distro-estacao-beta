@@ -5,13 +5,17 @@ Uso: preparar-realm.py REALM_RENDERIZADO.json SAIDA.json
 Segredos e senhas vêm do ambiente (gerados por lib/gerar-env.sh). Nada é gravado no repositório.
 Mantém: clientes e mapeadores renderizados, grupos e papéis. Remove: federação LDAP (components) e
 provedores externos (gov.br, Entra), que não existem no laboratório. Acrescenta: cliente do Stalwart,
-cliente do Jitsi, ajuste de redirect do Nextcloud e dois usuários de teste.
+cliente do Jitsi (com fluxo que só deixa o grupo beta-gestor entrar) e três usuários de teste.
+Não mexe no redirect do Nextcloud nem em `bruteForceProtected`: vêm do renderizador. Se o redirect renderizado
+não for o do `user_oidc` neste laboratório, o script falha (o tenant de laboratório tem domínio teste.beta.test).
 """
 import json, os, sys
 
 URL_NC = os.environ.get("NC_URL", "https://nextcloud.teste.beta.test")
 DOMINIO = os.environ.get("MAIL_DOMAIN", "teste.beta.test")
 JITSI_URL = os.environ.get("JITSI_URL", "https://jitsi.teste.beta.test")
+PAPEL_JITSI = "beta-gestor"
+FLUXO_JITSI_ID = "6f1d3b52-7c0e-4f64-9a1e-5b7d0c1a2e01"   # id fixo: a importação nativa liga o fluxo ao cliente por id
 
 ESCOPOS_STALWART = [
     "urn:ietf:params:oauth:scope:mail",
@@ -35,7 +39,8 @@ def main():
     r["identityProviderMappers"] = []
     r["sslRequired"] = "none"          # laboratório em HTTP dentro da rede do contêiner
     r["registrationAllowed"] = False
-    r["bruteForceProtected"] = False
+    # bruteForceProtected e failureFactor ficam como o renderizador gerou (decisão 2: o bloqueio por conta é do Keycloak)
+    assert r.get("bruteForceProtected") is True, "o realm renderizado deve ter bruteForceProtected"
     r["passwordPolicy"] = ""
     # o fluxo de browser renderizado pode exigir MFA ou provedor: laboratório usa o padrão
     for k in ("authenticationFlows", "authenticatorConfig", "browserFlow"):
@@ -73,10 +78,9 @@ def main():
     clientes = {c["clientId"]: c for c in r["clients"]}
     nc = clientes["app-nextcloud"]
     nc["secret"] = os.environ["BETA_CLIENTE_APP_NEXTCLOUD_SECRET"]
-    nc["redirectUris"] = [f"{URL_NC}/apps/user_oidc/code"]
-    nc["webOrigins"] = [URL_NC]
-    nc["rootUrl"] = URL_NC
-    nc["attributes"]["post.logout.redirect.uris"] = f"{URL_NC}/*"
+    # Sem derivação manual: o redirect renderizado já tem de ser o do user_oidc, no host do tenant de laboratório.
+    assert nc["redirectUris"] == [f"{URL_NC}/apps/user_oidc/code"], nc["redirectUris"]
+    assert nc["rootUrl"] == URL_NC, nc["rootUrl"]
     # mantém só o cliente do Nextcloud entre os renderizados; os demais são de outros serviços
     r["clients"] = [nc]
 
@@ -98,33 +102,56 @@ def main():
         "defaultClientScopes": ["basic", "profile", "email"],
         "protocolMappers": [mapeador_aud("aud-nextcloud", "app-nextcloud")],
     })
-    # Jitsi: o token do Keycloak vira o JWT da sala. O Prosody exige sub, room e aud; sub e room são fixos aqui.
-    # Sem o escopo "basic" (que traria o sub do usuário) para o sub fixo não colidir.
-    def fixo(nome, claim, valor):
-        return m(nome, "oidc-hardcoded-claim-mapper", **{"claim.name": claim, "claim.value": valor, "jsonType.label": "String"})
+    # Jitsi: o adaptador OIDC (jitsi-contrib/jitsi-oidc-adapter) faz o login do navegador no Keycloak e assina o
+    # JWT da sala (HS256, `room` = sala do pedido). O cliente é público (PKCE não se aplica: o adaptador usa o
+    # fluxo de código sem segredo). Só quem tem o papel beta-gestor passa: fluxo de navegador próprio do cliente.
     r["clients"].append({
-        "clientId": "app-jitsi", "name": "Jitsi Meet (token da sala)",
+        "clientId": "app-jitsi", "name": "Jitsi Meet (adaptador OIDC)",
         "enabled": True, "protocol": "openid-connect", "publicClient": True,
-        "standardFlowEnabled": True, "directAccessGrantsEnabled": True,
-        "redirectUris": [f"{JITSI_URL}/*"],
-        "attributes": {"pkce.code.challenge.method": "S256"},
-        "defaultClientScopes": [],
-        "protocolMappers": [
-            mapeador_aud("aud-jitsi", "beta-jitsi"),
-            fixo("jitsi-sub", "sub", "meet.jitsi"),
-            fixo("jitsi-room", "room", "*"),
-            m("jitsi-user-name", "oidc-usermodel-attribute-mapper", **{"user.attribute": "username", "claim.name": "context.user.name", "jsonType.label": "String"}),
-            m("jitsi-user-email", "oidc-usermodel-attribute-mapper", **{"user.attribute": "email", "claim.name": "context.user.email", "jsonType.label": "String"}),
-        ],
+        "standardFlowEnabled": True, "directAccessGrantsEnabled": False,
+        "redirectUris": [f"{JITSI_URL}/oidc/tokenize"],
+        "webOrigins": [JITSI_URL],
+        "attributes": {},
+        "defaultClientScopes": ["basic", "profile", "email"],
+        "authenticationFlowBindingOverrides": {"browser": FLUXO_JITSI_ID},
     })
+    flows = r.setdefault("authenticationFlows", [])
+    def ex(req, prio, auth=None, flow=None, cfg=None):
+        e = {"requirement": req, "priority": prio, "userSetupAllowed": False, "autheticatorFlow": flow is not None}
+        if flow: e["flowAlias"] = flow
+        else: e["authenticator"] = auth
+        if cfg: e["authenticatorConfig"] = cfg
+        return e
+    def fl(alias, execs, topo=False, fid=None):
+        d = {"alias": alias, "description": "", "providerId": "basic-flow", "topLevel": topo, "builtIn": False,
+             "authenticationExecutions": execs}
+        if fid: d["id"] = fid
+        return d
+    flows += [
+        fl("beta-jitsi-grupo", [ex("REQUIRED", 10, flow="beta-jitsi-autenticar"), ex("CONDITIONAL", 20, flow="beta-jitsi-negar")], True, FLUXO_JITSI_ID),
+        fl("beta-jitsi-autenticar", [ex("ALTERNATIVE", 10, "auth-cookie"), ex("ALTERNATIVE", 20, flow="beta-jitsi-formulario")]),
+        fl("beta-jitsi-formulario", [ex("REQUIRED", 10, "auth-username-password-form")]),
+        fl("beta-jitsi-negar", [ex("REQUIRED", 10, "conditional-user-role", cfg="beta-jitsi-condicao"),
+                                ex("REQUIRED", 20, "deny-access-authenticator", cfg="beta-jitsi-mensagem")]),
+    ]
+    r.setdefault("authenticatorConfig", []).extend([
+        {"alias": "beta-jitsi-condicao", "config": {"condUserRole": PAPEL_JITSI, "negate": "true"}},
+        {"alias": "beta-jitsi-mensagem", "config": {"denyErrorMessage": "Sem permissão para criar salas"}},
+    ])
+    # o grupo beta-gestor carrega o papel de mesmo nome (o renderizador cria o grupo e o papel, mas não os liga)
+    for g in r["groups"]:
+        if g["name"] == "beta-gestor":
+            g["realmRoles"] = sorted(set(g.get("realmRoles", [])) | {PAPEL_JITSI})
 
     usuarios = []
-    for nome, sobrenome in (("ana", "Teste"), ("bruno", "Teste")):
+    # ana: servidora e gestora (cria sala). bruno: servidor, fora do grupo. carla: conta da prova de senha velha.
+    for nome, sobrenome, grupos in (("ana", "Teste", ["/beta-servidor", "/beta-gestor"]), ("bruno", "Teste", ["/beta-servidor"]),
+                                    ("carla", "Teste", ["/beta-servidor"])):
         usuarios.append({
             "username": nome, "enabled": True, "emailVerified": True,
             "firstName": nome.capitalize(), "lastName": sobrenome,
             "email": f"{nome}@{DOMINIO}",
-            "groups": ["/beta-servidor"],
+            "groups": grupos,
             "credentials": [{"type": "password", "temporary": False,
                              "value": os.environ["BETA_LAB_SENHA_USUARIOS"]}],
         })

@@ -9,5 +9,10 @@ nextcloud.teste.beta.test {
 }
 jitsi.teste.beta.test {
 	tls internal
-	reverse_proxy beta-workspace-jitsi-web:80
+	handle /oidc/* {
+		reverse_proxy beta-workspace-jitsi-oidc:9000
+	}
+	handle {
+		reverse_proxy beta-workspace-jitsi-web:80
+	}
 }

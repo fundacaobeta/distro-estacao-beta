@@ -28,6 +28,7 @@ Backup (restic) ─► local + remoto cifrado       Hospedagem: contêineres no 
 | Stalwart Mail Server (edição aberta) | E-mail, JMAP, CalDAV, CardDAV | AGPL-3.0 (há SELv3 proprietária à parte) | Multi-tenancy, SCIM, painel e spam com IA são Enterprise e não entram. CLA para contribuir | mailcow (GPL-3.0) ou Mailu (MIT) |
 | Nextcloud Hub (comunitário) | Arquivos, agenda, contatos, Talk | AGPL-3.0 | Assinatura Enterprise existe; escopo exato não verificado | OpenCloud (Apache-2.0) |
 | Jitsi Meet e Videobridge | Videoconferência | Apache-2.0 | Videobridge exige banda; 1 por 200 simultâneos é a referência do openDesk | BigBlueButton (LGPL-3.0), útil em escola |
+| Jitsi OIDC Adapter (`jitsi-contrib/jitsi-oidc-adapter`) | Leva o navegador ao Keycloak e assina o JWT da sala | Apache-2.0 (dependências JSR não verificadas) | Projeto jovem (14/03/2026), 4 contribuidores | `nordeck/jitsi-keycloak-adapter-v2` (Apache-2.0) |
 | Nextcloud Talk | Chat e chamadas pequenas | AGPL-3.0 | Servidor de alta capacidade só para grupos grandes | Matrix só sob exigência |
 | restic | Backup | BSD-2 | | |
 | Keycloak | Login único | Apache-2.0 | Dono: servidor-de-identidade | |
@@ -54,9 +55,11 @@ Escolhas locais (premissas de #57; sem decisão do dono, revogáveis):
 - **L1.** Entra no 1.0 por decisão do dono, modular por serviço. Como a equipe é mínima, o 1.0 inclui só os serviços da tabela e um de cada tipo. Serviço que não passar nos testes sai como experimental (R14).
 - **L2.** Um servidor de e-mail por órgão, edição aberta.
 - **L3.** Nextcloud para arquivos e agenda; Jitsi mais Nextcloud Talk para vídeo e chat; sem Matrix por padrão.
-- **L4.** Sem editor online (depende da pergunta em aberto 1).
+- **L4.** Sem editor online, inclusive o app `text` do Nextcloud. *Aceito (delegado), 17/12/2026.*
 - **L5.** Envio por retransmissor autenticado, para não depender da reputação de um IP novo. Custo a decidir (pergunta 3).
 - **L6.** Hospedagem em contêineres no servidor do órgão. Para equipe mínima, prefere-se poucos componentes: nada de segundo cliente web de e-mail, nada de SIEM próprio para o Workspace.
+- **L8.** Força bruta atrás de NAT: proteção do Nextcloud ligada, faixa de NAT ou de gestão do tenant na exceção (`bruteForce whitelist`), bloqueio por conta no Keycloak (`bruteForceProtected`, `failureFactor=5`). O tenant precisa de um campo para essa faixa (contrato de `gestao/configuracao-como-codigo`). *Aceito (delegado), 17/12/2026.*
+- **L9.** Login do Jitsi: adaptador OIDC assina um JWT HS256 por sala (`room` vem do pedido, nunca `*`). O Keycloak só emite o token a quem tem o papel `beta-gestor` (fluxo próprio do cliente `app-jitsi`), e `ENABLE_GUESTS=0`. Sala aberta a partir do Talk fica descartada: não exige login. *Aceito (delegado), 17/12/2026.*
 - **L7.** ADR de e-mail e ADR de ferramentas do Workspace só depois da prova de conceito. Esta spec não as cria.
 
 ## 5. Riscos e mitigação
@@ -75,7 +78,7 @@ Escolhas locais (premissas de #57; sem decisão do dono, revogáveis):
 
 ## 6. Estratégia de teste
 
-- **Licença e conteúdo:** varredura que falha se achar LibreOffice, Collabora, OnlyOffice ou componente pago (CA2).
+- **Licença e conteúdo:** varredura que falha se achar LibreOffice, Collabora, OnlyOffice, `text`, `office` ou componente pago (CA2). Para o Stalwart, `verificar-sem-enterprise.sh` falha se houver `Tenant`, domínio de tenant ou chave Enterprise (R2).
 - **Login único:** teste ponta a ponta nos quatro serviços com usuário do Samba AD e do AD Microsoft (CA3).
 - **Entregabilidade:** envios de teste e relatórios DMARC por 2 semanas (CA5).
 - **Migração:** 20 caixas, ida e volta, com contagem e amostra (CA6).
@@ -91,6 +94,6 @@ Detalhe, medidas e fontes em [`alicerce/workspace/poc/ESTUDO.md`](../../../../al
 - **Stalwart 1.x** guarda só o repositório de dados em arquivo. O restante entra por plano NDJSON idempotente do `stalwart-cli apply`, o que pede um renderizador do tenant. A edição aberta atende o caso de um domínio. O binário aceita objetos Enterprise (por exemplo `Tenant`) sem chave, então R2 depende de verificação nossa.
 - **Login do e-mail no Keycloak** é por token (OAUTHBEARER, XOAUTH2, Bearer). Senha de IMAP e Basic não valem com diretório OIDC. Sem SCIM, as contas têm de existir antes do primeiro e-mail.
 - **Antivírus (R15):** `clamav-milter` com o `clamd` rejeita o EICAR no SMTP (`550 5.7.1`). A "quarentena" do milter só marca o cabeçalho e entrega, então vale a rejeição. O mesmo `clamd` atende o `files_antivirus` do Nextcloud. A imagem oficial do ClamAV não tem arm64.
-- **Nextcloud 35** exige HTTPS para o `user_oidc`. Traz de fábrica o app `office` (visão geral, não editor) e o `text` (Markdown). O Talk aponta por padrão para um STUN externo. O cache de JWKS (1 h) quebra o login se o Keycloak trocar de chaves. O bloqueio por força bruta por IP é perigoso com NAT.
-- **Jitsi** valida o JWT do Keycloak pelo JWKS (uma linha a mais no modelo do Prosody). Falta o componente que leva o navegador ao Keycloak e devolve o token à sala.
+- **Nextcloud 35** exige HTTPS para o `user_oidc`. Traz de fábrica o app `office` (visão geral, não editor) e o `text` (Markdown): os dois ficam desabilitados (L4). O Talk aponta por padrão para um STUN externo. O cache de JWKS (1 h) quebra o login se o Keycloak trocar de chaves. O bloqueio por força bruta por IP trava todas as estações atrás de um NAT: resolvido em L8 e provado (`resultados/nat.txt`). O redirect do cliente `app-nextcloud` no realm renderizado passou a ser `/apps/user_oidc/code`.
+- **Jitsi** (L9): o adaptador OIDC leva o navegador ao Keycloak e devolve à sala um JWT só daquela sala. Provados quatro casos: sem login não entra, com login entra, quem não é do grupo não cria sala, o token de uma sala não abre outra (`resultados/jitsi.txt`). O JavaScript do Jitsi num navegador real e a mídia são `[humano]`.
 - **RAM em repouso:** Stalwart 126 a 165 MiB, ClamAV cerca de 1 GiB, Nextcloud 135 MiB parado e 410 MiB com 20 clientes, Jitsi cerca de 450 MiB, soma do Workspace cerca de 1,8 GiB, mais 460 MiB do Keycloak.

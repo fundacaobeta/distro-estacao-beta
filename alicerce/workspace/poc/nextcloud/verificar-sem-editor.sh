@@ -1,11 +1,11 @@
 #!/bin/sh
-# CA2/R5: nenhum app de edição online habilitado e nenhum app pago; lista apps e licenças (info.xml) do Nextcloud em execução.
+# CA2/R5 e decisão 1: nenhum app de edição online habilitado (inclui `text`, o editor de Markdown, e `office`) e nenhum app pago; lista apps e licenças (info.xml) do Nextcloud em execução.
 set -eu
 C=beta-workspace-nextcloud
 occ() { docker exec -u www-data "$C" php occ "$@"; }
 ativos=$(occ app:list --output=json | python3 -c "import sys,json; print('\n'.join(sorted(json.load(sys.stdin)['enabled'])))")
 echo "== apps habilitados"; echo "$ativos" | tr '\n' ' '; echo
-proibidos='richdocuments richdocumentscode onlyoffice officeonline collabora euro_office libreoffice'
+proibidos='richdocuments richdocumentscode onlyoffice officeonline collabora euro_office libreoffice text office'
 rc=0
 for a in $proibidos; do
   if echo "$ativos" | grep -qx "$a"; then echo "FALHA app de edição online habilitado: $a"; rc=1; fi

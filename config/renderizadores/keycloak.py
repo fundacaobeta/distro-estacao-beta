@@ -20,6 +20,9 @@ PAPEIS_BETA = ["beta-servidor", "beta-gestor", "beta-ti", "beta-estagiario",
                "beta-admin-tenant", "beta-suporte", "beta-auditor"]
 CLIENTES_PADRAO = {"beta-portal": "portal", "beta-painel": "painel", "beta-control": "control"}
 CALLBACK = "/oauth2/callback"
+# Caminho de retorno por cliente. O padrao e o do oauth2-proxy. O app `user_oidc` do Nextcloud tem o proprio
+# (lab. do Workspace, 17/12/2026: com `/oauth2/callback` o login do Nextcloud nao completa).
+CALLBACKS = {"app-nextcloud": "/apps/user_oidc/code"}
 
 
 def variavel(*partes: str) -> str:
@@ -57,7 +60,7 @@ def _cliente(cid: str, host: str, nome: str, realm: str) -> dict:
         "serviceAccountsEnabled": False,
         "rootUrl": f"https://{host}",
         "baseUrl": "/",
-        "redirectUris": [f"https://{host}{CALLBACK}"],
+        "redirectUris": [f"https://{host}{CALLBACKS.get(cid, CALLBACK)}"],
         "webOrigins": [f"https://{host}"],
         "attributes": {
             "pkce.code.challenge.method": "S256",
