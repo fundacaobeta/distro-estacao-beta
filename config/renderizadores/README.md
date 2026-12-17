@@ -4,7 +4,7 @@ Gera, a partir do tenant composto e validado, os arquivos que cada componente co
 
 ```sh
 .venv/bin/python config/renderizadores/renderizar.py --tenant config/tenants/exemplo-betim --saida /tmp/saida \
-    [--so chromium,desktop,keycloak,opentofu,perfis] [--tema-id ID] [--tema-update-url URL]
+    [--so chromium,desktop,identidade,keycloak,opentofu,perfis] [--tema-id ID] [--tema-update-url URL]
 ```
 
 O comando valida o tenant primeiro (mesmas regras de `config/ferramentas/validar.py`) e não grava nada se houver erro ou se alguma saída tiver padrão de segredo. Cada renderizador é determinístico: mesma entrada, mesmos bytes (há teste). A saída inclui `renderizados.json` com o sha256 de cada arquivo.
@@ -13,7 +13,8 @@ O comando valida o tenant primeiro (mesmas regras de `config/ferramentas/validar
 |---|---|---|
 | `chromium.py` | `chromium/<secretaria>/managed/*.json`, `initial_preferences`, `navegador.origem.json` | `estacao/navegador-gerenciado`. Chama `estacao/politicas/chromium/render.py` (não duplica a lógica) |
 | `desktop.py` | `desktop/<secretaria>/dconf/db/beta.d/10-tenant` e `locks/10-tenant`, `xfce/kioskrc`, `xfce/xfconf/xfce4-screensaver.xml`, `kde/kdeglobals`, `kde/kscreenlockerrc` | `estacao/politicas-da-estacao`. Mesmo layout de `estacao/politicas/desktop/`, somando-se ao `00-travas` do núcleo |
-| `keycloak.py` | `keycloak/realm-<realm>.json` e `keycloak/variaveis-de-ambiente.json` | `identidade/servidor-de-identidade` (keycloak-config-cli) |
+| `identidade.py` | `etc/sssd/sssd.conf`, `etc/krb5.conf`, `etc/sudoers.d/beta`, `usr/share/pam-configs/beta-mkhomedir`, `etc/beta/*` e `modos.json` | `identidade/identidade-na-estacao` (SSSD, sudo e home da estação). Provado contra o Samba AD de `alicerce/identidade/laboratorio-ad` |
+| `keycloak.py` | `keycloak/realm-<realm>.json` e `keycloak/variaveis-de-ambiente.json` | `identidade/servidor-de-identidade` (keycloak-config-cli). Federação LDAP por tipo de diretório (AD ou LDAP POSIX), com mapeadores de `username`, e-mail, nome e grupos; `mapeamento_grupos` vira papel Beta |
 | `tfvars.py` | `opentofu/tenant.auto.tfvars.json` e uma cópia do esquema em `opentofu/tfvars.schema.json` | `alicerce/infra` (OpenTofu). Contrato `beta.tfvars/v1` **definido pelo infra** (`alicerce/infra/CONTRATO-TFVARS.md` e `tfvars.schema.json`); o renderizador projeta o tenant sobre esse esquema e valida a saída contra ele |
 | `pacotes.py` | `perfis/<perfil>.json` (módulos, apps, pacotes por família de distro) e `perfis/indice.json` | `estacao/instalador-e-provisionamento` |
 
@@ -44,6 +45,6 @@ Põe tudo em `renderizados/` dentro do pacote, com hash no manifesto. Sem `--ren
 sh config/renderizadores/testar.sh        # ou: make test-config
 ```
 
-Roda `unittest` (31 testes, sem rede e sem Docker) e uma renderização do tenant de exemplo. Dependências: `config/ferramentas/requirements.txt` (PyYAML, jsonschema). Não há dependência nova.
+Roda `unittest` (47 testes, sem rede e sem Docker) e uma renderização do tenant de exemplo. Dependências: `config/ferramentas/requirements.txt` (PyYAML, jsonschema). Não há dependência nova.
 
 **O que só se confirma em máquina real `[humano]`:** `dconf update` e efeito das chaves em sessão GNOME, Xfce e KDE; importação do realm em um Keycloak real; `tofu validate` com o módulo raiz de `alicerce/infra` (ainda sem código); nomes de pacote nas bases Debian 13 e Fedora.

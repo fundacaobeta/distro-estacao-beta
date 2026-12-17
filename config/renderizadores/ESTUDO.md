@@ -35,7 +35,7 @@ Não verifiquei (marcado onde aparece no código):
 
 - **Esquema do tenant** não tem: nome legível do órgão (`nome`), ID e URL de atualização do tema Chromium, modo de proxy e PAC, `sites_bloqueados` aplicado (o modelo do Chromium não usa `sites_bloqueados`), domínio hospedado do Google. Hoje: nome vem do slug, tema vem de `--tema-id`/`--tema-update-url` (sem eles sai um ID provisório e um aviso), proxy é `system`.
 - **MFA por grupo** (`identidade.mfa.exigir_para`): o renderizador emite o fluxo `beta-navegador` (cookie OU senha + condição `conditional-user-role` + OTP/WebAuthn), o papel `beta-mfa-obrigatorio` ligado aos grupos e o `browserFlow`, igual ao módulo OpenTofu. Importado e conferido num Keycloak 26.4.7 real (árvore de execuções e config da condição). O **login com segundo fator não foi exercitado** `[humano]`.
-- **Mapeamento de grupos do LDAP**: o componente LDAP leva `group-ldap-mapper` (AD: `group`, `member`, tipo `DN`, só `beta-*`, `sec-*`, `org-*`) e mapeadores de e-mail e nome. A importação foi aceita, mas a **associação contra um AD real não foi exercitada** `[humano]`; a mesma configuração por DN foi provada com GLAuth (`uniqueMember`) no laboratório de `alicerce/infra`.
+- **Mapeamento de grupos do LDAP**: ver a seção "Federação LDAP e `mapeamento_grupos`" abaixo (corrigido após o laboratório de 17/12).
 - **Troca rápida de usuário** (item 4 acima): exigiria uma regra de exceção do núcleo.
 - **Tipos `saml` e `oidc` de provedor** passam no esquema, mas o realm falha com mensagem clara (sem renderizador). O tfvars aceita.
 - **Máquina com configuração própria** (`maquinas/inventario.yaml`) ainda não gera saída.
@@ -48,3 +48,35 @@ Não verifiquei (marcado onde aparece no código):
 - Conferido pela API admin: propriedades escalares do realm, 5 clientes (PKCE, redirects, flags), 12 grupos, 2 IdPs, fluxo de MFA, componente LDAP e mapeadores. Diferenças: nenhuma.
 - `$(env:...)` com a substituição ligada: segredos de clientes e IdPs e o `bindDn` do LDAP chegam com o valor da variável. **Com a substituição desligada**, o segredo do cliente vira a string literal `$(env:BETA_CLIENTE_BETA_PORTAL_SECRET)`: o pipeline precisa sempre ligar a opção. **Variável ausente** com a opção ligada: a importação falha (`Cannot resolve variable`), sem importar nada.
 - O import não cria os mapeadores padrão do console; por isso o renderizador agora emite os de e-mail, nome e grupos.
+
+## Federação LDAP e `mapeamento_grupos` (laboratório de 17/12, Samba AD)
+
+O laboratório `alicerce/identidade/laboratorio-ad` achou dois defeitos no realm gerado. Os dois foram corrigidos em `keycloak.py` e provados no mesmo laboratório (Keycloak 26.4.7, keycloak-config-cli 6.6.0, Samba AD 4.22).
+
+**1. Mapper de `username`.** O keycloak-config-cli importa o componente LDAP sem passar pelo `onCreate` do provedor, que no console e na API REST cria os mapeadores padrão. Sem o mapper de `username` o Keycloak não pede o atributo ao diretório e recusa todo usuário (`User returned from LDAP has null username`, 14 de 14 falhas). O renderizador agora emite, por tipo de diretório (`identidade.maquina.provedor`):
+
+| Provedor | vendor | username / RDN | UUID | usuários | grupos |
+|---|---|---|---|---|---|
+| `ucs`, `samba-ad`, `ad-existente` | `ad` | `sAMAccountName` / `cn` | `objectGUID` | `CN=Users,<base>` | `group`, `member` (DN) |
+| `openldap` (LDAP POSIX, GLAuth) | `other` | `uid` / `uid` | `uid` | `<base>` | `ou=groups`, `groupOfUniqueNames`, `uniqueMember` (DN) |
+| `freeipa` | sem perfil: o renderizador falha com mensagem clara em vez de gerar um realm que não importa usuário | | | | |
+
+Os mapeadores de e-mail, nome e grupos continuam. O perfil POSIX copia o que o laboratório do `alicerce/infra` provou com o GLAuth (grupos em `ou=groups`, `uniqueMember`, UUID em `uid` porque o GLAuth não publica `entryUUID`). `ucs` segue tratado como AD, igual ao SSSD de `identidade.py`. Não verifiquei o perfil POSIX com um OpenLDAP real nem o `ucs` com um UCS real `[humano]`.
+
+**2. `mapeamento_grupos` no Keycloak.** O renderizador faz duas coisas para cada grupo nativo do órgão (por exemplo `TI-Prefeitura` em `beta-ti`):
+1. inclui o `cn` do grupo no filtro do `group-ldap-mapper` (`(|(cn=beta-*)(cn=sec-*)(cn=org-*)(cn=TI-Prefeitura)...)`), então o grupo é sincronizado e o usuário entra nele;
+2. declara no realm um grupo de mesmo nome com `realmRoles: [beta-ti]` (e `beta-mfa-obrigatorio` quando `beta-ti` está em `mfa.exigir_para`).
+
+O `group-ldap-mapper` reaproveita o grupo do realm que já existe com o mesmo nome e mantém o papel. O usuário recebe o papel por herança de grupo, então `realm_access.roles` do token traz `beta-ti`, e a regra de MFA por papel vale para ele também.
+
+*Por que não `role-ldap-mapper`.* O mapper de papéis do Keycloak cria um papel de realm com o **mesmo nome** do grupo do LDAP (`TI-Prefeitura`) e não renomeia. Para chegar em `beta-ti` seria preciso criar o papel `TI-Prefeitura` e declará-lo composto de `beta-ti`: um papel extra por grupo nativo, sem mostrar o grupo no claim `groups`, e com um segundo mapper de grupos ou de papéis lendo o mesmo diretório. O papel por grupo usa o mapper que já existe, mantém o grupo visível nos claims e o MFA já se apoia em papel de grupo. É o mecanismo nativo de papéis de grupo do Keycloak (`GroupRepresentation.realmRoles`).
+
+Validações: nome de grupo nativo só com letras, dígitos, `.`, `_`, `-` (impede injetar `(`, `)`, `*` ou `\` no filtro LDAP); nome igual a um grupo Beta do realm é recusado. Chave `org-*` de `mapeamento_grupos` não é papel e só herda o papel de MFA.
+
+**Provado** (laboratório, 17/12, sem acrescentar mapper à mão): `testLDAPConnection` 204; sincronização completa com 14 usuários importados e 0 falhas; os grupos de cada usuário na API admin batem com os membros diretos no AD (9 usuários, incluindo `TI-Prefeitura` e `Servidores`); `tipref.so`, membro só de `TI-Prefeitura`, recebe `beta-ti` e `beta-mfa-obrigatorio` nos papéis efetivos (API `role-mappings/realm/composite`); `ana.ti` idem; `carla.saude` (`Servidores`) recebe `beta-servidor`. **Não provado:** login de usuário do AD pelo Keycloak (fluxo de senha) e o MFA em si `[humano]`.
+
+**Limite do módulo OpenTofu `alicerce/infra/modulos/keycloak-realm`.** O defeito 1 não existe lá: o provedor Terraform cria o federado pela API REST, que roda o `onCreate` e cria o mapper de `username` (o laboratório com GLAuth importou usuários). Não verifiquei isso lendo o código do Keycloak, só pelo resultado do laboratório do infra. O defeito 2 existe lá (o README do módulo já registra que `mapeamento_grupos` não é aplicado). Não alterei o módulo: exigiria `keycloak_group_roles` por grupo nativo e `BETA_COM_DOCKER=1` no teste do infra. Sugestão de tarefa separada.
+
+## Renderizador de identidade da estação (`identidade.py`)
+
+Veio de `alicerce/identidade/laboratorio-ad/render/render_identidade.py` (mesma interface `renderizar(ctx)`, registrado em `RENDERIZADORES`; testes em `tests/test_identidade.py`). Contém as correções que o laboratório validou: sem `config_file_version`, pam-config em `/usr/share/pam-configs/`, `sudo_provider = none`. Acrescentei o responder `ifp` (`services = nss, pam, ifp`): `sssctl domain-status` passou a responder (`Online status: Online`, DC descoberto). O `ifp` precisa do pacote `sssd-dbus` na estação; o `Dockerfile` do laboratório agora o instala e o instalador da estação precisa fazer o mesmo (`estacao/instalador-e-provisionamento`). O `memcache_size_*` ficou no padrão do SSSD até decisão do dono. Custo de RAM do `ifp` não medido.

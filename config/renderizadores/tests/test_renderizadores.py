@@ -12,6 +12,7 @@ import keycloak
 import renderizar
 import tfvars
 import validar
+from comum import Contexto, ErroRender
 
 PY = sys.executable
 RENDER = Path(__file__).resolve().parents[1] / "renderizar.py"
@@ -181,6 +182,85 @@ class Keycloak(Base):
         self.assertEqual(g["membership.attribute.type"], ["DN"])
         self.assertEqual(g["mode"], ["READ_ONLY"])
         self.assertIn("email", mapas)
+        self.assertIn("username", mapas)
+
+    def _ldap(self, comp=None):
+        r = keycloak.realm(Contexto(comp or _util.compor_exemplo()))
+        return r, r["components"]["org.keycloak.storage.UserStorageProvider"][0]
+
+    @staticmethod
+    def _mapas(ldap):
+        return {m["name"]: m for m in ldap["subComponents"]["org.keycloak.storage.ldap.mappers.LDAPStorageMapper"]}
+
+    def test_ldap_ad_tem_mapeador_de_username_sam_account_name(self):
+        # Laboratorio de 17/12: sem este mapper, 14 de 14 usuarios falham ("null username").
+        _, ldap = self._ldap()
+        u = self._mapas(ldap)["username"]
+        self.assertEqual(u["providerId"], "user-attribute-ldap-mapper")
+        self.assertEqual(u["config"]["user.model.attribute"], ["username"])
+        self.assertEqual(u["config"]["ldap.attribute"], ["sAMAccountName"])
+        self.assertEqual(u["config"]["is.mandatory.in.ldap"], ["true"])
+        self.assertEqual(ldap["config"]["vendor"], ["ad"])
+        self.assertEqual(ldap["config"]["usernameLDAPAttribute"], ["sAMAccountName"])
+        self.assertTrue({"email", "first name", "last name", "grupos"} <= set(self._mapas(ldap)))
+
+    def test_username_por_tipo_de_diretorio(self):
+        esperado = {"ucs": "sAMAccountName", "samba-ad": "sAMAccountName", "ad-existente": "sAMAccountName",
+                    "openldap": "uid"}
+        for prov, attr in esperado.items():
+            comp = _util.compor_exemplo()
+            comp.orgao["identidade"]["maquina"]["provedor"] = prov
+            _, ldap = self._ldap(comp)
+            self.assertEqual(self._mapas(ldap)["username"]["config"]["ldap.attribute"], [attr], prov)
+            self.assertEqual(ldap["config"]["usernameLDAPAttribute"], [attr], prov)
+            self.assertEqual(self.reps_ok(comp), [], prov)
+
+    def reps_ok(self, comp):
+        return keycloak.validar_realm(keycloak.realm(Contexto(comp)))
+
+    def test_ldap_posix_usa_grupo_por_unique_member(self):
+        comp = _util.compor_exemplo()
+        comp.orgao["identidade"]["maquina"]["provedor"] = "openldap"
+        _, ldap = self._ldap(comp)
+        g = self._mapas(ldap)["grupos"]["config"]
+        self.assertEqual(g["membership.ldap.attribute"], ["uniqueMember"])
+        self.assertEqual(g["membership.attribute.type"], ["DN"])
+        self.assertEqual(g["membership.user.ldap.attribute"], ["uid"])
+        self.assertEqual(g["groups.dn"], ["ou=groups,dc=ad,dc=betim-exemplo,dc=mg,dc=gov,dc=br"])
+        self.assertEqual(ldap["config"]["vendor"], ["other"])
+
+    def test_provedor_sem_perfil_ldap_falha(self):
+        comp = _util.compor_exemplo()
+        comp.orgao["identidade"]["maquina"]["provedor"] = "freeipa"
+        with self.assertRaises(ErroRender):
+            self._ldap(comp)
+
+    def test_mapeamento_de_grupos_vira_papel_no_keycloak(self):
+        # TI-Prefeitura (grupo do orgao) -> papel beta-ti; Servidores -> beta-servidor.
+        r, ldap = self._ldap()
+        grupos = {g["name"]: g for g in r["groups"]}
+        self.assertEqual(set(grupos["TI-Prefeitura"]["realmRoles"]), {"beta-ti", "beta-mfa-obrigatorio"})  # beta-ti exige MFA
+        self.assertEqual(grupos["Servidores"]["realmRoles"], ["beta-servidor"])
+        papeis = {p["name"] for p in r["roles"]["realm"]}
+        for g in ("TI-Prefeitura", "Servidores"):
+            self.assertLessEqual(set(grupos[g]["realmRoles"]), papeis)
+        filtro = self._mapas(ldap)["grupos"]["config"]["groups.ldap.filter"][0]
+        self.assertIn("(cn=TI-Prefeitura)", filtro)
+        self.assertIn("(cn=Servidores)", filtro)
+        self.assertIn("(cn=beta-*)", filtro)
+
+    def test_grupo_nativo_com_caractere_de_filtro_ldap_e_recusado(self):
+        for ruim in ("a)(cn=*", "x*", "a\\b", "a b"):
+            comp = _util.compor_exemplo()
+            comp.orgao["identidade"]["mapeamento_grupos"]["beta-ti"] = [ruim]
+            with self.assertRaises(ErroRender, msg=ruim):
+                self._ldap(comp)
+
+    def test_grupo_nativo_igual_a_grupo_beta_e_recusado(self):
+        comp = _util.compor_exemplo()
+        comp.orgao["identidade"]["mapeamento_grupos"]["beta-ti"] = ["sec-saude"]
+        with self.assertRaises(ErroRender):
+            self._ldap(comp)
 
     def test_lista_de_variaveis_que_o_pipeline_deve_fornecer(self):
         v = self.json("keycloak/variaveis-de-ambiente.json")["variaveis"]

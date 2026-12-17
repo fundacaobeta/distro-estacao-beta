@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "OBSOLETO: rascunho inicial do renderizador, sem uso. O contrato vigente e alicerce/infra/tfvars.schema.json (dono: alicerce/infra). Remover este arquivo (aguardando aprovacao de exclusao).",
+  "deprecated": true,
+  "$id": "https://fundacaobeta.example/schemas/beta.tfvars.v1.json",
+  "title": "beta.tfvars/v1: variaveis do OpenTofu geradas a partir do tenant",
+  "description": "Contrato entre config/renderizadores/tfvars.py (produtor) e alicerce/infra (consumidor). Cada chave de primeiro nivel e uma variable do modulo raiz. Nunca contem segredo, so referencias sops://.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "esquema",
+    "tenant",
+    "nucleo",
+    "identidade",
+    "aplicacoes",
+    "secretarias",
+    "cloudflare",
+    "backup",
+    "uem",
+    "segredos_ref"
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
+    },
+    "refSops": {
+      "type": "string",
+      "pattern": "^sops://[a-z0-9][a-z0-9/_.-]*$"
+    }
+  },
+  "properties": {
+    "esquema": {
+      "const": "beta.tfvars/v1"
+    },
+    "tenant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orgao",
+        "ibge",
+        "esfera",
+        "uf",
+        "porte",
+        "topologia",
+        "dominio"
+      ],
+      "properties": {
+        "orgao": {
+          "$ref": "#/$defs/slug"
+        },
+        "ibge": {
+          "type": "string",
+          "pattern": "^[0-9]{7}$"
+        },
+        "esfera": {
+          "enum": [
+            "municipal",
+            "estadual",
+            "federal"
+          ]
+        },
+        "uf": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "porte": {
+          "enum": [
+            "P",
+            "M",
+            "G"
+          ]
+        },
+        "topologia": {
+          "enum": [
+            "local",
+            "nuvem",
+            "hibrida",
+            "consorcio"
+          ]
+        },
+        "dominio": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+$"
+        },
+        "consorcio": {
+          "$ref": "#/$defs/slug"
+        }
+      }
+    },
+    "nucleo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versao",
+        "canal"
+      ],
+      "properties": {
+        "versao": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+"
+        },
+        "canal": {
+          "enum": [
+            "dev",
+            "piloto",
+            "estavel"
+          ]
+        }
+      }
+    },
+    "identidade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "realm",
+        "provedor",
+        "dominio",
+        "kerberos_realm",
+        "replicas",
+        "provedores_externos",
+        "govbr"
+      ],
+      "properties": {
+        "realm": {
+          "type": "string",
+          "pattern": "^beta-[a-z0-9-]+$"
+        },
+        "provedor": {
+          "enum": [
+            "ucs",
+            "samba-ad",
+            "freeipa",
+            "openldap",
+            "ad-existente"
+          ]
+        },
+        "dominio": {
+          "type": "string",
+          "pattern": "^[a-z0-9.-]+$"
+        },
+        "kerberos_realm": {
+          "type": "string",
+          "pattern": "^[A-Z0-9.-]+$"
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "provedores_externos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "entra",
+              "google",
+              "saml",
+              "oidc"
+            ]
+          }
+        },
+        "govbr": {
+          "type": "boolean"
+        }
+      }
+    },
+    "aplicacoes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/slug"
+      }
+    },
+    "secretarias": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/slug"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "perfil",
+          "grupo"
+        ],
+        "properties": {
+          "perfil": {
+            "$ref": "#/$defs/slug"
+          },
+          "grupo": {
+            "type": "string",
+            "pattern": "^sec-[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "cloudflare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workers",
+        "access"
+      ],
+      "properties": {
+        "workers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "access": {
+          "type": "boolean"
+        }
+      }
+    },
+    "backup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "habilitado"
+      ],
+      "properties": {
+        "habilitado": {
+          "type": "boolean"
+        },
+        "destino": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retencao_dias": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "uem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "painel",
+        "wazuh"
+      ],
+      "properties": {
+        "painel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wazuh": {
+          "type": "boolean"
+        }
+      }
+    },
+    "segredos_ref": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/refSops"
+      }
+    }
+  }
+}

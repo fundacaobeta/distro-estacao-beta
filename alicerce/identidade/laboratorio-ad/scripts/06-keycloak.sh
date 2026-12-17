@@ -20,18 +20,18 @@ rnd() { openssl rand -hex 12; }
 { echo "BETA_LDAP_BIND_DN=$(sdc samba-tool user show svc-keycloak --attributes=distinguishedName | sed -n 's/^distinguishedName: //p')"; echo "BETA_LDAP_BIND_CREDENCIAL=$(senha svc-keycloak)"
   for v in $("$PY" -c "import json,sys;print(' '.join(json.load(open('$T/keycloak/variaveis-de-ambiente.json'))['variaveis']))"); do
     case $v in BETA_LDAP_*) ;; *) echo "$v=lab-$(rnd)";; esac; done; } > "$ESTADO/keycloak.env"; chmod 600 "$ESTADO/keycloak.env"
-# Lacuna do renderizador (ver ESTUDO.md): o realm não traz o mapper de username (sAMAccountName). Sem ele o Keycloak
-# não pede o atributo ao AD e recusa todo usuário ("null username"). O laboratório o acrescenta aqui e não toca config/.
-if [ "${SEM_MAPPER_USERNAME:-0}" = 1 ]; then cp "$REALM_ARQ" "$ESTADO/realm.json"; else
+# O realm de config/renderizadores ja traz o mapper de username (sAMAccountName). SEM_MAPPER_USERNAME=1 o tira
+# para reproduzir a falha do laboratorio de 17/12 ("null username", todos os usuarios recusados).
+if [ "${SEM_MAPPER_USERNAME:-0}" = 1 ]; then
 "$PY" - "$REALM_ARQ" "$ESTADO/realm.json" <<'P'
 import json,sys
 r=json.load(open(sys.argv[1]))
 for c in r["components"]["org.keycloak.storage.UserStorageProvider"]:
-    c["subComponents"]["org.keycloak.storage.ldap.mappers.LDAPStorageMapper"].append({"name":"username","providerId":"user-attribute-ldap-mapper","config":{
-      "ldap.attribute":["sAMAccountName"],"user.model.attribute":["username"],"read.only":["true"],"always.read.value.from.ldap":["false"],"is.mandatory.in.ldap":["true"]}})
+    l=c["subComponents"]["org.keycloak.storage.ldap.mappers.LDAPStorageMapper"]
+    l[:]=[m for m in l if m["name"]!="username"]
 json.dump(r,open(sys.argv[2],"w"),indent=1,sort_keys=True)
 P
-fi
+else cp "$REALM_ARQ" "$ESTADO/realm.json"; fi
 docker run --rm --network $REDE --env-file "$ESTADO/keycloak.env" \
   -e KEYCLOAK_URL=http://$IP_KC:8080 -e KEYCLOAK_USER=admin -e KEYCLOAK_PASSWORD="$(cat "$ESTADO/senha-keycloak-admin")" \
   -e IMPORT_VARSUBSTITUTION_ENABLED=true -e IMPORT_FILES_LOCATIONS=/cfg/realm.json -v "$ESTADO/realm.json:/cfg/realm.json:ro" $CLI_IMG 2>&1 | tail -15

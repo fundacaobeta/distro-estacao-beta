@@ -2,6 +2,10 @@
 
 Ambiente: macOS arm64, Docker Desktop (8 GB). Samba 4.22.11 (Debian 13), SSSD 2.10.1 e adcli/realmd (Debian 13), Keycloak 26.4.7, keycloak-config-cli 6.6.0 (imagem `-26.5.5`, a mais próxima de 26.4 com tag publicada). Tudo em arm64, sem emulação. Os scripts `scripts/01` a `08` reproduzem cada resultado abaixo.
 
+## Atualização: defeitos 1 e 2 corrigidos e reprovados
+
+Os achados 1 e 2 (mapper de `username` e `mapeamento_grupos`) foram corrigidos em `config/renderizadores/keycloak.py` e o renderizador de identidade foi para `config/renderizadores/identidade.py` (estudo em `config/renderizadores/ESTUDO.md`). Reexecução no laboratório, sem o mapper manual: 14 usuários importados, 0 falhas; grupos batem com o AD; `tipref.so` (só `TI-Prefeitura`) recebe `beta-ti`; `05-testes-estacao.sh` com o renderizador novo repetiu T3 e T4 (offline 1ª tentativa 6,4 s, revogação online 3,6 s, offline até recusa 4,9 s); `sssctl domain-status` responde com o `ifp` ligado. `SEM_MAPPER_USERNAME=1` agora remove o mapper do realm gerado, para reproduzir a falha antiga. O achado 4, 5 e 6 já estavam no renderizador.
+
 ## Provado (comando e resultado)
 
 | Item | Resultado |
@@ -71,7 +75,7 @@ Limite: medido em contêiner arm64 e não em máquina de 2 GB (T2 continua `[hum
 - **Login gráfico** (T1): não há sessão gráfica no contêiner. `[humano]` ou VM.
 - **Automount SMB com Kerberos** (T9): só o home local foi testado.
 - **Expiração do cache em 14 dias**: o valor foi lido pelo SSSD (mensagem do PAM), mas o dia 15 não foi simulado.
-- **`sssctl domain-status`** não funciona sem o responder `ifp`, que o renderizador não habilita (de propósito, por RAM). O estado offline foi inferido pelo comportamento.
+- **`sssctl domain-status`** só funciona com o responder `ifp` (pacote `sssd-dbus`). Agora o renderizador o habilita; o custo de RAM do `ifp` não foi medido, e as medidas de RAM acima são da configuração sem `ifp`.
 - **Login pelo Keycloak** (fluxo de senha do usuário do AD): só sincronização e grupos.
 - **Entra, gov.br e demais provedores** do realm: segredos fictícios, sem teste.
 - **Medição em máquina de 2 GB** (T2) e **teste de mutação** (T16).

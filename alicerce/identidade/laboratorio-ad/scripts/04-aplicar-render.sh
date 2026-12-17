@@ -1,9 +1,9 @@
 #!/bin/sh
-# Aplica na estação os arquivos de render/render_identidade.py (sssd.conf, krb5.conf, sudoers, pam-config) e valida.
+# Aplica na estação os arquivos de config/renderizadores/identidade.py (sssd.conf, krb5.conf, sudoers, pam-config) e valida.
 set -eu; . "$(dirname "$0")/lib.sh"
 PY=${PY:-$RAIZ/.venv/bin/python}; [ -x "$PY" ] || PY=python3
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-"$PY" "$AQUI/render/render_identidade.py" --tenant "$RAIZ/config/tenants/exemplo-betim" --saida "$T" >/dev/null
+"$PY" "$RAIZ/config/renderizadores/renderizar.py" --tenant "$RAIZ/config/tenants/exemplo-betim" --saida "$T" --so identidade >/dev/null
 docker cp "$T/etc/." "$EST:/etc/"
 docker cp "$T/usr/." "$EST:/usr/"
 sest chown -R root:root /etc/sudoers.d /etc/sssd /etc/krb5.conf /etc/beta

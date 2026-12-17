@@ -1,35 +1,30 @@
 #!/usr/bin/env python3
-"""Renderizador de identidade da estação (T5 de identidade/identidade-na-estacao).
+"""Renderizador de identidade da estacao (T5 de identidade/identidade-na-estacao).
 
-Entrada: bloco `identidade` do tenant composto (config/tenants/<tenant>) mais as secretarias.
-Saída (caminhos relativos, mesmos bytes para a mesma entrada):
+Entrada: bloco `identidade` do tenant composto mais as secretarias.
+Saida (caminhos relativos, mesmos bytes para a mesma entrada):
 
     etc/sssd/sssd.conf                  modo 0600
     etc/krb5.conf
     etc/sudoers.d/beta                  modo 0440
     usr/share/pam-configs/beta-mkhomedir      home no primeiro login, 0700 (T9)
-    etc/beta/identidade.json            cópia do bloco, sem segredo
+    etc/beta/identidade.json            copia do bloco, sem segredo
     etc/beta/perfis-por-grupo.tsv       grupo sec-* -> secretaria -> perfil (T7)
     modos.json                          modo de cada arquivo (o instalador aplica)
 
-Interface: `renderizar(ctx) -> dict[str, bytes]`, a mesma de config/renderizadores/*.py, para
-poder ser registrado em `RENDERIZADORES` de config/renderizadores/renderizar.py sem mudança.
-Uso isolado:  render_identidade.py --tenant DIR --saida DIR
-Sem relógio, sem ambiente, sem segredo.
+Correcoes validadas no laboratorio de 17/12 (alicerce/identidade/laboratorio-ad/ESTUDO.md):
+sem `config_file_version` (o SSSD 2.10 recusa na secao [sssd]), pam-config em /usr/share/pam-configs/
+(o pam-auth-update nao le /etc/pam-configs/), `sudo_provider = none` e o responder `ifp` (sssctl domain-status).
+O `memcache_size_*` fica no padrao do SSSD ate decisao do dono (identidade/identidade-na-estacao, T20).
+
+Uso: `renderizar.py --tenant DIR --saida DIR --so identidade`. Sem relogio, sem ambiente, sem segredo.
 """
 from __future__ import annotations
 
-import argparse
 import json
 import re
-import sys
-from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(RAIZ / "config" / "renderizadores"))
-sys.path.insert(0, str(RAIZ / "config" / "ferramentas"))
-
-from comum import Contexto, ErroRender  # noqa: E402
+from comum import Contexto, ErroRender
 
 # Papéis do contrato (identidade/servidor-de-identidade, plano §3). O renderizador não inventa papel.
 PAPEIS_BETA = ("beta-admin-tenant", "beta-auditor", "beta-estagiario", "beta-gestor", "beta-servidor", "beta-suporte", "beta-ti")
@@ -69,9 +64,9 @@ def _sssd(ident: dict) -> str:
     permitidos = sorted(set(PAPEIS_BETA) | set(_grupos_org(ident)) | {n for v in nativos.values() for n in v})
     dominio, reino = maq["dominio"], maq["kerberos_realm"]
     linhas = [
-        "# Gerado por render_identidade.py a partir do bloco identidade do tenant. Não edite à mão.",
+        "# Gerado por config/renderizadores/identidade.py a partir do bloco identidade do tenant. Não edite à mão.",
         "[sssd]",
-        "services = nss, pam",
+        "services = nss, pam, ifp",
         f"domains = {dominio}",
         "",
         "[nss]",
@@ -107,7 +102,7 @@ def _krb5(ident: dict) -> str:
     maq = ident["maquina"]
     dominio, reino = maq["dominio"], maq["kerberos_realm"]
     return "\n".join([
-        "# Gerado por render_identidade.py. KDC por SRV (dns_lookup_kdc), sem nome de servidor fixo.",
+        "# Gerado por config/renderizadores/identidade.py. KDC por SRV (dns_lookup_kdc), sem nome de servidor fixo.",
         "[libdefaults]",
         f"    default_realm = {reino}",
         "    dns_lookup_realm = false",
@@ -126,7 +121,7 @@ def _krb5(ident: dict) -> str:
 def _sudoers(ident: dict) -> str:
     nativos = _nativos(ident)
     linhas = [
-        "# Gerado por render_identidade.py. Só beta-ti e beta-suporte têm sudo (R5).",
+        "# Gerado por config/renderizadores/identidade.py. Só beta-ti e beta-suporte têm sudo (R5).",
         "Defaults use_pty",
         'Defaults logfile="/var/log/sudo-beta.log"',
         "Defaults syslog=authpriv",
@@ -174,28 +169,3 @@ def renderizar(ctx: Contexto) -> dict[str, bytes]:
         "modos.json": json.dumps({"etc/sssd/sssd.conf": "0600", "etc/sudoers.d/beta": "0440"}, indent=2, sort_keys=True) + "\n",
     }
     return {k: v.encode("utf-8") for k, v in saida.items()}
-
-
-def main(argv=None) -> int:
-    import compor
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tenant", type=Path, required=True)
-    ap.add_argument("--saida", type=Path, required=True)
-    ap.add_argument("--nucleo", type=Path, default=compor.raiz_config() / "nucleo")
-    a = ap.parse_args(argv)
-    comp = compor.compor_tenant(a.tenant, a.nucleo)
-    try:
-        arquivos = renderizar(Contexto(comp))
-    except ErroRender as e:
-        print(f"ERRO: {e}", file=sys.stderr)
-        return 1
-    for rel, dados in sorted(arquivos.items()):
-        d = a.saida / rel
-        d.parent.mkdir(parents=True, exist_ok=True)
-        d.write_bytes(dados)
-    print(f"{len(arquivos)} arquivo(s) em {a.saida}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

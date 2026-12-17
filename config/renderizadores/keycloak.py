@@ -71,10 +71,59 @@ def _dn(dominio: str) -> str:
     return ",".join(f"DC={p}" for p in dominio.split("."))
 
 
+# Como cada tipo de diretorio expoe usuarios e grupos ao Keycloak. A chave e `identidade.maquina.provedor`.
+#  - AD (Active Directory, Samba AD, UCS com Samba 4): usuario `sAMAccountName`, grupo `group` com `member` (DN).
+#  - LDAP POSIX (OpenLDAP e GLAuth): usuario `uid`, grupo `groupOfUniqueNames` com `uniqueMember` (DN), como o
+#    laboratorio de alicerce/infra provou com o GLAuth. `uuid` fica em `uid` porque o GLAuth nao publica entryUUID.
+# freeipa nao tem perfil: levanta erro em vez de gerar um realm que nao importa usuario.
+_AD = {
+    "vendor": "ad", "usuario": "sAMAccountName", "rdn": "cn", "uuid": "objectGUID",
+    "classes_usuario": "person, organizationalPerson, user", "classes_grupo": "group",
+    "membro": "member", "membro_tipo": "DN", "usuarios_dn": "CN=Users,{base}", "grupos_dn": "{base}",
+}
+_POSIX = {
+    "vendor": "other", "usuario": "uid", "rdn": "uid", "uuid": "uid",
+    "classes_usuario": "posixAccount", "classes_grupo": "groupOfUniqueNames",
+    "membro": "uniqueMember", "membro_tipo": "DN", "usuarios_dn": "{base}", "grupos_dn": "ou=groups,{base}",
+}
+PERFIS_DIRETORIO = {"ucs": _AD, "samba-ad": _AD, "ad-existente": _AD, "openldap": _POSIX}
+RE_GRUPO_NATIVO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def _perfil_diretorio(provedor: str) -> dict:
+    p = PERFIS_DIRETORIO.get(provedor)
+    if p is None:
+        raise ErroRender(f"identidade.maquina.provedor: {provedor!r} sem perfil de federacao LDAP no Keycloak "
+                         f"(validos: {', '.join(sorted(PERFIS_DIRETORIO))})")
+    return p
+
+
+def grupos_nativos(ident: dict) -> dict[str, list[str]]:
+    """`mapeamento_grupos` validado: papel/grupo Beta -> nomes de grupo do diretorio.
+
+    O nome entra no filtro LDAP do mapper de grupos; so se aceitam letras, digitos, `.`, `_` e `-`,
+    o que torna impossivel injetar `(`, `)`, `*` ou `\\` no filtro.
+    """
+    saida: dict[str, list[str]] = {}
+    for beta, nativos in sorted((ident.get("mapeamento_grupos") or {}).items()):
+        for n in nativos:
+            if not RE_GRUPO_NATIVO.match(n):
+                raise ErroRender(f"identidade.mapeamento_grupos: nome de grupo nativo invalido: {n!r}")
+        saida[beta] = sorted(set(nativos))
+    return saida
+
+
 def _mapeador_atributo(nome: str, modelo: str, ldap: str) -> dict:
     return {"name": nome, "providerId": "user-attribute-ldap-mapper", "config": {
         "user.model.attribute": [modelo], "ldap.attribute": [ldap], "read.only": ["true"],
         "always.read.value.from.ldap": ["true"], "is.mandatory.in.ldap": ["false"]}}
+
+
+def _mapeador_username(ldap: str) -> dict:
+    """Obrigatorio: sem ele o usuario importado fica sem `username`. `sAMAccountName` no AD, `uid` no LDAP POSIX."""
+    return {"name": "username", "providerId": "user-attribute-ldap-mapper", "config": {
+        "user.model.attribute": ["username"], "ldap.attribute": [ldap], "read.only": ["true"],
+        "always.read.value.from.ldap": ["false"], "is.mandatory.in.ldap": ["true"]}}
 
 
 def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
@@ -87,31 +136,38 @@ def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
     for p in ap.get("provedores", []):
         tipo = p["tipo"]
         if tipo == "ldap":
-            base = _dn(maq["dominio"])
+            pf = _perfil_diretorio(maq["provedor"])
+            base = _dn(maq["dominio"]) if pf is _AD else ",".join(f"dc={x}" for x in maq["dominio"].split("."))
+            nativos = sorted({n for v in grupos_nativos(ident).values() for n in v})
+            filtro = "".join(f"(cn={c})" for c in ["beta-*", "sec-*", "org-*", *nativos])
             componentes.setdefault("org.keycloak.storage.UserStorageProvider", []).append({
                 "name": "diretorio-do-orgao",
                 "providerId": "ldap",
                 "config": {
-                    "vendor": ["ad"],
+                    "vendor": [pf["vendor"]],
                     "connectionUrl": [f"ldaps://{maq['dominio']}:636"],
-                    "usersDn": [f"CN=Users,{base}"],
+                    "usersDn": [pf["usuarios_dn"].format(base=base)],
                     "bindDn": [env("ldap", "bind_dn")],
                     "bindCredential": [env("ldap", "bind_credencial")],
                     "authType": ["simple"],
                     "useTruststoreSpi": ["ldapsOnly"],
                     "startTls": ["false"],
                     "editMode": ["READ_ONLY"],
-                    "usernameLDAPAttribute": ["sAMAccountName"],
-                    "rdnLDAPAttribute": ["cn"],
-                    "uuidLDAPAttribute": ["objectGUID"],
-                    "userObjectClasses": ["person, organizationalPerson, user"],
+                    "usernameLDAPAttribute": [pf["usuario"]],
+                    "rdnLDAPAttribute": [pf["rdn"]],
+                    "uuidLDAPAttribute": [pf["uuid"]],
+                    "userObjectClasses": [pf["classes_usuario"]],
                     "enabled": ["true"],
                     "importEnabled": ["true"],
                 },
-                # Associacao usuario-grupo (issue #65). No AD o grupo e `group` e lista os membros em
-                # `member` com o DN. So os grupos do contrato (beta-*, sec-*, org-*) entram.
-                # O import nao cria os mapeadores padrao que o console cria: e-mail e nome vao aqui.
+                # O import (keycloak-config-cli) NAO roda o onCreate do provedor LDAP, que no console e na API
+                # REST cria os mapeadores padrao. Sem o de `username` o Keycloak nao pede o atributo ao
+                # diretorio e recusa todo usuario ("User returned from LDAP has null username"; laboratorio
+                # de 17/12: 14 de 14 falhas). Por isso username, e-mail e nome saem aqui, por tipo de diretorio.
+                # Grupos: so os do contrato (beta-*, sec-*, org-*) e os nativos de `mapeamento_grupos`.
+                # O papel Beta dos nativos vem do grupo do realm de mesmo nome (ver `realm()`).
                 "subComponents": {"org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+                    _mapeador_username(pf["usuario"]),
                     _mapeador_atributo("email", "email", "mail"),
                     _mapeador_atributo("first name", "firstName", "givenName"),
                     _mapeador_atributo("last name", "lastName", "sn"),
@@ -119,15 +175,15 @@ def _provedores(o: dict, realm: str) -> tuple[list[dict], dict, list[dict]]:
                         "name": "grupos",
                         "providerId": "group-ldap-mapper",
                         "config": {
-                            "groups.dn": [base],
+                            "groups.dn": [pf["grupos_dn"].format(base=base)],
                             "group.name.ldap.attribute": ["cn"],
-                            "group.object.classes": ["group"],
+                            "group.object.classes": [pf["classes_grupo"]],
                             "preserve.group.inheritance": ["false"],
                             "ignore.missing.groups": ["true"],
-                            "membership.ldap.attribute": ["member"],
-                            "membership.attribute.type": ["DN"],
-                            "membership.user.ldap.attribute": ["sAMAccountName"],
-                            "groups.ldap.filter": ["(|(cn=beta-*)(cn=sec-*)(cn=org-*))"],
+                            "membership.ldap.attribute": [pf["membro"]],
+                            "membership.attribute.type": [pf["membro_tipo"]],
+                            "membership.user.ldap.attribute": [pf["usuario"]],
+                            "groups.ldap.filter": [f"(|{filtro})"],
                             "mode": ["READ_ONLY"],
                             "user.roles.retrieve.strategy": ["LOAD_GROUPS_BY_MEMBER_ATTRIBUTE"],
                             "memberof.ldap.attribute": ["memberOf"],
@@ -229,6 +285,27 @@ def _fluxo_mfa(metodos: list[str]) -> tuple[list[dict], list[dict]]:
     return fluxos, config
 
 
+def _grupos_nativos_com_papel(ident: dict, ja: set[str], exigir_mfa: set[str]) -> list[dict]:
+    """Grupos do diretorio do orgao (`mapeamento_grupos`) como grupos do realm com o papel Beta.
+
+    O `group-ldap-mapper` sincroniza o grupo do diretorio pelo nome (`cn`) e reaproveita o grupo do realm
+    que ja existe com esse nome, mantendo o mapeamento de papel. Quem esta em `TI-Prefeitura` passa a ter
+    o papel `beta-ti` (e `beta-mfa-obrigatorio`, se `beta-ti` esta em `mfa.exigir_para`).
+    Chave `org-*` nao e papel: so herda o papel de MFA.
+    """
+    papeis: dict[str, set[str]] = {}
+    for beta, nativos in grupos_nativos(ident).items():
+        for n in nativos:
+            if n in ja:
+                raise ErroRender(f"identidade.mapeamento_grupos: o grupo nativo {n!r} ja e um grupo Beta do realm")
+            alvo = papeis.setdefault(n, set())
+            if beta in PAPEIS_BETA:
+                alvo.add(beta)
+            if beta in exigir_mfa:
+                alvo.add(PAPEL_MFA)
+    return [({"name": n, "realmRoles": sorted(r)} if r else {"name": n}) for n, r in sorted(papeis.items())]
+
+
 def realm(ctx: Contexto) -> dict:
     o = ctx.orgao
     ident = o["identidade"]
@@ -282,7 +359,7 @@ def realm(ctx: Contexto) -> dict:
         "attributes": {"beta.contrato": ident["contrato"], "beta.mfa.exigir_para": ",".join(mfa.get("exigir_para") or [])},
         "roles": {"realm": [{"name": p, "description": f"Papel padrao Beta {p}"} for p in PAPEIS_BETA]},
         "groups": [({"name": g, "realmRoles": [PAPEL_MFA]} if usa_mfa and g in exigir else {"name": g})
-                   for g in sorted(grupos)],
+                   for g in sorted(grupos)] + _grupos_nativos_com_papel(ident, grupos, exigir if usa_mfa else set()),
         "clients": clientes,
         "identityProviders": idps,
         "identityProviderMappers": mapeadores,

@@ -39,6 +39,13 @@ for u in users:
     if not isinstance(gs, list): raise SystemExit("groups de %s: %r" % (u["username"], gs))
     res[u["username"]] = sorted(x["name"] for x in gs)
 out["usuarios"] = res
+# papeis efetivos do realm (diretos, por grupo e compostos): o que o token leva em realm_access.roles
+papeis = {}
+for u in users:
+    _, rs = req("GET", f"/admin/realms/{R}/users/{u['id']}/role-mappings/realm/composite", tok=tok)
+    if not isinstance(rs, list): raise SystemExit("papeis de %s: %r" % (u["username"], rs))
+    papeis[u["username"]] = sorted(x["name"] for x in rs if x["name"].startswith("beta-"))
+out["papeis"] = papeis
 _, grupos = req("GET", f"/admin/realms/{R}/groups?max=100", tok=tok)
 out["grupos_do_realm"] = sorted(x["name"] for x in grupos)
 print(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True))

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Renderiza os artefatos do tenant a partir da composicao validada.
 
-    python renderizar.py --tenant DIR --saida DIR [--nucleo DIR] [--so chromium,desktop,...]
+    python renderizar.py --tenant DIR --saida DIR [--nucleo DIR] [--so chromium,desktop,identidade,...]
 
 Renderizadores (cada um e deterministico: mesma entrada, mesmos bytes):
     chromium   politicas gerenciadas do Chromium por secretaria  (chama estacao/politicas/chromium/render.py)
     desktop    dconf, Xfce (xfconf e Kiosk) e KDE Kiosk por secretaria
+    identidade sssd.conf, krb5.conf, sudoers e pam-config da estacao (por grupo do diretorio)
     keycloak   realm e clientes OIDC no formato do keycloak-config-cli
     opentofu   tenant.auto.tfvars.json e o JSON Schema do arquivo
     perfis     modulos e pacotes de cada perfil em uso
@@ -23,6 +24,7 @@ from pathlib import Path
 
 import chromium
 import desktop
+import identidade
 import keycloak
 import pacotes
 import tfvars
@@ -34,6 +36,7 @@ import validar
 RENDERIZADORES = {
     "chromium": chromium.renderizar,
     "desktop": desktop.renderizar,
+    "identidade": identidade.renderizar,
     "keycloak": keycloak.renderizar,
     "opentofu": tfvars.renderizar,
     "perfis": pacotes.renderizar,

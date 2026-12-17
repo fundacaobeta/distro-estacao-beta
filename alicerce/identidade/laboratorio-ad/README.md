@@ -6,7 +6,7 @@ Laboratório de identidade da estação contra um Samba AD DC em contêiner arm6
 
 | Caminho | O que é |
 |---|---|
-| `render/render_identidade.py` | `sssd.conf`, `krb5.conf`, `sudoers.d/beta`, pam-config de home 0700, `identidade.json`, `perfis-por-grupo.tsv` |
+| `../../../config/renderizadores/identidade.py` | `sssd.conf`, `krb5.conf`, `sudoers.d/beta`, pam-config de home 0700, `identidade.json`, `perfis-por-grupo.tsv` (movido de `render/`; rode com `renderizar.py --so identidade`) |
 | `dc/`, `scripts/01-subir-dc.sh` | Samba AD DC (Debian 13) com DNS interno e LDAPS |
 | `scripts/02-criar-diretorio.sh` | grupos, usuários, OU de máquinas, `svc-ingresso` delegada, `MachineAccountQuota=0`, zona reversa |
 | `estacao/`, `scripts/03-subir-estacao.sh` | Debian 13 com systemd, realmd, SSSD, adcli |
@@ -14,7 +14,7 @@ Laboratório de identidade da estação contra um Samba AD DC em contêiner arm6
 | `scripts/05-testes-estacao.sh` | T3 (offline) e T4 (revogação) com tempos |
 | `scripts/06-keycloak.sh`, `07-verificar-keycloak.sh`, `kc_api.py` | Keycloak 26.4 + keycloak-config-cli e conferência dos grupos pela API admin |
 | `scripts/08-medir-ram.sh` | PSS do SSSD, cgroup do DC e do Keycloak |
-| `testes/`, `testar.sh` | testes unitários do renderizador, determinismo, `sh -n` (sem rede e sem Docker) |
+| `testar.sh` | roda `config/renderizadores/tests/test_identidade.py`, determinismo, `sh -n` (sem rede e sem Docker) |
 
 Roteiro completo (precisa de Docker; `ingresso` é feito à mão, ver abaixo):
 
@@ -29,7 +29,7 @@ sh scripts/06-keycloak.sh && sh scripts/07-verificar-keycloak.sh && sh scripts/0
 
 ```sh
 sh alicerce/identidade/laboratorio-ad/testar.sh
-.venv/bin/python alicerce/identidade/laboratorio-ad/render/render_identidade.py --tenant config/tenants/exemplo-betim --saida /tmp/id
+.venv/bin/python config/renderizadores/renderizar.py --tenant config/tenants/exemplo-betim --saida /tmp/id --so identidade
 ```
 
 Senhas de laboratório são geradas na hora e ficam em `$BETA_IDENT_ESTADO` (padrão `/tmp/beta-ident-estado`), nunca no repositório.

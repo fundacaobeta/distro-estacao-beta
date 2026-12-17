@@ -1,12 +1,11 @@
-import sys, unittest
-from pathlib import Path
-AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parent / "render"))
-import render_identidade as r  # noqa: E402
+import unittest
+
+import _util  # noqa: F401  (ajusta o sys.path)
 import compor  # noqa: E402
+import identidade as r  # noqa: E402
 from comum import Contexto, ErroRender  # noqa: E402
 
-TENANT = r.RAIZ / "config" / "tenants" / "exemplo-betim"
+TENANT = _util.EXEMPLO
 
 
 def ctx():
@@ -24,6 +23,17 @@ class T(unittest.TestCase):
         self.assertIn("use_fully_qualified_names = False", s)
         self.assertIn("enumerate = False", s)
         self.assertIn("simple_allow_groups = Servidores, TI-Prefeitura, beta-admin-tenant", s)
+
+    def test_correcoes_do_laboratorio(self):
+        arq = r.renderizar(ctx())
+        s = arq["etc/sssd/sssd.conf"].decode()
+        self.assertNotIn("config_file_version", s)
+        self.assertIn("sudo_provider = none", s)
+        self.assertIn("services = nss, pam, ifp", s)
+        # memcache fica no padrao do SSSD ate decisao do dono
+        self.assertNotIn("memcache_size", s)
+        self.assertIn("usr/share/pam-configs/beta-mkhomedir", arq)
+        self.assertFalse([k for k in arq if k.startswith("etc/pam-configs")])
 
     def test_sudo_so_ti_e_suporte(self):
         linhas = [l for l in r.renderizar(ctx())["etc/sudoers.d/beta"].decode().splitlines() if l.startswith("%")]
