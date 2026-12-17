@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://beta.br/schemas/relatorio-agente.schema.json",
+  "title": "Relatório final de uma frente de agente",
+  "description": "R9 de laboratorio/avaliacao-de-qualidade. Separa o que foi provado (com comando que reproduz), o que só foi escrito e o que é [humano].",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["frente", "arquivos", "provado", "escrito_nao_executado", "humano", "achados", "ajustes_specs", "limpeza"],
+  "properties": {
+    "frente": { "$ref": "#/$defs/texto", "description": "Nome da frente, por exemplo \"perguntas\"." },
+    "arquivos": {
+      "type": "array",
+      "description": "Arquivos criados ou alterados, relativos à raiz do repositório.",
+      "items": { "$ref": "#/$defs/caminhoRelativo" },
+      "uniqueItems": true
+    },
+    "provado": {
+      "type": "array",
+      "description": "Cada afirmação provada traz o comando que a reproduz e o resultado observado.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["afirmacao", "comando", "resultado"],
+        "properties": {
+          "afirmacao": { "$ref": "#/$defs/texto" },
+          "comando": { "$ref": "#/$defs/texto", "description": "Comando executável a partir da raiz do repositório, sem rede." },
+          "resultado": { "$ref": "#/$defs/texto", "description": "Saída ou código de saída observado." }
+        }
+      }
+    },
+    "escrito_nao_executado": {
+      "type": "array",
+      "description": "O que foi escrito mas não rodado, com o motivo.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "motivo"],
+        "properties": {
+          "item": { "$ref": "#/$defs/texto" },
+          "motivo": { "$ref": "#/$defs/texto" }
+        }
+      }
+    },
+    "humano": {
+      "type": "array",
+      "description": "Tarefas que exigem pessoa, as mesmas que levam [humano] nos tasks.md.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tarefa", "motivo"],
+        "properties": {
+          "tarefa": { "$ref": "#/$defs/texto" },
+          "motivo": { "$ref": "#/$defs/texto" },
+          "criterio_de_sucesso": { "$ref": "#/$defs/texto" }
+        }
+      }
+    },
+    "achados": {
+      "type": "array",
+      "description": "Achados reais no repositório, com número e onde foi visto.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["descricao", "severidade"],
+        "properties": {
+          "descricao": { "$ref": "#/$defs/texto" },
+          "severidade": { "enum": ["critica", "alta", "media", "baixa"] },
+          "arquivo": { "type": "string", "pattern": "^[^/\\s][^\\s]*(:[0-9]+)?$" },
+          "quantidade": { "type": "integer", "minimum": 0 },
+          "sugestao": { "$ref": "#/$defs/texto" }
+        }
+      }
+    },
+    "ajustes_specs": {
+      "type": "array",
+      "description": "Ajustes que a frente propõe ou fez nas specs.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["spec", "ajuste"],
+        "properties": {
+          "spec": { "type": "string", "pattern": "^[a-z]+/[a-z0-9-]+$", "description": "Referência dominio/nome." },
+          "ajuste": { "$ref": "#/$defs/texto" },
+          "aplicado": { "type": "boolean", "description": "Verdadeiro se a frente já alterou a spec." }
+        }
+      }
+    },
+    "limpeza": {
+      "type": "object",
+      "description": "O que foi removido e o que ficou (arquivos temporários, worktrees, saídas).",
+      "additionalProperties": false,
+      "required": ["removido", "mantido"],
+      "properties": {
+        "removido": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+        "mantido": { "type": "array", "items": { "$ref": "#/$defs/texto" } }
+      }
+    }
+  },
+  "$defs": {
+    "texto": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "caminhoRelativo": { "type": "string", "minLength": 1, "pattern": "^[^/\\s~][^\\s]*$" }
+  }
+}

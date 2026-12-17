@@ -1,0 +1,47 @@
+{
+  "frente": "perguntas",
+  "arquivos": [
+    "ferramentas/avaliacao/perguntas/perguntas.yaml",
+    "ferramentas/avaliacao/perguntas/perguntas.py"
+  ],
+  "provado": [
+    {
+      "afirmacao": "O golden set tem 50 ou mais perguntas e todas as fontes contêm o trecho citado",
+      "comando": "ferramentas/avaliacao/perguntas/avaliar.sh",
+      "resultado": "perguntas: 80; erros: 0 (saída 0)"
+    }
+  ],
+  "escrito_nao_executado": [
+    {
+      "item": "Roteiros de IA (consistencia, auditor, redacao)",
+      "motivo": "A primeira rodada é feita pelo coordenador com um agente"
+    }
+  ],
+  "humano": [
+    {
+      "tarefa": "Escolher o modelo que roda o executor do golden set",
+      "motivo": "Decisão do dono (pergunta 2 da spec)",
+      "criterio_de_sucesso": "Comando configurado e nota publicada em lab/resultados/avaliacoes/"
+    }
+  ],
+  "achados": [
+    {
+      "descricao": "A spec de seguranca cita cosign para a release e a ADR de gestao propõe minisign",
+      "severidade": "media",
+      "arquivo": "docs/specs/seguranca/cadeia-de-software-segura/spec.md:18",
+      "quantidade": 1,
+      "sugestao": "Perguntar ao dono qual ferramenta assina a release"
+    }
+  ],
+  "ajustes_specs": [
+    {
+      "spec": "laboratorio/avaliacao-de-qualidade",
+      "ajuste": "Aceitar status_fonte Substituído no golden set",
+      "aplicado": false
+    }
+  ],
+  "limpeza": {
+    "removido": [],
+    "mantido": ["ferramentas/avaliacao/saida/perguntas.json (ignorado pelo Git)"]
+  }
+}

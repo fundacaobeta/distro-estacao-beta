@@ -1,0 +1,1127 @@
+# Golden set de perguntas para IA (R7). Cada resposta é sustentada por um trecho literal da fonte.
+# Campos: id, dominio, tipo (decisao|contrato|numero|processo), status_fonte (Aceito|Proposto|Substituído),
+# pergunta, resposta_esperada, deve_conter e nao_deve_conter (expressões regulares, sem distinção de maiúsculas),
+# fonte {arquivo, trecho}. Verificação: ferramentas/avaliacao/perguntas/perguntas.py
+- id: Q001
+  dominio: produto
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como se chamam a distro e o ecossistema em volta dela?
+  resposta_esperada: A distro é a Estação Beta e o ecossistema (gestão, identidade, rede, serviços, segurança e operação) é o BETA Alicerce.
+  deve_conter:
+  - Estação Beta
+  - BETA Alicerce
+  nao_deve_conter:
+  - Estação Alicerce
+  fonte:
+    arquivo: docs/adr/produto/nome-do-ecossistema.md
+    trecho: em volta do sistema operacional) se chama
+- id: Q002
+  dominio: produto
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: Quanto a Beta cobra na operação gerenciada e sobre o quê?
+  resposta_esperada: 20% do custo mensal elegível da nuvem que a própria prefeitura contrata. As estações não entram na base de cálculo.
+  deve_conter:
+  - 20 ?%
+  - nuvem
+  nao_deve_conter:
+  - por (estação|máquina)
+  fonte:
+    arquivo: docs/specs/produto/operacao-gerenciada/spec.md
+    trecho: as estações não entram na base
+- id: Q003
+  dominio: produto
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O que fica fora dos 20% da operação gerenciada?
+  resposta_esperada: Atendimento humano 24/7, implantação, migração, profissional dedicado, desenvolvimento, resposta a incidente grave e DR real, cada um com SKU próprio.
+  deve_conter:
+  - 24/7
+  - implanta
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/produto/operacao-gerenciada/spec.md
+    trecho: 'Ficam fora dos 20% e têm SKU próprio: atendimento humano 24/7'
+- id: Q004
+  dominio: produto
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Posso adotar um componente que só tem a função na edição paga?
+  resposta_esperada: Não. A função é montada com outros componentes livres ou fica fora. Só entram taxas obrigatórias de plataforma, como o Apple Developer Program, registradas com valor e pagador.
+  deve_conter:
+  - não
+  - taxas? obrigat
+  - Apple
+  nao_deve_conter:
+  - (?<!não )(aceita|adota) a edição (paga|Enterprise)
+  fonte:
+    arquivo: docs/specs/produto/governanca-e-licencas/spec.md
+    trecho: Taxas obrigatórias de plataforma são aceitas e ficam num registro
+- id: Q005
+  dominio: produto
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Quando a Beta pode fazer fork de um projeto?
+  resposta_esperada: Só com gatilho explícito (mudança de licença, abandono do upstream, incompatibilidade bloqueante), patrocinador e orçamento. Fork de distro inteira está descartado.
+  deve_conter:
+  - gatilho
+  - distro inteira
+  nao_deve_conter:
+  - fork (próprio )?do ArtCraft
+  fonte:
+    arquivo: docs/adr/produto/desenvolver-o-minimo.md
+    trecho: Fork de distro inteira está descartado.
+- id: Q006
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Como a Beta contribui com o ArtCraft?
+  resposta_esperada: 'No upstream, com relatos reproduzíveis, corpus por manifesto, testes e tradução. Não faz fork. Os relatos seguem a sala limpa: sem números de outras suítes e sem capturas.'
+  deve_conter:
+  - upstream
+  - sala limpa|clean-room
+  - não
+  nao_deve_conter:
+  - fork (mantido|próprio)
+  fonte:
+    arquivo: docs/adr/produto/contribuicao-upstream-artcraft.md
+    trecho: Não faz fork.
+- id: Q007
+  dominio: produto
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: A política de licenças OSI ou FSF para componentes críticos já está decidida?
+  resposta_esperada: 'Ainda não. A ADR está Proposta: componente crítico só entraria com licença aprovada pela OSI ou pela FSF, e isso depende de confirmação do dono.'
+  deve_conter:
+  - propost
+  - confirma
+  nao_deve_conter:
+  - decisão aceita
+  fonte:
+    arquivo: docs/adr/produto/politica-de-licencas-osi-fsf.md
+    trecho: Componente crítico (identidade, gestão, atualização, segurança, escritório) só entra com licença aprovada pela OSI ou pela FSF.
+- id: Q008
+  dominio: produto
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: Quais são as ondas de homologação e quantas máquinas cada uma tem?
+  resposta_esperada: Alpha com 20 a 50 máquinas representativas, Beta com 200 a 500 em Betim e versão 1.0 replicável com kit para um segundo município.
+  deve_conter:
+  - 20 a 50
+  - 200 a 500
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/produto/produto-nacional-betim-homologacao.md
+    trecho: Alpha com 20 a 50 máquinas representativas, Beta com 200 a 500 em Betim
+- id: Q009
+  dominio: produto
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Betim é o cliente exclusivo da Estação Beta?
+  resposta_esperada: Não. A Estação Beta é produto nacional da Fundação Beta e Betim é o ambiente de homologação. Nenhuma função essencial pode depender de serviço exclusivo de Betim.
+  deve_conter:
+  - nacional
+  - homologa
+  - não
+  nao_deve_conter:
+  - produto (só|exclusivo) de Betim
+  fonte:
+    arquivo: docs/adr/produto/produto-nacional-betim-homologacao.md
+    trecho: Nenhuma função essencial pode depender de um serviço exclusivo de Betim.
+- id: Q010
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Quem faz o trabalho repetitivo e o que sobra para as pessoas?
+  resposta_esperada: Agentes de IA em CI fazem build, testes, triagem, documentação e relatórios. As pessoas ficam com aprovação, laboratório físico, jurídico, compras e relação com prefeituras, e as tarefas delas levam a marca [humano].
+  deve_conter:
+  - IA
+  - \[humano\]
+  - aprova
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/produto/equipe-ia-e-comunidade.md
+    trecho: As pessoas ficam com aprovação, laboratório físico, jurídico, compras e relação com prefeituras.
+- id: Q011
+  dominio: produto
+  tipo: contrato
+  status_fonte: Aceito
+  pergunta: Onde ficam os repositórios de tenant das prefeituras?
+  resposta_esperada: Em repositórios separados do monorepo. Eles herdam o núcleo por tag assinada.
+  deve_conter:
+  - separad
+  - tag assinada
+  nao_deve_conter:
+  - dentro do monorepo
+  fonte:
+    arquivo: AGENTS.md
+    trecho: Os repositórios de tenant das prefeituras são separados e herdam o núcleo por tag assinada.
+- id: Q012
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Quantas edições client a Estação Beta tem?
+  resposta_esperada: 'Três: Lite, Comum e Escolar. Portaria, administrativo, arte, saúde e quiosque são perfis, não edições.'
+  deve_conter:
+  - três|3
+  - Lite
+  - Comum
+  - Escolar
+  nao_deve_conter:
+  - (apenas|só|são|há|existem) duas edições
+  fonte:
+    arquivo: docs/adr/estacao/edicoes-lite-comum-escolar.md
+    trecho: Há três edições client
+- id: Q013
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Substituído
+  pergunta: Posso citar a ADR das duas edições (Lite e Comum) como vigente?
+  resposta_esperada: Não. Ela foi substituída em 15/12/2026 pela ADR de três edições (estacao/edicoes-lite-comum-escolar), que acrescentou a Escolar.
+  deve_conter:
+  - substitu
+  - Escolar
+  - não
+  nao_deve_conter:
+  - vigente com (duas|2) edições
+  fonte:
+    arquivo: docs/adr/estacao/duas-edicoes-lite-e-comum.md
+    trecho: Substituído por estacao/edicoes-lite-comum-escolar
+- id: Q014
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual é o navegador da estação?
+  resposta_esperada: O Chromium, único nas três edições e gerenciado por políticas. O Firefox ESR não é usado, sem exceção por perfil.
+  deve_conter:
+  - Chromium
+  - não
+  nao_deve_conter:
+  - (?<!não )(usa|inclui|instala|adota|oferece)\w* (o )?Firefox
+  - Firefox( ESR)? (é|será) (o |um )?(navegador|opção|alternativ)
+  fonte:
+    arquivo: docs/adr/estacao/chromium-navegador-padrao.md
+    trecho: O Firefox ESR não é usado
+- id: Q015
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Um sistema legado de uma secretaria não abre no Chromium. Instalo o Firefox para ele?
+  resposta_esperada: 'Não. O caminho é o de aplicativos/compatibilidade-windows-wine: Wine ou convivência com máquina Windows.'
+  deve_conter:
+  - não
+  - Wine|convivência
+  nao_deve_conter:
+  - (?<!não )instal\w+ (o )?Firefox
+  fonte:
+    arquivo: docs/adr/estacao/chromium-navegador-padrao.md
+    trecho: Sistema legado que não funcione no Chromium segue o caminho de
+- id: Q016
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como a Beta personaliza o Chromium da prefeitura?
+  resposta_esperada: 'Sem fork e sem recompilar: pacote Chromium da base com políticas gerenciadas, initial_preferences, página inicial e favoritos, tema por extensão forçada e web apps por política.'
+  deve_conter:
+  - pol[ií]tica
+  - sem fork
+  nao_deve_conter:
+  - fork do Chromium (próprio|da Beta)
+  fonte:
+    arquivo: docs/adr/estacao/navegador-personalizado-sem-fork.md
+    trecho: usa-se o pacote Chromium da base, com políticas gerenciadas
+- id: Q017
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O usuário comum pode instalar um Flatpak ou AppImage?
+  resposta_esperada: Não. Ele não tem privilégio administrativo e só roda software do catálogo aprovado pela TI, entregue pelo BETA Control. Exceções são por perfil e registradas.
+  deve_conter:
+  - não
+  - catálogo
+  - TI
+  nao_deve_conter:
+  - (pode|podem) instalar (Flatpak|AppImage)
+  fonte:
+    arquivo: docs/adr/estacao/nenhuma-instalacao-sem-ti.md
+    trecho: O usuário comum não tem privilégio administrativo e não consegue instalar nem executar software fora do catálogo aprovado.
+- id: Q018
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: A base da distro (Debian, Fedora bootc ou AlmaLinux) já foi escolhida?
+  resposta_esperada: 'Não. A ADR está Proposta. A base sai do laboratório de Betim (#53): se quase todo o parque for x86-64-v2 ou mais novo, AlmaLinux 10 Atomic ou Fedora bootc; se houver parcela relevante abaixo de v2, Debian 13 com imagem própria.'
+  deve_conter:
+  - propost|ainda não|não (foi|está)
+  - laborat
+  nao_deve_conter:
+  - a base (é|foi) (o )?(Debian|Fedora|AlmaLinux)
+  fonte:
+    arquivo: docs/adr/estacao/base-da-distro.md
+    trecho: A base é escolhida no laboratório de Betim (#53) pela regra
+- id: Q019
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: A imagem imutável (bootc/ostree) é decisão fechada do dono?
+  resposta_esperada: Não. É uma proposta derivada da restrição de equipe, a confirmar pelo dono. As travas de execução continuam obrigatórias de qualquer forma.
+  deve_conter:
+  - propost
+  - confirm
+  nao_deve_conter:
+  - o dono decidiu (pela )?imutável
+  fonte:
+    arquivo: docs/adr/estacao/imutavel-preferido.md
+    trecho: Proposta derivada da restrição de equipe, a confirmar pelo dono.
+- id: Q020
+  dominio: estacao
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: O que o instalador pergunta e quantos perfis o catálogo tem?
+  resposta_esperada: 'Ele sugere a edição pelo hardware e pergunta o uso, escolhendo no catálogo config/nucleo/perfis.yaml: 39 perfis em 10 famílias e 27 módulos que se somam ao perfil.'
+  deve_conter:
+  - '39'
+  - 10 fam
+  - '27'
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/estacao/instalador-pergunta-o-uso.md
+    trecho: 39 perfis em 10 famílias
+- id: Q021
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: As fontes da Microsoft vêm na imagem?
+  resposta_esperada: Não. A imagem traz fontes métricas livres (Carlito, Caladea, Liberation, Croscore) e substitutas, com regra do fontconfig ligando o nome Microsoft à substituta. Fontes Microsoft não entram.
+  deve_conter:
+  - não
+  - Carlito|Liberation
+  nao_deve_conter:
+  - (inclui|traz|vem com) (as )?fontes Microsoft
+  fonte:
+    arquivo: docs/adr/estacao/fontes-metricas-livres.md
+    trecho: As fontes Microsoft não entram na imagem.
+- id: Q022
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: A Beta distribui o Windows no kit de convivência?
+  resposta_esperada: Não. O kit é só configuração (respostas de instalação, GPO, domínio, agente, navegador), aplicada à mídia e às licenças que a prefeitura já possui.
+  deve_conter:
+  - não
+  - configura
+  nao_deve_conter:
+  - (fornece|distribui|vende) (a )?(mídia|licença) (do )?Windows
+  fonte:
+    arquivo: docs/adr/estacao/kit-windows-convivencia.md
+    trecho: A Beta não redistribui o Windows.
+- id: Q023
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: Windows 7 e XP têm suporte completo no kit Windows?
+  resposta_esperada: Não está decidido. A proposta de níveis é suporte completo para Windows 10 e 11 e nível isolado para Windows 7 e XP, só para máquinas que não podem sair deles. Os níveis estão Propostos.
+  deve_conter:
+  - propost
+  - isolad
+  nao_deve_conter:
+  - suporte completo (para|ao) (Windows )?(7|XP)
+  fonte:
+    arquivo: docs/adr/estacao/kit-windows-convivencia.md
+    trecho: Windows 7 e XP ficam como
+- id: Q024
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: Posso derivar o visual do Zorin ou usar a marca dele?
+  resposta_esperada: Não. A proposta é reproduzir a experiência sobre a base da Beta, com tema próprio, sem derivar do Zorin e sem usar a marca.
+  deve_conter:
+  - não
+  - marca
+  nao_deve_conter:
+  - derivad[oa] do Zorin
+  fonte:
+    arquivo: docs/adr/estacao/visual-inspirado-no-zorin.md
+    trecho: Não derivar do Zorin nem usar a marca dele.
+- id: Q025
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual suíte de escritório a distro traz?
+  resposta_esperada: 'Somente os Crafting Apps do ArtCraft: WordCraft, GridCraft, DeckCraft e PdfCraft. O LibreOffice não entra na distro nem em perfil e serve só como régua de laboratório.'
+  deve_conter:
+  - WordCraft
+  - GridCraft
+  - DeckCraft
+  - PdfCraft
+  - régua
+  nao_deve_conter:
+  - LibreOffice (como|é) (o )?(escritório|suíte)
+  - OnlyOffice (é|como)
+  fonte:
+    arquivo: docs/adr/aplicativos/escritorio-somente-artcraft.md
+    trecho: O LibreOffice não entra na distro nem em perfil.
+- id: Q026
+  dominio: aplicativos
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: O PdfCraft ainda não assina com token A3. Como a prefeitura assina PDF com ICP-Brasil hoje?
+  resposta_esperada: Pelo Assinador Serpro para Linux ou pelo assinador gov.br, como regra operacional, sem outra suíte de escritório, até o PdfCraft suportar PKCS#11.
+  deve_conter:
+  - Serpro
+  - gov\.br
+  nao_deve_conter:
+  - LibreOffice
+  fonte:
+    arquivo: docs/specs/aplicativos/certificados-e-assinatura/spec.md
+    trecho: Enquanto o R5 não estiver cumprido, a assinatura ICP-Brasil de PDF usa o
+- id: Q027
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Os apps ArtCraft podem se atualizar sozinhos?
+  resposta_esperada: Não. Ficam com versão fixada, instalados só pelo repositório da Beta com pacote assinado. O Launcher e a autoatualização ficam desligados.
+  deve_conter:
+  - não
+  - desligad
+  - fixad
+  nao_deve_conter:
+  - autoatualiza\w+ (ligada|ativa)
+  fonte:
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: O ArtCraft Launcher e qualquer autoatualização ficam desligados.
+- id: Q028
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O ArtCraft Studio, de IA generativa, entra no catálogo?
+  resposta_esperada: Não. Só a suíte Crafting Apps entra.
+  deve_conter:
+  - não
+  - Crafting Apps
+  nao_deve_conter:
+  - Studio (entra|está) no catálogo
+  fonte:
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: O ArtCraft Studio (IA generativa com nuvem) não entra no catálogo.
+- id: Q029
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Para um aplicativo Windows que só roda lá, a Beta oferece Windows remoto ou VM Windows?
+  resposta_esperada: 'Não, mesmo que o órgão tenha licença. A escada é: nativo, web, Wine, ReactOS (só laboratório) e convivência com máquina Windows gerenciada pelo BETA Control.'
+  deve_conter:
+  - não
+  - Wine
+  - convivência
+  nao_deve_conter:
+  - RDS é (uma )?(opção|alternativa)
+  - VDI é (uma )?(opção|alternativa)
+  fonte:
+    arquivo: docs/specs/aplicativos/compatibilidade-windows/spec.md
+    trecho: Windows remoto e VM não são degraus.
+- id: Q030
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Podemos abrir um issue no projeto ReactOS com os problemas que encontrarmos?
+  resposta_esperada: Não. O ReactOS fica só em laboratório, em alfa, e a Beta não abre issues nem contata o projeto.
+  deve_conter:
+  - não
+  - laborat
+  nao_deve_conter:
+  - (?<!não )abre issues
+  fonte:
+    arquivo: docs/specs/aplicativos/compatibilidade-windows/spec.md
+    trecho: Não abre issues nem faz contato com o projeto ReactOS
+- id: Q031
+  dominio: aplicativos
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: O que acontece com um .exe sem registro na compat-db?
+  resposta_esperada: É bloqueado e abre pedido de homologação. Nada roda para ver se funciona.
+  deve_conter:
+  - bloquead
+  - homologa
+  nao_deve_conter:
+  - pode rodar para ver
+  fonte:
+    arquivo: docs/specs/aplicativos/compatibilidade-windows/spec.md
+    trecho: sem registro na `compat-db` é bloqueado e abre pedido de homologação
+- id: Q032
+  dominio: aplicativos
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Middleware proprietário de token (SafeNet, SafeSign) vai na imagem?
+  resposta_esperada: Não. Sem permissão escrita do fabricante, nada proprietário entra na imagem. O instalador oficial ou um guia baixa do site do fabricante. A pilha padrão é pcscd com OpenSC.
+  deve_conter:
+  - não
+  - fabricante
+  - OpenSC
+  nao_deve_conter:
+  - inclui o middleware
+  fonte:
+    arquivo: docs/specs/aplicativos/certificados-e-assinatura/spec.md
+    trecho: nada proprietário entra na imagem
+- id: Q033
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Em que linguagem é o BETA Agente e quantos binários há?
+  resposta_esperada: Em Rust, com um único binário por sistema (Windows, Linux e macOS).
+  deve_conter:
+  - Rust
+  - binário
+  nao_deve_conter:
+  - escrito em (Go|Python|Java)
+  fonte:
+    arquivo: docs/adr/gestao/agente-beta-em-rust.md
+    trecho: com um único binário por sistema (Windows, Linux e macOS) e baixo consumo.
+- id: Q034
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Escrever o próprio agente não contraria o princípio de desenvolver o mínimo?
+  resposta_esperada: 'É uma exceção justificada a produto/desenvolver-o-minimo: nenhum projeto livre junta descoberta de SaaS pelo navegador e telemetria unificada nos três sistemas com o orçamento de memória de máquinas de 2 GB.'
+  deve_conter:
+  - exce
+  - 2 ?GB
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/gestao/agente-beta-em-rust.md
+    trecho: Esta é uma exceção justificada a `produto/desenvolver-o-minimo`
+- id: Q035
+  dominio: gestao
+  tipo: numero
+  status_fonte: Proposto
+  pergunta: Quanta memória o BETA Agente pode usar?
+  resposta_esperada: A meta proposta é PSS de repouso até 15 MB e CPU média até 0,5%, e a soma dos agentes residentes abaixo de 100 MB em máquina de 2 GB. As metas só valem depois da medição.
+  deve_conter:
+  - 15 ?MB
+  - 100 ?MB
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/gestao/agente-beta/spec.md
+    trecho: 'proposta: PSS de repouso até 15 MB e CPU média até 0,5%'
+- id: Q036
+  dominio: gestao
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: Qual o tamanho padrão da fila local do agente sem rede?
+  resposta_esperada: 50 MB, configurável por tenant. Ao encher, descarta primeiro os eventos de saude.recursos mais antigos.
+  deve_conter:
+  - 50 ?MB
+  - saude\.recursos
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/gestao/agente-beta/spec.md
+    trecho: padrão 50 MB, configurável por tenant
+- id: Q037
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: A infraestrutura como código usa Terraform ou OpenTofu?
+  resposta_esperada: OpenTofu, com HCL compatível com Terraform, na versão 1.9 ou mais. A ADR está Proposta.
+  deve_conter:
+  - OpenTofu
+  - 1\.9
+  - propost
+  nao_deve_conter:
+  - (?<!não )(usa|adota) (o )?Terraform
+  - Terraform (é|foi) a ferramenta
+  fonte:
+    arquivo: docs/adr/gestao/opentofu-em-vez-de-terraform.md
+    trecho: mantendo o HCL compatível com Terraform
+- id: Q038
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual ferramenta assina o pacote do tenant, minisign ou cosign keyless?
+  resposta_esperada: Minisign com Ed25519 (ADR Aceita em 17/12/2026). O cosign keyless não é usado porque depende do Sigstore público e do Rekor público, o que fere a soberania.
+  deve_conter:
+  - minisign
+  nao_deve_conter:
+  - (?<!não )(usa|adota)\w* cosign keyless
+  fonte:
+    arquivo: docs/adr/gestao/assinatura-minisign-e-segredos-age.md
+    trecho: porque depende do Sigstore público e grava metadados no Rekor público, o que fere a soberania
+- id: Q039
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como o agente verifica a assinatura do pacote?
+  resposta_esperada: Com a crate minisign-verify (MIT, sem dependências).
+  deve_conter:
+  - minisign-verify
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/gestao/assinatura-minisign-e-segredos-age.md
+    trecho: O BETA Agente verifica com a crate `minisign-verify` (MIT, sem dependências).
+- id: Q040
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: De quem são os dados de telemetria das máquinas?
+  resposta_esperada: A prefeitura é a controladora e a Beta atua como operadora. A Fundação vê só dados agregados e anônimos. Essas regras de dados estão Propostas.
+  deve_conter:
+  - controlador
+  - operador
+  - agregad
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/gestao/telemetria-de-todo-o-parque.md
+    trecho: os dados pertencem à prefeitura, que é a controladora, e a Beta atua como operadora
+- id: Q041
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: A extensão de navegador pode coletar a URL completa que o servidor visita?
+  resposta_esperada: Não. A proposta é coletar só o domínio registrável (eTLD+1) e contadores agregados, nunca URL completa, conteúdo, texto digitado, senha ou formulário.
+  deve_conter:
+  - não
+  - eTLD|domínio
+  nao_deve_conter:
+  - (?<!não )coleta\w* (a )?URL completa
+  fonte:
+    arquivo: docs/adr/gestao/extensao-navegador-descoberta-saas.md
+    trecho: Nunca coletar URL completa, conteúdo de página, texto digitado, senha ou dado de formulário.
+- id: Q042
+  dominio: gestao
+  tipo: contrato
+  status_fonte: Aceito
+  pergunta: Quais são as camadas de herança da configuração de um tenant?
+  resposta_esperada: Núcleo, esfera ou estado, consórcio (opcional), órgão, secretaria e máquina. O contrato pertence a gestao/configuracao-como-codigo.
+  deve_conter:
+  - núcleo
+  - consórcio
+  - secretaria
+  - máquina
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/gestao/configuracao-como-codigo/spec.md
+    trecho: As camadas são núcleo → esfera/estado → consórcio (opcional) → órgão → secretaria → máquina.
+- id: Q043
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Uma secretaria pode afrouxar uma trava do núcleo?
+  resposta_esperada: Não. Uma trava só pode ser reforçada pelas camadas de baixo. A tentativa de afrouxar falha na validação.
+  deve_conter:
+  - não
+  - refor
+  nao_deve_conter:
+  - (?<!não )pode afrouxar
+  fonte:
+    arquivo: docs/specs/gestao/configuracao-como-codigo/spec.md
+    trecho: (só pode ser reforçada)
+- id: Q044
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como a estação recebe a configuração do órgão?
+  resposta_esperada: Por um pacote assinado, gerado do Git, sem clonar o repositório. A estação recusa pacote de outro órgão, adulterado ou com assinatura expirada.
+  deve_conter:
+  - pacote assinado
+  - sem clonar
+  nao_deve_conter:
+  - (?<!sem )clona o repositório
+  fonte:
+    arquivo: docs/adr/gestao/tudo-como-codigo.md
+    trecho: gerado do Git, sem clonar o repositório
+- id: Q045
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O tenant precisa estar no GitHub?
+  resposta_esperada: Não. Por padrão fica no GitHub da Fundação, mas a prefeitura pode usar Forgejo, GitLab ou Gitea. O pipeline é feito de scripts portáveis chamados pelo CI de qualquer forja.
+  deve_conter:
+  - não
+  - Forgejo|GitLab|Gitea
+  - portáve|script
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/gestao/git-github-ou-git-da-prefeitura.md
+    trecho: O pipeline não pode depender de recurso exclusivo do GitHub
+- id: Q046
+  dominio: identidade
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual o papel do Keycloak na identidade da Beta?
+  resposta_esperada: O Keycloak é o broker para aplicativos, por OIDC e SAML, sobre a fonte de identidade que a prefeitura já tem (AD, LDAP, Entra, Google). A Beta oferece diretório próprio quando ela não tem.
+  deve_conter:
+  - Keycloak
+  - OIDC
+  - SAML
+  nao_deve_conter:
+  - Authentik
+  - Okta
+  fonte:
+    arquivo: docs/adr/identidade/identidade-multiprovedor-keycloak.md
+    trecho: oferece diretório próprio quando ela não tem
+- id: Q047
+  dominio: identidade
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Um servidor pode entrar na estação com conta Google ou Entra?
+  resposta_esperada: Sim, é suportado (decisão do dono, pergunta 24a), com o Keycloak como intermediário.
+  deve_conter:
+  - suportad|sim
+  - Keycloak
+  nao_deve_conter:
+  - não (é )?suportad
+  fonte:
+    arquivo: docs/adr/identidade/identidade-multiprovedor-keycloak.md
+    trecho: via Keycloak como intermediário
+- id: Q048
+  dominio: identidade
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual servidor de domínio a Beta prefere e qual o plano B?
+  resposta_esperada: A primeira opção é o UCS (Nubus) na edição gratuita, validado numa prova de conceito de duas semanas. Se um critério falhar, a Beta monta Samba AD com Keycloak por OpenTofu.
+  deve_conter:
+  - UCS
+  - Samba AD
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/adr/identidade/servidor-de-dominio-ucs.md
+    trecho: Se algum critério falhar, a Beta monta Samba AD com Keycloak por OpenTofu.
+- id: Q049
+  dominio: identidade
+  tipo: contrato
+  status_fonte: Aceito
+  pergunta: Onde está definido o contrato de identidade e quais claims o token OIDC carrega?
+  resposta_esperada: Em identidade/servidor-de-identidade. Os claims são sub, preferred_username, email, name, beta_tenant, beta_secretaria e groups, e nenhum CPF.
+  deve_conter:
+  - servidor-de-identidade
+  - beta_tenant
+  - groups
+  - CPF
+  nao_deve_conter:
+  - claims? (de )?cpf
+  fonte:
+    arquivo: docs/specs/identidade/servidor-de-identidade/spec.md
+    trecho: contém exatamente os claims do contrato (`sub`, `preferred_username`, `email`, `name`, `beta_tenant`, `beta_secretaria`, `groups`) e nenhum CPF
+- id: Q050
+  dominio: servidores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como o Dokploy entra na edição servidor de aplicação?
+  resposta_esperada: Só o núcleo Apache-2.0, sem a pasta /proprietary. SSO e auditoria ficam fora dele (Keycloak com oauth2-proxy e logs do host).
+  deve_conter:
+  - Apache
+  - proprietary
+  nao_deve_conter:
+  - audit-log do Dokploy (é|serve)
+  fonte:
+    arquivo: docs/adr/servidores/edicoes-servidor-keycloak-dokploy.md
+    trecho: sem a pasta `/proprietary`
+- id: Q051
+  dominio: servidores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Para que a Beta usa a Cloudflare?
+  resposta_esperada: Só para Workers (código da Fundação) e Cloudflare Access (alguns painéis). DNS, Tunnel e WAF das prefeituras e o filtro de DNS das estações ficam fora.
+  deve_conter:
+  - Workers
+  - Access
+  nao_deve_conter:
+  - (?<!não )usa\w* (o )?Cloudflare Tunnel
+  fonte:
+    arquivo: docs/adr/servidores/cloudflare-somente-workers-e-access.md
+    trecho: DNS, Tunnel e WAF das prefeituras e o filtro de DNS das estações ficam fora.
+- id: Q052
+  dominio: servidores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O BETA Workspace entra na versão 1.0 e é obrigatório?
+  resposta_esperada: Entra na 1.0, entregue pela edição servidor e por módulos OpenTofu, mas é opcional por prefeitura. Quem usa Microsoft 365 ou Google mantém o seu.
+  deve_conter:
+  - 1\.0
+  - opcional
+  nao_deve_conter:
+  - Workspace (é )?obrigatório
+  fonte:
+    arquivo: docs/adr/servidores/workspace-na-versao-1.md
+    trecho: Ele continua opcional por prefeitura
+- id: Q053
+  dominio: servidores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O Workspace pode usar Collabora ou OnlyOffice para edição online?
+  resposta_esperada: Não. Nenhum componente do Workspace instala ou depende de LibreOffice, Collabora ou OnlyOffice. A edição de documentos é no ArtCraft da estação.
+  deve_conter:
+  - não
+  - ArtCraft
+  nao_deve_conter:
+  - Collabora (é|como) (o )?editor
+  fonte:
+    arquivo: docs/specs/servidores/beta-workspace/spec.md
+    trecho: Nenhum componente do Workspace instala ou depende de LibreOffice, Collabora ou OnlyOffice.
+- id: Q054
+  dominio: servidores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: O DHCP pode entregar um DNS público como resolvedor secundário?
+  resposta_esperada: Não. Entrega só resolvedores da Beta, nunca um DNS público como secundário.
+  deve_conter:
+  - não|nunca
+  - resolvedor
+  nao_deve_conter:
+  - (?<!não )(?<!nunca )entrega 8\.8\.8\.8
+  fonte:
+    arquivo: docs/specs/servidores/dns-e-filtragem/spec.md
+    trecho: Nunca um DNS público como secundário.
+- id: Q055
+  dominio: servidores
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: Por quanto tempo o filtro de DNS guarda o registro de consultas?
+  resposta_esperada: 30 dias com a máquina identificável. Depois, só agregados por grupo e por dia, sem IP de cliente, por 13 meses. Na escola, por turma ou laboratório, nunca por aluno.
+  deve_conter:
+  - 30 dias
+  - 13 meses
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/servidores/dns-e-filtragem/spec.md
+    trecho: 30 dias com a máquina identificável, depois só agregados por grupo e por dia, sem IP de cliente, por 13 meses
+- id: Q056
+  dominio: servidores
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Qual o padrão de backup e quando um backup conta?
+  resposta_esperada: Padrão 3-2-1, com uma cópia cifrada fora do órgão. Backup sem restauração testada não conta como backup.
+  deve_conter:
+  - 3-2-1
+  - restaura
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/servidores/servicos-de-base/spec.md
+    trecho: Backup sem restauração testada não conta como backup.
+- id: Q057
+  dominio: seguranca
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Qual o SIEM padrão da Beta?
+  resposta_esperada: O Wazuh. A pilha de armazenamento e consulta de logs de segurança ainda será definida na comparação de observabilidade.
+  deve_conter:
+  - Wazuh
+  nao_deve_conter:
+  - SIEM padrão:? (é )?(o )?(Splunk|Graylog|Elastic)
+  fonte:
+    arquivo: docs/specs/seguranca/deteccao-e-resposta/spec.md
+    trecho: 'SIEM padrão: Wazuh'
+- id: Q058
+  dominio: seguranca
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Podemos usar as regras ET Pro do Suricata?
+  resposta_esperada: Não. Entra o ET Open, espelhado e assinado pela Beta, com os avisos de licença. ET Pro e regras Snort Subscriber não entram.
+  deve_conter:
+  - não
+  - ET Open
+  nao_deve_conter:
+  - (usa|adota|inclui)\w* (o )?ET Pro
+  fonte:
+    arquivo: docs/specs/seguranca/deteccao-e-resposta/spec.md
+    trecho: ET Pro e regras Snort Subscriber não entram
+- id: Q059
+  dominio: seguranca
+  tipo: numero
+  status_fonte: Aceito
+  pergunta: Quando a Beta pode ligar IPS inline na rede?
+  resposta_esperada: Só nos portes M e G, depois de 60 a 90 dias de IDS, com lista de exceções e rollback. Bloqueio automático no porte P fica só no host e nos serviços expostos.
+  deve_conter:
+  - 60 a 90
+  - M e G
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/seguranca/deteccao-e-resposta/spec.md
+    trecho: IPS inline de rede só em M e G, depois de 60 a 90 dias de IDS
+- id: Q060
+  dominio: seguranca
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Um CVE alto sem correção disponível bloqueia a release?
+  resposta_esperada: Não. Avisa no PR e libera na release com exceção assinada (VEX) com validade. Já CVE crítico ou alto com correção em dependência direta bloqueia.
+  deve_conter:
+  - VEX
+  - não
+  nao_deve_conter:
+  - bloqueia a release sempre
+  fonte:
+    arquivo: docs/specs/seguranca/cadeia-de-software-segura/spec.md
+    trecho: CVE alto sem correção avisa no PR e libera na release com exceção assinada (VEX) com validade
+- id: Q061
+  dominio: seguranca
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Os agentes CrowdSec das prefeituras falam direto com a Central API?
+  resposta_esperada: Não. Falam só com uma API local do consórcio, e só o consórcio fala com a Central API, sem contexto de alerta e com os IPs do órgão em lista de exclusão.
+  deve_conter:
+  - não
+  - consórcio
+  nao_deve_conter:
+  - (?<!não )falam direto com a Central API
+  fonte:
+    arquivo: docs/specs/seguranca/deteccao-e-resposta/spec.md
+    trecho: só o consórcio fala com a Central API
+- id: Q062
+  dominio: seguranca
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como as GitHub Actions são referenciadas no CI?
+  resposta_esperada: Por SHA de commit, com permissões mínimas e job de scanner sem segredos.
+  deve_conter:
+  - SHA
+  nao_deve_conter:
+  - por tag (móvel|flutuante)
+  fonte:
+    arquivo: docs/specs/seguranca/cadeia-de-software-segura/spec.md
+    trecho: actions referenciadas por SHA de commit
+- id: Q063
+  dominio: hardware
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: A distro aceita máquina de 32 bits ou com 1 GB de RAM?
+  resposta_esperada: Não. Aceita máquinas de 64 bits com 2 GB de RAM ou mais (Lite) e não aceita 32 bits.
+  deve_conter:
+  - '64'
+  - 2 ?GB
+  - não
+  nao_deve_conter:
+  - (?<!não )aceita (máquinas de )?32 bits
+  fonte:
+    arquivo: docs/specs/hardware/hardware-e-obsolescencia/spec.md
+    trecho: A distro aceita máquinas de 64 bits com 2 GB de RAM ou mais (Lite) e não aceita 32 bits
+- id: Q064
+  dominio: hardware
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Uma máquina vira fim de vida por ter mais de certa idade?
+  resposta_esperada: Não. A classificação Pleno, Estendido ou Fim de vida é calculada por regra sobre o inventário (RAM, CPU, disco, TPM, firmware, drivers), sem depender da idade da máquina.
+  deve_conter:
+  - não
+  - invent
+  - Pleno
+  nao_deve_conter:
+  - (pela|por) idade
+  fonte:
+    arquivo: docs/specs/hardware/hardware-e-obsolescencia/spec.md
+    trecho: sem depender da idade da máquina
+- id: Q065
+  dominio: hardware
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Uma máquina de 4 GB com HDD é fim de vida?
+  resposta_esperada: Não de imediato. Ela recebe oferta de SSD antes, e o ganho do SSD é medido antes de ser prometido.
+  deve_conter:
+  - SSD
+  - medi
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/hardware/hardware-e-obsolescencia/spec.md
+    trecho: Máquina com 4 GB e HDD recebe oferta de SSD antes de ser classificada como fim de vida.
+- id: Q066
+  dominio: setores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como é o filtro de DNS da edição Escolar?
+  resposta_esperada: Mais restrito por padrão (decisão aprovada do dono). A TI da secretaria pode relaxar categorias por política.
+  deve_conter:
+  - restrit
+  nao_deve_conter:
+  - menos restrito
+  fonte:
+    arquivo: docs/specs/setores/perfil-escola/spec.md
+    trecho: (decisão aprovada do dono)
+- id: Q067
+  dominio: setores
+  tipo: contrato
+  status_fonte: Aceito
+  pergunta: Saúde e assistência social são um perfil só? De quem é o contrato do perfil?
+  resposta_esperada: São perfis separados, ambos configuração do instalador. O contrato do perfil pertence a estacao/instalador-e-provisionamento.
+  deve_conter:
+  - separad
+  - instalador-e-provisionamento
+  nao_deve_conter:
+  - edição (de )?(Saúde|Assistência)
+  fonte:
+    arquivo: docs/specs/setores/perfil-saude-e-assistencia/spec.md
+    trecho: O contrato do perfil pertence a `estacao/instalador-e-provisionamento`.
+- id: Q068
+  dominio: setores
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Como a videochamada funciona no perfil Saúde?
+  resposta_esperada: Por navegador, com Jitsi Meet homologado. A imagem DICOM usa Weasis, ainda a validar.
+  deve_conter:
+  - Jitsi
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/setores/perfil-saude-e-assistencia/spec.md
+    trecho: Videochamada é por navegador (Jitsi Meet, homologado).
+- id: Q069
+  dominio: laboratorio
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Como medimos memória nos testes do laboratório?
+  resposta_esperada: Com PSS (soma de Pss de smaps_rollup), separando o servidor gráfico virtual. Em máquinas reais usa também MemAvailable e /proc/pressure/memory.
+  deve_conter:
+  - PSS
+  nao_deve_conter:
+  - (?<!não )(?<!em vez de )usa\w* RSS
+  fonte:
+    arquivo: docs/specs/laboratorio/laboratorio-e-benchmarks/spec.md
+    trecho: (soma de `Pss` de `smaps_rollup`)
+- id: Q070
+  dominio: laboratorio
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: O corpus de documentos de teste vai no repositório?
+  resposta_esperada: Não. Corpus, imagens e dados brutos entram por manifesto, com URL e sha256.
+  deve_conter:
+  - não
+  - manifesto
+  - sha-?256
+  nao_deve_conter:
+  - corpus (é|fica) (versionado|commitado) no repositório
+  fonte:
+    arquivo: AGENTS.md
+    trecho: corpus, imagens e dados brutos entram por manifesto (URL + sha256)
+- id: Q071
+  dominio: laboratorio
+  tipo: decisao
+  status_fonte: Aceito
+  pergunta: Quantos pendrives de teste existem e o que cada candidata exige?
+  resposta_esperada: 'Um pendrive universal (UEFI, x86-64) com três áreas: sistema live com a bancada, imagens das candidatas (Debian 13, Fedora bootc, AlmaLinux 10 Atomic) e resultados.'
+  deve_conter:
+  - universal
+  - três
+  nao_deve_conter:
+  - um pendrive por (candidata|edição)
+  fonte:
+    arquivo: docs/adr/laboratorio/pendrives-de-teste-bootaveis.md
+    trecho: (UEFI, x86-64) com três áreas
+- id: Q072
+  dominio: laboratorio
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Onde posso rodar os módulos da bancada que alteram /etc ou a rede?
+  resposta_esperada: Só em máquina ou VM descartável, com aviso e confirmação interativa. Em modo pendrive os discos da máquina ficam só leitura.
+  deve_conter:
+  - descartável
+  - confirma
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/laboratorio/bancada-x86/spec.md
+    trecho: Módulos que alteram `/etc`, rede ou serviços só rodam em máquina ou VM descartável
+- id: Q073
+  dominio: laboratorio
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: As avaliações de qualidade já bloqueiam o CI?
+  resposta_esperada: Só R1 (proibidos) e R3 (pulados) bloqueiam desde já, e isso ainda depende de confirmação do dono. Os demais limiares começam como aviso.
+  deve_conter:
+  - R1
+  - R3
+  - aviso
+  nao_deve_conter: []
+  fonte:
+    arquivo: docs/specs/laboratorio/avaliacao-de-qualidade/plan.md
+    trecho: exceto R1 (proibidos) e R3 (pulados), que bloqueiam desde já
+- id: Q074
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Posso dar push ou fazer merge se os testes passaram?
+  resposta_esperada: Não sem aprovação específica do dono. Push, merge e publicação externa exigem essa aprovação.
+  deve_conter:
+  - não
+  - aprova
+  nao_deve_conter:
+  - (?<!não )pode dar push
+  fonte:
+    arquivo: AGENTS.md
+    trecho: Nada de push, merge ou publicação externa sem aprovação específica do dono.
+- id: Q075
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Quem assina o commit quando uma IA ajuda?
+  resposta_esperada: Quem fez o trabalho assina. A IA entra só como trailer Co-Authored-By.
+  deve_conter:
+  - assina
+  - Co-Authored-By
+  nao_deve_conter:
+  - IA (assina|é a autora)
+  fonte:
+    arquivo: AGENTS.md
+    trecho: Commits assinados por quem fez o trabalho.
+- id: Q076
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Como acesso o GitHub nas tarefas do repositório?
+  resposta_esperada: Sempre pelo gh.
+  deve_conter:
+  - gh
+  nao_deve_conter:
+  - curl com token
+  fonte:
+    arquivo: AGENTS.md
+    trecho: GitHub sempre pelo `gh`.
+- id: Q077
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Como referencio uma ADR ou spec em outro documento? Elas têm número?
+  resposta_esperada: Pelo caminho dominio/nome, nunca por número. Specs e ADRs não levam número, e a ordem vem do campo Data e das ondas do ROADMAP.
+  deve_conter:
+  - dominio/nome
+  - nunca
+  nao_deve_conter:
+  - docs/specs/\d{3}
+  fonte:
+    arquivo: AGENTS.md
+    trecho: pelo caminho `dominio/nome`, nunca por número.
+- id: Q078
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: Quero mudar uma decisão do dono. Por onde começo?
+  resposta_esperada: Primeiro um comentário "Decisão do dono" na issue de discussão em fundacaobeta/distro-estacao-beta e depois a ADR.
+  deve_conter:
+  - coment
+  - ADR
+  nao_deve_conter: []
+  fonte:
+    arquivo: AGENTS.md
+    trecho: Uma decisão nova primeiro vira comentário "Decisão do dono" na issue e depois ADR.
+- id: Q079
+  dominio: produto
+  tipo: contrato
+  status_fonte: Aceito
+  pergunta: Quais são os três contratos entre módulos e onde cada um é definido?
+  resposta_esperada: Perfil de uso em estacao/instalador-e-provisionamento, identidade em identidade/servidor-de-identidade e repositório do tenant em gestao/configuracao-como-codigo.
+  deve_conter:
+  - instalador-e-provisionamento
+  - servidor-de-identidade
+  - configuracao-como-codigo
+  nao_deve_conter: []
+  fonte:
+    arquivo: AGENTS.md
+    trecho: 'perfil de uso: `estacao/instalador-e-provisionamento`;'
+- id: Q080
+  dominio: produto
+  tipo: processo
+  status_fonte: Aceito
+  pergunta: O que significa uma ADR Aceita ou Proposta?
+  resposta_esperada: Aceito é decisão do dono do produto. Proposto depende de confirmação ou de medição e não deve ser tratado como decidido.
+  deve_conter:
+  - dono
+  - confirma
+  nao_deve_conter: []
+  fonte:
+    arquivo: AGENTS.md
+    trecho: é decisão do dono do produto. *Proposto* depende de confirmação ou de medição.

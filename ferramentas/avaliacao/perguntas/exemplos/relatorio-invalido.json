@@ -1,0 +1,15 @@
+{
+  "frente": "perguntas",
+  "arquivos": ["/Users/jobs/Dev/x.py"],
+  "provado": [
+    {
+      "afirmacao": "Os testes passam",
+      "resultado": "ok"
+    }
+  ],
+  "escrito_nao_executado": [],
+  "humano": [],
+  "achados": [{ "descricao": "Algo estranho", "severidade": "gravíssima" }],
+  "ajustes_specs": [],
+  "limpeza": { "removido": [] }
+}
