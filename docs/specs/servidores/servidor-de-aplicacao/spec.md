@@ -2,7 +2,7 @@
 
 ## 1. Contexto
 
-A edição servidor da Estação Beta tem o papel Aplicação, que hospeda os apps do órgão em contêineres (#15, #17). O Dokploy é o painel escolhido, mas o repositório dele tem uma pasta `/proprietary` sob a licença "Dokploy Source Available", que exige acordo comercial para uso em produção. Nessa pasta ficam os roteadores `sso`, `audit-log`, `custom-role`, `scim` e `forward-auth` (escopo comercial exato não verificado). O dono decidiu não pagar nada (comentário "Decisão do dono" em #17): usar só o núcleo Apache-2.0 e resolver SSO e auditoria fora do Dokploy. A #20 define a operação da "distro completa" (backup, recuperação de desastre, monitoramento, atualização); esta spec cobre essa operação **apenas para o papel Aplicação**.
+A edição servidor da Estação Beta tem o papel Aplicação, que hospeda os apps do órgão em contêineres (#15, #17). O Dokploy é o painel escolhido, mas o repositório dele tem uma pasta `/proprietary` sob a licença "Dokploy Source Available", que exige acordo comercial para uso em produção. Nessa pasta ficam os roteadores `sso`, `audit-log`, `custom-role`, `scim` e `forward-auth` (escopo comercial exato não verificado). A prova de 17/12/2026 confirmou que são três pastas `proprietary` e que a imagem oficial as distribui (`alicerce/servidor/poc/ESTUDO.md`). O dono decidiu não pagar nada (comentário "Decisão do dono" em #17): usar só o núcleo Apache-2.0 e resolver SSO e auditoria fora do Dokploy. A #20 define a operação da "distro completa" (backup, recuperação de desastre, monitoramento, atualização); esta spec cobre essa operação **apenas para o papel Aplicação**.
 
 ## 2. Objetivo
 

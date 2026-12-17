@@ -2,7 +2,7 @@
 
 Edição servidor: aplicação (Dokploy, núcleo Apache) e serviços de base (arquivos, impressão, DHCP, implantação, espelho, backup).
 
-Este diretório ainda não tem código. Os arquivos entram aqui ao executar as tarefas das specs.
+`poc/` tem a prova de conceito do Dokploy só com o núcleo Apache-2.0 ([README](poc/README.md), [ESTUDO](poc/ESTUDO.md)). O restante entra aqui ao executar as tarefas das specs.
 
 **Specs**
 - [servidores/servidor-de-aplicacao](../../docs/specs/servidores/servidor-de-aplicacao/spec.md)

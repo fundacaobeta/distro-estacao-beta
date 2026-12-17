@@ -22,7 +22,7 @@ Internet / rede do órgão
 
 Pontos centrais:
 
-- O Dokploy só gerencia o ciclo de vida dos contêineres. SSO, auditoria e controle de papéis ficam em peças abertas à parte, porque os roteadores `sso`, `audit-log`, `custom-role`, `scim` e `forward-auth` estão em `/proprietary`.
+- O Dokploy só gerencia o ciclo de vida dos contêineres. SSO, auditoria e controle de papéis ficam em peças abertas à parte, porque os roteadores `sso`, `audit-log`, `custom-role`, `scim` e `forward-auth` estão em `/proprietary`. Na prova, o login OIDC existe no núcleo, mas o cadastro do provedor, o botão e as origens confiáveis são pagos; por isso o desenho com oauth2-proxy continua.
 - O catálogo é portátil: o que o Dokploy lê é um compose comum, então Coolify ou k3s com Argo CD leem o mesmo conteúdo.
 - Porte P: identidade e aplicação na mesma máquina, em portas e redes distintas. Porte M: máquinas separadas.
 - A configuração do servidor (domínios, apps, política de backup, destino de alertas) vive no repositório do tenant. Este plano não define o formato; o contrato do tenant é de `gestao/configuracao-como-codigo`.
@@ -31,7 +31,7 @@ Pontos centrais:
 
 | Componente | Papel | Licença | Observação |
 |---|---|---|---|
-| Dokploy (núcleo) | Painel de implantação de apps | Apache-2.0 (sem `/proprietary`) | Build ou imagem sem a pasta; verificar R1 |
+| Dokploy (núcleo) | Painel de implantação de apps | Apache-2.0 (sem `/proprietary`) | Verificado em 17/12/2026 (v0.31.12): a imagem oficial inclui o código pago, então vale o build Beta com patch (`alicerce/servidor/poc/nucleo/`) |
 | Docker Engine / Swarm | Execução de contêineres | Apache-2.0 | Versão fixada na matriz |
 | Traefik | Proxy reverso e TLS | MIT | Já usado pelo Dokploy |
 | oauth2-proxy | Login OIDC na frente do painel e dos apps | MIT | Substitui `sso` e `forward-auth` pagos |
@@ -79,8 +79,8 @@ Escolhas locais do plano (premissas das sugestões das issues; revogáveis):
 
 | Risco | Mitigação |
 |---|---|
-| Imagem oficial do Dokploy inclui `/proprietary` ou depende dela em runtime | T1 e T2 verificam. Se incluir, build próprio sem a pasta (custo de manutenção) ou troca por Coolify. Decidir com dados |
-| Build próprio do Dokploy cria carga de manutenção para equipe mínima | Preferir a imagem oficial se a varredura mostrar que o código não distribui nem executa `/proprietary`; caso contrário, subir Coolify ou k3s a prioridade da prova de conceito |
+| Imagem oficial do Dokploy inclui `/proprietary` ou depende dela em runtime | **Confirmado** (T1, T2): inclui e carrega. O build próprio sem a pasta funciona com um patch de stubs, e o piloto roda sem ele. Custo: reconstruir e reaplicar a cada versão. Decisão entre build próprio e Coolify é `[humano]` T24 |
+| Build próprio do Dokploy cria carga de manutenção para equipe mínima | A varredura mostrou que a oficial distribui `/proprietary`, então a imagem oficial está descartada. O build Beta leva poucos minutos e quebra de forma visível se uma versão nova importar mais símbolos pagos. Coolify ou k3s sobem na prioridade da prova de conceito (T4) |
 | Mudança futura da licença do Dokploy (precedente: mudanças em Euro-Office, OnlyOffice, Elastic) | Catálogo portátil, última versão aberta guardada (política de saída de `produto/governanca-e-licencas`), alternativa testada (R11) |
 | Cloudflare Access exigir Tunnel ou DNS proxied, o que a ADR proíbe | Padrão é oauth2-proxy com Keycloak. Access só se a pergunta 3 mostrar modo compatível |
 | Backup sem restauração testada | CA5 e teste agendado no laboratório. Um backup só conta depois de restaurado |
@@ -100,3 +100,16 @@ Escolhas locais do plano (premissas das sugestões das issues; revogáveis):
 - **Deriva:** alterar algo no painel e verificar detecção (CA9).
 - **Pegada:** medir memória e CPU no hardware mínimo do porte P, com e sem Incus (CA10). Medições no laboratório de `laboratorio/laboratorio-e-benchmarks`.
 - **Nota de escopo:** serviços de base da #20 (arquivos, impressão, DHCP, PXE, espelho) são da spec `servidores/servicos-de-base`.
+
+## 7. Resultados da prova de conceito (17/12/2026)
+
+Detalhes, comandos e limites em `alicerce/servidor/poc/ESTUDO.md`. Versão testada: Dokploy v0.31.12, Mac arm64, Docker em Docker com Swarm.
+
+- **Licença.** Três pastas `proprietary` (serviços, rotas e componentes). A imagem oficial leva o código compilado e as fontes nos source maps. O núcleo importa o código pago em 39 linhas de 20 arquivos. O patch `poc/nucleo/` gera uma imagem com 0 caminhos e 0 símbolos pagos.
+- **Funciona no núcleo sem `/proprietary`:** deploy de repositório Git (Gitea), redeploy (só reconstrói, não busca o Git), rollback (exige registry), Postgres e Valkey gerenciados, backup para Garage e restauração (formato custom do `pg_dump`, usa `pg_restore`).
+- **Registry.** O rollback só existe com registry (`rollbackRegistryId`). Multi-nó também exige registry.
+- **Redis.** O Dokploy 0.31 não usa Redis. O módulo `aplicacao` ainda sobe `redis:7-alpine` (7.4.12, fora da política).
+- **S3 local.** Garage (AGPL-3.0) serve. MinIO está arquivado desde 24/04/2026 e fica de fora.
+- **OIDC no painel.** Fluxo de login funciona com Keycloak, mas só com linhas inseridas no banco. Não é caminho suportado.
+- **Pegada.** Painel de 140 a 225 MiB; núcleo com Postgres, Traefik e dockerd entre 360 e 440 MiB parado. Não vale como hardware mínimo.
+- **Painel parado.** Os apps e o Traefik continuam servindo.
