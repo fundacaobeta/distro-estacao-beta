@@ -28,6 +28,7 @@ docker run -d --name $P-manager --hostname $P-manager --network $P-rede --memory
     sh /lab/acoes/aplicar-manager.sh
     chown wazuh:wazuh $D/decoders/beta-*.xml $D/rules/beta-*.xml; chmod 660 $D/decoders/beta-*.xml $D/rules/beta-*.xml
     /var/ossec/bin/wazuh-control start
+    sh /lab/acoes/fechar-ar.sh vigiar &
     exec tail -f /var/ossec/logs/ossec.log' >/dev/null
 
 agente() { # nome-container nome-agente arquivo-conf extra-args...

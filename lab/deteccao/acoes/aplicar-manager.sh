@@ -1,5 +1,5 @@
 #!/bin/sh
-# Roda DENTRO do manager antes de subir: deixa em ossec.conf so os comandos de resposta ativa da lista fechada.
+# Roda DENTRO do manager antes de subir: deixa em ossec.conf so os comandos de resposta ativa da lista fechada (o ar.conf fica com fechar-ar.sh).
 set -eu
 LISTA=/lab/acoes/acoes-resposta.yaml
 CONF=/var/ossec/etc/ossec.conf
@@ -25,3 +25,6 @@ for nome, exp, regras in re.findall(r'comando_wazuh:\s*([\w.-]+).*?expira_segund
 open(conf, 'w').write(s)
 print('comandos de resposta ativa mantidos:', nomes)
 P
+# O ossec.conf nao basta: o manager tambem publica respostas internas (restart-wazuh0, restart-ossec0) em etc/shared/ar.conf
+# e recria esse arquivo a cada inicio. fechar-ar.sh tira delas o que nao esta na lista; subir.sh o deixa vigiando depois do start.
+sh "$(dirname "$0")/fechar-ar.sh"

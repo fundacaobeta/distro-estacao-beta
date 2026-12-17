@@ -1,0 +1,13 @@
+name: "decoder/core-wazuh-message/0"
+metadata:
+  title: "Raiz da Beta"
+  author: "Fundacao Beta"
+  description: "Decoder raiz do espaco custom da Beta: le o evento como JSON quando for JSON e deixa os filhos tratarem o resto. Copia do decoder raiz padrao do Wazuh 5.0 (mesmo nome, outro espaco)."
+  documentation: ""
+  references:
+    - "https://documentation.wazuh.com/current/user-manual/data-analysis/decoders.html"
+  supports: []
+normalize:
+  - map:
+      - _tmp_json: "parse_json($event.original)"
+enabled: true

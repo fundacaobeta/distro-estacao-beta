@@ -1,0 +1,13 @@
+# prova da mitigacao: bloqueio nftables com timeout sobrevive ao reinicio do agente (estacao, 04:06:39 UTC no host)
+entrada invalida:
+beta-nft-drop: sem srcip IPv4 valido
+exit=1
+antes do reinicio:
+		elements = { 203.0.113.77 timeout 1m30s expires 1m29s936ms }
+iptables do firewall-drop (Wazuh) antes:
+-A INPUT -s 203.0.113.9/32 -j DROP
+depois de wazuh-control restart no agente:
+		elements = { 203.0.113.77 timeout 1m30s expires 49s442ms }
+iptables do firewall-drop (Wazuh) depois: 0 ocorrencias
+apos 95 s (expira 90 s):
+(conjunto vazio)

@@ -1,0 +1,68 @@
+{
+ "data_stream": {
+  "dataset": "wazuh.fim",
+  "type": "logs"
+ },
+ "event": {
+  "action": "created",
+  "category": [
+   "file"
+  ],
+  "created": "2026-12-17T04:38:22.805Z",
+  "dataset": "wazuh.fim",
+  "kind": "event",
+  "outcome": "success",
+  "reason": "realtime",
+  "type": [
+   "creation"
+  ]
+ },
+ "file": {
+  "device": "75",
+  "directory": "/etc/sudoers.d",
+  "gid": "0",
+  "group": "root",
+  "hash": {
+   "md5": "c712835804a5543ce096e0486e9c935b",
+   "sha1": "1bddde1b41ad0a723546e37f7bc0c37d62373283",
+   "sha256": "7f6959bb4c6666cf6614c8dba95a727794f2de298f4f7c6324dfadaaa782ebf4"
+  },
+  "inode": "167384",
+  "mode": [
+   "r--r-----"
+  ],
+  "mtime": "2026-12-17T04:38:22.000Z",
+  "name": "99-lab",
+  "owner": "root",
+  "path": "/etc/sudoers.d/99-lab",
+  "size": 32,
+  "uid": "0"
+ },
+ "related": {
+  "hash": [
+   "c712835804a5543ce096e0486e9c935b",
+   "1bddde1b41ad0a723546e37f7bc0c37d62373283",
+   "7f6959bb4c6666cf6614c8dba95a727794f2de298f4f7c6324dfadaaa782ebf4"
+  ],
+  "user": [
+   "root"
+  ]
+ },
+ "wazuh": {
+  "integration": {
+   "category": "system-activity",
+   "decoders": [
+    "decoder/core-wazuh-message/0",
+    "decoder/wazuh-fim/0"
+   ],
+   "name": "wazuh-fim"
+  },
+  "protocol": {
+   "location": "syscheck",
+   "queue": 56
+  },
+  "space": {
+   "name": "standard"
+  }
+ }
+}

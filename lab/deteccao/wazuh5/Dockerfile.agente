@@ -1,0 +1,10 @@
+# Estação Debian 13 de laboratório com agente Wazuh 5.0.0. Sem systemd.
+FROM debian:trixie-slim
+ENV DEBIAN_FRONTEND=noninteractive
+ARG WAZUH_REPO=https://packages.wazuh.com/production/5.x/apt/
+RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps iproute2 openssh-server rsyslog sudo nftables iptables apt-transport-https \
+ && curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
+ && chmod 644 /usr/share/keyrings/wazuh.gpg \
+ && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] ${WAZUH_REPO} stable main" > /etc/apt/sources.list.d/wazuh.list \
+ && apt-get update -qq && apt-get install -y --no-install-recommends wazuh-agent 2>&1 | tail -15 \
+ && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd && useradd -m -s /bin/bash servidor

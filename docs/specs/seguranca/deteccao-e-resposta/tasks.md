@@ -9,9 +9,9 @@
 - [ ] T3 Montar o laboratório de ataque (força bruta no Keycloak e SSH, varredura, binário novo em contêiner). Resultado: tempo até o alerta por ataque (CA3).
 - [ ] T4 Ler a política de privacidade do CrowdSec e testar se receber a lista exige enviar sinais. Resultado: dizer se usa CrowdSec ou fail2ban (R6, CA4). `[humano]` encarregado revisa.
 - [ ] T5 Testar o isolamento por tenant no Wazuh com perfis e índices separados. Resultado: dizer se o modelo compartilhado vale em P (CA5).
-- [ ] T6 Testar a resposta ativa do Wazuh e limitá-la à lista fechada. Resultado: ação fora da lista é recusada (CA6).
+- [x] T6 Testar a resposta ativa do Wazuh e limitá-la à lista fechada. Resultado: ação fora da lista é recusada (CA6). Feito em `lab/deteccao`: 4.14.11 com `fechar-ar.sh` (recusa `restart-wazuh0` e `restart-ossec0`) e 5.0 com `resposta5.py`. Falta o registro da tentativa recusada.
 - [ ] T7 Medir Suricata com ET Open em hardware de borda de M e G. Resultado: consumo e taxa de falso positivo em 60 dias de IDS.
-- [ ] T8 Confirmar licenças marcadas "não verificado" (fail2ban, Falco, Zeek, AIDE, MISP, Grafana, Loki). Resultado: lista sem pendência (CA15).
+- [ ] T8 Confirmar licenças marcadas "não verificado" (fail2ban, Falco, Zeek, AIDE, MISP, Grafana, Loki). Resultado: lista sem pendência (CA15). Feito em `lab/deteccao/ESTUDO.md`, menos o Wazuh Indexer, os drivers do Falco e o "ou posterior" do AIDE.
 - [ ] T9 Ler o PPSI 2.0 e os CIS Controls e mapear. Resultado: quadro com lacunas (CA11).
 
 ## Fase 2 — Núcleo
@@ -43,4 +43,8 @@
 
 - [ ] T29 Publicar o quadro de CIS e PPSI e a descrição dos níveis 0 a 3 (CA5, CA11).
 - [ ] T30 Atualizar a spec com as perguntas fechadas e referenciar a ADR de detecção quando ela existir.
+- [ ] T32 Levar o conteúdo 5.x (`estacao/politicas/eventos/wazuh5/`) ao pacote e ao repositório do tenant, com `publicar.py` no lugar da cópia de XML para o manager.
+- [ ] T33 Força bruta por agregação na 5.x (equivalente às regras 5763 e 100602). A regra Sigma com `count() by source.ip` falhou no Security Analytics da 5.0 (`experimentos/ssh-forca-bruta-agregacao.json`). Resultado: monitor de resposta ativa só sobre a regra agregada.
+- [ ] T34 Bloqueio persistente: trocar `firewall-drop` e `block-ip` por `beta-nft-drop.sh` (conjunto nftables com `timeout`) na lista fechada, depois de aprovação. Resultado: reiniciar o agente não desfaz o bloqueio.
+- [ ] T35 Registrar a tentativa de ação fora da lista (o manager 4.x não registra; na 5.x, quem cria configuração de resposta é quem tem acesso à API do indexador). Resultado: CA6, parte do registro.
 - [ ] T31 Incluir a ação "restaurar da quarentena" na lista fechada, com registro de autor, alvo e horário, junto com T12 de `seguranca/defesa-contra-malware`. Resultado: CA6.

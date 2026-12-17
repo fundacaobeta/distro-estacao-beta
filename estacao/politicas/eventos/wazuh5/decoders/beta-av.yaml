@@ -1,0 +1,29 @@
+name: "decoder/beta-av/0"
+metadata:
+  title: "Antivirus da Estacao Beta (beta-av-evento)"
+  author: "Fundacao Beta"
+  description: "Linha do journal ou do syslog gravada pelo beta-av-evento: 'beta-av: <assinatura> em <arquivo> (<acao>)'. Versao 5.x do decoder beta-av-campos da 4.x (regras 100582 a 100584)."
+  documentation: ""
+  references:
+    - "lab/antivirus/estacao/beta-av-evento"
+  supports: []
+parents:
+  - "decoder/core-wazuh-message/0"
+parse|event.original:
+  - "<event.start/Jun 14 15:16:01> <_tmp.hostname/alphanumeric/-._:[]> beta-av(?[<_pid/long>]): beta-av: <_sig> em <_resto>"
+  - "<event.start/2018-08-14T14:30:02.203151+02:00> <_tmp.hostname/alphanumeric/-._:[]> beta-av(?[<_pid/long>]): beta-av: <_sig> em <_resto>"
+normalize:
+  - map:
+      - event.kind: "alert"
+      - event.dataset: "beta-av"
+      - event.category: "array_append(malware)"
+      - event.action: "malware-detected"
+      - host.hostname: $_tmp.hostname
+      - observer.product: "ClamAV"
+      - threat.software.name: $_sig
+      - file.path: "regex_extract($_resto, '^(.+) [(][a-z_]+[)]$')"
+      - event.reason: "regex_extract($_resto, '[(]([a-z_]+)[)]$')"
+  - map:
+      - _tmp: "delete()"
+      - _tmp_json: "delete()"
+enabled: true

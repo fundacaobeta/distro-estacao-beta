@@ -3,15 +3,15 @@
 ## 1. Arquitetura
 
 ```
-Estação ──► agente Wazuh + auditd + nftables + (fail2ban ou CrowdSec local)
+Estação ──► agente Wazuh + auditd + nftables + fail2ban
 Servidor de identidade ──► logs Keycloak e Kerberos + agente
-Servidor de aplicação ──► agente + Falco + logs do proxy + CrowdSec/fail2ban
+Servidor de aplicação ──► agente + Falco + logs do proxy + fail2ban ou CrowdSec só local
 Filtro de DNS ──► logs (4 regras de detecção; ver servidores/dns-e-filtragem)
 Borda (M e G) ──► Suricata IDS (ET Open) [IPS inline só depois de 60 a 90 dias]
         │
         ▼
- [Manager Wazuh]  porte P: no consórcio, M: local ou consórcio, G: cluster próprio
-        │
+ [Manager Wazuh 5.x + Wazuh Indexer]  porte P: no consórcio, M: local ou consórcio, G: cluster próprio
+        │   (na 5.x a detecção roda no indexador; o manager não funciona sem ele)
         ▼
  [Armazenamento e painel de logs de segurança]  (pilha a definir, pergunta em aberto 1)
         │
@@ -24,7 +24,11 @@ Borda (M e G) ──► Suricata IDS (ET Open) [IPS inline só depois de 60 a 90
 
 - O piso é o host. Bloqueio automático é local e reversível. Rede inline é a última camada.
 - Em P, sem IDS de rede, o DNS controlado e o firewall no host compensam.
-- **IDs do Wazuh:** a faixa 100500 a 100599 é reservada às regras locais da Beta (`estacao/politicas/eventos/wazuh/`).
+- **IDs do Wazuh (4.x):** a faixa 100500 a 100599 é reservada às regras locais da Beta (`estacao/politicas/eventos/wazuh/`); dentro dela, 100580 a 100585 são do antivírus (`beta-av-evento`). A faixa 100600 a 100699 é do laboratório de detecção (`lab/deteccao/wazuh/`).
+- **Conteúdo 5.x:** na 5.x não há ID numérico. O conteúdo da Beta fica em `estacao/politicas/eventos/wazuh5/`: decoders YAML, regras Sigma (JSON, que é o que a API do Content Manager aceita para regra), integrações `beta-eventos`, `beta-av` e `beta-keycloak`, e um detector por integração. Todo título de regra começa com `Beta: `, porque o monitor de resposta ativa casa o título do achado.
+- **Resposta ativa:** 4.x: `<active-response>` por `rules_id` no manager, e `lab/deteccao/acoes/fechar-ar.sh` tira do `shared/ar.conf` o que não está na lista. 5.x: configuração de resposta ativa no indexador (`block-ip`, `stateful`) mais um monitor de resposta ativa sobre o índice de achados; `lab/deteccao/wazuh5/resposta5.py` apaga qualquer configuração fora da lista. Na 5.x as respostas de reinício do agente saíram do módulo de resposta ativa.
+- **Bloqueio que sobrevive ao reinício do agente:** o reinício do agente desfaz `firewall-drop` (4.x) e `block-ip` (5.x). Mitigação: script de resposta próprio que põe o IP num conjunto nftables com `timeout` (`lab/deteccao/acoes/beta-nft-drop.sh`), em que a expiração fica no kernel. Provado em contêiner; entra na lista no lugar do `firewall-drop` se o dono aprovar.
+- **Telemetria e nuvem (5.x):** `plugins.content_manager.telemetry.enabled: false` e `catalog.update_on_start`, `update_on_schedule` e `update_on_demand` em `false` no `opensearch.yml`. O conteúdo padrão que vem no pacote continua. O detector de vulnerabilidades baixa o feed de CVE pela CTI e ocupou 8,7 GB no laboratório; fica desligado até haver espelho e disco para ele.
 - A escolha de uma pilha de logs única reduz peças a manter, mas só depois da comparação pedida pelo dono.
 - Uma única fonte de inventário na frota (osquery com Fleet ou o syscollector do Wazuh), definida por `gestao/inventario-auditoria-lgpd`. Uma única fonte de CVE na frota: o detector do Wazuh.
 
@@ -32,20 +36,20 @@ Borda (M e G) ──► Suricata IDS (ET Open) [IPS inline só depois de 60 a 90
 
 | Componente | Função | Licença | Observação |
 |---|---|---|---|
-| Wazuh (agente, manager, indexador, painel) | SIEM, FIM, vulnerabilidades, resposta ativa | GPL-2.0 e Apache-2.0 | Indexador baseado em OpenSearch |
+| Wazuh 5.x (agente, manager, indexador, painel) | SIEM, FIM, vulnerabilidades, resposta ativa | Motor AGPL-3.0 ou posterior; bibliotecas GPL-2.0 ou AGPL-3.0 (`seguranca/wazuh-5-agpl`); 4.14 era GPL-2.0 | Indexador baseado em OpenSearch 3.6 e obrigatório na 5.x; licença do repositório do indexador não verificada |
 | auditd | Trilha do kernel | GPL-2.0 | Regras enxutas |
 | nftables | Firewall | GPL-2.0 | Conjunto no pacote base |
-| fail2ban | Bloqueio local | GPL (não verificado) | Piso do porte P |
-| CrowdSec | Bloqueio e lista comunitária | A confirmar | Só se a análise de privacidade permitir (R6) |
+| fail2ban | Bloqueio local | GPL-2.0 | Padrão nas estações (19 MiB de RAM) |
+| CrowdSec | Bloqueio local nos servidores | MIT (motor, bouncer e hub) | Opcional, só local; rede de gestão do tenant no lugar da lista de IPs privados; 190 MiB de RAM |
 | Suricata | IDS de rede | GPL-2.0 | Série 8.0; a 7.0 acabou em julho de 2026 |
 | ET Open | Regras | BSD (SIDs 2000000 a 2799999) e GPL-2.0 em alguns antigos | Manter avisos; ET Pro e Snort Subscriber não entram |
-| Falco | Detecção em contêiner | Apache-2.0 (não verificado) | Só no servidor de aplicação |
-| Zeek | Registros de rede no porte G | BSD (não verificado) | Só G |
-| AIDE | Integridade em servidor com estado | GPL (não verificado) | Imagem assinada cobre o desktop |
+| Falco | Detecção em contêiner | Apache-2.0 (drivers do kernel: não verificado) | Só no servidor de aplicação |
+| Zeek | Registros de rede no porte G | BSD de 3 cláusulas | Só G |
+| AIDE | Integridade em servidor com estado | GPL-2.0 ("ou posterior" não verificado) | Imagem assinada cobre o desktop |
 | OpenSearch | Armazenamento e análise | Apache-2.0 | Candidato |
 | Elasticsearch e Kibana | Armazenamento e análise | Opção AGPL-3.0 desde 2024; outras licenças do Elastic não são OSI | Candidato; versão e licença conferidas na fonte |
-| Grafana, Loki, Prometheus | Observabilidade | AGPL-3.0 (Grafana, Loki; não verificado) e Apache-2.0 (Prometheus) | Candidato; mais adequado a logs operacionais |
-| MISP | Troca de indicadores | AGPL (não verificado) | Só com volume |
+| Grafana, Loki, Prometheus | Observabilidade | AGPL-3.0-only (Grafana, Loki; bibliotecas de plugin Apache-2.0) e Apache-2.0 (Prometheus) | Candidato; mais adequado a logs operacionais |
+| MISP | Troca de indicadores | AGPL-3.0 | Só com volume |
 
 Excluídos: Graylog Open (SSPL, não OSI), Snort Subscriber e ET Pro (licença comercial), Zimbra e semelhantes (outro domínio).
 
@@ -71,9 +75,9 @@ Escolhas locais (premissas das sugestões de #29, #41 e #42, revogáveis):
 - **L1.** Detecção em toda parte, bloqueio automático só no host e nos serviços expostos. IPS inline só em M e G, depois de 60 a 90 dias de IDS.
 - **L2.** Sem IDS de rede em P. DNS controlado e firewall no host compensam.
 - **L3.** Wazuh como SIEM em todos os portes. OpenSearch Security Analytics fica como reavaliação no porte G.
-- **L4.** CrowdSec só consome, ou não se usa.
+- **L4.** fail2ban nas estações; CrowdSec só local e opcional nos servidores, com a rede de gestão do tenant no lugar da lista de IPs privados (decisão do coordenador por delegação do dono, 17/12/2026).
 - **L5.** SOC: parceiro comercial opera no piloto, a Fundação é dona de regras, painel e contrato. Compartilhado em P, separado em M e G.
-- **L6.** Resposta ativa por lista fechada de ações.
+- **L6.** Resposta ativa por lista fechada de ações, fechada também para as respostas internas do Wazuh (decisão do coordenador por delegação do dono, 17/12/2026).
 - **L7.** O SOC prepara a notificação, o órgão assina e envia.
 - **L8.** Para equipe mínima, uma única pilha de armazenamento para logs de segurança e, se possível, para logs operacionais. A escolha final é do dono depois da comparação (CA12).
 - **L9.** Retenção de 90 dias quente e 12 meses frio, ratificada pelo encarregado.
@@ -87,7 +91,12 @@ Escolhas locais (premissas das sugestões de #29, #41 e #42, revogáveis):
 | Alerta sem ninguém para ler | Nível 1 do SOC em P, alertas ao consórcio, nunca ao órgão sem TI |
 | Isolamento multi-tenant mal configurado | Teste de isolamento (CA5) antes de oferecer. Separação total em M e G |
 | LGPD: o SOC lê logs com IP, usuário e horário | Contrato de operador, finalidade, retenção, acesso mínimo, parecer do encarregado |
-| CrowdSec envia sinais que identificam o órgão | R6, análise do encarregado, fail2ban como fallback |
+| CrowdSec envia sinais que identificam o órgão | Só local, sem Central API (R6); fail2ban nas estações |
+| CrowdSec ignora ataque vindo de IP privado | Trocar a lista `crowdsecurity/whitelists` pela rede de gestão do tenant |
+| Reiniciar o agente Wazuh desfaz os bloqueios em curso | Conjunto nftables com `timeout` no kernel (`beta-nft-drop.sh`) ou bloqueio do fail2ban, que não depende do agente |
+| Resposta 5.x dispara em cada achado, sem agregação | Monitor só sobre regra de força bruta; a regra Sigma com `count() by` falhou na 5.0 e fica pendente (T33) |
+| Valor do achado vem de log que usuário local escreve (`logger`) | Monitores estreitos, `allowlist` no agente para a rede de gestão, resposta sempre `stateful` |
+| Wazuh 5.x pesado para o porte P | Medido: 3,5 GiB no contêiner com indexador (heap 1,5 GiB) e 1 agente; manager no consórcio |
 | Pilha de logs pesada demais no porte P | Manager no consórcio; medições em CA12 antes de fixar |
 | Licença Elastic confusa (AGPL, SSPL, Elastic License) | Verificar a licença da versão exata na fonte; só a AGPL entra |
 | Regras ET Open menos atualizadas que a versão paga | Complementar com indicadores do CTIR Gov e do CERT.br; não prometer cobertura |

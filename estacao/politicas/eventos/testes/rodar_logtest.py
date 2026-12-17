@@ -23,7 +23,7 @@ for l in open(f"{amostras}/esperado.tsv"):
     host = re.search(r"hostname: '([^']*)'", s); ts = re.search(r"timestamp: '([^']*)'", s)
     obt_r = m_r.group(1) if m_r else "-"; obt_l = m_l.group(1) if m_l else "-"
     ok = (obt_r == regra and obt_l == nivel)
-    if ok and arq.endswith(".log") and not entrada.startswith("type="):
+    if ok and arq.endswith(".log") and not entrada.startswith("type="):  # o JSONL (.jsonl) nao traz maquina nem horario
         ok = bool(host and host.group(1) == "estacao-01" and ts and ts.group(1))   # CA8: maquina e horario
     if not ok: falhas += 1
     desc = re.search(r"Description: '([^']*)'", s)
@@ -35,7 +35,8 @@ def sessao(linhas_in):
     blocos = (r.stdout + r.stderr).split("**Phase 1")[1:]
     return [re.search(r"Rule id: '(\d+)'", b).group(1) if re.search(r"Rule id: '(\d+)'", b) else "-" for b in blocos]
 casos = [("5 negacoes do fapolicyd do mesmo usuario em 2 min", linhas["fapolicyd-syslog.log"][:1] * 5, "100511"),
-         ("10 entradas negadas do mesmo IP em 1 min", linhas["kernel-nft.log"][3:4] * 10, "100575")]
+         ("10 entradas negadas do mesmo IP em 1 min", linhas["kernel-nft.log"][3:4] * 10, "100575"),
+         ("3 deteccoes do antivirus em 10 min", linhas["beta-av.log"][:1] * 3, "100585")]
 for nome, entrada, esperado in casos:
     ids = sessao(entrada)
     ok = bool(ids) and ids[-1] == esperado and ids[0] != esperado

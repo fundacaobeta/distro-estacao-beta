@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "title": "Beta: arquivo executavel novo em area de usuario - {{file.path}}",
+    "author": "Fundacao Beta",
+    "description": "O monitor de integridade viu um arquivo com bit de execucao ser criado em /tmp, /var/tmp, /dev/shm ou na pasta de um usuario. Porta da regra 4.x 100610.",
+    "references": [
+      "docs/specs/seguranca/deteccao-e-resposta"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "high",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-eventos"
+  },
+  "detection": {
+    "condition": "selecao and permissao",
+    "selecao": {
+      "event.dataset": "wazuh.fim",
+      "event.action": "created",
+      "file.path|startswith": [
+        "/tmp/",
+        "/var/tmp/",
+        "/dev/shm/",
+        "/home/"
+      ]
+    },
+    "permissao": {
+      "file.mode|re": "^(..x|.{5}x|.{8}x)"
+    }
+  },
+  "tags": [
+    "attack.execution",
+    "attack.t1204"
+  ],
+  "falsepositives": [
+    "Compilacao local pelo proprio usuario"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0002"
+      ],
+      "name": [
+        "Execution"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1204"
+      ],
+      "name": [
+        "User Execution"
+      ]
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "raiz": "decoder/core-wazuh-message/0",
+  "integracoes": [
+    {
+      "titulo": "beta-core",
+      "categoria": "unclassified",
+      "descricao": "Decoder raiz da Beta."
+    },
+    {
+      "titulo": "beta-eventos",
+      "categoria": "security",
+      "descricao": "Eventos de seguranca da Estacao Beta: fapolicyd, integridade de arquivos, sudo, ssh."
+    },
+    {
+      "titulo": "beta-av",
+      "categoria": "security",
+      "descricao": "Eventos do antivirus da Estacao Beta (beta-av-evento, ClamAV)."
+    },
+    {
+      "titulo": "beta-keycloak",
+      "categoria": "access-management",
+      "descricao": "Keycloak do servidor de identidade (porta do laboratorio de deteccao)."
+    }
+  ],
+  "decoders": [
+    {
+      "arquivo": "decoders/raiz.yaml",
+      "integracao": "beta-core"
+    },
+    {
+      "arquivo": "decoders/beta-fapolicyd.yaml",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "decoders/beta-av.yaml",
+      "integracao": "beta-av"
+    },
+    {
+      "arquivo": "decoders/beta-av-jsonl.yaml",
+      "integracao": "beta-av"
+    },
+    {
+      "arquivo": "decoders/beta-keycloak.yaml",
+      "integracao": "beta-keycloak"
+    }
+  ],
+  "regras": [
+    {
+      "arquivo": "regras/fapolicyd-negou.json",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "regras/binario-novo.json",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "regras/sudoers-alterado.json",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "regras/sudo-negado.json",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "regras/ssh-falhou.json",
+      "integracao": "beta-eventos"
+    },
+    {
+      "arquivo": "regras/av-quarentena.json",
+      "integracao": "beta-av"
+    },
+    {
+      "arquivo": "regras/av-registrado.json",
+      "integracao": "beta-av"
+    },
+    {
+      "arquivo": "regras/av-falha-quarentena.json",
+      "integracao": "beta-av"
+    },
+    {
+      "arquivo": "regras/keycloak-login-recusado.json",
+      "integracao": "beta-keycloak"
+    }
+  ],
+  "detectores": [
+    {
+      "nome": "beta-eventos-seguranca",
+      "integracao": "beta-eventos",
+      "indices": [
+        "wazuh-events-v5-security",
+        "wazuh-events-v5-system-activity"
+      ],
+      "intervalo_min": 1
+    },
+    {
+      "nome": "beta-av",
+      "integracao": "beta-av",
+      "indices": [
+        "wazuh-events-v5-security"
+      ],
+      "intervalo_min": 1
+    },
+    {
+      "nome": "beta-keycloak",
+      "integracao": "beta-keycloak",
+      "indices": [
+        "wazuh-events-v5-access-management"
+      ],
+      "intervalo_min": 1
+    }
+  ]
+}

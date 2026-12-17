@@ -1,0 +1,41 @@
+# Wazuh 5.0.0, rede interna sem saida (beta-deteccao5-isolada), telemetria e CTI desligadas. Thu Dec 17 05:07:47 UTC 2026 (host)
+## fapolicyd
+achado em 28.8 s (evento indexado em 10.0 s): Beta: fapolicyd negou execucao ou abertura - /home/comum/solto | nivel high
+## binario-tmp
+executou
+achado em 60.3 s (evento indexado em 1.2 s): Beta: arquivo executavel novo em area de usuario - /tmp/novo-binario | nivel high
+## sudoers
+achado em 59.8 s (evento indexado em 0.9 s): Beta: sudoers alterado - /etc/sudoers.d/99-lab | nivel critical
+## sudo-negado
+sudo: 1 incorrect password attempt
+achado em 59.9 s (evento indexado em 11.1 s): Beta: sudo negado - servidor | nivel high
+## ssh
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+1 of 1 target completed, 0 valid password found
+SEM ACHADO em 240 s
+## ssh (regra corrigida para sshd-session)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+1 of 1 target completed, 0 valid password found
+achado em 31.7 s (evento indexado em 14.2 s): Beta: falha de autenticacao no ssh - 172.24.0.4 | nivel low
+# resposta ativa (monitor beta-ar-ssh -> block-ip, stateful 600 s): espera ate 150 s
+iptables apos 47 s do inicio do ataque:
+-P INPUT ACCEPT
+-A INPUT -s 172.24.0.4/32 -j DROP
+ssh: connect to host beta-deteccao5-estacao port 22: Connection timed out
+2026/12/17 05:18:49 active-response/bin/block-ip: Aborted
+2026/12/17 05:18:49 active-response/bin/block-ip: Aborted
+2026/12/17 05:18:49 active-response/bin/block-ip: Aborted
+2026/12/17 05:18:49 active-response/bin/block-ip: Aborted
+## antivirus
+achado em 39.7 s (evento indexado em 6.1 s): Beta: antivirus pos na quarentena - Win.Test.EICAR_HDB-1 em /media/comum/PENDRIVE/instalador.exe | nivel high
+## keycloak
+SEM ACHADO em 240 s
+## keycloak (com detector beta-keycloak)
+achado em 45.4 s (evento indexado em 7.0 s): Beta: login recusado no Keycloak - 198.51.100.20 | nivel medium
+
+# resposta ativa 5.x: block-ip por monitor (beta-ar-ssh), stateful 600 s
+198.51.100.77: enable 05:04:09, disable 05:14:10 (601 s) no active-responses.log do agente; 'IP 198.51.100.77 successfully unblocked'
+reinicio do agente (wazuh-control restart) as 05:19: o DROP de 172.24.0.4 sumiu do iptables (bloqueio desfeito)
+## ssh + resposta ativa pelo monitor criado por resposta5.py
+achado em 72.6 s (evento indexado em 27.7 s): Beta: falha de autenticacao no ssh - 172.24.0.4 | nivel low
+bloqueio no iptables 129 s depois do inicio do ataque: -A INPUT -s 172.24.0.4/32 -j DROP

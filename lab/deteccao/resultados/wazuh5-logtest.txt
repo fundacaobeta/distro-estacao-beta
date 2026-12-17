@@ -1,0 +1,13 @@
+OK    amostras/fapolicyd-syslog.log:1 -> ['Beta: fapolicyd negou execucao ou abertura - {{file.path}}'] decoders=['decoder/beta-fapolicyd/0'] file.path=/home/comum/Downloads/app.AppImage
+OK    amostras/fapolicyd-syslog.log:2 -> ['Beta: fapolicyd negou execucao ou abertura - {{file.path}}'] decoders=['decoder/beta-fapolicyd/0'] file.path=/home/comum/.local/lib/python3.13/site-packages/nativo.so
+OK    amostras/fapolicyd-syslog.log:3 -> ['Beta: fapolicyd negou execucao ou abertura - {{file.path}}'] decoders=['decoder/beta-fapolicyd/0'] file.path=/tmp/instala.sh
+OK    amostras/beta-av.log:1 -> ['Beta: antivirus pos na quarentena - {{threat.software.name}} em {{file.path}}'] decoders=['decoder/beta-av/0'] file.path=/media/comum/PENDRIVE/instalador.exe
+OK    amostras/beta-av.log:2 -> ['Beta: antivirus detectou (so registrado) - {{threat.software.name}} em {{file.path}}'] decoders=['decoder/beta-av/0'] file.path=/srv/compartilhado/setor/instalador.exe
+OK    amostras/beta-av.log:3 -> ['Beta: antivirus detectou e NAO isolou - {{threat.software.name}} em {{file.path}}'] decoders=['decoder/beta-av/0'] file.path=/media/comum/PENDRIVE/somente leitura.exe
+OK    amostras/beta-av.jsonl:1 -> ['Beta: antivirus pos na quarentena - {{threat.software.name}} em {{file.path}}'] decoders=['decoder/beta-av-jsonl/0'] file.path=/media/comum/PENDRIVE/instalador.exe
+OK    amostras/beta-av.jsonl:2 -> ['Beta: antivirus detectou e NAO isolou - {{threat.software.name}} em {{file.path}}'] decoders=['decoder/beta-av-jsonl/0'] file.path=/media/comum/PENDRIVE/outro.exe
+OK    wazuh5/amostras/fim-novo-binario.json:0 -> ['Beta: arquivo executavel novo em area de usuario - {{file.path}}']
+OK    wazuh5/amostras/fim-sudoers.json:0 -> ['Beta: sudoers alterado - {{file.path}}']
+OK    wazuh5/amostras/negativos-e-keycloak.log:1 -> ['Beta: login recusado no Keycloak - {{source.ip}}'] decoders=['decoder/beta-keycloak/0'] file.path=None
+OK    wazuh5/amostras/negativos-e-keycloak.log:2 -> (nenhuma) decoders=['decoder/beta-fapolicyd/0'] file.path=/usr/bin/ls
+logtest 5.x: 0 falha(s)

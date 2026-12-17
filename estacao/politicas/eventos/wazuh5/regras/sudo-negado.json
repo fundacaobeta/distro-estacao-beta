@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "title": "Beta: sudo negado - {{user.name}}",
+    "author": "Fundacao Beta",
+    "description": "O sudo recusou um usuario (fora do sudoers ou senha errada). Porta da regra 4.x 100531, sobre o decoder padrao system-auth.",
+    "references": [
+      "docs/specs/seguranca/deteccao-e-resposta"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "high",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-eventos"
+  },
+  "detection": {
+    "condition": "selecao",
+    "selecao": {
+      "event.dataset": "system-auth",
+      "event.action": "authentication-failure",
+      "process.name": "sudo"
+    }
+  },
+  "tags": [
+    "attack.privilege-escalation",
+    "attack.t1548.003"
+  ],
+  "falsepositives": [
+    "Erro de digitacao da senha"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0004"
+      ],
+      "name": [
+        "Privilege Escalation"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1548.003"
+      ],
+      "name": [
+        "Sudo and Sudo Caching"
+      ]
+    }
+  }
+}

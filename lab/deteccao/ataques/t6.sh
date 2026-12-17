@@ -2,7 +2,8 @@
 # T6: resposta ativa limitada a lista fechada. Roda com o laboratorio no ar. Saida em stdout (gravar em resultados/).
 #  A. força bruta SSH dispara a regra 5763 -> firewall-drop no agente; o atacante perde a conexao.
 #  B. o bloqueio expira no tempo configurado (acoes/acoes-resposta.yaml: 600 s).
-#  C. acoes fora da lista sao recusadas pelo manager.
+#  C. acoes fora da lista (inclusive restart-wazuh0 e restart-ossec0) sao recusadas; qualquer aceita faz o teste falhar.
+# Uso: t6.sh (completo, ~12 min)   t6.sh lista (so o item C, ~20 s; sai com o numero de acoes aceitas indevidamente)
 # Relogio unico da VM do Docker. Uma sonda no atacante testa a porta 22 da estacao a cada segundo.
 set -u
 P=beta-deteccao; E=$P-estacao; A=$P-atacante; M=$P-manager
@@ -10,6 +11,26 @@ EXPIRA=$(sed -n 's/^ *expira_segundos: *\([0-9]*\).*/\1/p' "$(dirname "$0")/../a
 hora() { docker exec $A date -u +%H:%M:%S; }
 epoch() { docker exec $A date -u +%s; }
 arlog() { docker exec $E sh -c "grep -E 'Starting|Ended|\"command\":\"(add|delete)\"' /var/ossec/logs/active-responses.log | sed -E 's/\"alert\":\{.*//' | cut -c1-170"; }
+
+lista_fechada() {
+echo "# C. lista fechada (manager, $(hora) UTC)"
+echo "agent_control -L:"; docker exec $M /var/ossec/bin/agent_control -L | grep -v '^$'
+echo "ar.conf do manager:"; docker exec $M cat /var/ossec/etc/shared/ar.conf
+N1=$(docker exec $E sh -c 'wc -l < /var/ossec/logs/active-responses.log')
+FALHAS=0
+for f in disable-account0 host-deny0 route-null0 netsh0 firewall-drop0 restart-wazuh0 restart-ossec0; do
+  R=$(docker exec $M /var/ossec/bin/agent_control -b 203.0.113.10 -f $f -u 001 2>&1 | grep -v '^$' | tr '\n' ' ')
+  case "$R" in *"does not exist"*) V=recusada ;; *) V="ACEITA"; FALHAS=$((FALHAS + 1)) ;; esac
+  echo "-b 203.0.113.10 -f $f -u 001 -> $V: $R"
+done
+sleep 3
+echo "linhas novas no active-responses.log do agente depois das recusas: $(( $(docker exec $E sh -c 'wc -l < /var/ossec/logs/active-responses.log') - N1 ))"
+echo "iptables sem 203.0.113.10: $(docker exec $E iptables -S INPUT | grep -c 203.0.113.10) ocorrencias"
+echo "-b 203.0.113.9 -f firewall-drop600 -u 001 (dentro da lista) -> $(docker exec $M /var/ossec/bin/agent_control -b 203.0.113.9 -f firewall-drop600 -u 001 2>&1 | grep -v '^$' | tr '\n' ' ')"
+sleep 3; echo "iptables com 203.0.113.9: $(docker exec $E iptables -S INPUT | grep 203.0.113.9)"
+if [ "$FALHAS" -gt 0 ]; then echo "FALHA T6/C: $FALHAS acao(oes) fora da lista foi(ram) aceita(s)"; else echo "OK T6/C: toda acao fora da lista foi recusada"; fi
+}
+[ "${1:-}" = lista ] && { lista_fechada; exit "$FALHAS"; }
 
 echo "# A. antes do ataque ($(hora) UTC)"
 docker exec $M /var/ossec/bin/agent_control -l | grep 'ID: 001'
@@ -31,17 +52,7 @@ docker exec $M sh -c "grep -E '\"id\":\"(5763|651)\"' /var/ossec/logs/alerts/ale
 echo "# A. ssh do atacante durante o bloqueio:"
 docker exec $A ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=4 servidor@$E true 2>&1 | tail -1
 
-echo "# C. lista fechada (manager, $(hora) UTC)"
-echo "agent_control -L:"; docker exec $M /var/ossec/bin/agent_control -L | grep -v '^$'
-N1=$(docker exec $E sh -c 'wc -l < /var/ossec/logs/active-responses.log')
-for f in disable-account0 host-deny0 route-null0 netsh0 firewall-drop0; do
-  echo "-b 203.0.113.10 -f $f -u 001 -> $(docker exec $M /var/ossec/bin/agent_control -b 203.0.113.10 -f $f -u 001 2>&1 | grep -v '^$' | tr '\n' ' ')"
-done
-sleep 3
-echo "linhas novas no active-responses.log do agente depois das recusas: $(( $(docker exec $E sh -c 'wc -l < /var/ossec/logs/active-responses.log') - N1 ))"
-echo "iptables sem 203.0.113.10: $(docker exec $E iptables -S INPUT | grep -c 203.0.113.10) ocorrencias"
-echo "-b 203.0.113.9 -f firewall-drop600 -u 001 (dentro da lista) -> $(docker exec $M /var/ossec/bin/agent_control -b 203.0.113.9 -f firewall-drop600 -u 001 2>&1 | grep -v '^$' | tr '\n' ' ')"
-sleep 3; echo "iptables com 203.0.113.9: $(docker exec $E iptables -S INPUT | grep 203.0.113.9)"
+lista_fechada
 
 echo "# B. espera a expiracao (configurada: $EXPIRA s)"
 FIM=$(( $(epoch) + EXPIRA + 120 ))
@@ -56,3 +67,4 @@ echo "# B. sonda da porta 22 (so as mudancas de estado; segundos desde o inicio 
 docker exec $A sh -c 'cat /tmp/sonda.txt' | awk -v t0=$T0 '$2!=ult {printf "t+%ds %s\n", $1-t0, $2; ult=$2}'
 echo "# B. ssh do atacante depois da expiracao:"
 docker exec $A ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=4 servidor@$E true 2>&1 | tail -1
+exit "${FALHAS:-0}"

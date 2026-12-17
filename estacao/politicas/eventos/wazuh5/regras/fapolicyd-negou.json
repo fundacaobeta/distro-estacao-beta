@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "title": "Beta: fapolicyd negou execucao ou abertura - {{file.path}}",
+    "author": "Fundacao Beta",
+    "description": "O fapolicyd recusou executar ou abrir um arquivo fora da lista de confianca (binario solto, AppImage, script, biblioteca). Porta da regra 4.x 100510.",
+    "references": [
+      "docs/specs/seguranca/deteccao-e-resposta"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "high",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-eventos"
+  },
+  "detection": {
+    "condition": "selection",
+    "selection": {
+      "event.dataset": "beta-fapolicyd",
+      "event.outcome": "failure"
+    }
+  },
+  "tags": [
+    "attack.execution",
+    "attack.t1204"
+  ],
+  "falsepositives": [
+    "Instalacao legitima ainda nao aprovada pela TI"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0002"
+      ],
+      "name": [
+        "Execution"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1204"
+      ],
+      "name": [
+        "User Execution"
+      ]
+    }
+  }
+}

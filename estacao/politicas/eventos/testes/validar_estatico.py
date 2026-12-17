@@ -57,8 +57,8 @@ ok("referencias if_sid resolvem (locais ou nativas conhecidas)")
 
 # 3. Cobertura: toda regra tem amostra no esperado.tsv (menos as listadas)
 cobertas = {int(l.split()[2]) for l in open(f"{aqui}/amostras/esperado.tsv") if l.strip() and not l.startswith("#")}
-cobertas |= {100511, 100575}   # cobertas pelo teste de frequencia (rodar_logtest.py)
-sem = {100565: "syscheck: evento nasce no agente, o logtest nao o reproduz", 100570: "regra-pai sem alerta"}
+cobertas |= {100511, 100575, 100585}   # cobertas pelo teste de frequencia (rodar_logtest.py)
+sem = {100565: "syscheck: evento nasce no agente, o logtest nao o reproduz", 100570: "regra-pai sem alerta", 100580: "regra-pai sem alerta", 100581: "regra-pai sem alerta"}
 for i in sorted(regras):
     if i not in cobertas and i not in sem: falha(f"regra {i} sem amostra em amostras/esperado.tsv")
 for i, m in sem.items(): aviso(f"regra {i} sem amostra: {m}")
@@ -98,7 +98,7 @@ for n, l in enumerate(open(f"{aqui}/auditd/beta-seguranca.rules"), 1):
     m = re.fullmatch(r"-a always,exit( -F \S+)+ -S \S+( -F \S+)* -k (beta-[a-z]+)", l)
     if m: chaves.add(m.group(3)); continue
     falha(f"auditd linha {n} fora do formato: {l}")
-usadas = set(re.findall(r"\^(beta-[a-z]+)\$", open(f"{aqui}/wazuh/local_rules.xml").read()))
+usadas = set(re.findall(r'<field name="audit\.key">\^(beta-[a-z]+)\$', open(f"{aqui}/wazuh/local_rules.xml").read()))
 if chaves != usadas: falha(f"chaves do auditd {sorted(chaves)} diferem das chaves das regras do Wazuh {sorted(usadas)}")
 else: ok(f"auditd: formato valido e chaves {sorted(chaves)} iguais as das regras do Wazuh")
 # diretorios vigiados cobrem os de politica da Beta
@@ -137,6 +137,17 @@ for p in ("sudo", "pkexec", "polkitd", "fapolicyd", "usbguard-daemon"):
     if p not in lf: falha(f"ossec-localfile.conf nao coleta {p}")
 if "beta-nft" not in lf or "audit.log" not in lf: falha("ossec-localfile.conf sem nftables ou audit.log")
 else: ok("ossec-localfile.conf coleta sudo, pkexec, polkitd, fapolicyd, usbguard, nftables e audit.log")
+if "beta-av" not in lf or "/var/log/beta-av.jsonl" not in lf: falha("ossec-localfile.conf nao coleta o antivirus (beta-av no journal e /var/log/beta-av.jsonl)")
+else: ok("ossec-localfile.conf coleta o antivirus (journal beta-av e JSONL)")
+# antivirus: o decoder espera exatamente as acoes e o formato que o tratador grava
+_av = os.path.join(pol, "..", "..", "lab", "antivirus", "estacao", "beta-av-evento")
+if os.path.exists(_av):
+    _t = open(_av).read()
+    _acoes = set(re.findall(r"ACAO=(\w+)", _t))
+    if 'MSG="beta-av: $NOME_L em $ARQ_L ($ACAO)"' not in _t: falha("beta-av-evento mudou o formato da mensagem: ajustar o decoder beta-av-campos")
+    elif _acoes != {"registrado", "quarentena", "falha_quarentena"}: falha(f"beta-av-evento mudou as acoes {sorted(_acoes)}: ajustar o decoder e as regras 100582 a 100584")
+    else: ok("formato e acoes do beta-av-evento sao os que o decoder espera")
+else: aviso("lab/antivirus/estacao/beta-av-evento nao encontrado: formato do antivirus nao conferido")
 # nftables: prefixo usado no modelo existe nas regras
 nft = open(f"{pol}/rede/nftables/beta.nft.modelo").read() if os.path.exists(f"{pol}/rede/nftables/beta.nft.modelo") else ""
 for r in ("dns-externo", "doh", "vpn", "entrada-negada", "saida-escolar-negada"):

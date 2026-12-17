@@ -1,0 +1,37 @@
+# RAM Wazuh 5.0.0 (05:19 UTC host), 1 agente, depois dos casos de ataque. Limite do contêiner 4608m, heap do indexador 1536m
+beta-deteccao5-servidor	3.29GiB / 4.5GiB
+beta-deteccao5-estacao	47.39MiB / 512MiB
+# RSS por processo no servidor (KiB)
+  RSS COMMAND
+2841544 java
+245820 wazuh-manager-a
+187188 wazuh-engine
+103192 python3
+93412 python3
+76968 python3
+76856 python3
+76612 python3
+73000 python3
+73000 python3
+55308 wazuh-manager-m
+53004 wazuh-manager-r
+16904 wazuh-manager-d
+12168 wazuh-manager-a
+ 3020 su
+# soma por componente (MiB)
+indexador (java + engine): 2957
+manager (todos os processos wazuh-manager-*, inclusive python da API e do cluster): 933
+outros: 7
+{"nodes":{"i51nV-idSImTB6bQABUzpg":{"jvm":{"mem":{"heap_used_in_bytes":1082586528,"heap_max_in_bytes":1610612736}}}}}
+# agente 5.0 na estacao (RSS KiB)
+  RSS COMMAND
+27148 wazuh-modulesd
+16024 wazuh-agentd
+15404 wazuh-syscheckd
+ 9728 wazuh-logcollec
+ 6180 wazuh-execd
+ 4400 sshd
+ 2884 ps
+# disco
+1.8G	/var/lib/wazuh-indexer
+9.3G	/var/wazuh-manager

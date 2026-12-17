@@ -1,0 +1,2 @@
+2026-12-16 22:41:42,123 WARN  [org.keycloak.events] (executor-thread-1) type="LOGIN_ERROR", realmId="abc", realmName="master", clientId="security-admin-console", userId="null", ipAddress="172.18.0.5", error="user_not_found", auth_method="openid-connect"
+Dec 16 22:41:45 estacao-01 fapolicyd[812]: rule=20 dec=allow_log perm=execute auid=2001 pid=4400 exe=/usr/bin/bash : path=/usr/bin/ls ftype=application/x-executable trust=1

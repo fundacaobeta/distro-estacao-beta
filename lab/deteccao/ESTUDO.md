@@ -13,7 +13,7 @@ Data da execução: 2026-12-17 (relógio da VM do Docker). Máquina: macOS arm64
 | T8: licenças | provado, ver tabela abaixo | `licencas.tsv` guarda URL raw e sha256 de cada arquivo lido |
 | RAM em repouso (2 agentes, nenhum ataque) | medido uma vez, ver abaixo | `docker stats --no-stream` |
 
-**Indexador não subiu.** O manager roda sem Wazuh Indexer. Os alertas ficam em `alerts.json` e `alerts.log`. O `indexer-connector` do manager registra `Failed to sync agent: No available server` em loop, sem efeito sobre os alertas. Indexador e painel não foram tentados: o limite de disco, ver "Interrupção".
+**Indexador não subiu (rodadas 1 a 4, série 4.14).** O manager roda sem Wazuh Indexer. Na rodada 5 o Wazuh 5.0 subiu com indexador, ver abaixo. Os alertas ficam em `alerts.json` e `alerts.log`. O `indexer-connector` do manager registra `Failed to sync agent: No available server` em loop, sem efeito sobre os alertas. Indexador e painel não foram tentados: o limite de disco, ver "Interrupção".
 
 ## Rodada 3 (17/12, depois do reinício do Docker)
 
@@ -113,6 +113,100 @@ Fonte: https://documentation.wazuh.com/current/release-notes/release-5-0-0.html 
 
 **Recomendação:** manter 4.14.x neste laboratório e não portar regras antes de ler o guia de migração e rodar a 5.x em contêiner (nova frente). Escrever as regras novas já pensando no formato YAML/Sigma, e manter o contrato de eventos (`estacao/politicas/eventos`) independente do motor.
 
+## Rodada 5 (17/12, depois do reinício do Docker)
+
+Relógio único da VM do Docker (UTC). Disco antes: 42 GB livres; depois dos builds e do laboratório 5.0: 16 GB livres. Fontes em `resultados/`.
+
+### 1. Lista fechada na 4.14.11: provado
+
+Fonte: `resultados/t6-lista-fechada.txt` (antes e depois) e `t6-bloqueio-persistente.txt`.
+
+- **Correção.** `acoes/fechar-ar.sh` deixa no `etc/shared/ar.conf` só as linhas cujo comando está em `acoes-resposta.yaml`. Apagar as linhas uma vez não basta: o manager recria o arquivo com as sete linhas a cada início (visto depois de `wazuh-control restart`). Por isso `subir.sh` deixa o script vigiando a cada segundo. No laboratório, o arquivo voltou a uma linha em menos de 8 s depois do reinício do manager. Num manager de produção isso vira uma unidade systemd `.path`; não escrevi nem testei a unidade.
+- **Antes** (`t6.sh lista`, sem o script): `restart-wazuh0` e `restart-ossec0` foram aceitos ("Running active response ... on: 001") e o teste saiu com código 2.
+- **Depois:** as sete ações fora da lista (`disable-account0`, `host-deny0`, `route-null0`, `netsh0`, `firewall-drop0`, `restart-wazuh0`, `restart-ossec0`) respondem "Selected active response does not exist", o agente ganhou 0 linhas no `active-responses.log` e `agent_control -L` lista só `firewall-drop600`. O teste saiu com código 0. `firewall-drop600` continuou funcionando: `-A INPUT -s 203.0.113.9/32 -j DROP` apareceu na estação às 04:06:16.
+- **Achado:** o `restart-ossec0` aceito antes da correção reiniciou o agente, e por alguns segundos o `firewall-drop600` seguinte não deixou regra no `iptables` (o `execd` estava desligando). Com o agente estável, funcionou.
+- **T6 agora falha** se qualquer ação fora da lista for aceita (`t6.sh` e `t6.sh lista`); `testar.sh` confere isso sem Docker.
+
+**Risco registrado: reiniciar o agente desfaz os bloqueios.** Provado de novo nesta rodada, nas duas séries: 4.14.11 (`firewall-drop`, `wazuh-control restart` no agente apagou o `DROP` de 203.0.113.9) e 5.0.0 (`block-ip`, o reinício apagou o `DROP` de 172.24.0.4). Mitigação provada em contêiner: `acoes/beta-nft-drop.sh`, uma resposta no protocolo JSON do Wazuh que põe o IP num conjunto nftables com `flags timeout`. A expiração fica no kernel. Resultado: o elemento continuou no conjunto depois do `wazuh-control restart` (expira em 49 s de 90 s) e saiu sozinho depois de 95 s. O script recusa `srcip` que não seja IPv4 literal (testado com `1.2.3.4; reboot`). Na 5.x o campo é `source.ip` e o comando é `enable`/`disable`; o script ainda lê o formato 4.x (`add`/`delete`, `srcip`) e precisa ser adaptado. Não entrou na lista fechada: depende de aprovação. A outra mitigação é o fail2ban, que não depende do agente.
+
+### 2. Wazuh 5.0.0 em contêiner: provado, com limites
+
+Disco antes: 31 GB livres (acima dos 15 GB pedidos). Imagens `beta-deteccao5-servidor` (2,56 GB) e `beta-deteccao5-agente` (301 MB), pacotes oficiais arm64 de `packages.wazuh.com/production/5.x/apt` (5.0.0-1). Sem painel.
+
+**Montagem.** Um contêiner com indexador e manager (os pacotes geram certificados e senhas na instalação, guardados só dentro da imagem local), sem systemd: `wazuh5/entrada-servidor.sh` reproduz as unidades dos pacotes. Agente 5.0 numa estação Debian 13, inscrito por token (`wazuh-manager-authd --create-enrollment-token`, porta 1517). O nome de inscrição repetido é recusado ("Duplicate name"); `subir.sh` apaga o agente antigo pela API.
+
+**Memória.** Com heap de 1 GiB o indexador estourou (`java.lang.OutOfMemoryError: Java heap space`, disjuntor do heap disparado 82 vezes). Com heap de 1,5 GiB e limite de 4,5 GiB ficou estável. Medido com 1 agente, depois dos casos de ataque (`resultados/wazuh5-ram.txt`):
+
+| | RAM |
+|---|---|
+| Contêiner do servidor (`docker stats`) | 3,29 a 3,52 GiB |
+| Indexador: Java (RSS) | 2,8 GiB, heap usado 1,0 de 1,5 GiB |
+| Indexador: `wazuh-engine` (motor de validação e logtest) | 183 MiB |
+| Manager (soma do RSS dos processos `wazuh-manager-*`, inclusive 7 processos Python da API e do cluster) | cerca de 930 MiB; a soma conta páginas compartilhadas, então o valor real é menor |
+| Agente 5.0 na estação (RSS dos processos `wazuh-*`) | cerca de 75 MiB; contêiner inteiro 47 a 49 MiB pelo `docker stats` |
+
+Comparação com a 4.14.11 (rodada 3): manager sem indexador com 391 a 519 MiB. A 5.x multiplica o piso por cerca de sete.
+
+**Disco.** O detector de vulnerabilidades baixou o feed de CVE da CTI e encheu `queue/vd` com **8,7 GB** em cerca de 40 min (o contêiner chegou a 12,2 GB). Isso passou do meu limite de 5 GB. Desliguei o detector (`<vulnerability-detection><enabled>no`) e a entrada do servidor o desliga por padrão. Os dados ficaram dentro do contêiner, que entra na lista de remoção.
+
+**Telemetria e nuvem: desligam, provado.** Fonte: documentação do Content Manager da 5.0 (lida em 17/12/2026) e teste. O ping diário leva o UUID do cluster e a versão. Opções no `opensearch.yml`: `plugins.content_manager.telemetry.enabled: false`, `catalog.update_on_start: false`, `catalog.update_on_schedule: false` e `catalog.update_on_demand: false`. A API de configurações do cluster confirmou `telemetry.enabled false` e `update_on_schedule false`. Depois movi o servidor e o agente para uma rede Docker `--internal` (`beta-deteccao5-isolada`: só a rota da sub-rede, `api.cloud.wazuh.com` não resolve) e reiniciei o indexador. Tudo continuou funcionando: o agente reconectou e todos os casos abaixo deram achado. Limite: não capturei tráfego; a prova é a rede sem rota mais a configuração. O conteúdo padrão já baixado (511 decoders, 636 regras) foi baixado com rede, antes do corte. O painel, que não instalei, consulta novas versões mesmo com o ping desligado (documentação).
+
+**Porte das regras.** Conteúdo em `estacao/politicas/eventos/wazuh5/`: decoders YAML, regras Sigma (JSON), `publicar.py` (reinicia o espaço draft, cria integrações, decoders e regras, define a raiz, promove draft para test e test para custom e cria os detectores) e `testar5.sh`. As versões 4.x continuam onde estavam.
+
+| Regra 4.x | Na 5.x | Como |
+|---|---|---|
+| 100510 fapolicyd negou | `Beta: fapolicyd negou ...` (high) | decoder próprio `beta-fapolicyd` |
+| 100531 sudo negado | `Beta: sudo negado` (high) | decoder padrão `system-auth` |
+| 100610 binário novo em área de usuário | `Beta: arquivo executável novo ...` (high) | decoder padrão `wazuh-fim` |
+| 100611 sudoers alterado | `Beta: sudoers alterado` (critical) | idem |
+| 5760 falha de SSH | `Beta: falha de autenticação no ssh` (low) | `system-auth` |
+| 5763 força bruta SSH, 100602 Keycloak | **não portadas** | agregação falhou, ver abaixo |
+| 100601 login recusado no Keycloak | `Beta: login recusado no Keycloak` (medium) | decoder próprio `beta-keycloak` |
+| 100582 a 100584 antivírus | três regras `Beta: antivirus ...` | decoders próprios `beta-av` e `beta-av-jsonl` |
+
+`testar5.sh` (logtest do espaço test): 12 casos, 0 falhas (`resultados/wazuh5-logtest.txt`), inclusive dois negativos. Um negativo achou um erro meu: o decoder marcava `allow_log` do fapolicyd como negação; corrigido.
+
+**Achados do porte:**
+- **Agregação não funciona na 5.0.** A regra Sigma com `condition: selecao | count() by source.ip >= 5` foi recusada ao criar (erro 500, `AggregationItem.getAggField() is null`). Com `count(user.name) by source.ip` foi aceita, mas o detector não pôde ser criado (`fieldMappings is null`). Fica em `wazuh5/experimentos/` e `validar_wazuh5.py` recusa agregação. Sem isso, não há equivalente das regras de frequência (5763, 100511, 100575, 100585, 100602).
+- **OpenSSH 10 do Debian 13** registra a falha como `sshd-session`, não `sshd`. A primeira versão da regra não casava o ataque real.
+- **Regex sobre lista** (`file.mode|re`) passou no logtest, mas não gerou achado no detector; trocado por `startswith` no caminho. Não investiguei a causa.
+- **Um detector que usa regras do espaço custom bloqueia a promoção que as remove.** `publicar.py` apaga os detectores antes e os recria no fim.
+- **O decoder de ClamAV existe na 5.0** (`clamav-scan-syslog`, para o log do `clamd`), mas o conteúdo padrão não traz nenhuma regra de ClamAV. As regras da Beta cobrem o evento do `beta-av-evento`, não o log do `clamd`.
+
+**Casos de ataque na 5.0** (`wazuh5/ataques5.sh`, `resultados/wazuh5-casos.txt`). "Achado" é o momento em que o achado ficou consultável no índice `wazuh-findings-v5-*`; "evento" é o `@timestamp` do evento indexado. O detector roda a cada 1 minuto (mínimo).
+
+| Caso | Achado (s) | Evento (s) | Observação |
+|---|---|---|---|
+| fapolicyd (simulado por `logger`) | 28,8 e 33,0 | 9,0 a 10,0 | |
+| binário em `/tmp` | 59,8 e 60,3 | 1,2 a 6,0 | |
+| sudoers | 22,8 a 60,3 | 0,9 a 6,2 | |
+| sudo negado (real) | 59,8 e 59,9 | 5,8 a 11,1 | |
+| SSH, hydra com 24 senhas (real) | 31,7 e 72,6 | 14,2 e 27,7 | só a regra de falha única |
+| antivírus (simulado por `logger -t beta-av`) | 39,7 | 6,1 | |
+| Keycloak (linha escrita no log) | 45,4 | 7,0 | |
+
+Na 4.14.11 os mesmos casos davam alerta em 0,1 a 4,5 s. Na 5.0 o piso é o intervalo do detector.
+
+**Resposta ativa na 5.0: dispara por achado, provado.** Não existe mais `firewall-drop` nem `<active-response><rules_id>` no manager. O caminho é: configuração de resposta ativa no indexador (`config_type: active_response`, `block-ip`, `stateful`, 600 s), monitor `active_response_monitor` sobre o índice de achados, com consulta pelo título da regra (`wazuh.rule.title`), e o manager manda o comando ao agente. Resultados:
+- A linha de falha de SSH de 198.51.100.77 virou `DROP` no `iptables` da estação 81 s depois. O `disable` veio 601 s depois do `enable` (05:04:09 e 05:14:10).
+- Hydra real: `DROP` de 172.24.0.4 em 47 s; o `ssh` seguinte deu `Connection timed out`. Com o monitor recriado por `resposta5.py`: 129 s.
+- O monitor dispara em **cada** achado. Com a regra de falha única, um erro de senha bloqueia o IP. Em produção o monitor precisa olhar só a regra agregada (que não funciona na 5.0, acima).
+- **Lista fechada na 5.x.** O agente 5.0 traz só `block-ip` e `disable-account` em `active-response/bin`; as respostas de reinício saíram do módulo (documentação de migração). Quem cria uma configuração de resposta é quem tem acesso à API de notificações do indexador. Criei uma configuração intrusa (`disable-account`, todos os agentes) e `wazuh5/resposta5.py` a apagou, deixando só `beta-bloquear-ip` (`resultados/wazuh5-lista-fechada.txt`). Proposta, não testada: tirar `disable-account` do pacote do agente até ela entrar na lista.
+- Limite: o monitor de documento não aceita padrão de índice (`wazuh-findings-v5-*`); é preciso nomear o índice de cada categoria.
+
+### 3. Regras de ClamAV (`beta-av`): provado
+
+- **4.x** em `estacao/politicas/eventos/wazuh/`: decoder `beta-av` (linha do journal ou do syslog) e regras 100580 e 100581 (pais, nível 0), 100582 quarentena (10), 100583 só registrado (10), 100584 falha da quarentena (12) e 100585 três detecções em 10 min (12). O JSONL sem journald usa o decoder nativo `json`, com os mesmos nomes de campo. A coleta entrou em `ossec-localfile.conf` (journal `beta-av` e `/var/log/beta-av.jsonl`) e em `rsyslog/10-beta-eventos.conf`. `wazuh-logtest-legacy` 4.14.11 (`rodar_logtest.py`, imagem `beta-eventos-wazuh`): todas as amostras deram a regra e o nível esperados, inclusive as 5 do antivírus e a frequência. A amostra JSONL é a saída real do `beta-av-evento` (caminho JSONL), com o caminho do arquivo trocado; a linha de syslog é "fonte" (formato lido no script).
+- **Achado:** com `if_matched_group`, `frequency="3"` disparou na 2ª detecção. `frequency="4"` dispara na 3ª; ficou assim, com comentário.
+- **5.x:** decoders `beta-av` e `beta-av-jsonl` e três regras Sigma; logtest e caso ao vivo acima.
+
+### O que não rodou nesta rodada
+
+- Painel do Wazuh 5.0 e T5 (isolamento por tenant) na 5.x.
+- Agente 4.14 contra manager 5.0 ("capacidades limitadas" nas notas).
+- Unidade systemd `.path` do `fechar-ar.sh` e adaptação do `beta-nft-drop.sh` ao formato 5.x.
+- Captura de tráfego para provar que não sai nada além da configuração; licença do repositório do Wazuh Indexer.
+
 ## Interrupção (rodadas 1 e 2, já superada pela rodada 3)
 
 Às ~00:24 (relógio da VM) o disco do Mac ficou com 1,3 GB livres (outros agentes escreviam ao mesmo tempo; o Docker tinha 11 GB de cache de build). O Docker Desktop passou o sistema de arquivos da VM para somente leitura. Depois disso `docker run` falha com `write ...meta.db: read-only file system`, e dentro de cada contêiner qualquer escrita falha. O disco voltou para 9 GB livres, mas a VM continua somente leitura. Recuperar exige reiniciar o Docker Desktop, o que derruba os contêineres dos outros agentes. Não reiniciei. `[humano]`
@@ -174,6 +268,8 @@ Documentação oficial da Central API (https://docs.crowdsec.net/docs/next/centr
 
 ## Ajustes sugeridos às specs
 
+Na rodada 5 entraram na spec, no plano e na ADR `seguranca/wazuh-5-agpl`: licenças (item 1), fail2ban e CrowdSec (6), lista fechada (4 e 5) e consequências da 5.x (7). Os itens abaixo ficam como histórico.
+
 1. `seguranca/deteccao-e-resposta/plan.md` §2: trocar "não verificado" pelas licenças acima; acrescentar a nota sobre a série 5 do Wazuh (AGPL no motor) e fixar a série 4.14.
 2. Mesmo plano: o "agente Wazuh" do pacote `estacao-beta-seguranca` custa cerca de 30 MiB de RAM em repouso (agente com rsyslog e sshd); o manager sem indexador, cerca de 470 MiB com dois agentes. Usar como piso de P.
 3. `estacao/politicas/eventos`: o decoder do Keycloak não existe lá; está aqui (`wazuh/beta-deteccao_decoders.xml`). Se o contrato de identidade fixar o formato do log, mover para o domínio dono.
@@ -185,22 +281,25 @@ Documentação oficial da Central API (https://docs.crowdsec.net/docs/next/centr
 
 ## Itens `[humano]`
 
-- Encarregado: privacidade do CrowdSec (T4, T24) e do envio de telemetria da Wazuh 5.x à CTI.
-- Dono: decidir se a Beta quer os IPs privados fora da lista de exceções do CrowdSec (ataque interno).
+- Encarregado: privacidade do CrowdSec (T4, T24), o que ainda sai da Wazuh 5.x com telemetria e CTI desligadas (o painel consulta versões) e se o feed de CVE pode vir de espelho.
+- Dono: aprovar `beta-nft-drop.sh` (bloqueio que sobrevive ao reinício do agente) na lista fechada no lugar de `firewall-drop` e `block-ip`.
+- Dono: aceitar o piso de RAM da 5.x (cerca de 3,5 GiB com indexador para um agente) no consórcio do porte P.
 - Carga real de auditd, fapolicyd e USBGuard (não rodam em contêiner).
 
 ## Limpeza
 
-Fim da rodada 4: os contêineres foram parados com `sh lab/deteccao/parar.sh` (sem `IMAGENS=1`). Ficam as imagens e a lista abaixo, como proposta. Nada de outras frentes foi tocado.
+Fim da rodada 5. Removidos por esta rodada: os contêineres `beta-deteccao-keycloak`, `-identidade` e `-atacante` (4.x) e o volume `beta-deteccao-kclog`, recriados por `subir.sh`. Contêineres parados no fim: `beta-deteccao-manager`, `beta-deteccao-estacao` (4.x), `beta-deteccao5-servidor`, `beta-deteccao5-estacao` e `beta-deteccao5-atacante`. Proposta de remoção, aguardando aprovação da lista:
 
-| Recurso | Tamanho | Motivo para remover |
+| Recurso | Tamanho | Motivo |
 |---|---|---|
-| imagem `beta-deteccao-manager` | 2,15 GB | reconstruível por `subir.sh` |
-| imagem `beta-deteccao-crowdsec` | 792 MB | reconstruível; só T6/CrowdSec usam |
-| imagem `beta-deteccao-atacante` | 551 MB | reconstruível |
-| imagem `beta-deteccao-estacao` | 298 MB | reconstruível |
-| imagem `beta-deteccao-fail2ban` | 260 MB | reconstruível |
-| imagem `quay.io/keycloak/keycloak:26.4` | 718 MB | baixada por esta frente; só o Keycloak usa |
-| cache de build do Docker desta frente | não medido | não listei; `docker builder prune` é global e não foi usado |
+| contêiner `beta-deteccao5-servidor` (parado) | 12,2 GB de camada gravável (8,7 GB são o feed de CVE) | recriável por `wazuh5/subir.sh`; é o maior consumo de disco |
+| contêineres `beta-deteccao5-estacao` e `beta-deteccao5-atacante` (parados) | 4 MB e 12 kB | recriáveis |
+| contêineres `beta-deteccao-manager` e `beta-deteccao-estacao` (4.x, parados) | não medido | recriáveis por `subir.sh` |
+| redes `beta-deteccao-rede` e `beta-deteccao5-isolada` | — | recriáveis |
+| imagem `beta-deteccao5-servidor` | 2,56 GB | reconstruível por `wazuh5/subir.sh` |
+| imagem `beta-deteccao5-agente` | 301 MB | reconstruível |
+| imagens `beta-deteccao-manager`, `-crowdsec`, `-atacante`, `-estacao`, `-fail2ban` | 2,15 GB, 792 MB, 551 MB, 298 MB, 260 MB | reconstruíveis por `subir.sh` |
+| imagem `quay.io/keycloak/keycloak:26.4` | 718 MB | baixada por esta frente |
+| token de inscrição `/tmp/beta-deteccao5-token` e senha `/tmp/beta-deteccao-senha-ssh` | < 1 kB | segredos de laboratório fora do repositório |
 
-Remoção das cinco imagens `beta-deteccao-*`: `IMAGENS=1 sh lab/deteccao/parar.sh`. A do Keycloak sai com `docker rmi quay.io/keycloak/keycloak:26.4`. Aguardo aprovação da lista.
+Comandos: `sh lab/deteccao/parar.sh` e `sh lab/deteccao/wazuh5/parar.sh` (contêineres, redes e token); com `IMAGENS=1`, também as imagens. A imagem `beta-eventos-wazuh` (2,23 GB) foi usada para o logtest 4.x, mas é da frente de eventos e fica.

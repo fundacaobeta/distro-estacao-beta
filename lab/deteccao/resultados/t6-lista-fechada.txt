@@ -1,0 +1,50 @@
+# T6/C antes e depois de acoes/fechar-ar.sh (manager 4.14.11, 17/12/2026). 'antes' = ar.conf como o manager o gera; o furo reinicia o agente.
+## ANTES da correcao (manager sem fechar-ar.sh, 4.14.11)
+# C. lista fechada (manager, 04:03:53 UTC)
+agent_control -L:
+Wazuh agent_control. Available active responses:
+   Response name: firewall-drop600, command: firewall-drop
+ar.conf do manager:
+restart-ossec0 - restart-ossec.sh - 0
+restart-ossec0 - restart-ossec.cmd - 0
+restart-wazuh0 - restart-ossec.sh - 0
+restart-wazuh0 - restart-ossec.cmd - 0
+restart-wazuh0 - restart-wazuh - 0
+restart-wazuh0 - restart-wazuh.exe - 0
+firewall-drop600 - firewall-drop - 600
+-b 203.0.113.10 -f disable-account0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f host-deny0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f route-null0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f netsh0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f firewall-drop0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f restart-wazuh0 -u 001 -> ACEITA: Wazuh agent_control: Running active response 'restart-wazuh0' on: 001 
+-b 203.0.113.10 -f restart-ossec0 -u 001 -> ACEITA: Wazuh agent_control: Running active response 'restart-ossec0' on: 001 
+linhas novas no active-responses.log do agente depois das recusas: 3
+iptables sem 203.0.113.10: 0 ocorrencias
+-b 203.0.113.9 -f firewall-drop600 -u 001 (dentro da lista) -> Wazuh agent_control: Running active response 'firewall-drop600' on: 001 
+iptables com 203.0.113.9: 
+FALHA T6/C: 2 acao(oes) fora da lista foi(ram) aceita(s)
+exit=2
+
+# depois: fechar-ar.sh vigiar rodando no manager. Obs.: logo apos reiniciar o manager o ar.conf volta a ter 7 linhas por menos de 4 s.
+# C. lista fechada (manager, 04:05:32 UTC)
+agent_control -L:
+Wazuh agent_control. Available active responses:
+   Response name: firewall-drop600, command: firewall-drop
+ar.conf do manager:
+firewall-drop600 - firewall-drop - 600
+-b 203.0.113.10 -f disable-account0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f host-deny0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f route-null0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f netsh0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f firewall-drop0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f restart-wazuh0 -u 001 -> recusada: ** Selected active response does not exist. 
+-b 203.0.113.10 -f restart-ossec0 -u 001 -> recusada: ** Selected active response does not exist. 
+linhas novas no active-responses.log do agente depois das recusas: 0
+iptables sem 203.0.113.10: 0 ocorrencias
+-b 203.0.113.9 -f firewall-drop600 -u 001 (dentro da lista) -> Wazuh agent_control: Running active response 'firewall-drop600' on: 001 
+iptables com 203.0.113.9: 
+OK T6/C: toda acao fora da lista foi recusada
+exit=0
+# firewall-drop600 dentro da lista, com o agente estavel (04:06:16 UTC): iptables passou a ter -A INPUT -s 203.0.113.9/32 -j DROP
+# depois de wazuh-control restart no manager: ar.conf voltou a 1 linha em menos de 8 s (tabela abaixo no ESTUDO)

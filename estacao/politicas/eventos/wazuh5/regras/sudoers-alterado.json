@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "title": "Beta: sudoers alterado - {{file.path}}",
+    "author": "Fundacao Beta",
+    "description": "Um arquivo de /etc/sudoers ou /etc/sudoers.d foi criado, alterado ou removido: concede root. Porta da regra 4.x 100611.",
+    "references": [
+      "docs/specs/seguranca/deteccao-e-resposta"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "critical",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-eventos"
+  },
+  "detection": {
+    "condition": "selecao",
+    "selecao": {
+      "event.dataset": "wazuh.fim",
+      "file.path|startswith": [
+        "/etc/sudoers.d/",
+        "/etc/sudoers"
+      ]
+    }
+  },
+  "tags": [
+    "attack.privilege-escalation",
+    "attack.t1548.003"
+  ],
+  "falsepositives": [
+    "Mudanca autorizada feita pela TI"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0004"
+      ],
+      "name": [
+        "Privilege Escalation"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1548.003"
+      ],
+      "name": [
+        "Sudo and Sudo Caching"
+      ]
+    }
+  }
+}

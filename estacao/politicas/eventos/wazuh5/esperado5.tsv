@@ -1,0 +1,13 @@
+# arquivo (relativo a estacao/politicas/eventos)	linha	integracao	titulo esperado (prefixo; "-" = nenhuma regra)
+amostras/fapolicyd-syslog.log	1	beta-eventos	Beta: fapolicyd negou
+amostras/fapolicyd-syslog.log	2	beta-eventos	Beta: fapolicyd negou
+amostras/fapolicyd-syslog.log	3	beta-eventos	Beta: fapolicyd negou
+amostras/beta-av.log	1	beta-av	Beta: antivirus pos na quarentena
+amostras/beta-av.log	2	beta-av	Beta: antivirus detectou (so registrado)
+amostras/beta-av.log	3	beta-av	Beta: antivirus detectou e NAO isolou
+amostras/beta-av.jsonl	1	beta-av	Beta: antivirus pos na quarentena
+amostras/beta-av.jsonl	2	beta-av	Beta: antivirus detectou e NAO isolou
+wazuh5/amostras/fim-novo-binario.json	0	beta-eventos	Beta: arquivo executavel novo
+wazuh5/amostras/fim-sudoers.json	0	beta-eventos	Beta: sudoers alterado
+wazuh5/amostras/negativos-e-keycloak.log	1	beta-keycloak	Beta: login recusado no Keycloak
+wazuh5/amostras/negativos-e-keycloak.log	2	beta-eventos	-

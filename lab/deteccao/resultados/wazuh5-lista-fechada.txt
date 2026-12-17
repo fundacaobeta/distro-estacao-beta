@@ -1,0 +1,5 @@
+# 05:37 UTC host: config intrusa 'intrusa-disable-account' (disable-account, all agents) criada antes; resposta5.py a removeu
+removida (fora da lista): intrusa-disable-account disable-account {'KpWBgqIBvrlxxTTabh8L': 'OK'}
+acao beta-bloquear-ip block-ip stateful 600 s: EsI8gqIBnfZ6fU3FA1jt
+monitor beta-bloquear-ip-monitor M5WBgqIBvrlxxTTalR9u
+respostas ativas no indexador: [('beta-bloquear-ip', 'block-ip')]

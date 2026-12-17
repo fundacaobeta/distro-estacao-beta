@@ -193,4 +193,51 @@
     <group>beta_nft,beta_escolar,</group>
   </rule>
 
+  <!-- ===== Antivirus (beta-av-evento, ClamAV): 100580 a 100585 =====
+       100580 e 100581 sao os pais (syslog/journal e JSONL). As regras padrao do Wazuh para ClamAV (52500 a 52509)
+       casam o log do clamd, nao o do tratador da Beta, e nao existem no conteudo da 5.0. -->
+  <rule id="100580" level="0" noalert="1">
+    <decoded_as>beta-av</decoded_as>
+    <description>Beta: evento do antivirus (journal ou syslog).</description>
+    <group>beta_av,</group>
+  </rule>
+
+  <rule id="100581" level="0" noalert="1">
+    <decoded_as>json</decoded_as>
+    <field name="evento">^beta-av$</field>
+    <description>Beta: evento do antivirus (JSONL, estacao sem journald).</description>
+    <group>beta_av,</group>
+  </rule>
+
+  <rule id="100582" level="10">
+    <if_sid>100580,100581</if_sid>
+    <field name="acao">^quarentena$</field>
+    <description>Beta: antivirus detectou $(assinatura) em $(arquivo) e moveu para a quarentena.</description>
+    <group>beta_av,beta_av_deteccao,virus,</group>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
+
+  <rule id="100583" level="10">
+    <if_sid>100580,100581</if_sid>
+    <field name="acao">^registrado$</field>
+    <description>Beta: antivirus detectou $(assinatura) em $(arquivo) (so registrado; quem move e outro componente, como o vfs_virusfilter do Samba).</description>
+    <group>beta_av,beta_av_deteccao,virus,</group>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
+
+  <rule id="100584" level="12">
+    <if_sid>100580,100581</if_sid>
+    <field name="acao">^falha_quarentena$</field>
+    <description>Beta: antivirus detectou $(assinatura) em $(arquivo) e NAO conseguiu mover para a quarentena.</description>
+    <group>beta_av,beta_av_deteccao,virus,</group>
+    <mitre><id>T1204.002</id></mitre>
+  </rule>
+
+  <!-- frequency="4" dispara na 3a deteccao: medido no wazuh-logtest 4.14.11 com if_matched_group (com 3, disparava na 2a). -->
+  <rule id="100585" level="12" frequency="4" timeframe="600">
+    <if_matched_group>beta_av_deteccao</if_matched_group>
+    <description>Beta: 3 deteccoes do antivirus em 10 minutos na mesma estacao (surto ou pendrive infectado).</description>
+    <group>beta_av,beta_insistencia,</group>
+  </rule>
+
 </group>

@@ -1,0 +1,2 @@
+{"evento":"beta-av","assinatura":"Win.Test.EICAR_HDB-1","arquivo":"/media/comum/PENDRIVE/instalador.exe","sha256":"2b3a37b75c377250cb3f34d5d4b4155441df261bfb7a2fb0c510736013bea534","acao":"quarentena"}
+{"evento":"beta-av","assinatura":"Win.Test.EICAR_HDB-1","arquivo":"/media/comum/PENDRIVE/outro.exe","sha256":"","acao":"falha_quarentena"}

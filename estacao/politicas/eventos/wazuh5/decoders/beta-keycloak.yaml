@@ -1,0 +1,29 @@
+name: "decoder/beta-keycloak/0"
+metadata:
+  title: "Eventos do Keycloak 26.4 (texto, logger org.keycloak.events)"
+  author: "Fundacao Beta"
+  description: "Porta 5.x do decoder beta-keycloak do laboratorio (lab/deteccao/wazuh, regras 100600 a 100602). Le a linha de texto do arquivo de log do Keycloak. O conteudo padrao da 5.0 traz decoder/keycloak-json-logs/0 para o log em JSON."
+  documentation: ""
+  references:
+    - "lab/deteccao/wazuh/beta-deteccao_decoders.xml"
+  supports: []
+parents:
+  - "decoder/core-wazuh-message/0"
+check:
+  - event.original: contains("[org.keycloak.events]")
+normalize:
+  - map:
+      - event.kind: "event"
+      - event.dataset: "beta-keycloak"
+      - event.category: "array_append(authentication)"
+      - service.name: "keycloak"
+      - event.action: "regex_extract($event.original, 'type=\"([A-Z_]+)\"')"
+      - event.reason: "regex_extract($event.original, 'error=\"([a-z_]+)\"')"
+      - source.ip: "regex_extract($event.original, 'ipAddress=\"([0-9a-fA-F.:]+)\"')"
+  - check:
+      - event.action: string_eq("LOGIN_ERROR")
+    map:
+      - event.outcome: "failure"
+  - map:
+      - _tmp_json: "delete()"
+enabled: true

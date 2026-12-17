@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "title": "Beta: login recusado no Keycloak - {{source.ip}}",
+    "author": "Fundacao Beta",
+    "description": "Porta 5.x da regra 100601 (LOGIN_ERROR). A 100602 (8 em 1 minuto do mesmo IP) depende de agregacao, que falhou no Security Analytics da 5.0 (ver experimentos/).",
+    "references": [
+      "lab/deteccao/wazuh/beta-deteccao_rules.xml"
+    ],
+    "documentation": ""
+  },
+  "status": "experimental",
+  "level": "medium",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-keycloak"
+  },
+  "detection": {
+    "condition": "selecao",
+    "selecao": {
+      "event.dataset": "beta-keycloak",
+      "event.action": "LOGIN_ERROR"
+    }
+  },
+  "tags": [
+    "attack.credential-access",
+    "attack.t1110"
+  ],
+  "falsepositives": [
+    "Usuario errando a senha"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0006"
+      ],
+      "name": [
+        "Credential Access"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1110"
+      ],
+      "name": [
+        "Brute Force"
+      ]
+    }
+  }
+}

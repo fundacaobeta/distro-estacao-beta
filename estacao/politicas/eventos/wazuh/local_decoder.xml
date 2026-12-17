@@ -80,3 +80,23 @@
   regras 100570 a 100576 usam. Exemplo (formato do kernel; amostra escrita a mao, ver README):
   Dec 16 22:50:01 estacao-01 kernel: beta-nft:dns-externo IN= OUT=enp1s0 SRC=10.20.3.14 DST=8.8.8.8 LEN=60 TOS=0x00 PREC=0x00 TTL=64 ID=4231 DF PROTO=UDP SPT=40000 DPT=53 LEN=40
 -->
+
+<!-- ========== Antivirus: beta-av-evento (lab/antivirus/estacao/beta-av-evento; regras 100580 a 100585) ==========
+  Com journald, o tratador grava SYSLOG_IDENTIFIER=beta-av e MESSAGE "beta-av: <assinatura> em <arquivo> (<acao>)".
+  O agente le pelo journal (ossec-localfile.conf) ou pelo rsyslog (rsyslog/10-beta-eventos.conf), e a linha chega assim:
+  Dec 17 04:40:01 estacao-01 beta-av: beta-av: Win.Test.EICAR_HDB-1 em /media/comum/PENDRIVE/instalador.exe (quarentena)
+  O nome do arquivo ja vem sem caracteres de controle (funcao limpa do tratador). A acao e quarentena, registrado
+  ou falha_quarentena. Sem journald, o tratador grava JSONL (/var/log/beta-av.jsonl), lido pelo decoder nativo "json":
+  {"evento":"beta-av","assinatura":"...","arquivo":"...","sha256":"...","acao":"quarentena"}
+  Os campos tem o mesmo nome nos dois caminhos, para as mesmas regras servirem.
+-->
+<decoder name="beta-av">
+  <program_name>^beta-av$</program_name>
+  <prematch>^beta-av: </prematch>
+</decoder>
+
+<decoder name="beta-av-campos">
+  <parent>beta-av</parent>
+  <regex type="pcre2">^beta-av: (\S+) em (.+) \((quarentena|registrado|falha_quarentena)\)$</regex>
+  <order>assinatura,arquivo,acao</order>
+</decoder>

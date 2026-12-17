@@ -1,0 +1,30 @@
+name: "decoder/beta-fapolicyd/0"
+metadata:
+  title: "fapolicyd da Estacao Beta (syslog)"
+  author: "Fundacao Beta"
+  description: "Negacao do fapolicyd no formato de syslog_format da Beta (estacao/politicas/eventos). Versao 5.x do decoder beta-fapolicyd da 4.x."
+  documentation: ""
+  references:
+    - "docs/specs/estacao/travas-shadow-ti"
+  supports: []
+parents:
+  - "decoder/core-wazuh-message/0"
+parse|event.original:
+  - "<event.start/Jun 14 15:16:01> <_tmp.hostname/alphanumeric/-._:[]> fapolicyd(?[<_pid_daemon/long>]): rule=<_regra/long> dec=<_decisao> perm=<_permissao> auid=<user.id> pid=<process.pid> exe=<process.executable> : path=<file.path> ftype=<_ftype> trust=<_trust>"
+  - "<event.start/2018-08-14T14:30:02.203151+02:00> <_tmp.hostname/alphanumeric/-._:[]> fapolicyd(?[<_pid_daemon/long>]): rule=<_regra/long> dec=<_decisao> perm=<_permissao> auid=<user.id> pid=<process.pid> exe=<process.executable> : path=<file.path> ftype=<_ftype> trust=<_trust>"
+normalize:
+  - map:
+      - event.kind: "event"
+      - event.dataset: "beta-fapolicyd"
+      - event.category: "array_append(intrusion_detection)"
+      - event.action: "execution-denied"
+      - event.outcome: "failure"
+      - event.reason: $_decisao
+      - host.hostname: $_tmp.hostname
+      - service.name: "fapolicyd"
+  - check:
+      - _decisao: regex_match("^allow")
+    map:
+      - event.action: "execution-allowed"
+      - event.outcome: "success"
+enabled: true

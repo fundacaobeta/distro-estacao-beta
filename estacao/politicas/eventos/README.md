@@ -15,7 +15,9 @@ Cada trava de `estacao/travas-shadow-ti` gera um evento que o agente Wazuh lê. 
 | `amostras/` | Logs de exemplo e `esperado.tsv` (regra e nível esperados por linha). |
 | `bateria/contornos.sh`, `bateria/resultados/contornos.tsv` | Bateria de contornos e o último resultado. |
 | `testes/` | `validar_estatico.py`, `rodar_logtest.py`, `rodar-docker.sh`, `gerar-amostras.sh`, Dockerfiles. |
-| `testar.sh` | Estático por padrão; `BETA_COM_DOCKER=1` roda o Wazuh logtest, a bateria e o `auditctl`. |
+| `wazuh5/` | Mesmo conteúdo no formato do Wazuh 5.x: decoders YAML, regras Sigma, `manifesto.json`, `publicar.sh` (Content Manager: draft, test, custom e detectores) e `testar5.sh` (logtest no espaço test). Provado em `lab/deteccao/wazuh5`. As regras de frequência (100511, 100575, 100585) ainda não têm porte: a agregação falhou na 5.0. |
+| `testes/validar_wazuh5.py` | Validação estática do `wazuh5/` (manifesto, nomes, campos obrigatórios das regras, amostras). |
+| `testar.sh` | Estático por padrão; `BETA_COM_DOCKER=1` roda o Wazuh logtest, a bateria e o `auditctl`; `BETA_COM_WAZUH5=1` roda o logtest da 5.x. |
 
 ## Catálogo de eventos: requisito, fonte, regra, nível
 
@@ -44,8 +46,12 @@ Nível: 3 informativo, 4 a 6 atenção, 8 a 10 contorno bloqueado ou detectado, 
 | VPN por porta ou protocolo | travas R11, CA7 | prefixo `beta-nft:vpn` | 100573 (8) | linha 3: fonte |
 | Entrada negada; varredura | travas R11 | prefixo `beta-nft:entrada-negada` | 100574 (4); 100575 (9, 10 em 1 min do mesmo IP) | linha 4: fonte |
 | Saída negada na Escolar | travas R16 | prefixo `beta-nft:saida-escolar-negada` | 100576 (4) | linha 5: fonte |
+| Antivírus pôs arquivo na quarentena | seg. D&R (antivírus, `lab/antivirus`) | journal `beta-av` ou `/var/log/beta-av.jsonl` | 100582 (10) | `beta-av.log` linha 1: fonte; `beta-av.jsonl` linha 1: real (saída do `beta-av-evento`, caminho trocado) |
+| Antivírus detectou e só registrou (Samba move) | idem | idem | 100583 (10) | `beta-av.log` linha 2: fonte |
+| Antivírus detectou e não conseguiu mover | idem | idem | 100584 (12) | `beta-av.log` linha 3: fonte; `beta-av.jsonl` linha 2: fonte |
+| Três detecções em 10 min na mesma estação | idem | idem | 100585 (12) | frequência (`rodar_logtest.py`) |
 
-Regra 100570 (nível 0) é só a regra-pai do firewall.
+Regra 100570 (nível 0) é só a regra-pai do firewall. As regras 100580 (journal ou syslog) e 100581 (JSONL) são as regras-pai do antivírus, também de nível 0.
 
 **Boot por pendrive** (travas R12, CA11) fica de fora: o evento nasce no firmware ou na imagem, não no sistema ligado. `[humano]`.
 

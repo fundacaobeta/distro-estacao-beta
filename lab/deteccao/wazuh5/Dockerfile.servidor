@@ -1,0 +1,12 @@
+# Wazuh 5.0.0 (indexador + manager, tudo em um contêiner, sem systemd). Só laboratório.
+# Os pacotes geram senhas e certificados na instalação: eles ficam DENTRO desta imagem local, nunca no repositório.
+FROM debian:trixie-slim
+ENV DEBIAN_FRONTEND=noninteractive
+ARG WAZUH_REPO=https://packages.wazuh.com/production/5.x/apt/
+RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps iproute2 openssl passwd apt-transport-https python3 \
+ && curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
+ && chmod 644 /usr/share/keyrings/wazuh.gpg \
+ && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] ${WAZUH_REPO} stable main" > /etc/apt/sources.list.d/wazuh.list \
+ && apt-get update -qq && apt-get install -y --no-install-recommends wazuh-indexer 2>&1 | tail -25 \
+ && apt-get install -y --no-install-recommends wazuh-manager 2>&1 | tail -25 \
+ && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*

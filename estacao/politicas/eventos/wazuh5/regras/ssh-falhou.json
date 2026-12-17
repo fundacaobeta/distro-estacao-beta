@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "title": "Beta: falha de autenticacao no ssh - {{source.ip}}",
+    "author": "Fundacao Beta",
+    "description": "Falha de autenticacao no sshd, uma por evento. A forca bruta (varias falhas do mesmo IP) fica na regra de agregacao. O OpenSSH 10 do Debian 13 registra a falha como sshd-session, nao sshd (visto no laboratorio).",
+    "references": [
+      "docs/specs/seguranca/deteccao-e-resposta"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "low",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-eventos"
+  },
+  "detection": {
+    "condition": "selecao",
+    "selecao": {
+      "event.dataset": "system-auth",
+      "event.action": "authentication-failure",
+      "process.name": [
+        "sshd",
+        "sshd-session"
+      ]
+    }
+  },
+  "tags": [
+    "attack.credential-access",
+    "attack.t1110"
+  ],
+  "falsepositives": [
+    "Usuario errando a senha"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0006"
+      ],
+      "name": [
+        "Credential Access"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1110"
+      ],
+      "name": [
+        "Brute Force"
+      ]
+    }
+  }
+}

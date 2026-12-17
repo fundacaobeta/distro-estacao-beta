@@ -1,0 +1,57 @@
+{
+  "metadata": {
+    "title": "Beta: antivirus pos na quarentena - {{threat.software.name}} em {{file.path}}",
+    "author": "Fundacao Beta",
+    "description": "Porta da regra 4.x 100582.",
+    "references": [
+      "lab/antivirus/estacao/beta-av-evento"
+    ],
+    "documentation": ""
+  },
+  "status": "stable",
+  "level": "high",
+  "enabled": true,
+  "logsource": {
+    "product": "beta-av"
+  },
+  "detection": {
+    "condition": "selecao",
+    "selecao": {
+      "event.dataset": "beta-av",
+      "event.reason": "quarentena"
+    }
+  },
+  "tags": [
+    "attack.execution",
+    "attack.t1204.002"
+  ],
+  "falsepositives": [
+    "Arquivo de teste EICAR"
+  ],
+  "mitre": {
+    "tactic": {
+      "id": [
+        "TA0002"
+      ],
+      "name": [
+        "Execution"
+      ]
+    },
+    "technique": {
+      "id": [
+        "T1204"
+      ],
+      "name": [
+        "User Execution"
+      ]
+    },
+    "subtechnique": {
+      "id": [
+        "T1204.002"
+      ],
+      "name": [
+        "Malicious File"
+      ]
+    }
+  }
+}

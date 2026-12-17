@@ -1,0 +1,3 @@
+Dec 17 04:40:01 estacao-01 beta-av: beta-av: Win.Test.EICAR_HDB-1 em /media/comum/PENDRIVE/instalador.exe (quarentena)
+Dec 17 04:40:02 estacao-01 beta-av: beta-av: Win.Test.EICAR_HDB-1 em /srv/compartilhado/setor/instalador.exe (registrado)
+Dec 17 04:40:03 estacao-01 beta-av: beta-av: Win.Test.EICAR_HDB-1 em /media/comum/PENDRIVE/somente leitura.exe (falha_quarentena)

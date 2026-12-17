@@ -1,0 +1,30 @@
+name: "decoder/beta-av-jsonl/0"
+metadata:
+  title: "Antivirus da Estacao Beta, JSONL (estacao sem journald)"
+  author: "Fundacao Beta"
+  description: "Linha JSON de /var/log/beta-av.jsonl gravada pelo beta-av-evento sem journald. Mesmos campos WCS do decoder beta-av."
+  documentation: ""
+  references:
+    - "lab/antivirus/estacao/beta-av-evento"
+  supports: []
+parents:
+  - "decoder/core-wazuh-message/0"
+check:
+  - _tmp_json.evento: string_eq("beta-av")
+normalize:
+  - map:
+      - event.kind: "alert"
+      - event.dataset: "beta-av"
+      - event.category: "array_append(malware)"
+      - event.action: "malware-detected"
+      - observer.product: "ClamAV"
+      - threat.software.name: $_tmp_json.assinatura
+      - file.path: $_tmp_json.arquivo
+      - event.reason: $_tmp_json.acao
+  - check:
+      - _tmp_json.sha256: regex_match("^[0-9a-f]{64}$")
+    map:
+      - file.hash.sha256: $_tmp_json.sha256
+  - map:
+      - _tmp_json: "delete()"
+enabled: true
