@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Uso: . lib/token.sh; token CLIENTE USUARIO  -> imprime o access_token (direct grant, só laboratório)
 token() {
   cx -s -d grant_type=password -d client_id="$1" -d username="$2" -d password="$BETA_LAB_SENHA_USUARIOS" \

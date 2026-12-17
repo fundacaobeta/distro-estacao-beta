@@ -49,6 +49,7 @@ ok_patch=sim
 case $modo in config|patch|dados)
   curl_i -o /dev/null -X PATCH $F/api/latest/fleet/config -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' -d '{"server_settings":{"enable_analytics":false}}' || ok_patch=nao;;
 esac
+echo "PATCH enable_analytics aplicado: $ok_patch"
 depois=$(curl_i $F/api/latest/fleet/config -H "Authorization: Bearer $tok" | tr -d ' \n' | sed -n 's/.*"enable_analytics":\([a-z]*\).*/\1/p')
 # As duas agendas (usage_statistics e vulnerabilities) esperam 1 h antes da primeira rodada ("wait remaining interval 59m49s" no log).
 # Para ver a tentativa em minutos, dispara as duas pela API (POST /fleet/trigger?name=...), que roda a mesma tarefa da agenda.

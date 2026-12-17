@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Uso: . lib/rodar-py.sh; py ARQUIVO.py  (Python 3.13 alpine na rede do laboratório, com o .env no ambiente)
 py() {
   f="$1"; shift

@@ -62,3 +62,10 @@ ferramenta = "hadolint"
 regra = "*"
 caminho = '''^estacao/instalador/firstboot/Containerfile\.trecho$'''
 motivo = "Trecho sem FROM: a imagem de estacao/imagens o anexa ao próprio Containerfile, que define a base; o hadolint não consegue analisá-lo isolado (DL3061)"
+
+[[cadeia.excecoes]]
+ferramenta = "checkov"
+regra = "CKV_DOCKER_3"
+caminho = '''^alicerce/[a-z-]+/poc/'''
+motivo = "Imagem de prova de conceito (alicerce/*/poc): contêiner de laboratório descartável, não é imagem de produto (mesma regra de lab/)"
+

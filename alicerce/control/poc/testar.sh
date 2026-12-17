@@ -63,7 +63,7 @@ done
 if grep -v '^[[:space:]]*#' fleet/compose.yml | grep -qiE 'image:[[:space:]]*(docker.io/)?redis'; then erro "compose usa imagem Redis"; else ok "compose sem imagem Redis"; fi
 grep -qE 'image: valkey/valkey:[0-9]+\.[0-9]+\.[0-9]+' fleet/compose.yml && ok "Valkey com versão fixada" || erro "Valkey sem versão fixada"
 # Agente sem ee/: os 3 substitutos do orbit existem e o build confere o grafo do orbit e a tag full
-for d in securehw hostidentity httpsigproxy; do [ -f fleet/semee/orbit/pkg/$d/*.go ] && ok "substituto do orbit: $d" || erro "falta substituto do orbit: $d"; done
+for d in securehw hostidentity httpsigproxy; do if ls fleet/semee/orbit/pkg/"$d"/*.go >/dev/null 2>&1; then ok "substituto do orbit: $d"; else erro "falta substituto do orbit: $d"; fi; done
 grep -q "go list -tags fts5,netgo -deps ./orbit/cmd/orbit" fleet/build-semee.sh && ok "build confere go list do orbit" || erro "build não confere go list do orbit"
 grep -q "go list -tags fts5,netgo,full -deps ./cmd/fleet" fleet/build-painel.sh && ok "build do painel confere go list com a tag full" || erro "build do painel sem go list"
 grep -q 'ORBIT_UPDATE_URL=https://atualizacoes.beta.invalid' agentes/empacotar-orbit-semee.sh && grep -q -- '--disable-updates' agentes/empacotar-orbit-semee.sh && ok "pacote do agente sem atualização automática" || erro "pacote do agente pode se atualizar"

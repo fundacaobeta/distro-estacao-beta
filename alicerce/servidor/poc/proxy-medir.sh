@@ -4,7 +4,7 @@
 set -eu
 E=${BETA_DOKPLOY_ESTADO:-/tmp/beta-dokploy/estado}; N=${1:-300}
 dx() { docker exec beta-dokploy-dind docker "$@"; }
-amostra() { for i in 1 2 3; do dx stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' beta-dokploy-proxy; sleep 3; done |
+amostra() { for _ in 1 2 3; do dx stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}}' beta-dokploy-proxy; sleep 3; done |
   awk -v r="$1" '{gsub("%","",$1); c+=$1; m=$2; v=m+0; if (m ~ /GiB/) v*=1024; else if (m ~ /KiB/) v/=1024; s+=v; n++} END {printf "%s cpu=%.1f%% mem=%.1fMiB\n", r, c/n, s/n}'; }
 amostra parado
 docker exec -i beta-dokploy-dind docker run --rm -i --network dokploy-network python:3-alpine python - \

@@ -14,6 +14,6 @@ A
 rm -f /etc/crowdsec/online_api_credentials.yaml
 sed -i '/online_client:/,+1d' /etc/crowdsec/config.yaml   # sem o bloco, o motor nao tenta falar com a CAPI
 nohup crowdsec -c /etc/crowdsec/config.yaml >/var/log/crowdsec-stdout.log 2>&1 &
-for i in $(seq 1 30); do cscli lapi status >/dev/null 2>&1 && break; sleep 1; done
+for _ in $(seq 1 30); do cscli lapi status >/dev/null 2>&1 && break; sleep 1; done
 nohup crowdsec-firewall-bouncer -c /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml >/var/log/bouncer-stdout.log 2>&1 &
 exec tail -f /dev/null

@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Funções comuns. Uso: . lib/rede.sh
 # curl dentro da rede do laboratório (nada é publicado no host).
 cx() { docker run --rm --network beta-workspace-rede curlimages/curl:latest "$@"; }

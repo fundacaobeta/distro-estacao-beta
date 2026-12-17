@@ -28,7 +28,7 @@ ulimit -n 65535 2>/dev/null || true
 su -s /bin/sh wazuh-indexer -c 'OPENSEARCH_HOME=/usr/share/wazuh-indexer OPENSEARCH_PATH_CONF=/etc/wazuh-indexer PID_DIR=/run/wazuh-indexer exec /usr/share/wazuh-indexer/bin/systemd-entrypoint -p /run/wazuh-indexer/wazuh-indexer.pid --quiet' >/var/log/wazuh-indexer/stdout.log 2>&1 &
 echo "aguardando o indexador"
 ADMIN=$(grep '^WAZUH_INDEXER_ADMIN_PASSWORD=' /etc/wazuh-indexer/export/credentials.env | cut -d= -f2- | tr -d '"')
-for i in $(seq 1 90); do
+for _ in $(seq 1 90); do
   curl -sk -m 3 -u "admin:$ADMIN" https://127.0.0.1:9200 >/dev/null 2>&1 && break; sleep 3
 done
 /usr/share/wazuh-indexer/bin/indexer-security-init.sh >/var/log/wazuh-indexer/security-init.log 2>&1 || true
