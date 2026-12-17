@@ -52,6 +52,7 @@ jobs:
       - name: Criar o release como rascunho
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: |
           if gh release view "$VERSAO" >/dev/null 2>&1; then echo "release $VERSAO ja existe: reaproveitando"; exit 0; fi
           gh release create "$VERSAO" --draft --target "$GITHUB_SHA" --title "Pendrive universal $VERSAO" \
@@ -74,6 +75,7 @@ jobs:
       - name: Enviar o ESP ao release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: gh release upload "$VERSAO" /tmp/esp/beta-esp.tar.zst --clobber
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -110,6 +112,7 @@ jobs:
       - name: Enviar as partes ao release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: |
           cd /mnt/beta/saida
           ls -la
@@ -156,6 +159,7 @@ jobs:
       - name: Enviar o manifesto ao release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: |
           cd saida
           ARQS=""
@@ -167,4 +171,5 @@ jobs:
         if: ${{ inputs.publicar == true }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: gh release edit "$VERSAO" --draft=false

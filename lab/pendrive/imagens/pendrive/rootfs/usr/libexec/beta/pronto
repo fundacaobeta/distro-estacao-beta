@@ -1,0 +1,13 @@
+#!/bin/sh
+# Marca BETA-PENDRIVE-PRONTO no console serial para o teste de boot do CI (lab/pendrive/boot/teste-boot.sh).
+# Lê os dados de forma robusta: /proc/mounts para a raiz (findmnt pode faltar ou não resolver a raiz do live-boot)
+# e efivarfs para o Secure Boot, montando-o se preciso; sem dado, escreve "desconhecido" em vez de vazio.
+cand=$(cut -d" " -f1 /etc/beta-pendrive.id 2>/dev/null)
+modo=$(cat /run/beta/modo 2>/dev/null)
+raiz=$(awk '$2=="/"{t=$3} END{print t}' /proc/mounts 2>/dev/null)
+[ -n "$raiz" ] || raiz=desconhecido
+ev=/sys/firmware/efi/efivars
+[ -d "$ev" ] && ! ls "$ev" >/dev/null 2>&1 && mount -t efivarfs efivarfs "$ev" 2>/dev/null
+sb=$(od -An -t u1 -j4 -N1 "$ev"/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | tr -d " ")
+[ -n "$sb" ] || { [ -d /sys/firmware/efi ] && sb=desconhecido || sb=sem-uefi; }
+echo "BETA-PENDRIVE-PRONTO candidata=$cand modo=$modo secureboot=$sb raiz=$raiz" > /dev/console
