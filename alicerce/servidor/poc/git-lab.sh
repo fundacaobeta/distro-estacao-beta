@@ -4,7 +4,7 @@
 # Uso: sh git-lab.sh iniciar | sh git-lab.sh commit <versao>
 # Repo público http://beta-dokploy-git:3000/lab/app.git (Dockerfile + index.html). Tudo pela API HTTP, sem git no host.
 set -eu
-DIND=beta-dokploy-dind
+DIND=${BETA_DOKPLOY_DIND:-beta-dokploy-dind}
 GITEA=${BETA_DOKPLOY_GITEA:-gitea/gitea:1.24}
 ESTADO=${BETA_DOKPLOY_ESTADO:-/tmp/beta-dokploy/estado}
 dx() { docker exec "$DIND" docker "$@"; }

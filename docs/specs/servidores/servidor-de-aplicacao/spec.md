@@ -18,7 +18,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 - **R6.** O catálogo de apps é um conjunto de imagens OCI mais arquivos compose (ou helm), com imagens fixadas por digest e publicadas com SBOM e assinatura.
 - **R7.** Nenhum componente do papel Aplicação exige licença paga. Existe uma lista de componentes com licença, conferida na release.
 - **R8.** Backup do papel Aplicação cobre: banco e `/etc/dokploy` do Dokploy, volumes e bancos das apps, estado do OpenTofu do tenant e chaves. Segue 3-2-1 com cópia fora do órgão cifrada. Uma restauração completa é testada em laboratório.
-- **R9.** Atualização do servidor de aplicação usa janela, snapshot antes e retorno (rollback). Dokploy, Docker e as apps têm versões fixadas e testadas em conjunto numa matriz de compatibilidade da release.
+- **R9.** Atualização do servidor de aplicação usa janela, snapshot antes e retorno (rollback). Dokploy, Docker e as apps têm versões fixadas e testadas em conjunto numa matriz de compatibilidade da release. A atualização pelo painel fica desativada (a rota recusa); a versão nova entra pelo pipeline da Beta, com imagem compilada, assinada e fixada por digest.
 - **R10.** Observabilidade mínima (métricas e logs) avisa sobre disco, validade de certificado, backup não concluído e contêiner parado. O alerta chega ao consórcio ou parceiro, não ao órgão sem TI.
 - **R11.** Existe saída documentada: o catálogo roda também em Coolify (Apache-2.0) ou k3s com Argo CD, provado com um app de exemplo.
 - **R12.** A configuração do servidor (domínios, apps, política de backup) fica no repositório do tenant, como código, e não em cliques no painel.

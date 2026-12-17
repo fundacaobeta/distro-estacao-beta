@@ -19,5 +19,7 @@ while read -r f; do
     perl -pi -e 's#services/proprietary/#services/beta-nucleo/#g; s#routers/proprietary/#routers/beta-nucleo/#g; s#components/proprietary/#components/beta-nucleo/#g; s#"\./proprietary/#"./beta-nucleo/#g' "$f"
   fi
 done
+# Saídas para a Dokploy Inc. e troca de imagem pelo painel (T31): falha se o trecho mudar
+sh "$AQUI/neutralizar-saidas.sh" "$DST"
 echo "referências restantes a 'proprietary' em código (fora de testes):"
 grep -rIn --exclude-dir=node_modules --exclude-dir=__test__ proprietary "$DST/apps" "$DST/packages" || echo "(nenhuma)"

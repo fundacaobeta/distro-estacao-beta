@@ -2,7 +2,7 @@
 
 Prova em contêiner (Mac arm64) da spec [servidores/servidor-de-aplicacao](../../../docs/specs/servidores/servidor-de-aplicacao/spec.md). Resultado e fontes em [ESTUDO.md](ESTUDO.md).
 
-**Resultado curto:** a imagem oficial `dokploy/dokploy` distribui o código `/proprietary` (compilado e nos source maps). O build só com o núcleo exige um patch pequeno, que está em `nucleo/` e funcionou: deploy, redeploy, rollback, banco gerenciado e backup para S3 local. O login OIDC nativo do painel não tem caminho suportado no núcleo, e o oauth2-proxy com Keycloak resolve (só o grupo `beta-ti` entra). O módulo `alicerce/infra/modulos/aplicacao` foi corrigido e aplicado com `tofu apply`.
+**Resultado curto:** a imagem oficial `dokploy/dokploy` distribui o código `/proprietary` (compilado e nos source maps). O build só com o núcleo exige um patch pequeno, que está em `nucleo/` e funcionou: deploy, redeploy, rollback, banco gerenciado e backup para S3 local. O login OIDC nativo do painel não tem caminho suportado no núcleo, e o oauth2-proxy com Keycloak resolve (só o grupo `beta-ti` entra). O módulo `alicerce/infra/modulos/aplicacao` foi corrigido e aplicado com `tofu apply`. O botão "atualizar servidor" do painel foi desligado (a rota recusa com "atualize pelo pipeline da Beta"), e a imagem não puxa mais `dokploy/*` nem chama serviço da Dokploy Inc. (ESTUDO §14). Deploy e rollback pelo registry do módulo foram repetidos com a imagem nova.
 
 ## Arquivos
 
@@ -10,7 +10,9 @@ Prova em contêiner (Mac arm64) da spec [servidores/servidor-de-aplicacao](../..
 |---|---|
 | `nucleo/aplicar-nucleo.sh` | Exporta uma tag do Dokploy sem as pastas `proprietary` (`git archive`, sem apagar) e aplica os stubs |
 | `nucleo/stubs/` | Código Beta que substitui os módulos pagos (licença sempre falsa, auditoria vazia, rotas neutras, telas vazias) |
-| `nucleo/construir-nucleo.sh` | Clona, aplica, constrói com o Dockerfile do Dokploy e varre a imagem |
+| `nucleo/neutralizar-saidas.sh` | Desliga a atualização do painel (T31), a checagem de versão no Docker Hub, o monitoramento `dokploy/monitoring`, a licença e o PostHog. Falha se o trecho mudar |
+| `nucleo/construir-nucleo.sh` | Clona, aplica, constrói com o Dockerfile do Dokploy e varre a imagem (sem `/proprietary`, sem símbolos pagos, sem `dokploy/dokploy:` nem serviço da Dokploy Inc.) |
+| `api-dentro.sh` | Chama a API do painel por dentro do contêiner, no dind do módulo (que não publica porta) |
 | `subir.sh` | `docker:28-dind` privilegiado com Swarm, Postgres, Dokploy e Traefik |
 | `git-lab.sh` | Gitea (MIT) com o repositório de exemplo, e `commit <n>` para publicar versões |
 | `s3-lab.sh` | Garage (AGPL-3.0) com o bucket `backups` |

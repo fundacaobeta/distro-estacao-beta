@@ -8,7 +8,7 @@ ok()   { echo "ok   $1"; }
 erro() { echo "ERRO $1"; falhas=$((falhas+1)); }
 
 # Sintaxe dos scripts sh e do Python
-for s in testar.sh subir.sh git-lab.sh s3-lab.sh medir.sh medir-cenarios.sh restaurar-banco.sh esperar-deploy.sh proxy-subir.sh proxy-testar.sh proxy-medir.sh aplicar-modulo.sh nucleo/aplicar-nucleo.sh nucleo/construir-nucleo.sh; do
+for s in testar.sh subir.sh git-lab.sh s3-lab.sh medir.sh medir-cenarios.sh restaurar-banco.sh esperar-deploy.sh proxy-subir.sh proxy-testar.sh proxy-medir.sh aplicar-modulo.sh api-dentro.sh nucleo/aplicar-nucleo.sh nucleo/construir-nucleo.sh nucleo/neutralizar-saidas.sh; do
   sh -n "$s" && ok "sintaxe $s" || erro "sintaxe $s"
 done
 for py in dok.py oidc-teste.py oidc-dentro.py proxy-teste.py proxy-carga.py; do
@@ -32,6 +32,18 @@ done
 # Nenhum stub consulta licença: a função de licença só devolve false
 grep -q 'hasValidLicense = async (_organizationId: string) => false' nucleo/stubs/packages/server/src/services/beta-nucleo/license-key.ts \
   && ok "hasValidLicense sempre falso" || erro "hasValidLicense alterada"
+
+# T31: o aplicador chama a neutralização, e ela cobre a troca de imagem, a checagem de versão, o monitoramento, a licença e o PostHog
+grep -q 'neutralizar-saidas.sh' nucleo/aplicar-nucleo.sh && ok "aplicar-nucleo chama neutralizar-saidas" || erro "aplicar-nucleo sem neutralizar-saidas"
+for t in 'updateServer: adminProcedure' 'void version;' 'return DEFAULT_UPDATE_DATA;' 'BETA_IMAGEM_MONITORAMENTO' 'licencas.invalid' 'telemetria.invalid' 'pipeline da Beta'; do
+  grep -qF -- "$t" nucleo/neutralizar-saidas.sh && ok "neutralizar-saidas cobre: $t" || erro "neutralizar-saidas sem: $t"
+done
+# a varredura da imagem reprova se a imagem oficial ou um serviço da Dokploy Inc. voltar a ser executável
+for t in 'dokploy/dokploy:' 'hub.docker.com/v2/repositories/dokploy' 'licenses-api.dokploy.com' 'dokploy/monitoring:' 'us.i.posthog.com'; do
+  grep -qF -- "$t" nucleo/construir-nucleo.sh && ok "varredura procura $t" || erro "varredura sem $t"
+done
+# nenhum stub nem script do núcleo troca a imagem do painel
+if grep -v '^[[:space:]]*#' nucleo/stubs -r | grep -q 'dokploy/dokploy'; then erro "stub com dokploy/dokploy"; else ok "stubs sem dokploy/dokploy"; fi
 
 # Custo zero: Redis 7.4+ (RSALv2/SSPL) e MinIO não entram no laboratório
 if grep -v '^[[:space:]]*#' subir.sh git-lab.sh s3-lab.sh | grep -Eqi 'redis:|minio/|elastic'; then erro "imagem fora da política no laboratório"; else ok "laboratório sem Redis 7.4+, MinIO ou Elastic"; fi
@@ -57,6 +69,16 @@ if [ "${BETA_COM_DOCKER:-}" = 1 ]; then
   IMG=${BETA_DOKPLOY_IMG:-beta-dokploy-nucleo:v0.31.12}
   # CA1/R1: varredura da imagem
   if BETA_DOKPLOY_SO_VARRER=1 sh nucleo/construir-nucleo.sh "${IMG#*:}" >/dev/null 2>&1; then ok "imagem $IMG sem /proprietary"; else erro "varredura da imagem $IMG"; fi
+  # T31: no laboratório do módulo (beta-dokploy-dind-tofu), a rota de atualização recusa e a imagem do serviço não muda
+  if docker ps --format '{{.Names}}' | grep -qx beta-dokploy-dind-tofu && [ -f "${BETA_DOKPLOY_ESTADO:-/tmp/beta-dokploy/estado}/api.key.t31" ]; then
+    ant=$(docker exec beta-dokploy-dind-tofu docker service inspect dokploy --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
+    out=$(sh api-dentro.sh m settings.updateServer 2>&1 || true); sleep 5
+    dep=$(docker exec beta-dokploy-dind-tofu docker service inspect dokploy --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')
+    case "$out" in *"pipeline da Beta"*"HTTP 403"*) ok "updateServer recusa com a mensagem da Beta";; *) erro "updateServer não recusou: $out";; esac
+    [ "$ant" = "$dep" ] && case "$dep" in dokploy/dokploy*) erro "imagem do painel virou a oficial";; *) ok "imagem do painel não mudou";; esac || erro "imagem do painel mudou: $ant -> $dep"
+  else
+    echo "pulado: T31 no laboratório (dind-tofu parado ou chave api.key.t31 ausente)"
+  fi
   # Laboratório
   n=$(dk service ls --format '{{.Replicas}}' 2>/dev/null | grep -c '^1/1$' || true)
   [ "$n" -ge 3 ] && ok "serviços do Swarm em 1/1 ($n)" || erro "serviços do Swarm ($n em 1/1)"

@@ -106,7 +106,7 @@ Escolhas locais do plano (premissas das sugestões das issues; revogáveis):
 Detalhes, comandos e limites em `alicerce/servidor/poc/ESTUDO.md`. Versão testada: Dokploy v0.31.12, Mac arm64, Docker em Docker com Swarm.
 
 - **Licença.** Três pastas `proprietary` (serviços, rotas e componentes). A imagem oficial leva o código compilado e as fontes nos source maps. O núcleo importa o código pago em 39 linhas de 20 arquivos. O patch `poc/nucleo/` gera uma imagem com 0 caminhos e 0 símbolos pagos.
-- **Funciona no núcleo sem `/proprietary`:** deploy de repositório Git (Gitea), redeploy (só reconstrói, não busca o Git), rollback (exige registry), Postgres e Valkey gerenciados, backup para Garage e restauração (formato custom do `pg_dump`, usa `pg_restore`).
+- **Funciona no núcleo sem `/proprietary`:** deploy de repositório Git (Gitea), redeploy (só reconstrói, não busca o Git), rollback (exige registry; provado também com o registry do módulo, T31), Postgres e Valkey gerenciados, backup para Garage e restauração (formato custom do `pg_dump`, usa `pg_restore`).
 - **Registry.** O rollback só existe com registry (`rollbackRegistryId`). Multi-nó também exige registry.
 - **Redis.** O Dokploy 0.31 não usa Redis. O módulo `aplicacao` foi corrigido: sem Redis, com serviços Swarm, `/etc/dokploy` do host, registry e oauth2-proxy.
 - **S3 local.** Garage (AGPL-3.0) serve. MinIO está arquivado desde 24/04/2026 e fica de fora.
@@ -115,6 +115,6 @@ Detalhes, comandos e limites em `alicerce/servidor/poc/ESTUDO.md`. Versão testa
 - **Usuário do Dokploy.** Sem ligação técnica (o núcleo não aceita cabeçalho de usuário e o SSO é pago). O proxy controla a entrada; o Dokploy usa uma conta local da TI, com senha no cofre, que também é a conta de emergência (T14). A chave de correlação é o e-mail no log do proxy.
 - **Painel sem porta publicada.** O Swarm só publica em todas as interfaces, então o módulo não publica a porta do painel (L6). Só o oauth2-proxy publica, em 127.0.0.1.
 - **Módulo aplicado.** `tofu apply` criou 20 recursos num dind com Swarm, o segundo plano deu "No changes" e os testes do proxy passaram contra esse Dokploy.
-- **Risco novo.** O botão "atualizar servidor" do painel troca a imagem para `dokploy/dokploy` (T31).
+- **Atualização do painel (T31).** O botão "atualizar servidor" trocava a imagem para `dokploy/dokploy`, e "reiniciar servidor" também. No patch `poc/nucleo/`, a rota de atualização falha com "atualize pelo pipeline da Beta (imagem compilada)", o reinício só reinicia, e a checagem de versão, o monitoramento (`dokploy/monitoring`), a licença e o PostHog deixam de sair para a Dokploy Inc. Escolhida a recusa, e não uma imagem configurável: não há caminho de atualização pelo painel para proteger. A atualização é um `tofu apply` do módulo com o digest novo da imagem assinada. A varredura da imagem reprova se a imagem oficial ou um serviço da Dokploy Inc. voltar.
 - **Pegada.** Painel de 140 a 225 MiB; núcleo com Postgres, Traefik e dockerd entre 360 e 440 MiB parado. Não vale como hardware mínimo.
 - **Painel parado.** Os apps e o Traefik continuam servindo.

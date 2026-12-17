@@ -200,7 +200,8 @@ Pré-requisito que o módulo **não** cumpre: o Docker do host já é manager Sw
 - Cloudflare Access (T7). O oauth2-proxy está provado só em http, sem navegador real (§5.1).
 - Coolify e k3s com o mesmo app (T4, CA8).
 - O módulo `aplicacao` em Linux amd64, em máquina real e com mais de um nó (só arm64, dind de um nó, §12). Destruição (`tofu destroy`): não executada, exige lista aprovada.
-- Imagem oficial em execução: só inspecionada, não subida.
+- Imagem oficial em execução: só inspecionada, não subida. Por isso o botão "atualizar servidor" não foi exercitado contra a imagem oficial (§14.4): a recusa foi provada na imagem Beta, e o comportamento antigo foi lido no código e na varredura da imagem anterior (4 arquivos com `dokploy/dokploy:` e serviços da Dokploy Inc.).
+- `tofu apply` do módulo com o digest da imagem de T31 (§14.4): o plano troca também o oauth2-proxy e o `docker_image`, o que apaga recursos.
 - Hardware mínimo do porte P, com e sem Incus (CA10).
 - Comportamento de um usuário `member` criado por SSO sobre os projetos (só vi o papel).
 
@@ -227,15 +228,68 @@ Ambiente: segundo dind, `beta-dokploy-dind-tofu` (volume `beta-dokploy-dind-tofu
 | oauth2-proxy do módulo | Os 11 testes de §5.1 passaram contra o Dokploy do módulo |
 | `BETA_COM_DOCKER=1 sh alicerce/infra/testar.sh` | `infra: ok`; `tofu test` do módulo: 12 passaram, 0 falharam; os demais módulos e os tenants também passaram |
 
-Achado que muda o desenho: **o botão "atualizar servidor" do painel troca a imagem para a oficial.** `packages/server/src/services/settings.ts` linha 301 executa `docker service update --force --image dokploy/dokploy:<tag> dokploy`. Quem clicar instala a imagem com `/proprietary` e desfaz a decisão da ADR. Mitigação a fazer: stub no patch `nucleo/` que desliga essa rota (exige reconstruir a imagem), mais um teste de varredura. Ficou como tarefa T31.
+Achado que muda o desenho: **o botão "atualizar servidor" do painel troca a imagem para a oficial.** `packages/server/src/services/settings.ts` linha 301 executa `docker service update --force --image dokploy/dokploy:<tag> dokploy`. Quem clicar instala a imagem com `/proprietary` e desfaz a decisão da ADR. Mitigação feita na T31, em §14.
 
 Achado menor: o `traefik.yml` gerado pelo Dokploy traz `api.insecure: true` e o e-mail ACME `test@localhost.com`. O painel do Traefik não é publicado, mas o e-mail de ACME precisa vir do tenant.
 
 Não provado: o rollback do Dokploy usando o registry do módulo (provado no laboratório anterior, §4, com outro registry), TLS/ACME, multi-nó, atualização do módulo para uma imagem nova.
 
+## 14. Atualização pelo painel e saídas para a Dokploy Inc. (T31)
+
+### 14.1 Escolha
+
+Duas opções: (a) a rota de atualização falha com mensagem clara; (b) a atualização aponta para uma imagem configurável por variável, com digest obrigatório. Escolhi **(a)**. A Beta atualiza por `tofu apply` do módulo com o digest da imagem assinada (T10, T27); então não existe atualização pelo painel para proteger, e (b) acrescentaria código novo no painel (validar digest, ler variável, garantir que o painel tem acesso ao registry) para um caminho que ninguém deve usar. A recusa não tem configuração que possa ser mal posta. Só no monitoramento (14.2) usei a variável com digest, porque ali a imagem é uma opção de produto que a Beta ainda pode querer.
+
+### 14.2 O que o patch faz (`nucleo/neutralizar-saidas.sh`, chamado por `aplicar-nucleo.sh`)
+
+Cada troca confere o resultado e o script **falha** se o trecho não existir mais (versão nova do Dokploy), em vez de seguir com o código antigo.
+
+| Ponto no núcleo | Antes | Agora |
+|---|---|---|
+| `routers/settings.ts` `updateServer` (o botão) | `docker service update --image dokploy/dokploy:<última>` | `FORBIDDEN`: "Atualização pelo painel desativada: atualize pelo pipeline da Beta (imagem compilada)." O painel mostra a mensagem num aviso. |
+| `services/settings.ts` `reloadDockerResource("dokploy")` (rota `reloadServer`, "reiniciar servidor") | também usava `--image dokploy/dokploy:<versão>`; **achado novo**, não estava na T31 | `docker service update --force dokploy`, sem `--image` |
+| `services/settings.ts` `getUpdateData` | consulta `hub.docker.com/v2/repositories/dokploy/dokploy/tags` e anuncia atualização | devolve "sem atualização" sem sair para a rede (o aviso de versão nova some) |
+| `setup/monitoring-setup.ts` | puxa `dokploy/monitoring:latest` (ou `canary`) | só roda com `BETA_IMAGEM_MONITORAMENTO=<imagem>@sha256:<64 hex>`; sem ela, erro explicando |
+| `utils/crons/enterprise.ts` (`LICENSE_KEY_URL`) | `https://licenses-api.dokploy.com` | `https://licencas.invalid` |
+| `utils/tracking/posthog.ts` | só nuvem (`IS_CLOUD`), host `us.i.posthog.com` e chave do projeto da Dokploy | host `telemetria.invalid`, chave vazia; fica desligado mesmo com `IS_CLOUD=true` |
+
+### 14.3 Varredura: o que mais fala com a Dokploy Inc.
+
+Registrado e decidido:
+
+- **Já inerte no autohospedado (`IS_CLOUD` falso):** PostHog no servidor e no navegador, GTM e tag HubSpot (`components/shared/analytics.tsx`, só com `isCloud`), envio de contato ao HubSpot em `lib/auth.ts`, `app.dokploy.com` em e-mails e `services/admin.ts`, cobrança Stripe e servidores em nuvem. Conferido em execução: `settings.isCloud` devolve `false` e `settings.getPostHogConfig` devolve `null`. A biblioteca `posthog-js` do navegador continua no bundle com o host padrão dela, mas só roda com chave vinda do servidor (nula). A varredura de `us.i.posthog.com` olha só `dist-server`.
+- **Licença:** o cron `initEnterpriseBackupCronJobs` só consulta usuários com licença válida marcada; no núcleo nenhum, porque `hasValidLicense` é sempre falso. `apps/dokploy/server/utils/enterprise.ts` (validar, ativar e desativar licença) fica sem chamador, pois as rotas de licença são stubs; a URL agora é `.invalid` de qualquer forma.
+- **Catálogo de templates:** `templates.dokploy.com` é buscado quando a pessoa abre o catálogo de templates do painel (`fetchTemplatesList`). Só leitura, mas traz `docker-compose` de terceiros para dentro do servidor. **Não neutralizei**: isso depende do catálogo da Beta (T9). Enquanto isso, bloquear a saída para `templates.dokploy.com` no firewall do servidor. `[humano]`
+- **Instalação de servidor remoto (`setup/server-setup.ts`):** baixa Docker de `get.docker.com`/`download.docker.com` e o plugin compose do GitHub. É Docker Inc., não Dokploy, e só vale com servidor remoto por SSH, fora do escopo de nó único.
+- **Docker Hub:** o Dokploy puxa `traefik` e `postgres` de nomes oficiais, não de `dokploy/*`. Quem fixa digest dessas imagens é o módulo (T10).
+- **Build da imagem:** o `Dockerfile` do Dokploy baixa em tempo de build `nixpacks.com`, `railpack.com` e `rclone.org` com `curl | bash`, e `download.docker.com`. São da Railway e de terceiros, não da Dokploy Inc., mas sem versão nem digest fixados. Fica para a cadeia de software segura (`seguranca/cadeia-de-software-segura`, T10).
+- **Marca e links:** links para `github.com/dokploy/dokploy` e `docs.dokploy.com` na interface. Não são chamadas.
+
+### 14.4 Provas (imagem reconstruída, mesmo nome `beta-dokploy-nucleo:v0.31.12`; a anterior ficou com a tag `…-antes-t31`)
+
+1. **Varredura da imagem** (`nucleo/construir-nucleo.sh`, agora com 3 contagens): 0 caminhos `proprietary`, 0 arquivos com símbolos do código pago, 0 arquivos com `dokploy/dokploy:`, `hub.docker.com/v2/repositories/dokploy`, `licenses-api.dokploy.com` ou `dokploy/monitoring:` em `/app/dist` e `/app/dist-server`, mais 0 com `us.i.posthog.com` ou a chave `phc_…` em `/app/dist-server`. A imagem anterior dá 4 arquivos na contagem de imagem e serviço, então a varredura realmente reprova. A mesma varredura rodou **dentro do contêiner em execução** no laboratório: `proprietary=0 simbolos=0 imagem_ou_servico_dokploy=0 posthog_servidor=0`, e `IS_CLOUD=true` ausente.
+2. **Imagem no laboratório `beta-dokploy-dind-tofu`**: enviada ao registry de origem `localhost:5000/beta/dokploy-nucleo`, digest `sha256:79a0ef1a6856a37bb6081785a9e97341311de3a525c1a598bb28d864b21f6478`, e o serviço `dokploy` atualizado para esse digest (`docker service update --image`, 1/1 healthy). O banco do laboratório anterior abriu sem erro de migração, a conta de admin entrou.
+3. **Botão e rotas** (`api-dentro.sh`, chave de API nova):
+   - `settings.updateServer` devolveu `HTTP 403` com a mensagem da Beta; a imagem do serviço continuou igual.
+   - `settings.getUpdateData` devolveu `{"latestVersion":null,"updateAvailable":false}`.
+   - `settings.reloadServer` reiniciou o serviço e a imagem continuou o mesmo digest.
+   - `admin.setupMonitoring` devolveu o erro de "Monitoramento desativado" (e só apareceria uma imagem com a variável por digest).
+   - `settings.isCloud` = `false`; `settings.getPostHogConfig` = `null`.
+4. **Deploy e rollback pelo registry do módulo** (`registry:2` em `127.0.0.1:5001`, aplicado pelo módulo na §12): projeto, app de Dockerfile do Gitea do laboratório, `rollbackActive=true`, registry `localhost:5001`. Três deploys deram `versao=1`, `2`, `3` (tags `v1 v2 v3` no registry, três linhas de rollback). `rollback.rollback` na `v1` trocou a imagem do serviço para `localhost:5001/lab/beta-dokploy-t31-yaebnr:v1` e a resposta voltou de `versao=3` para `versao=1`.
+5. `sh testar.sh` (sem Docker) e `BETA_COM_DOCKER=1` conferem a presença da neutralização e da varredura e, com o laboratório em pé, a recusa de `updateServer` e a imagem do serviço inalterada.
+
+### 14.5 Limites
+
+- **Módulo:** o `tofu apply` com o digest novo **não** foi feito. O plano trocava, além do serviço, o `docker_image` (apaga a imagem antiga no dind) e o contêiner do oauth2-proxy (porta `127.0.0.1:4180` sumiu do estado depois de reiniciar o dind, e o proxy estava em reinício porque o Keycloak do laboratório está parado). Os dois são remoções, então exigem lista aprovada. Atualizei só o serviço por `docker service update --image <digest>`, que é o mesmo efeito do módulo sobre o serviço. O estado do OpenTofu no laboratório ficou com o digest antigo e vai mostrar a diferença no próximo plano.
+- `admin.setupMonitoring` gravou a configuração de métricas de teste no banco do laboratório antes de falhar no `getMonitoringImage`; é dado de laboratório. Em produção, o formulário de métricas do painel falha do mesmo jeito até existir imagem Beta de monitoramento, e o cadastro de servidor remoto com métricas ligadas também.
+- O botão não foi exercitado pela interface (sem navegador); foi pela rota tRPC que ele chama. O componente mostra `error.message` num aviso (lido em `update-webserver.tsx`).
+- Rotas de atualização do Traefik (`reloadTraefik`) e outras não foram alteradas: usam `traefik:<versão>` oficial do Docker Hub, não `dokploy/*`.
+- A recusa vale para esta versão (v0.31.12). Cada atualização do Dokploy reaplica o patch; se o código mudar, o script falha na hora, e a varredura reprova se aparecer outro `--image dokploy/dokploy:`.
+- `git-lab.sh` agora aceita `BETA_DOKPLOY_DIND` e **sobrescreveu** `/tmp/beta-dokploy/estado/gitea.pw` com a senha do Gitea do dind-tofu; a senha do Gitea do primeiro laboratório (`beta-dokploy-dind`, parado) se perdeu. É dado de laboratório; o Gitea de lá só abre com `gitea admin user change-password` dentro do contêiner.
+
 ## 13. Limpeza proposta
 
-Nada foi apagado. Contêineres `beta-dokploy-dind` e `beta-dokploy-dind-tofu` parados. Proposta, que só vale depois de aprovação da lista pelo dono:
+Nada foi apagado. Contêineres `beta-dokploy-dind` e `beta-dokploy-dind-tofu` parados (o segundo ainda guarda o app `t31`, o Gitea e a imagem nova). Proposta, que só vale depois de aprovação da lista pelo dono:
 
 | Recurso | Tamanho | Motivo |
 |---|---|---|
@@ -243,7 +297,11 @@ Nada foi apagado. Contêineres `beta-dokploy-dind` e `beta-dokploy-dind-tofu` pa
 | contêiner `beta-dokploy-dind-tofu` | 770 kB (camada) | laboratório do módulo (§12) |
 | volume `beta-dokploy-dind-data` | 3,3 GB | Docker interno do primeiro laboratório |
 | volume `beta-dokploy-dind-tofu-data` | 3,2 GB | Docker interno do segundo laboratório |
-| imagem `beta-dokploy-nucleo:v0.31.12` | 1,68 GB (349 MB exclusivos) | imagem Beta; só apagar depois de publicada (T27) |
+| imagem `beta-dokploy-nucleo:v0.31.12` | 1,68 GB | imagem Beta de T31; só apagar depois de publicada (T27) |
+| imagem `beta-dokploy-nucleo:v0.31.12-antes-t31` | 1,68 GB (camadas quase todas compartilhadas) | imagem anterior, mantida só para provar que a varredura reprova; apagar depois de T31 aceita |
+| `/tmp/beta-dokploy/nucleo-v0.31.12/` | 53 MB | árvore exportada e corrigida de T31 (a `nucleo/` antiga é a de antes) |
+| `/tmp/beta-dokploy/{build-t31.log,dt.sh,api.sh,app.out}` e `estado/{k.json,api.key.t31,app-t31.id}` | menos de 100 kB | logs, atalhos e chave de API do laboratório de T31 |
+| dentro do dind-tofu: contêiner `beta-dokploy-git`, volume `beta-dokploy-git-data`, serviço `beta-dokploy-t31-yaebnr`, imagens `gitea/gitea:1.24`, `curlimages/curl`, `nginx:alpine`, `beta-dokploy-nucleo` (as duas tags) | menos de 1,5 GB, somem com o volume do dind | prova de T31; somem junto com `beta-dokploy-dind-tofu-data` |
 | `/tmp/beta-dokploy/` (`nucleo`, `nucleo-repro`, `fonte`, `build.log`, `schema.json`, `install.sh`) | cerca de 165 MB | fontes e logs de build |
 | `/tmp/beta-dokploy/estado/` | 112 kB | senhas e chaves do laboratório (geradas na hora) |
 
