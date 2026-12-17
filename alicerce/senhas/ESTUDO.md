@@ -1,20 +1,26 @@
 # Estudo: senhas na Estação (Bitwarden, issue #70)
 
-Data: 16/12/2026. Frente `beta-senhas-`. Cada afirmação tem um rótulo: **[provado]** (comando e resultado nesta sessão), **[fonte]** (lido na fonte, com URL) ou **[não verificado]**.
+Data: 16/12/2026, retomado em 17/12/2026. Frente `beta-senhas-`. Cada afirmação tem um rótulo: **[provado]** (comando e resultado nesta sessão), **[fonte]** (lido na fonte, com URL) ou **[não verificado]**.
 
 ## 0. Estado da execução
 
-O Docker Desktop do host ficou somente-leitura no meio do trabalho (outros agentes também usavam o disco, que chegou a 1,7 GB livres) e o coordenador pediu para não baixar nem construir mais nada. Por isso:
+Retomada em 17/12/2026, depois do reinício do Docker Desktop. Decisões do dono nessa data: servidor Vaultwarden; extensão em todas as edições; app desktop só na Comum (Lite e Escolar só com a extensão).
 
-| Item | Estado |
-|---|---|
-| Vaultwarden 1.37.5 com TLS, `bw` 2026.11.2, duas contas, organização, coleção, convite e confirmação | **provado** (`fontes/prova-servidor-parcial.log`) |
-| Compartilhar item com `bw share` | **não provado**. A 1ª rodada falhou com "You do not have permission to add items to this collection". Causa: o dono não entrava na coleção criada pelo `bw`. O roteiro já foi corrigido (`users` com `manage:true`), mas a 2ª rodada caiu com o Docker. |
-| SSO OIDC com Keycloak 26.4 | **roteiro escrito, não executado** (`lab/provar-sso.sh`, `lab/sso.mjs`). Resposta de estado vem da documentação e do código. |
-| Chromium com política e managed storage | **roteiro escrito, não executado** (`lab/chromium/`). A imagem não foi construída. A política e o esquema foram testados offline (`testar.sh`). |
-| RAM do app desktop | **não medida**. Roteiro pronto (`lab/medir-ram-desktop.sh`). Sem número próprio, e sem número oficial de RAM encontrado na documentação. |
+| Item | Estado | Evidência |
+|---|---|---|
+| Vaultwarden 1.37.5 com TLS, `bw` 2026.11.2, duas contas, organização, coleção, convite e confirmação | **provado** (16/12 e de novo em 17/12) | `fontes/prova-servidor.log` |
+| Compartilhar item com `bw share` e o segundo usuário ler o item | **provado** em 17/12. Bob lista "Sistema de protocolo" na organização e lê o usuário `fiscal` | `fontes/prova-servidor.log` |
+| SSO OIDC com Keycloak 26.4.7 | **provado** em 17/12, até o `/connect/token` devolver `access_token` e `Key` | `fontes/prova-sso.log` |
+| Chromium 156 (Debian 13) com política e managed storage | **provado** em 17/12 | `fontes/prova-chromium.log` |
+| RAM do app desktop parado (arm64, Xvfb) | **medido** em 17/12: 256 MiB de PSS | `fontes/medicao-ram-desktop.log` |
+| Sincronizador `sec-*` → coleções | **protótipo provado** em 17/12 | `fontes/prova-sincronizador.log` |
+| Política por edição (`politica/gerar.py --edicao`) | **testado** offline | `testar.sh` |
 
-Para retomar: `BETA_COM_DOCKER=1 sh alicerce/senhas/lab/provar-servidor.sh`, depois `provar-sso.sh`. O `provar-sso.sh` tem um trecho de limpeza de certificado (`docker cp` do `/ssl`) que não foi exercitado e pode precisar de ajuste.
+Correções feitas na retomada:
+- `provar-servidor.sh`: a 1ª rodada de 17/12 repetiu o erro "You do not have permission to add items to this collection" mesmo com `manage:true`. A causa era o `bw` da Alice não ter sincronizado depois de criar a coleção, então ele não conhecia a coleção nem o papel de gestão. Um `bw sync` antes do `bw share` resolveu.
+- `provar-sso.sh`: o trecho que reaproveitava o `/ssl` do contêiner não funcionava, porque o `trap` do `provar-servidor.sh` apaga esse diretório ao terminar. O script agora gera TLS próprio e recria o Vaultwarden com SSO. Usa e-mail único por rodada, porque o volume de dados é reaproveitado.
+- `sso.mjs`: o `/connect/token` do Vaultwarden 1.37.5 exige `scope` também no `authorization_code` (log do servidor: "Missing scope", HTTP 400).
+- `lab/chromium/teste.py`: navegar a aba para `chrome-extension://` derrubava o websocket do CDP, e o alvo do service worker recusa conexão direta ("Target is not inspectable"). O teste agora anexa ao service worker pela conexão do navegador. A origem da instalação vem de `chrome.management.getSelf()` em vez de `Secure Preferences`, que não registrou `location` no headless.
 
 ## 1. Servidor e custo zero
 
@@ -57,9 +63,10 @@ Cliente no desktop: os releases trazem dois conjuntos, `bit-*` (inclui módulos 
 - Login das duas contas com `bw login`. Organização criada. Coleção "Secretaria de Saude" criada com `bw create org-collection`, e o `bw` decifra o nome ("Geral" e "Secretaria de Saude" na lista).
 - Convite: sem SMTP o membro fica com status 1 (aceito) de imediato. `bw confirm org-member` o leva a status 2 (confirmado).
 
+- `bw share` do item para a coleção (exige `bw sync` depois de criar a coleção) e leitura pelo segundo usuário com `bw list items --organizationid` e `bw get username`. **[provado]** 17/12.
+
 ### Não provado
 
-- `bw share` do item para a coleção e a leitura pelo segundo usuário (ver §0).
 - Convite com e-mail real. `axllent/mailpit` está baixado, mas não foi usado.
 
 ### SSO (OIDC) com Keycloak 26.4
@@ -73,7 +80,9 @@ Estado real em 16/12/2026, pela documentação e pelo código **[fonte]**:
 - Faltam recursos do SSO corporativo da Bitwarden: dispositivo confiável (PR aberto #7534), `SSO_ONLY` com passkey (#8047), `enforceOnLogin` da política de senha mestra.
 - PRs de ajuste de SSO ainda abertos no projeto (por exemplo #8044, #7694, #7465), sinal de área em movimento.
 
-O fluxo foi **escrito** e não rodado: `lab/provar-sso.sh` sobe `quay.io/keycloak/keycloak:26.4` (imagem já local), cria realm `beta`, cliente `vaultwarden`, usuário `carla` e o grupo `sec-saude`, reinicia o Vaultwarden com SSO e `lab/sso.mjs` percorre authorize, login no Keycloak, `oidc-signin` e `connect/token`. A conta de Carla é criada antes, com senha mestra, para o SSO a associar pelo e-mail.
+**[provado]** 17/12 (`fontes/prova-sso.log`), com Keycloak 26.4.7 em `start-dev`: `/authorize` redireciona ao Keycloak (307), o login devolve a `/identity/connect/oidc-signin` (302), o Vaultwarden redireciona ao cliente com `code` (307), e `/connect/token` responde 200 com `access_token`, `Key`, `PrivateKey` e `MasterPasswordPolicy`. O token traz o e-mail da Carla. A presença de `Key` indica que o SSO ligou o login à conta já registrada com senha mestra (o cliente ainda precisa da senha mestra para abrir o cofre). Não testei o cadastro de conta nova direto pelo SSO, nem o Keycloak com TLS. No laboratório o `SSO_AUTHORITY` é `http://`, e em produção deve ser `https://`.
+
+Roteiro: `lab/provar-sso.sh` sobe `quay.io/keycloak/keycloak:26.4` (imagem já local), cria realm `beta`, cliente `vaultwarden`, usuário `carla` e o grupo `sec-saude`, reinicia o Vaultwarden com SSO e `lab/sso.mjs` percorre authorize, login no Keycloak, `oidc-signin` e `connect/token`. A conta de Carla é criada antes, com senha mestra, para o SSO a associar pelo e-mail.
 
 Cofre pessoal e coleção: cada usuário tem cofre pessoal cifrado pela senha mestra dele. Coleções por secretaria pertencem à organização e cifram com a chave da organização. O que o servidor público precisa guardar de uso compartilhado (sistema de protocolo, por exemplo) deve ir para coleção. Item pessoal some quando a pessoa sai e não passa para o órgão, a menos que ela o mova.
 
@@ -94,7 +103,9 @@ Cofre pessoal e coleção: cada usuário tem cofre pessoal cifrado pela senha me
 
 - O ID `nngceckbapebfimnlniiiahkandclblb` e a URL de atualização vêm da página oficial https://bitwarden.com/help/browserext-deploy/ (que também recomenda `PasswordManagerEnabled=false`). Edge: `jbkfoedolllekgbhcbcoahefnbanhhlh;https://edge.microsoft.com/extensionwebstorebase/v1/crx`. **[fonte]**
 - A extensão suporta managed storage. `apps/browser/src/managed_schema.json` (cópia em `fontes/`) define `environment` com `base`, `webVault`, `api`, `identity`, `icons`, `notifications`, `events`. A extensão 2026.11.1 (Manifest V3) declara `managed_schema` e tem o aplicador `browser-managed-environment-applier.ts`. **[fonte]** Só `base` costuma bastar. Ele aplica a mudança de política, mas não desfaz uma URL escolhida pelo usuário depois (comentário do código).
-- **Não provado** em Chromium: instalação forçada e leitura de `chrome.storage.managed`. O roteiro `lab/chromium/teste.py` faz as duas verificações via CDP (alvo da extensão, `chrome.storage.managed.get`, `chrome://policy`, `location==5` em Secure Preferences). Não rodou: faltou construir a imagem (`apt install chromium`).
+- **[provado]** 17/12 no Chromium 156.0.8078.149 do Debian 13, headless, contêiner arm64 (`fontes/prova-chromium.log`). Só com o arquivo de política em `/etc/chromium/policies/managed/` e acesso à Chrome Web Store, a extensão Bitwarden Password Manager 2026.11.1 se instala sozinha em menos de 150 s e sobe o service worker. `chrome.storage.managed.get()` devolve `{"environment": {"base": "https://beta-senhas-vw"}}`. `chrome.management.getSelf()` devolve `installType: "admin"` e `mayDisable: false`. `chrome://policy` mostra `ExtensionInstallForcelist` como Machine/Mandatory/OK. A política `ExtensionInstallBlocklist: ["*"]` estava junto e não impediu a instalação forçada.
+- Achado: o padrão do Chromium (`DeveloperToolsAvailability` = 0) proíbe o DevTools em extensão instalada por política. O CDP devolve "Not allowed" no `Target.attachToTarget`. Para o teste, só no laboratório, foi acrescentado `DeveloperToolsAvailability: 1`. A Estação deve manter o padrão, que impede o usuário de inspecionar a extensão.
+- Não provado: a extensão aberta numa sessão com interface gráfica usando a URL no login (o teste lê o managed storage, mas não abre o popup nem faz login).
 - Pendência de desenho para o `estacao/navegador-gerenciado` (R6, extensões bloqueadas por padrão): a força-instalação da Chrome Web Store exige que a estação alcance `clients2.google.com`. Em órgão com saída restrita, o catálogo da TI deve hospedar um espelho do CRX com `update.xml` próprio (já existe `alicerce/extensao-navegador/politicas/atualizacoes.xml` como modelo). Isso também fixa a versão. **[não verificado]** se o Chromium do Debian 13 aceita instalar da Web Store por política em máquina não gerenciada por domínio. O Chromium para Linux aceita `ExtensionInstallForcelist` pelo diretório de políticas (a própria doc do Bitwarden usa `/etc/opt/chrome/policies/managed` no Chrome).
 
 ### 3.2 App desktop: formatos
@@ -113,9 +124,13 @@ O release só tem `.deb` amd64. Para estação arm64 o caminho é tar.gz reempac
 
 Integração com o navegador: o app grava o manifesto de mensagens nativas para a extensão (desbloqueio biométrico e "integração com o navegador"). O diretório `/etc/chromium/native-messaging-hosts` e a permissão do manifesto na Estação são **[não verificados]**.
 
-### 3.3 RAM do app desktop (Lite com 2 GB)
+### 3.3 RAM do app desktop e edições
 
-**Sem medida.** O roteiro (`lab/medir-ram-desktop.sh`) soma o PSS de todos os processos do app em Debian 13 arm64 com Xvfb, 40 s depois de abrir na tela de login. Não consegui rodá-lo (Docker somente-leitura e ordem de não baixar mais). Não encontrei número oficial de RAM na documentação da Bitwarden, então **não cito nenhum**. Expectativa a confirmar: um Electron costuma custar centenas de MiB ocioso, o que pesa numa máquina de 2 GB que já usa cerca de 1,13 GB com LXQt e Chromium (`estacao/edicoes-e-ambiente-grafico` CA2). Sugestão para a spec: na Lite o app desktop é opcional até haver medição em máquina real, e a extensão basta (a decisão do dono é por ambos, então a medição é critério de aceite).
+Decisão do dono (17/12): o app entra só na Comum. Lite e Escolar ficam só com a extensão. `politica/gerar.py --edicao <comum|lite|escolar> --componentes` devolve `app_desktop: true` só na Comum. A política do Chromium é a mesma nas três edições.
+
+**[provado]** 17/12 (`lab/medir-ram-desktop.sh`, `fontes/medicao-ram-desktop.log`): build `oss-` 2026.11.1 arm64 (tar.gz, sha256 `fda3cf09…c1840a` igual ao `digest` do ativo no GitHub), Debian 13 arm64 em contêiner com Xvfb, sem GPU, app parado 40 a 60 s depois de abrir, sem login. Resultado: 8 processos, **256 MiB de PSS somado** nas três leituras (RSS somado entre 677 e 680 MiB, que conta mais de uma vez as bibliotecas compartilhadas). A soma inclui o `sh` que lançou o app (menos de 1 MiB).
+
+Limites da medição: é arm64 e não x86, roda em contêiner e não na Estação com LXQt, não houve conferência visual da tela de login e o cofre estava vazio. O log mostra que o app tentou criar o socket de mensagens nativas em caminhos de vários navegadores (Edge, por exemplo). Em relação à Lite de 2 GB, que já usa cerca de 1,13 GB com LXQt e Chromium, 256 MiB seriam cerca de 12 % da RAM. Isso confirma a decisão do dono.
 
 ## 4. Windows e macOS (só documentação, **[fonte]** https://bitwarden.com/help/browserext-deploy/)
 
@@ -135,17 +150,39 @@ Integração com o navegador: o app grava o manifesto de mensagens nativas para 
 
 ## 6. Achados que mudam o desenho
 
-1. Não existe SSO com grupos: `sec-*` não vira coleção automaticamente. Precisa de um sincronizador próprio (pequeno, via API de organização) ou de gestão manual.
+1. Não existe SSO com grupos: `sec-*` não vira coleção sozinho. O protótipo do sincronizador (§9) mostra que a ponte é pequena, com cerca de 110 linhas de Node e só a API de organização.
+5. O padrão `DeveloperToolsAvailability` = 0 já protege a extensão forçada contra inspeção pelo usuário. A política do navegador não deve mudar esse padrão.
 2. O `bw` não cria conta nem organização, o que obriga a criar a organização por API ou pela interface web do Vaultwarden. O provisionamento por tenant precisa de um passo de bootstrap.
 3. O `.deb` oficial não tem assinatura verificável nem versão arm64.
 4. Use as builds `oss-` e não a Flathub.
 
 ## 7. Itens [humano]
 
-- Decidir se a Lite 2 GB aceita o app desktop sem medida real.
-- Rodar a medição de RAM em máquina real de 2 GB.
+- Medir a RAM do app na Comum em máquina x86 real com LXQt e cofre em uso (a medida de 17/12 é arm64 em contêiner).
+- Decidir se o sincronizador vira serviço agendado do BETA Alicerce e quem confirma membros novos.
 - Confirmar com a Bitwarden, ou aceitar por escrito, o uso dos clientes oficiais contra Vaultwarden (suporte não oficial).
 
 ## 8. Limpeza
 
 Ver `README.md`.
+
+## 9. Sincronizador de grupos `sec-*` (protótipo)
+
+Arquivos: `sincronizador/sincronizar.mjs` (cerca de 110 linhas, reaproveita a criptografia de `lab/api.mjs`) e `sincronizador/provar.sh`.
+
+Desenho:
+- Fonte da verdade: grupos do Keycloak com prefixo `sec-`, lidos por um cliente de serviço (`client_credentials`) com os papéis `view-users` e `query-groups` do `realm-management`, ou seja, só leitura.
+- Alvo: a organização do tenant no Vaultwarden, acessada com a conta de um administrador. A ligação entre os dois lados é o `externalId` da coleção, igual ao nome do grupo. Assim o sincronizador não precisa decifrar nomes.
+- Ações: cria a coleção que falta (o nome é cifrado com a chave da organização, que vem de `/api/sync`), convida quem está no grupo e não está na organização, e ajusta os membros diretos da coleção. Quem continua mantém as permissões. Quem entra ganha leitura e escrita sem gestão.
+- Não faz: confirmar membro (a confirmação entrega a chave da organização e cabe a um administrador conferir a impressão digital), remover da organização, apagar coleção ou mexer em dono ou administrador. Um grupo que some no Keycloak gera aviso, e a coleção fica.
+- Simulação por padrão. Só muda alguma coisa com `--aplicar`.
+
+**[provado]** 17/12 (`fontes/prova-sincronizador.log`): Keycloak 26.4.7 com `sec-saude` (carla), `sec-educacao` (davi e eva) e `beta-ti`, que foi ignorado. Vaultwarden 1.37.5 com a dona diana, e carla e davi com conta. Eva não tinha conta. Etapas:
+1. A simulação lista as ações sem mudar nada.
+2. O `--aplicar` cria as duas coleções e convida os três.
+3. A diana confirma carla e davi com o `bw`.
+4. Uma nova rodada não tem ações, o que mostra que o sincronizador é idempotente.
+5. Carla vai para `sec-educacao` e a rodada seguinte a tira de `sec-saude` e a põe em `sec-educacao`.
+6. O grupo apagado gera só o aviso.
+
+Não provado: que a carla lê itens da nova coleção pelo cliente (o caminho de leitura está provado em §2), escala com muitos grupos, paginação acima de 1000 grupos e 10 000 membros, e Keycloak com TLS. Alternativa a avaliar: os grupos da organização do Vaultwarden (`ORG_GROUPS_ENABLED`, marcado experimental), com grupo `sec-x` ligado à coleção. Nesse caso o sincronizador mexeria em membros de grupo e não em membros diretos da coleção.

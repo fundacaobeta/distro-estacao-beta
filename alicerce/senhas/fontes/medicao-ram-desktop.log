@@ -1,0 +1,11 @@
+sha256 ok: fda3cf094d5c9f9537b81ea5835f712f8774d8aa7b36f8d9d382b8ea85c1840a
+binario: /opt/bw/bitwarden
+X11 available: false
+Trace/breakpoint trap
+rodada=1 processos=8 PSS_total_MiB=256 RSS_soma_MiB=680
+rodada=2 processos=8 PSS_total_MiB=256 RSS_soma_MiB=678
+rodada=3 processos=8 PSS_total_MiB=256 RSS_soma_MiB=677
+Mem:            7934        4043         170          32        3886        3890
+01:09:53.947 › [NAPI] [INFO] desktop_core::ipc::server: Failed to create IPC listener for path: /root/.var/app/com.microsoft.Edge/config/microsoft-edge/NativeMessagingHosts/.app.bw.socket
+01:09:54.649 › State version: 87
+01:09:54.768 › Retrieving application id

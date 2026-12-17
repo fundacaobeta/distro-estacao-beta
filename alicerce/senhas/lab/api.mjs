@@ -3,12 +3,16 @@
 // (PBKDF2-SHA256, HKDF, AES-256-CBC + HMAC, RSA-OAEP). Todo o resto usa o `bw` oficial.
 // Uso: node api.mjs <url> registrar|criar-org|convidar ...   (CA de teste via NODE_EXTRA_CA_CERTS)
 import crypto from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 const b64 = (b) => Buffer.from(b).toString("base64");
-const [url, cmd, ...a] = process.argv.slice(2);
+// Tambem e importado como modulo por ../sincronizador/sincronizar.mjs (usarServidor + funcoes exportadas).
+const principal = import.meta.url === pathToFileURL(process.argv[1] || "").href;
+let [url, cmd, ...a] = principal ? process.argv.slice(2) : [];
+export const usarServidor = (u) => { url = u; };
 const ITER = 600000;
 
-function chaveMestra(email, senha) {
+export function chaveMestra(email, senha) {
   const mk = crypto.pbkdf2Sync(senha, email.trim().toLowerCase(), ITER, 32, "sha256");
   const hash = crypto.pbkdf2Sync(mk, senha, 1, 32, "sha256");
   // HKDF-Expand puro (sem Extract): T(1) = HMAC(PRK, info || 0x01); 32 bytes cabem em um bloco.
@@ -17,14 +21,14 @@ function chaveMestra(email, senha) {
   const mac = expand("mac");
   return { hash: b64(hash), enc, mac };
 }
-function encAes(dados, k /* 64 bytes */) {
+export function encAes(dados, k /* 64 bytes */) {
   const iv = crypto.randomBytes(16);
   const c = crypto.createCipheriv("aes-256-cbc", k.subarray(0, 32), iv);
   const ct = Buffer.concat([c.update(dados), c.final()]);
   const mac = crypto.createHmac("sha256", k.subarray(32)).update(iv).update(ct).digest();
   return `2.${b64(iv)}|${b64(ct)}|${b64(mac)}`;
 }
-function decAes(s, k) {
+export function decAes(s, k) {
   const [iv, ct, mac] = s.slice(2).split("|").map((x) => Buffer.from(x, "base64"));
   const m = crypto.createHmac("sha256", k.subarray(32)).update(iv).update(ct).digest();
   if (!crypto.timingSafeEqual(m, mac)) throw new Error("MAC invalido");
@@ -35,20 +39,20 @@ const rsa = () => crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 const pub = (p) => p.export({ type: "spki", format: "der" });
 const priv = (p) => p.export({ type: "pkcs8", format: "der" });
 
-async function req(path, opts = {}) {
+export async function req(path, opts = {}) {
   const r = await fetch(url + path, opts);
   const t = await r.text();
   if (!r.ok) throw new Error(`${opts.method || "GET"} ${path} -> ${r.status} ${t.slice(0, 300)}`);
   if (!t) return {};
   try { return JSON.parse(t); } catch { return t; }
 }
-const json = (token, body, method = "POST") => ({
+export const json = (token, body, method = "POST") => ({
   method,
   headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
   body: JSON.stringify(body),
 });
 
-async function login(email, senha) {
+export async function login(email, senha) {
   const m = chaveMestra(email, senha);
   const f = new URLSearchParams({
     grant_type: "password", username: email, password: m.hash, scope: "api offline_access",
@@ -62,7 +66,9 @@ async function login(email, senha) {
   return { token: t.access_token, userKey, privKey };
 }
 
-if (cmd === "registrar") {
+if (!principal) {
+  // modulo: nada a executar
+} else if (cmd === "registrar") {
   const [email, senha] = a;
   const m = chaveMestra(email, senha);
   const userKey = crypto.randomBytes(64);

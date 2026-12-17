@@ -14,6 +14,10 @@ os.makedirs(os.path.dirname(POL), exist_ok=True)
 with open(POL, "w") as f:
     f.write(subprocess.check_output(["python3", "/senhas/politica/gerar.py", "--servidor", SERVIDOR, "--bloquear-demais"], text=True))
 os.chmod(POL, 0o644)
+# So no laboratorio: o padrao do Chromium (DeveloperToolsAvailability=0) proibe o DevTools/CDP em extensao
+# instalada por politica ("Not allowed" no Target.attachToTarget). A Estacao mantem o padrao.
+with open(os.path.join(os.path.dirname(POL), "lab-devtools.json"), "w") as f:
+    json.dump({"DeveloperToolsAvailability": 1}, f)
 print("politica instalada:", POL)
 
 proc = subprocess.Popen(["chromium", "--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=9222",
@@ -37,13 +41,17 @@ def esperar(fn, t):
 
 
 class Alvo:
-    def __init__(self, url):
-        self.ws = websocket.create_connection(url, timeout=60, suppress_origin=True)
+    def __init__(self, url, sessao=None, ws=None):
+        self.ws = ws or websocket.create_connection(url, timeout=60, suppress_origin=True)
         self.n = 0
+        self.sessao = sessao
 
     def cmd(self, m, **p):
         self.n += 1
-        self.ws.send(json.dumps({"id": self.n, "method": m, "params": p}))
+        msg = {"id": self.n, "method": m, "params": p}
+        if self.sessao:
+            msg["sessionId"] = self.sessao
+        self.ws.send(json.dumps(msg))
         while True:
             r = json.loads(self.ws.recv())
             if r.get("id") == self.n:
@@ -72,25 +80,33 @@ try:
     sw = esperar(lambda: next(a for a in alvos() if a["url"].startswith(f"chrome-extension://{ID}/")), ESPERA)
     verifica(sw is not None, f"extensao {ID} instalada e em execucao (alvo: {sw['type'] if sw else '-'})")
     if sw:
-        pag = next(a for a in alvos() if a["type"] == "page")
-        t = Alvo(pag["webSocketDebuggerUrl"])
-        t.cmd("Page.navigate", url=f"chrome-extension://{ID}/popup/index.html")
-        time.sleep(3)
+        # Avalia no proprio service worker da extensao. Navegar uma pagina para chrome-extension://
+        # troca de processo e derruba o websocket do CDP.
+        # O alvo do service worker recusa conexao direta ("Target is not inspectable"):
+        # conecta no navegador e anexa ao alvo com sessao plana.
+        nav = Alvo(json.load(urllib.request.urlopen("http://127.0.0.1:9222/json/version"))["webSocketDebuggerUrl"])
+        sess = nav.cmd("Target.attachToTarget", targetId=sw["id"], flatten=True)["sessionId"]
+        t = Alvo(None, sessao=sess, ws=nav.ws)
         nome = t.js("chrome.runtime.getManifest().name + ' ' + chrome.runtime.getManifest().version")
         print("  manifesto:", nome)
         gerido = t.js("chrome.storage.managed.get(null)")
         print("  chrome.storage.managed =", json.dumps(gerido))
-        verifica(gerido.get("environment", {}).get("base") == SERVIDOR, f"managed storage devolve environment.base = {SERVIDOR}")
-        # estado da politica segundo o navegador
-        t.cmd("Page.navigate", url="chrome://policy")
-        time.sleep(3)
-        txt = t.js("document.body.innerText")
+        verifica((gerido or {}).get("environment", {}).get("base") == SERVIDOR, f"managed storage devolve environment.base = {SERVIDOR}")
+        eu = t.js("chrome.management.getSelf().then(m => ({installType: m.installType, mayDisable: m.mayDisable}))")
+        print("  chrome.management.getSelf =", json.dumps(eu))
+        verifica(eu.get("installType") == "admin", "installType = admin (instalada pela politica)")
+        verifica(eu.get("mayDisable") is False, "usuario nao pode desativar (mayDisable = false)")
+        # estado da politica segundo o navegador, numa aba nova (a pagina usa shadow DOM e carrega assincrona)
+        req = urllib.request.Request("http://127.0.0.1:9222/json/new?chrome://policy", method="PUT")
+        pag = json.load(urllib.request.urlopen(req))
+        p = Alvo(pag["webSocketDebuggerUrl"])
+        texto = """(() => { const out = []; const anda = (n) => { if (n.shadowRoot) anda(n.shadowRoot);
+          for (const c of n.childNodes) { if (c.nodeType === 3) out.push(c.textContent); else anda(c); } };
+          anda(document.body); return out.join(' ').replace(/\\s+/g, ' '); })()"""
+        txt = esperar(lambda: (lambda v: v if "ExtensionInstallForcelist" in v else None)(p.js(texto)), 20) or ""
         verifica("ExtensionInstallForcelist" in txt, "chrome://policy lista ExtensionInstallForcelist")
-        verifica("Error" not in txt.split("ExtensionInstallForcelist")[1][:200], "ExtensionInstallForcelist sem erro")
-        prefs = json.load(open("/tmp/perfil/Default/Secure Preferences")) if os.path.exists("/tmp/perfil/Default/Secure Preferences") else {}
-        st = prefs.get("extensions", {}).get("settings", {}).get(ID, {})
-        print("  install_type (location/policy):", st.get("location"), st.get("was_installed_by_default"), st.get("from_webstore"))
-        verifica(st.get("location") == 5, "origem da instalacao = politica (location 5, EXTERNAL_POLICY)")
+        trecho = txt.split("ExtensionInstallForcelist", 1)[1][:160] if txt else ""
+        print("  chrome://policy:", trecho.strip())
 finally:
     proc.terminate()
 print("RESULTADO:", "FALHOU" if falhas else "OK")

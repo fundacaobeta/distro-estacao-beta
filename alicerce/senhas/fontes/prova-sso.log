@@ -1,0 +1,15 @@
+== Keycloak: Keycloak 26.4.7
+Created new realm with id 'beta'
+Created new group with id 'c36f1b74-36b2-4a48-b65b-538b4f35958d'
+Created new client with id '3578c25f-a28d-4f97-8607-5e2fcfaaedfd'
+Created new user with id 'e6977a4e-6c53-4d10-97a9-d95f44d78848'
+realm beta, cliente vaultwarden, usuario carla (grupo sec-saude) criados
+== Vaultwarden reiniciado com SSO_ENABLED=true
+{"registrado":"carla-5c8df8@teste.beta.local"}
+1. /authorize -> 307 redirect para o IdP: http://beta-senhas-kc:8080
+2. pagina de login do Keycloak: 200
+3. login no Keycloak -> 302 volta para: /identity/connect/oidc-signin
+4. /oidc-signin -> 307 redireciona ao cliente com code
+5. /connect/token -> 200 campos: AccountKeys,Kdf,KdfIterations,KdfMemory,KdfParallelism,Key,MasterPasswordPolicy,PrivateKey,access_token,refresh_token,token_type
+   access_token presente: true | Key (chave do cofre) presente: true | erro: -
+   claims do token do Vaultwarden: email=carla-5c8df8@teste.beta.local amr=["Application"]

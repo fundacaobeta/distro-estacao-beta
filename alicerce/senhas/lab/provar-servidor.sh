@@ -76,6 +76,8 @@ bw_ alice confirm org-member "$MID" --organizationid "$ORG" | head -c 200; echo
 bw_ alice list org-members --organizationid "$ORG" | tr '{' '\n' | grep -o '"email":"[^"]*".*"status":[0-9]*' | sed 's/"name".*"status"/ "status"/'
 
 echo "== 5. compartilhar item"
+# O bw so conhece a colecao nova (e o papel de gestao) depois de sincronizar.
+bw_ alice sync >/dev/null
 ITEM=$(printf '{"type":1,"name":"Sistema de protocolo","notes":null,"login":{"username":"fiscal","password":"%s"}}' "$(openssl rand -hex 8)" \
   | bw_ alice encode | bw_ alice create item | sed 's/.*"id":"\([^"]*\)".*/\1/')
 printf '["%s"]' "$COL" | bw_ alice encode | bw_ alice share "$ITEM" "$ORG" | grep -o '"organizationId":"[^"]*"'

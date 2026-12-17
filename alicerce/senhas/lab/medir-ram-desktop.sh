@@ -1,6 +1,7 @@
 #!/bin/sh
 # Mede a RAM do app desktop Bitwarden (Electron) parado, em Debian 13 arm64 com Xvfb.
-# Baixa o tar.gz arm64 da build `oss-` (so GPL) da versao fixada e confere o sha512 do latest-linux.yml.
+# Baixa o tar.gz arm64 da build `oss-` (so GPL) da versao fixada e confere o sha256 do campo `digest` do ativo
+# no GitHub (o oss-latest-linux.yml so lista amd64/x86_64). Integridade contra o GitHub, nao assinatura do autor.
 # Metrica: soma de PSS (/proc/<pid>/smaps_rollup) de todos os processos do app, depois de 40 s no login.
 # Precisa de Docker, rede e `gh`. Uso: BETA_COM_DOCKER=1 sh medir-ram-desktop.sh
 set -eu
@@ -9,6 +10,11 @@ VER=${BW_DESKTOP_VERSAO:-2026.11.1}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 gh release download "desktop-v$VER" -R bitwarden/clients -D "$TMP" \
   -p "oss-bitwarden_${VER}_arm64.tar.gz" >/dev/null
+ESPERADO=$(gh release view "desktop-v$VER" -R bitwarden/clients --json assets \
+  --jq ".assets[]|select(.name==\"oss-bitwarden_${VER}_arm64.tar.gz\")|.digest" | sed 's/^sha256://')
+OBTIDO=$(shasum -a 256 "$TMP/oss-bitwarden_${VER}_arm64.tar.gz" | cut -d' ' -f1)
+[ -n "$ESPERADO" ] && [ "$ESPERADO" = "$OBTIDO" ] || { echo "sha256 nao confere: $OBTIDO != $ESPERADO"; exit 1; }
+echo "sha256 ok: $OBTIDO"
 cat > "$TMP/medir.sh" <<'E'
 set -eu
 export DEBIAN_FRONTEND=noninteractive
@@ -24,11 +30,15 @@ export DISPLAY=:99
 dbus-run-session -- sh -c "
   '$BIN' --no-sandbox --disable-gpu >/tmp/bw.log 2>&1 &
   sleep 40
-  tot=0; n=0
-  for p in \$(pgrep -f /opt/bw); do
-    kb=\$(awk '/^Pss:/{print \$2}' /proc/\$p/smaps_rollup 2>/dev/null || echo 0); tot=\$((tot+\${kb:-0})); n=\$((n+1))
+  for rodada in 1 2 3; do
+    tot=0; rss=0; n=0
+    for p in \$(pgrep -f /opt/bw); do
+      kb=\$(awk '/^Pss:/{print \$2}' /proc/\$p/smaps_rollup 2>/dev/null || echo 0); tot=\$((tot+\${kb:-0}))
+      r=\$(awk '/^VmRSS:/{print \$2}' /proc/\$p/status 2>/dev/null || echo 0); rss=\$((rss+\${r:-0})); n=\$((n+1))
+    done
+    echo \"rodada=\$rodada processos=\$n PSS_total_MiB=\$((tot/1024)) RSS_soma_MiB=\$((rss/1024))\"
+    sleep 10
   done
-  echo \"processos=\$n PSS_total_MiB=\$((tot/1024))\"
   free -m | sed -n 2p
   tail -3 /tmp/bw.log
 "

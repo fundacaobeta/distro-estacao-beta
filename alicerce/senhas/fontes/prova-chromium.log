@@ -1,0 +1,13 @@
+politica instalada: /etc/chromium/policies/managed/beta-senhas.json
+aguardando instalacao forcada (ate 150s)...
+  ok    extensao nngceckbapebfimnlniiiahkandclblb instalada e em execucao (alvo: service_worker)
+  manifesto: Bitwarden Password Manager 2026.11.1
+  chrome.storage.managed = {"environment": {"base": "https://beta-senhas-vw"}}
+  ok    managed storage devolve environment.base = https://beta-senhas-vw
+  chrome.management.getSelf = {"installType": "admin", "mayDisable": false}
+  ok    installType = admin (instalada pela politica)
+  ok    usuario nao pode desativar (mayDisable = false)
+  ok    chrome://policy lista ExtensionInstallForcelist
+  chrome://policy: ["nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx"] Platform Machine Mandatory OK Value [ "nngceckbapebfimnlniiiahkandclblb;ht
+RESULTADO: OK
+Chromium 156.0.8078.149 built on Debian GNU/Linux 13 (trixie)

@@ -1,0 +1,64 @@
+== Keycloak: realm beta, grupos sec-saude e sec-educacao, cliente de servico
+Created new realm with id 'beta'
+Created new group with id '9220e1db-4dd9-4e97-b2ca-250d77f4309d'
+Created new client with id '103d48d0-f40b-4fca-8128-32ef346bedf8'
+carla em sec-saude; davi e eva em sec-educacao
+== Vaultwarden: diana (dona), carla e davi com conta; eva sem conta
+{"registrado":"diana-557b07@teste.beta.local"}
+{"registrado":"carla-557b07@teste.beta.local"}
+{"registrado":"davi-557b07@teste.beta.local"}
+== 1. simulacao (nada muda)
+{
+ "modo": "simulacao",
+ "grupos": 2,
+ "acoes": [
+  "sec-educacao: criar colecao (externalId=sec-educacao) com 0 membro(s)",
+  "sec-educacao: convidar davi-557b07@teste.beta.local (confirmacao fica com um administrador)",
+  "sec-educacao: convidar eva-557b07@teste.beta.local (confirmacao fica com um administrador)",
+  "sec-saude: criar colecao (externalId=sec-saude) com 0 membro(s)",
+  "sec-saude: convidar carla-557b07@teste.beta.local (confirmacao fica com um administrador)"
+ ]
+}
+== 2. aplicar
+{"estado":{"sec-educacao":["davi-557b07@teste.beta.local","eva-557b07@teste.beta.local"],"sec-saude":["carla-557b07@teste.beta.local"]}}
+{
+ "modo": "aplicar",
+ "grupos": 2,
+ "acoes": [
+  "sec-educacao: criar colecao (externalId=sec-educacao) com 0 membro(s)",
+  "sec-educacao: convidar davi-557b07@teste.beta.local (confirmacao fica com um administrador)",
+  "sec-educacao: convidar eva-557b07@teste.beta.local (confirmacao fica com um administrador)",
+  "sec-saude: criar colecao (externalId=sec-saude) com 0 membro(s)",
+  "sec-saude: convidar carla-557b07@teste.beta.local (confirmacao fica com um administrador)"
+ ]
+}
+== 3. diana confirma os membros (passo humano no desenho; aqui com o bw oficial)
+Could not find dir, "/tmp/bw"; creating it instead.
+Could not find data file, "/tmp/bw/data.json"; creating it instead.
+confirmado 352bc25b-47e2-4621-bba1-65259d44caaf
+confirmado fb5d001a-9df3-4317-b439-3f8f05fab2dd
+== 4. rodar de novo (idempotente: nenhuma acao)
+{
+ "modo": "aplicar",
+ "grupos": 2,
+ "acoes": []
+}
+== 5. carla muda de sec-saude para sec-educacao no Keycloak
+{"estado":{"sec-educacao":["carla-557b07@teste.beta.local","davi-557b07@teste.beta.local","eva-557b07@teste.beta.local"],"sec-saude":[]}}
+{
+ "modo": "aplicar",
+ "grupos": 2,
+ "acoes": [
+  "sec-educacao: entra [carla-557b07@teste.beta.local] sai []",
+  "sec-saude: entra [] sai [carla-557b07@teste.beta.local]"
+ ]
+}
+== 6. o grupo sec-saude e apagado no Keycloak (a colecao fica)
+{
+ "modo": "simulacao",
+ "grupos": 1,
+ "acoes": [
+  "sec-saude: grupo sumiu do Keycloak; colecao mantida (revisao manual)"
+ ]
+}
+== fim

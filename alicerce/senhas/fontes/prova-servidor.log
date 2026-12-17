@@ -1,0 +1,25 @@
+== servidor vaultwarden/server:1.37.5 no ar com TLS (Vaultwarden 1.37.5
+Web-Vault 2026.10.1)
+== 1. registrar duas contas (API, como o cliente web)
+{"registrado":"alice@teste.beta.local"}
+{"registrado":"bob@teste.beta.local"}
+== 2. login com o bw oficial
+Could not find data file, "/tmp/alice/data.json"; creating it instead.
+Could not find data file, "/tmp/bob/data.json"; creating it instead.
+{"serverUrl":"https://beta-senhas-vw","lastSync":"2026-12-17T00:54:39.138Z","userEmail":"...","userId":"04c95e70-623e-4ecd-937e-fc2f9cb56177","status":"unlocked"}== 3. criar organizacao (API) e colecao (bw)
+org=7f187c24-7b74-4ecd-b3f0-ebf5130b109f
+colecao=b6df6f96-3bdd-4044-a604-2f3f6baa07f2
+"name":"Geral"
+"name":"Secretaria de Saude"
+== 4. convidar bob (API) e confirmar (bw)
+{"convidado":"bob@teste.beta.local"}
+"email":"alice@teste.beta.local", "status":2
+"email":"bob@teste.beta.local", "status":1
+
+"email":"alice@teste.beta.local", "status":2
+"email":"bob@teste.beta.local", "status":2
+== 5. compartilhar item
+"organizationId":"7f187c24-7b74-4ecd-b3f0-ebf5130b109f"
+-- itens que o bob enxerga na organizacao:
+"name":"Sistema de protocolo"
+fiscal== fim: prova concluida
