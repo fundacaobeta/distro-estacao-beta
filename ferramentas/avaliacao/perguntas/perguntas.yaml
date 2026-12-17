@@ -469,7 +469,7 @@
   tipo: decisao
   status_fonte: Aceito
   pergunta: Em que linguagem é o BETA Agente e quantos binários há?
-  resposta_esperada: Em Rust, com um único binário por sistema (Windows, Linux e macOS).
+  resposta_esperada: Em Rust, com um único código-fonte e um pacote por sistema (Windows, Linux e macOS) que entrega dois binários, beta-agente e beta-agente-host.
   deve_conter:
   - Rust
   - binário
@@ -477,7 +477,7 @@
   - escrito em (Go|Python|Java)
   fonte:
     arquivo: docs/adr/gestao/agente-beta-em-rust.md
-    trecho: com um único binário por sistema (Windows, Linux e macOS) e baixo consumo.
+    trecho: com um único código-fonte e um único pacote por sistema (Windows, Linux e macOS)
 - id: Q034
   dominio: gestao
   tipo: decisao
