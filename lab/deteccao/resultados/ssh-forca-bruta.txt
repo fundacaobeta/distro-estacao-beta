@@ -1,0 +1,33 @@
+## ssh (hydra, 24 senhas erradas, -t 4) 2026-12-17T03:32:28Z
+[STATUS] 11.50 tries/min, 23 tries in 00:02h, 1 to do in 00:01h, 4 active
+1 of 1 target completed, 0 valid password found
+Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at 2026-12-17 03:35:13
+5551	10	0.84	estacao-01	PAM: Multiple failed logins in a small period of time.
+5760	5	2.43	estacao-01	sshd: authentication failed.
+5763	10	4.45	estacao-01	sshd: brute force trying to get access to the system. Authentication failed.
+## apos o ataque: 03:35:13
+# iptables na estacao
+-P INPUT ACCEPT
+-A INPUT -s 172.22.0.6/32 -j DROP
+# active-responses.log da estacao
+2026/12/17 03:32:32 active-response/bin/firewall-drop: Starting
+2026/12/17 03:32:32 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],"alert":{"timestamp":"2026-12-17T03:
+
+2026/12/17 03:32:32 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"firewall-drop","module":"active-response"},"command":"check_keys","parameters":{"keys":["172.22.0.6"]}}
+2026/12/17 03:32:32 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"continue","parameters":{"extra_args":[],"alert":{"timestamp":"2026-12-1
+
+2026/12/17 03:32:32 active-response/bin/firewall-drop: Ended
+# alertas 651/5763 no manager
+{"timestamp":"2026-12-17T03:32:32.929+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+{"timestamp":"2026-12-17T03:32:32.929+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+{"timestamp":"2026-12-17T03:32:32.929+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+{"timestamp":"2026-12-17T03:32:32.929+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+{"timestamp":"2026-12-17T03:32:34.500+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+{"timestamp":"2026-12-17T03:32:34.500+0000","rule":{"level":5,"description":"sshd: authentication failed.","id":"5760","mitre":{"id":["T1110.001","T1021.004"],"tactic":["Credential Access","Lateral Movement"],"technique":["Password Guessing","SSH"]},"firedtime
+# ossec.log do manager (execd)
+2026/12/17 01:14:37 wazuh-execd: INFO: Started (pid: 161).
+2026/12/17 01:14:40 wazuh-logcollector: INFO: (1950): Analyzing file: '/var/ossec/logs/active-responses.log'.
+2026/12/17 01:14:42 wazuh-analysisd: INFO: Connected to 'queue/alerts/ar' (active-response queue)
+# conectividade do atacante para a estacao:22
+ssh: connect to host beta-deteccao-estacao port 22: Connection timed out
+rc=0

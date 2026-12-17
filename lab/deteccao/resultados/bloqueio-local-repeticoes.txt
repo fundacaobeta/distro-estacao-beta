@@ -1,0 +1,6 @@
+fail2ban rodada 1: tempo ate o IP entrar no nftables: 6.19 s
+fail2ban rodada 2: tempo ate o IP entrar no nftables: 5.63 s
+fail2ban rodada 3: tempo ate o IP entrar no nftables: 5.60 s
+crowdsec rodada 1: tempo ate o IP entrar no nftables: 3.92 s
+crowdsec rodada 2: tempo ate o IP entrar no nftables: 4.74 s
+crowdsec rodada 3: tempo ate o IP entrar no nftables: 4.72 s

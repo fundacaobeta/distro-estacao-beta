@@ -1,3 +1,4 @@
+# Os postinst chamam systemctl (nao ha systemd em conteiner): um stub temporario so durante a instalacao.
 # CrowdSec (MIT) com bouncer nftables, repositorio oficial packagecloud (o Debian 13 traz so a 1.4.6 e sem bouncer).
 FROM debian:trixie-slim
 ENV DEBIAN_FRONTEND=noninteractive
@@ -5,5 +6,10 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg 
       openssh-server rsyslog nftables \
  && curl -fsSL https://packagecloud.io/crowdsec/crowdsec/gpgkey | gpg --dearmor -o /usr/share/keyrings/crowdsec.gpg \
  && echo "deb [signed-by=/usr/share/keyrings/crowdsec.gpg] https://packagecloud.io/crowdsec/crowdsec/debian bookworm main" > /etc/apt/sources.list.d/crowdsec.list \
- && apt-get update -qq && apt-get install -y --no-install-recommends crowdsec crowdsec-firewall-bouncer-nftables \
+ && apt-get update -qq \
+ && mv /usr/bin/systemctl /usr/bin/systemctl.real && printf '#!/bin/sh\nexit 0\n' > /usr/bin/systemctl && chmod 755 /usr/bin/systemctl \
+ && apt-get install -y --no-install-recommends crowdsec crowdsec-firewall-bouncer-nftables \
+ && mv /usr/bin/systemctl.real /usr/bin/systemctl \
  && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd && useradd -m -s /bin/bash servidor
+# modo so local: a inscricao na CAPI feita pelo postinst e apagada na propria imagem (o runtime roda sem rede, ver entrada-crowdsec.sh)
+RUN rm -f /etc/crowdsec/online_api_credentials.yaml; cscli --version 2>&1 | head -3

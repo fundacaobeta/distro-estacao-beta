@@ -1,0 +1,46 @@
+## fail2ban: 2026-12-17T03:56:13Z; IP do atacante na rede isolada: 198.51.100.2
+# versao
+1.1.0
+# RAM em repouso
+rsyslogd=2.8 MiB  sshd=2.6 MiB  fail2ban-server=18.7 MiB  
+soma desses processos: 24.1 MiB
+docker stats: 14.92MiB / 512MiB
+# sem saida: rota, DNS e conexao externa a partir do alvo
+198.51.100.0/24 dev eth0 proto kernel scope link src 198.51.100.4 
+--
+DNS externo: sem resolucao
+bash: connect: Network is unreachable
+bash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable
+1.1.1.1:443: sem conexao
+# ataque: hydra, 24 senhas erradas, 4 threads, limite de 40 s (T0=1797479774.510440501)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+tempo ate o IP entrar no nftables: 5.86 s
+# nftables do alvo (regras do fail2ban)
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+# Warning: XT target DNAT not found
+# Warning: XT target DNAT not found
+# Warning: XT target SNAT not found
+# Warning: XT target SNAT not found
+table inet f2b-table {
+	set addr-set-sshd {
+		type ipv4_addr
+		elements = { 198.51.100.2 }
+	}
+
+	chain f2b-chain {
+# decisao registrada
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	1
+|  |- Total failed:	8
+|  `- File list:	/var/log/auth.log
+`- Actions
+   |- Currently banned:	1
+   |- Total banned:	1
+   `- Banned IP list:	198.51.100.2
+# ssh do atacante depois do bloqueio
+ssh: connect to host beta-deteccao-fail2ban port 22: Connection refused
+# RAM depois do ataque
+rsyslogd=2.8 MiB  sshd=5.0 MiB  fail2ban-server=19.6 MiB  
+soma desses processos: 27.3 MiB
+docker stats: 27.75MiB / 512MiB

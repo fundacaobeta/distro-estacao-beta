@@ -14,3 +14,4 @@ wazuh	https://raw.githubusercontent.com/wazuh/wazuh/main/LICENSE	c815c708886060f
 opensearch	https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/LICENSE.txt	c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
 elastic	https://raw.githubusercontent.com/elastic/elasticsearch/main/LICENSE.txt	09979a6b0701e166ea7bfa4bdf524a431c7ca4a94b16ac2c645bbed9fb7ec2e1
 auditd	https://raw.githubusercontent.com/linux-audit/audit-userspace/master/COPYING	32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670
+crowdsec-hub	https://raw.githubusercontent.com/crowdsecurity/hub/master/LICENSE	388fce2152078f636fcade06400ca4e895c1eaad1f44e2c8e5eb2cf390a03467

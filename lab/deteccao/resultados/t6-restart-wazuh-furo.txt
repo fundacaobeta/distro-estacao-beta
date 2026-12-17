@@ -1,0 +1,29 @@
+## T6b: acao manual dentro da lista (firewall-drop0) 03:35:29
+
+** Selected active response does not exist.
+-P INPUT ACCEPT
+-A INPUT -s 172.22.0.6/32 -j DROP
+## T6c: acoes fora da lista
+# disable-account0
+
+** Selected active response does not exist.
+# host-deny0
+
+** Selected active response does not exist.
+# restart-wazuh0
+
+Wazuh agent_control: Running active response 'restart-wazuh0' on: 001
+# route-null0
+
+** Selected active response does not exist.
+# netsh0
+
+** Selected active response does not exist.
+# efeito no agente (active-responses.log, ultimas linhas)
+2026/12/17 03:35:33 active-response/bin/firewall-drop: Starting
+2026/12/17 03:35:33 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"delete","parameters":{"extra_args":[],"alert":{"timestamp":"2026-12-17T03:32:32.514+0000","
+
+2026/12/17 03:35:33 active-response/bin/firewall-drop: Ended
+# ossec.log do manager
+# comandos no ossec.conf do manager
+    <name>firewall-drop</name>

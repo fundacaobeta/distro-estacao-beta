@@ -1,0 +1,66 @@
+# A. antes do ataque (03:36:52 UTC)
+   ID: 001, Name: estacao-01, IP: any, Active
+iptables INPUT na estacao:
+-P INPUT ACCEPT
+servidor@beta-deteccao-estacao: Permission denied (publickey,password).
+# A. ataque: hydra, 24 senhas erradas, 4 threads, limite de 45 s (inicio 03:36:56 UTC, epoch 1797478616)
+Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at 2026-12-17 03:36:56
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+# A. iptables INPUT na estacao depois do ataque (03:37:41 UTC)
+-P INPUT ACCEPT
+-A INPUT -s 172.22.0.6/32 -j DROP
+# A. active-responses.log da estacao (so as linhas de inicio e fim)
+2026/12/17 03:36:59 active-response/bin/firewall-drop: Starting
+2026/12/17 03:36:59 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],
+2026/12/17 03:36:59 active-response/bin/firewall-drop: Ended
+# A. alerta no manager (regra 651 = bloqueio executado)
+"timestamp":"2026-12-17T03:36:59.437+0000" "description":"sshd: brute force trying to get access to the system. Authentication failed."
+"timestamp":"2026-12-17T03:36:59.437+0000" "description":"sshd: brute force trying to get access to the system. Authentication failed."
+# A. ssh do atacante durante o bloqueio:
+ssh: connect to host beta-deteccao-estacao port 22: Connection timed out
+# C. lista fechada (manager, 03:37:45 UTC)
+agent_control -L:
+Wazuh agent_control. Available active responses:
+   Response name: firewall-drop600, command: firewall-drop
+-b 203.0.113.10 -f disable-account0 -u 001 -> ** Selected active response does not exist. 
+-b 203.0.113.10 -f host-deny0 -u 001 -> ** Selected active response does not exist. 
+-b 203.0.113.10 -f route-null0 -u 001 -> ** Selected active response does not exist. 
+-b 203.0.113.10 -f netsh0 -u 001 -> ** Selected active response does not exist. 
+-b 203.0.113.10 -f firewall-drop0 -u 001 -> ** Selected active response does not exist. 
+linhas novas no active-responses.log do agente depois das recusas: 0
+iptables sem 203.0.113.10: 0 ocorrencias
+-b 203.0.113.9 -f firewall-drop600 -u 001 (dentro da lista) -> Wazuh agent_control: Running active response 'firewall-drop600' on: 001 
+iptables com 203.0.113.9: -A INPUT -s 203.0.113.9/32 -j DROP
+# B. espera a expiracao (configurada: 600 s)
+iptables INPUT na estacao (03:47:05 UTC):
+-P INPUT ACCEPT
+-A INPUT -s 203.0.113.9/32 -j DROP
+# B. active-responses.log da estacao (inicio e fim, 172.22.0.6)
+2026/12/17 03:36:59 active-response/bin/firewall-drop: Starting
+2026/12/17 03:36:59 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],
+2026/12/17 03:37:49 active-response/bin/firewall-drop: Starting
+2026/12/17 03:37:49 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"","module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],
+2026/12/17 03:47:00 active-response/bin/firewall-drop: Starting
+2026/12/17 03:47:00 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"delete","parameters":{"extra_args":[],
+# B. sonda da porta 22 (so as mudancas de estado; segundos desde o inicio do ataque)
+t+-3s aberta
+t+5s SEM-RESPOSTA
+t+604s aberta
+# B. ssh do atacante depois da expiracao:
+servidor@beta-deteccao-estacao: Permission denied (publickey,password).
+
+# POS-SCRIPT (conferido depois do fim de t6.sh, 03:57:53 UTC)
+# bloqueio manual de 203.0.113.9 (agent_control, dentro da lista): inicio 03:37:49, fim 03:47:50 = 601 s
+2026/12/17 03:37:49 active-response/bin/firewall-drop: Starting
+2026/12/17 03:37:49 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"","module":"wazuh-execd"},"command":"add","parameters":{"extra_args":[],
+2026/12/17 03:47:00 active-response/bin/firewall-drop: Starting
+2026/12/17 03:47:00 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"delete","parameters":{"extra_args":[],
+2026/12/17 03:47:50 active-response/bin/firewall-drop: Starting
+2026/12/17 03:47:50 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"","module":"wazuh-execd"},"command":"delete","parameters":{"extra_args":[],
+iptables INPUT agora:
+-P INPUT ACCEPT
+# alertas 651 (bloqueio executado) e 652 (bloqueio removido) no manager, ultimos 4
+2026-12-17T03:37:01.419 regra 651 nivel 3 Host Blocked by firewall-drop Active Response srcip= 172.22.0.6
+2026-12-17T03:37:49.517 regra 651 nivel 3 Host Blocked by firewall-drop Active Response srcip= 203.0.113.9
+2026-12-17T03:47:02.091 regra 652 nivel 3 Host Unblocked by firewall-drop Active Response srcip= 172.22.0.6
+2026-12-17T03:47:50.195 regra 652 nivel 3 Host Unblocked by firewall-drop Active Response srcip= 203.0.113.9

@@ -1,0 +1,74 @@
+## crowdsec: 2026-12-17T03:54:54Z; IP do atacante na rede isolada: 198.51.100.2
+# versao
+version: v1.8.3-debian-pragmatic-arm64-8a7a1774
+version: v0.0.38-debian-pragmatic-arm64-a09363eebbd5ba90e8aea205728bf26194d11bf2
+# RAM em repouso
+rsyslogd=2.8 MiB  sshd=2.6 MiB  crowdsec=171.2 MiB  crowdsec-firewa=19.2 MiB  
+soma desses processos: 195.9 MiB
+docker stats: 123.1MiB / 512MiB
+# sem saida: rota, DNS e conexao externa a partir do alvo
+198.51.100.0/24 dev eth0 proto kernel scope link src 198.51.100.3 
+--
+DNS externo: sem resolucao
+bash: connect: Network is unreachable
+bash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable
+1.1.1.1:443: sem conexao
+# ataque: hydra, 24 senhas erradas, 4 threads, limite de 40 s (T0=1797479695.530447173)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+tempo ate o IP entrar no nftables: 4.72 s
+# nftables do alvo (regras do crowdsec)
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+# Warning: XT target DNAT not found
+# Warning: XT target DNAT not found
+# Warning: XT target SNAT not found
+# Warning: XT target SNAT not found
+	set crowdsec-blacklists-crowdsec {
+		type ipv4_addr
+		flags timeout
+		elements = { 198.51.100.2 timeout 3h59m57s expires 3h59m20s489ms }
+	}
+
+	chain crowdsec-chain-input {
+# decisao registrada
++----+----------+-----------------+---------------------------+--------+---------+----+--------+------------+----------+
+| ID |  Source  |   Scope:Value   |           Reason          | Action | Country | AS | Events | expiration | Alert ID |
++----+----------+-----------------+---------------------------+--------+---------+----+--------+------------+----------+
+| 2  | crowdsec | Ip:198.51.100.2 | crowdsecurity/ssh-slow-bf | ban    |         |    | 11     | 3h59m24s   | 2        |
++----+----------+-----------------+---------------------------+--------+---------+----+--------+------------+----------+
+1 duplicated entries skipped
++----+-----------------+---------------------------+---------+----+-----------+----------------------+----------+
+| ID |      value      |           reason          | country | as | decisions |      created_at      |   kind   |
++----+-----------------+---------------------------+---------+----+-----------+----------------------+----------+
+| 2  | Ip:198.51.100.2 | crowdsecurity/ssh-slow-bf |         |    | ban:1     | 2026-12-17T03:54:55Z | crowdsec |
+| 1  | Ip:198.51.100.2 | crowdsecurity/ssh-bf      |         |    | ban:1     | 2026-12-17T03:54:55Z | crowdsec |
++----+-----------------+---------------------------+---------+----+-----------+----------------------+----------+
+# ssh do atacante depois do bloqueio
+ssh: connect to host beta-deteccao-crowdsec port 22: Connection timed out
+# RAM depois do ataque
+rsyslogd=2.8 MiB  sshd=5.0 MiB  crowdsec=172.1 MiB  crowdsec-firewa=19.3 MiB  
+soma desses processos: 199.2 MiB
+docker stats: 135.2MiB / 512MiB
+# modo so local
+Error: cscli capi status: no configuration for Central API (CAPI) in '/etc/crowdsec/config.yaml'
+ls: cannot access '/etc/crowdsec/online_api_credentials.yaml': No such file or directory
+0
++--------------------+----------------------------------------------+
+| Console connection |                                              |
++--------------------+----------------------------------------------+
+# conexoes TCP do alvo que nao sao locais nem do atacante
+      5 00000000:0000 0A
+      1 0100007F:1F90 01
+      2 0100007F:1F90 06
+      1 0100007F:87C0 01
+      1 026433C6:EDF4 01
+      1 026433C6:EDF6 01
+      1 026433C6:EE08 01
+      1 026433C6:EE0C 01
+--- ss:
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port 
+# o motor mencionou a CAPI no log?
+/var/log/crowdsec-stdout.log:0
+/var/log/crowdsec.log:3
+time="2026-12-17T03:54:29Z" level=info msg="push and pull to Central API disabled"
+time="2026-12-17T03:54:29Z" level=warning msg="Communication with CrowdSec Central API disabled from configuration file"
+time="2026-12-17T03:54:29Z" level=info msg="push and pull to Central API disabled"

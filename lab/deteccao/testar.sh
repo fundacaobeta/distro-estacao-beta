@@ -1,9 +1,10 @@
 #!/bin/sh
 # Teste estatico (sem rede, sem Docker): sintaxe dos scripts, XML bem formado, faixa de IDs, lista fechada e manifesto de licencas.
+# T6 (sh ataques/t6.sh, ~12 min) e o CrowdSec/fail2ban (sh ataques/bloqueio-local.sh crowdsec|fail2ban) rodam a parte, com o laboratorio no ar.
 # BETA_COM_DOCKER=1 sobe o laboratorio (subir.sh) e roda os casos de ataque; precisa de ~4 GB de imagens e 4 GB de RAM livres.
 set -eu
 cd "$(dirname "$0")"
-for f in subir.sh parar.sh testar.sh ataques/rodar.sh acoes/aplicar-manager.sh imagens/entrada-estacao.sh imagens/nft-lab.sh; do sh -n "$f"; done; echo "OK    sintaxe dos scripts"
+for f in subir.sh parar.sh testar.sh ataques/rodar.sh ataques/t6.sh ataques/bloqueio-local.sh imagens/entrada-crowdsec.sh imagens/entrada-fail2ban.sh acoes/aplicar-manager.sh imagens/entrada-estacao.sh imagens/nft-lab.sh; do sh -n "$f"; done; echo "OK    sintaxe dos scripts"
 python3 - <<'P'
 import re, xml.etree.ElementTree as ET
 for f in ('wazuh/beta-deteccao_decoders.xml', 'wazuh/beta-deteccao_rules.xml'):

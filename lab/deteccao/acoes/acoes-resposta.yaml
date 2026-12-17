@@ -8,5 +8,5 @@ acoes:
     expira_segundos: 600                # reversao automatica
     regras_automaticas: [5763, 100602, 100575]   # ssh, Keycloak e varredura; viram <active-response> no manager
     quem_autoriza: automatico por regra do SOC (5763, 100602, 100575) ou analista; nunca o tenant
-    reverter: expira sozinha; manual com agent_control -b <ip> -f firewall-drop0 -u <agente> (delete)
+    reverter: expira sozinha em 600 s (provado: 601 s). O nome da resposta no agent_control e firewall-drop600 (comando + tempo), nao firewall-drop0. Nao ha comando de remocao antecipada pelo agent_control (nao testado outro caminho)
     registro: [ator, tenant, alvo, acao, horario, autorizacao, resultado]   # active-responses.log do agente + alerta 651/652 no manager

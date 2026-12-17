@@ -1,0 +1,54 @@
+## crowdsec: 2026-12-17T03:44:05Z; IP do atacante na rede isolada: 172.24.0.2
+# versao
+version: v1.8.3-debian-pragmatic-arm64-8a7a1774
+version: v0.0.38-debian-pragmatic-arm64-a09363eebbd5ba90e8aea205728bf26194d11bf2
+# RAM em repouso
+rsyslogd=2.8 MiB  sshd=2.6 MiB  crowdsec=179.3 MiB  crowdsec-firewa=19.4 MiB  
+soma desses processos: 204.1 MiB
+docker stats: 131.4MiB / 512MiB
+# sem saida: rota, DNS e conexao externa a partir do alvo
+172.24.0.0/16 dev eth0 proto kernel scope link src 172.24.0.3 
+--
+DNS externo: sem resolucao
+bash: connect: Network is unreachable
+bash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable
+1.1.1.1:443: sem conexao
+# ataque: hydra, 24 senhas erradas, 4 threads, limite de 40 s (T0=1797479046.575309178)
+[DATA] max 4 tasks per 1 server, overall 4 tasks, 24 login tries (l:1/p:24), ~6 tries per task
+1 of 1 target completed, 0 valid password found
+tempo ate o bloqueio: SEM BLOQUEIO em 40 s
+# nftables do alvo (regras do crowdsec)
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+# Warning: XT target DNAT not found
+# Warning: XT target DNAT not found
+# Warning: XT target SNAT not found
+# Warning: XT target SNAT not found
+# decisao registrada
+No active decisions
+No active alerts
+# ssh do atacante depois do bloqueio
+Connection closed by 172.24.0.3 port 22
+# RAM depois do ataque
+rsyslogd=2.8 MiB  sshd=5.0 MiB  crowdsec=178.7 MiB  crowdsec-firewa=19.4 MiB  
+soma desses processos: 205.9 MiB
+docker stats: 130.8MiB / 512MiB
+# modo so local
+Error: cscli capi status: no configuration for Central API (CAPI) in '/etc/crowdsec/config.yaml'
+ls: cannot access '/etc/crowdsec/online_api_credentials.yaml': No such file or directory
+0
++--------------------+----------------------------------------------+
+| Console connection |                                              |
++--------------------+----------------------------------------------+
+# conexoes TCP do alvo que nao sao locais nem do atacante
+      5 00000000:0000 0A
+      1 0100007F:1F90 01
+      2 0100007F:1F90 06
+      1 0100007F:B494 01
+--- ss:
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port 
+# o motor mencionou a CAPI no log?
+/var/log/crowdsec-stdout.log:0
+/var/log/crowdsec.log:3
+time="2026-12-17T03:43:22Z" level=info msg="push and pull to Central API disabled"
+time="2026-12-17T03:43:22Z" level=warning msg="Communication with CrowdSec Central API disabled from configuration file"
+time="2026-12-17T03:43:22Z" level=info msg="push and pull to Central API disabled"
