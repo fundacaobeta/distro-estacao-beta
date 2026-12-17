@@ -2,6 +2,7 @@
 # VirusEvent do clamd: grava um evento estruturado no journald (ou num JSONL se não houver journald)
 # e move o arquivo para a quarentena. O clamd passa CLAM_VIRUSEVENT_FILENAME e CLAM_VIRUSEVENT_VIRUSNAME.
 # Destino proposto: /usr/libexec/beta/beta-av-evento. Sem rede: quem envia é o Wazuh ou o BETA Agente.
+# BETA_AV_SAIDA=jsonl força o JSONL mesmo com journald (usado nos testes).
 # BETA_AV_MOVER=0 só registra (o vfs_virusfilter do Samba já move o arquivo sozinho).
 set -u
 ARQ=${CLAM_VIRUSEVENT_FILENAME:-}
@@ -31,7 +32,7 @@ if [ -f "$ARQ" ] && [ "${BETA_AV_MOVER:-1}" = 1 ]; then
 fi
 
 MSG="beta-av: $NOME_L em $ARQ_L ($ACAO)"
-if command -v logger >/dev/null 2>&1 && [ -S /run/systemd/journal/socket ]; then
+if [ "${BETA_AV_SAIDA:-auto}" != jsonl ] && command -v logger >/dev/null 2>&1 && [ -S /run/systemd/journal/socket ]; then
   # Campos estruturados. O Wazuh lê o journal; o BETA Agente filtra por SYSLOG_IDENTIFIER=beta-av.
   logger --journald <<J
 SYSLOG_IDENTIFIER=beta-av

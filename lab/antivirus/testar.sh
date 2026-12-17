@@ -2,6 +2,7 @@
 # Testes curtos de lab/antivirus: sem rede e sem Docker por padrão.
 # BETA_COM_DOCKER=1 refaz as medições em contêiner (rede, ~1,5 GB de disco, ~10 min).
 set -eu
+export BETA_AV_SAIDA=jsonl  # o teste lê o JSONL; no runner do GitHub há journald
 cd "$(dirname "$0")"
 F=0; falha() { echo "FALHA: $*"; F=$((F+1)); }
 for s in estacao/beta-av-evento estacao/beta-av-pendrive testar.sh rodar-lab.sh; do sh -n "$s" || falha "sintaxe $s"; done

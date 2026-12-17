@@ -47,3 +47,10 @@ jobs:
           persist-credentials: false
       - name: Gate da cadeia (gitleaks no histórico, Grype, Checkov, ShellCheck, hadolint, zizmor, actionlint)
         run: sh ci/cadeia/varrer.sh --gate -H -s "$RUNNER_TEMP/cadeia" .
+      - name: Logs da varredura (só em falha)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cadeia-logs
+          path: ${{ runner.temp }}/cadeia/*.log
+          retention-days: 7
