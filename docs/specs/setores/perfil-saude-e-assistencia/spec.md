@@ -7,7 +7,7 @@ A issue #32 trata de saúde (UBS, UPA) e assistência social (CRAS, CREAS), onde
 Definir **dois perfis de uso**, saúde e assistência social, escolhidos no instalador, com apps, políticas de acesso e plano de continuidade. A entrada no piloto é só depois do piloto em escola, cultura ou administrativo (premissa).
 
 ## 3. Requisitos
-- **R1.** Saúde e assistência social são **perfis separados** de uso. Ambos são configuração do instalador. O contrato do perfil pertence a `estacao/instalador-e-provisionamento`.
+- **R1.** Saúde e assistência social são **perfis separados** de uso. No catálogo de `config/nucleo/perfis.yaml` correspondem aos perfis `saude` (módulos `troca-rapida-usuario`, `impressora-etiqueta`, `leitor-codigo-barras`, `token-icp`, `dados-sensiveis`) e `assistencia-social`. Os **papéis** de estação (R2 e R3) são variações de configuração dentro de cada perfil, não perfis do catálogo. Os outros perfis da família saúde (`hospital-assistencial`, `hospital-imagem`, `laboratorio-clinico`, `farmacia-almoxarifado`, `regulacao-samu`) ficam fora desta spec. Ambos são configuração do instalador. O contrato do perfil pertence a `estacao/instalador-e-provisionamento`.
 - **R2.** O perfil Saúde tem três papéis de estação: recepção (quiosque), consultório (prontuário e receita com A3) e sala de vacina.
 - **R3.** O perfil Assistência tem o papel de atendimento no equipamento e o de campo (notebook ou tablet itinerante).
 - **R4.** Os sistemas de saúde e assistência priorizados (e-SUS APS PEC, CDS, e-SUS Notifica, SISAB, CNES, regulação, SIA e SIH, farmácia, CadÚnico e SUAS) têm lista com requisito de navegador, Java e certificado, e com status de compatibilidade. Isso segue a matriz de `aplicativos/compatibilidade-windows`.

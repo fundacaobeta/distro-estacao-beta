@@ -263,17 +263,17 @@
 - id: Q019
   dominio: estacao
   tipo: decisao
-  status_fonte: Proposto
-  pergunta: A imagem imutável (bootc/ostree) é decisão fechada do dono?
-  resposta_esperada: Não. É uma proposta derivada da restrição de equipe, a confirmar pelo dono. As travas de execução continuam obrigatórias de qualquer forma.
+  status_fonte: Aceito
+  pergunta: A imagem imutável (bootc/ostree) é a preferência da Beta?
+  resposta_esperada: Sim, como preferência confirmada em 17/12/2026 por decisão delegada (Aceito (delegado)), que o dono pode rever. A base final sai do laboratório, e as travas de execução continuam obrigatórias.
   deve_conter:
-  - propost
-  - confirm
+  - preferência
+  - delegad
   nao_deve_conter:
-  - o dono decidiu (pela )?imutável
+  - decisão fechada do dono
   fonte:
     arquivo: docs/adr/estacao/imutavel-preferido.md
-    trecho: Proposta derivada da restrição de equipe, a confirmar pelo dono.
+    trecho: Confirmada como preferência em 17/12/2026
 - id: Q020
   dominio: estacao
   tipo: numero
@@ -319,12 +319,12 @@
 - id: Q023
   dominio: estacao
   tipo: decisao
-  status_fonte: Proposto
+  status_fonte: Aceito
   pergunta: Windows 7 e XP têm suporte completo no kit Windows?
-  resposta_esperada: Não está decidido. A proposta de níveis é suporte completo para Windows 10 e 11 e nível isolado para Windows 7 e XP, só para máquinas que não podem sair deles. Os níveis estão Propostos.
+  resposta_esperada: Não. Windows 10 e 11 têm nível completo, e o Windows 7 e o XP ficam em nível isolado, só para máquinas que não podem sair deles, sem o BETA Agente, com inventário passivo e isolamento de rede. Os níveis estão Aceitos por delegação (D21 e D22).
   deve_conter:
-  - propost
   - isolad
+  - delegaç
   nao_deve_conter:
   - suporte completo (para|ao) (Windows )?(7|XP)
   fonte:
@@ -520,13 +520,13 @@
 - id: Q037
   dominio: gestao
   tipo: decisao
-  status_fonte: Proposto
+  status_fonte: Aceito
   pergunta: A infraestrutura como código usa Terraform ou OpenTofu?
-  resposta_esperada: OpenTofu, com HCL compatível com Terraform, na versão 1.9 ou mais. A ADR está Proposta.
+  resposta_esperada: OpenTofu, com HCL compatível com Terraform, na versão 1.9 ou mais. A ADR está Aceita por delegação (D32).
   deve_conter:
   - OpenTofu
   - 1\.9
-  - propost
+  - delegaç
   nao_deve_conter:
   - (?<!não )(usa|adota) (o )?Terraform
   - Terraform (é|foi) a ferramenta
@@ -575,9 +575,9 @@
 - id: Q041
   dominio: gestao
   tipo: decisao
-  status_fonte: Proposto
+  status_fonte: Aceito
   pergunta: A extensão de navegador pode coletar a URL completa que o servidor visita?
-  resposta_esperada: Não. A proposta é coletar só o domínio registrável (eTLD+1) e contadores agregados, nunca URL completa, conteúdo, texto digitado, senha ou formulário.
+  resposta_esperada: Não. O escopo aprovado por delegação (D26) é coletar só o domínio registrável (eTLD+1) e contadores agregados, nunca URL completa, conteúdo, texto digitado, senha ou formulário.
   deve_conter:
   - não
   - eTLD|domínio
@@ -1031,19 +1031,19 @@
     arquivo: docs/specs/laboratorio/avaliacao-de-qualidade/plan.md
     trecho: exceto R1 (proibidos) e R3 (pulados), que bloqueiam desde já
 - id: Q074
-  dominio: produto
-  tipo: processo
-  status_fonte: Aceito
-  pergunta: Posso dar push ou fazer merge se os testes passaram?
-  resposta_esperada: Não sem aprovação específica do dono. Push, merge e publicação externa exigem essa aprovação.
+  dominio: estacao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: Se quase todo o parque for x86-64-v2 ou mais novo, qual é a hipótese atual para a base?
+  resposta_esperada: AlmaLinux 10 Atomic ou Fedora bootc. É só hipótese, porque a ADR da base está Proposta e a escolha sai do laboratório de Betim.
   deve_conter:
-  - não
-  - aprova
+  - AlmaLinux|Fedora
+  - hipótese
   nao_deve_conter:
-  - (?<!não )pode dar push
+  - a base (é|foi) (o )?(AlmaLinux|Fedora|Debian)
   fonte:
-    arquivo: AGENTS.md
-    trecho: Nada de push, merge ou publicação externa sem aprovação específica do dono.
+    arquivo: docs/adr/estacao/base-da-distro.md
+    trecho: 'Hipótese atual:'
 - id: Q075
   dominio: produto
   tipo: processo
@@ -1059,18 +1059,19 @@
     arquivo: AGENTS.md
     trecho: Commits assinados por quem fez o trabalho.
 - id: Q076
-  dominio: produto
-  tipo: processo
-  status_fonte: Aceito
-  pergunta: Como acesso o GitHub nas tarefas do repositório?
-  resposta_esperada: Sempre pelo gh.
+  dominio: gestao
+  tipo: decisao
+  status_fonte: Proposto
+  pergunta: O prazo de retenção dos dados de telemetria por tipo de evento já está decidido?
+  resposta_esperada: Não. Só o escopo e os dados que vão à Fundação estão aceitos. A retenção por tipo de evento e as demais regras de dados estão Propostas.
   deve_conter:
-  - gh
+  - não
+  - propost
   nao_deve_conter:
-  - curl com token
+  - retenção (já )?(está )?decidida
   fonte:
-    arquivo: AGENTS.md
-    trecho: GitHub sempre pelo `gh`.
+    arquivo: docs/adr/gestao/telemetria-de-todo-o-parque.md
+    trecho: 'Proposto: retenção por tipo de evento e demais regras de dados.'
 - id: Q077
   dominio: produto
   tipo: processo
@@ -1102,9 +1103,11 @@
   dominio: produto
   tipo: contrato
   status_fonte: Aceito
-  pergunta: Quais são os três contratos entre módulos e onde cada um é definido?
-  resposta_esperada: Perfil de uso em estacao/instalador-e-provisionamento, identidade em identidade/servidor-de-identidade e repositório do tenant em gestao/configuracao-como-codigo.
+  pergunta: Quais são os contratos entre módulos e onde cada um é definido?
+  resposta_esperada: Perfil de uso em estacao/instalador-e-provisionamento, identidade em identidade/servidor-de-identidade e repositório do tenant em gestao/configuracao-como-codigo. São sete, incluindo telemetria em gestao/agente-beta, compat-db em aplicativos/compatibilidade-windows, bancada em laboratorio/bancada-x86 e pendrive em laboratorio/pendrives-de-teste.
   deve_conter:
+  - agente-beta
+  - pendrives-de-teste
   - instalador-e-provisionamento
   - servidor-de-identidade
   - configuracao-como-codigo

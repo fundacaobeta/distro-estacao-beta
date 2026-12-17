@@ -88,11 +88,15 @@ numeros:
     situacao: sem
     motivo: layout_B.jsonl da mediana de frac_5mm de 40,4% (todos), 48,8% (DOCX) e 33,6% (DOCX com mais de 3 paginas). Nenhuma definicao simples chega a 30%. A condicao A da 17,5% (todos) e 12,2% (DOCX longos), nao 11%.
   - id: artcraft-rodada-1b
-    descricao: Caminho lab/resultados/rodada-1b/ citado na spec
+    descricao: Caminho dos resultados da rodada 1b citado na spec (lab/resultados/rodada-1/, layout_A e layout_B)
     arquivo: docs/specs/laboratorio/laboratorio-e-benchmarks/spec.md
-    trecho: A rodada 1b em `lab/resultados/rodada-1b/`
-    situacao: sem
-    motivo: a pasta nao existe. Os numeros equivalentes estao em lab/resultados/rodada-1/layout_B.jsonl e foram marcados la; o texto aponta para um caminho que nao existe.
+    trecho: A rodada 1b, guardada em `lab/resultados/rodada-1/`
+    situacao: marcado
+  - id: artcraft-paginacao-word-64-de-88
+    descricao: Paginacao em 64 de 88 documentos iguais a contagem do Word (paginas_app = paginas_wc entre os salvos pelo Word)
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: iguais à contagem do Word; origem
+    situacao: marcado
   - id: dns-qps-blocky
     descricao: QPS do Blocky (48 mil)
     arquivo: docs/specs/servidores/dns-e-filtragem/plan.md

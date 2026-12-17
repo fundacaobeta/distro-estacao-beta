@@ -65,8 +65,8 @@ Mostrar à TI de cada prefeitura quais serviços web estão em uso e quais estã
 
 ## Perguntas em aberto
 
-- **#61 pergunta 1:** a coleta mínima atende, ou o dono quer URL completa e tempo de uso por serviço? Esta spec assume a coleta mínima (R3). Mudar isso exige novo contrato (`v2`), novo RIPD e revisão do aviso.
-- **#61 pergunta 2:** onde os dados ficam? Assumido: BETA Control da prefeitura, com a Fundação vendo só agregado anônimo.
+- **#61 pergunta 1:** a coleta mínima atende, ou o dono quer URL completa e tempo de uso por serviço? Decidido em 17/12/2026 (D26, delegada): a coleta mínima (eTLD+1, logins e contadores) está aprovada como está (R3). Mudar isso exige novo contrato (`v2`), novo RIPD e revisão do aviso.
+- **#61 pergunta 2:** onde os dados ficam? Decidido: BETA Control da prefeitura, com a Fundação vendo só contagens agregadas por tenant (D34).
 - **#61 pergunta 3:** substituição do osquery pelo agente. Não afeta a extensão, que só depende do host `br.beta.agente`.
 - **#62 pergunta 3:** qual navegador nas máquinas Windows 10 e 11 (Chromium com as mesmas políticas, ou Edge gerenciado)? Define em quais navegadores o CA2 é testado.
 - **#9:** retenção e quem acessa os eventos `saas.*` por tenant. A proposta de 90 dias pesquisável e 12 meses em arquivo cifrado vale até decisão do encarregado e do jurídico.

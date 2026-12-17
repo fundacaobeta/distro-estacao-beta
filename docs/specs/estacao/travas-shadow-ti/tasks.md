@@ -35,3 +35,5 @@
 - [ ] T22 Implementar LUKS e senha de firmware para máquina sem Secure Boot. Resultado: pendrive não inicia ou gera evento.
 - [ ] T23 [humano] Configurar senha de firmware e Secure Boot nas máquinas físicas. Resultado: planilha de máquinas configuradas.
 - [ ] T24 Implementar a verificação "o sistema bate com o digest da imagem assinada" quando a base for imutável. Resultado: alteração em `/usr` é detectada em teste.
+- [ ] T25 Implementar `unshare` bloqueado com exceção do sandbox do Chromium, `noexec` em `/run/user` e o timer da lista de DoH, medindo o efeito em sessão gráfica, Flatpak de sistema e Wine. Resultado: CA14.
+- [ ] T26 Implementar USB de armazenamento só leitura com exceção da TI por prazo e registro, mantendo HID e token. Resultado: CA6.

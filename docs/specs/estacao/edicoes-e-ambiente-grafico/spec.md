@@ -10,8 +10,8 @@ Definir as três edições (piso de hardware, desktop, sessão, tema, layouts e 
 
 ## 3. Requisitos
 
-- **R1. Três edições.** Lite (2–4 GB de RAM, CPU antiga), Comum (4 GB ou mais) e Escolar. A Escolar tem filtro de DNS mais restrito e perfil de laboratório. Não há quarta edição. Portaria é perfil de uso, definido em `estacao/instalador-e-provisionamento`.
-- **R16. Escolar.** A edição Escolar usa o mesmo desktop de uma das outras duas, sem desktop novo. O que a diferencia é o perfil de laboratório (offline, sem instalação, sessões efêmeras) e o filtro de DNS mais restrito. O servidor de filtragem é de `servidores/dns-e-filtragem` e o conteúdo do perfil é de `setores/perfil-escola`. A Escolar é uma edição que se escolhe no instalador, definida em `estacao/instalador-e-provisionamento`.
+- **R1. Três edições.** Lite (2–4 GB de RAM, CPU antiga), Comum (4 GB ou mais) e Escolar. A Escolar tem filtro de DNS mais restrito e perfil de laboratório. Ela é um rótulo de política mais perfil, sem imagem própria (D33, 17/12/2026, `estacao/edicoes-lite-comum-escolar`). Não há quarta edição. Portaria é perfil de uso, definido em `estacao/instalador-e-provisionamento`.
+- **R16. Escolar.** A edição Escolar usa o ambiente gráfico da Comum ou da Lite, sem desktop novo e sem imagem própria, de modo que há no máximo dois ambientes gráficos para manter (D33). O que a diferencia é o perfil de laboratório (offline, sem instalação, sessões efêmeras) e o filtro de DNS mais restrito. O servidor de filtragem é de `servidores/dns-e-filtragem` e o conteúdo do perfil é de `setores/perfil-escola`. A Escolar é uma edição que se escolhe no instalador, definida em `estacao/instalador-e-provisionamento`.
 - **R2. No máximo dois ambientes gráficos.** Candidatos da Lite: Xfce, LXQt. Candidatos da Comum: KDE Plasma, Xfce, GNOME, COSMIC. As combinações em disputa são: (a) Xfce na Lite e Plasma na Comum; (b) LXQt na Lite e Plasma na Comum; (c) um ambiente só nas duas edições.
 - **R3. Lite cabe em 2 GB.** Com o navegador padrão (Chromium) e o WordCraft abertos, a máquina de 2 GB não entra em OOM em 8 horas de uso simulado.
 - **R4. Sessão por hardware.** A Lite mantém X11 estável. O Plasma 6.8 é só Wayland. O instalador testa aceleração OpenGL por hardware antes de propor Plasma/Wayland, e a GPU legada tem política documentada.
@@ -62,7 +62,7 @@ Definir as três edições (piso de hardware, desktop, sessão, tema, layouts e 
 
 - Qual combinação de ambiente gráfico (a, b ou c)? O dono precisa aceitar decidir pelo laboratório (#21, rodada 4).
 - A Lite em 2 GB com CPU v1 é relevante no parque? Se for e a base escolhida for imutável sem desktop leve, a Lite usa segunda base, imagem própria ou só existe para 4 GB (#21, P6).
-- Qual é o piso de hardware da Escolar e em qual das duas bases gráficas ela se apoia (Lite ou Comum)? O dono não definiu; depende do parque escolar e do laboratório.
+- Piso de hardware da Escolar: herda o do ambiente gráfico que usar (Lite ou Comum). A decisão D33 fecha a questão da imagem própria. Falta só medir no parque escolar qual das duas bases cada laboratório recebe.
 - Algum aplicativo ou periférico de Betim exige X11 na Comum? (#21, pergunta 4)
 - Quantos layouts oferecer e qual o padrão: sugestão de dois ou três (#38, P2).
 - Aceita Core Fonts como instalação opcional por download, ou só as métricas livres? Depende do parecer jurídico (#38).

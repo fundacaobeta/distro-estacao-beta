@@ -22,7 +22,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 - **R10.** Observabilidade mínima (métricas e logs) avisa sobre disco, validade de certificado, backup não concluído e contêiner parado. O alerta chega ao consórcio ou parceiro, não ao órgão sem TI.
 - **R11.** Existe saída documentada: o catálogo roda também em Coolify (Apache-2.0) ou k3s com Argo CD, provado com um app de exemplo.
 - **R12.** A configuração do servidor (domínios, apps, política de backup) fica no repositório do tenant, como código, e não em cliques no painel.
-- **R13.** No porte P (uma máquina), o papel Aplicação coexiste com a identidade na mesma caixa. Uma prova de conceito mede a pegada com Incus (nó único) e sem hipervisor.
+- **R13.** No porte P (uma máquina), o papel Aplicação coexiste com a identidade na mesma caixa. Uma prova de conceito mede a pegada com Incus (nó único) e sem hipervisor. A Beta é neutra quanto ao hipervisor: a edição servidor roda em VM ou em máquina física de qualquer hipervisor, e o Proxmox fica documentado como opção, não como base (`servidores/hipervisor-neutro`, D15).
 
 ## 4. Critérios de aceite
 
@@ -42,7 +42,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 
 - Serviços de base da #20 que não são do papel Aplicação: arquivos (Samba), impressão, DHCP, implantação PXE, espelho de pacotes. São da spec `servidores/servicos-de-base`.
 - Diretório e Keycloak: dono é `identidade/servidor-de-identidade`.
-- Hipervisor por porte (Proxmox, Harvester), borda de rede (OPNsense) e UCS: não entram no MVP desta spec.
+- Escolha de hipervisor por porte (neutro, `servidores/hipervisor-neutro`), Harvester, borda de rede (OPNsense) e UCS: não entram no MVP desta spec.
 - Contrato de operação gerenciada e preço: `produto/operacao-gerenciada`.
 - Contratar licença comercial do Dokploy (descartado pelo dono).
 
@@ -59,5 +59,5 @@ Sem decisão do dono registrada nas issues (as sugestões entram como premissa n
 2. **Quem paga o armazenamento remoto do backup (#20, pergunta 6)?** O custo de objeto remoto não é licença, mas fere o custo zero se o órgão não puder arcar.
 3. **Cloudflare Access sem Tunnel (#15, #17):** o Access para app hospedado em servidor próprio normalmente usa Tunnel ou DNS proxied, o que a ADR de Cloudflare não permite. Há um modo compatível? Até a resposta, o padrão é oauth2-proxy com Keycloak (R3).
 4. **Base do servidor (#15, pergunta 2):** Debian estável (sugestão) ou a base do desktop definida em `estacao/base-da-distro` (ADR ainda Proposto).
-5. **Hipervisor do porte P (#15):** Incus ou libvirt (sugestão), Proxmox de nó único ou contêineres direto no host. Decide-se pela medição de R13.
+5. **Hipervisor do porte P (#15):** decidida em 17/12/2026 (D15, delegada): a Beta é neutra, e o Proxmox é opção documentada. A prova de conceito de R13 mede Incus ou libvirt só como referência de pegada.
 6. **Calendário de releases do ecossistema (#20):** semestral com LTS de 5 anos (sugestão). Pertence também a `produto/governanca-e-licencas`.

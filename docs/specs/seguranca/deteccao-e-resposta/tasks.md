@@ -43,3 +43,4 @@
 
 - [ ] T29 Publicar o quadro de CIS e PPSI e a descrição dos níveis 0 a 3 (CA5, CA11).
 - [ ] T30 Atualizar a spec com as perguntas fechadas e referenciar a ADR de detecção quando ela existir.
+- [ ] T31 Incluir a ação "restaurar da quarentena" na lista fechada, com registro de autor, alvo e horário, junto com T12 de `seguranca/defesa-contra-malware`. Resultado: CA6.

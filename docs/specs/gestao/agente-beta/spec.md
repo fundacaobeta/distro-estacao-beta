@@ -19,11 +19,11 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 - **R7. Fila local.** A fila é durável (sobrevive a reinício e a queda de energia), limitada em tamanho (padrão 50 MB, configurável por tenant) e reenvia com backoff exponencial com jitter. Ao encher, descarta primeiro os eventos de `saude.recursos` mais antigos, depois os de `saas.*` e por último os de `inventario.*`. Descartes são contados em `agente.estado`.
 - **Meta vigente (memória).** O valor é o de R8 abaixo (PSS de repouso). Medido: cerca de 2,5 MB de PSS em repouso, em contêiner arm64, sem x86 real nem pico de inventário (`alicerce/agente/RESULTADOS.md`). Esta é a única linha de meta; as demais seções apontam para ela.
 - **R8. Recursos.** Em máquina de 2 GB, o agente em repouso respeita as metas do `plan.md` (proposta: PSS de repouso até 15 MB e CPU média até 0,5%), e a soma dos agentes residentes fica abaixo de 100 MB (`gestao/beta-control-uem` R4). As metas só valem depois de medidas (T2 e T3).
-- **R9. Plataformas.** Suporte completo: Windows 10 e 11, as edições Linux (Debian 13, Fedora bootc, AlmaLinux 10; x86-64-v2 e arm64) e macOS (Intel e Apple Silicon, versões com suporte da Apple). Windows 7 é tier 3 do Rust e fica fora do suporte completo. Windows XP está fora (`estacao/kit-windows-convivencia`).
+- **R9. Plataformas.** Suporte completo: Windows 10 e 11, as edições Linux (Debian 13, Fedora bootc, AlmaLinux 10; x86-64-v2 e arm64) e macOS (Intel e Apple Silicon, versões com suporte da Apple). Windows 7 e XP ficam sem o BETA Agente, só com inventário passivo e isolamento de rede (`estacao/windows-7-e-xp-sem-agente`).
 - **R10. Atualização do agente.** O agente se atualiza com artefato assinado, em canais (estável, teste, piloto), verifica a assinatura antes de instalar, mantém a versão anterior e faz rollback automático se o novo binário não reportar `agente.estado` em até 10 minutos.
 - **R11. Empacotamento.** Entrega MSI (Windows), deb, rpm e pkg (macOS), todos assinados. Windows e macOS usam assinatura de código, e o macOS usa notarização.
 - **R12. Segurança do agente.** O agente não tem canal de execução remota arbitrária. Só executa comandos de uma lista fechada, assinada pela chave do tenant, com parâmetros validados. Roda com o mínimo de privilégio (usuário de serviço no Linux, sandbox do systemd, entitlements mínimos no macOS), e o host de mensagens nativas não aceita conexão de outro processo que não seja o navegador registrado.
-- **R13. Convivência com outros agentes.** O agente substitui o osquery como residente (proposta) e convive com o Wazuh como segundo agente. Nunca passa de 2 agentes residentes por estação Linux.
+- **R13. Convivência com outros agentes.** O osquery continua como coletor de inventário até a medição T3 de RAM em máquina real (`gestao/osquery-ate-a-medicao-t3`); a fonte de inventário é decidida pela medição. O agente convive com o Wazuh como segundo agente. Nunca passa de 2 agentes residentes por estação Linux.
 - **R14. Configuração como código.** Tenant, endpoint, catálogo aprovado, intervalos e limites vêm do repositório do tenant (`gestao/configuracao-como-codigo`), e o agente relata `conformidade.politica` sobre o que aplicou.
 - **R15. Transparência.** O agente publica, por documento versionado, a lista exata de campos que coleta. Essa lista é ligada à política de `gestao/inventario-auditoria-lgpd` (R2).
 
@@ -63,8 +63,8 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 ## Perguntas em aberto
 
 - **#61 pergunta 1:** a coleta mínima (eTLD+1, logins por método e contadores) atende, ou o dono quer URL completa e tempo de uso? Esta spec assume a coleta mínima. URL completa exigiria mudar o contrato (`v2`) e o RIPD.
-- **#61 pergunta 2:** onde os dados ficam? Esta spec assume o BETA Control da prefeitura, com a Fundação vendo só agregados anônimos.
-- **#61 pergunta 3:** o agente substitui o osquery ou convive com ele? Esta spec assume a substituição como residente (R13), e o osquery pode seguir como ferramenta sob demanda. Depende da medição de T3.
-- **#62 pergunta 1:** níveis do Windows 7 e do XP (R9). Assumido o nível isolado, sem agente no XP.
+- **#61 pergunta 2:** onde os dados ficam? Esta spec assume o BETA Control da prefeitura, com a Fundação vendo só contagens agregadas por tenant (`gestao/telemetria-agregada-para-a-fundacao`).
+- **#61 pergunta 3:** o agente substitui o osquery ou convive com ele? Decidido em 17/12/2026 (D30, delegada): o osquery continua até a medição T3, que decide a substituição (R13).
+- **#62 pergunta 1:** níveis do Windows 7 e do XP (R9). Decidido em 17/12/2026 (D22, delegada): sem agente no 7 nem no XP.
 - **#55:** teto de 5% da RAM para agentes residentes ainda é estimativa Beta.
 - Custo e fornecedor da assinatura de código do Windows (ADR `gestao/agente-beta-em-rust`: "a confirmar").

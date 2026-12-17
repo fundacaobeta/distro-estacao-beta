@@ -2,7 +2,7 @@
 
 Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisão por arquivo, organizada por domínio e **sem numeração sequencial**. A ordem cronológica vem do campo `Data`.
 
-**Status:** *Aceito* é decisão do dono do produto. *Proposto* é recomendação que ainda depende de confirmação ou de medição.
+**Status:** *Aceito* é decisão do dono do produto. *Aceito (delegado)* é decisão tomada pelo coordenador por delegação do dono, que pode revê-la a qualquer momento. *Proposto* é recomendação que ainda depende de confirmação ou de medição.
 
 
 ## produto
@@ -28,19 +28,24 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
 | [Três edições client: Lite, Comum e Escolar](estacao/edicoes-lite-comum-escolar.md) | Aceito |
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
-| [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Proposto |
+| [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Aceito (delegado) |
 | [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |
-| [Kit de instalação Windows (XP, 7, 10 e 11) para as máquinas em convivência](estacao/kit-windows-convivencia.md) | Aceito (existência e versões); Proposto (níveis por versão) |
+| [Kit de instalação Windows (XP, 7, 10 e 11) para as máquinas em convivência](estacao/kit-windows-convivencia.md) | Aceito (existência e versões); Aceito (delegado) (níveis por versão) |
 | [Chromium personalizado para a Beta, sem fork](estacao/navegador-personalizado-sem-fork.md) | Aceito |
 | [Nenhuma instalação pelo usuário sem aprovação da TI](estacao/nenhuma-instalacao-sem-ti.md) | Aceito |
 | [Visual inspirado no Zorin, sem derivar do Zorin](estacao/visual-inspirado-no-zorin.md) | Proposto |
 | [Kerberos no Chromium sem canonicalização por CNAME](estacao/kerberos-spn-sem-cname.md) | Aceito |
+| [Windows 10: prazo de saída por máquina, sem ESU pago](estacao/prazo-de-saida-do-windows-10.md) | Aceito (delegado) |
+| [Windows 7 e XP: sem o BETA Agente, só inventário passivo e isolamento de rede](estacao/windows-7-e-xp-sem-agente.md) | Aceito (delegado) |
+| [USB: armazenamento somente leitura por padrão, escrita por pedido à TI](estacao/usb-armazenamento-somente-leitura.md) | Aceito (delegado) |
+| [Travas da #7: namespaces de usuário, noexec em /run/user e lista ampla de DoH](estacao/travas-userns-noexec-run-user-e-doh.md) | Aceito (delegado) |
 
 ## identidade
 
 | ADR | Status |
 |---|---|
 | [Identidade multiprovedor com Keycloak como broker](identidade/identidade-multiprovedor-keycloak.md) | Aceito |
+| [Governança de identidade mínima: folha comparada com o diretório, sem midPoint](identidade/governanca-de-identidade-minima-com-rh.md) | Aceito (delegado) |
 | [Servidor de domínio: UCS como primeira opção](identidade/servidor-de-dominio-ucs.md) | Aceito (escolha delegada pelo dono; sujeita à prova de conceito) |
 
 ## gestao
@@ -50,11 +55,15 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [BETA Agente próprio em Rust para Windows, Linux e macOS](gestao/agente-beta-em-rust.md) | Aceito |
 | [Assinatura de pacotes com minisign e segredos com SOPS e age](gestao/assinatura-minisign-e-segredos-age.md) | Aceito |
 | [BETA Control: UEM multiplataforma sobre componentes livres](gestao/beta-control-uem-multiplataforma.md) | Aceito |
-| [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito (existência); Proposto (escopo de coleta) |
+| [Extensão de navegador para descoberta de SaaS e shadow TI](gestao/extensao-navegador-descoberta-saas.md) | Aceito (existência); Aceito (delegado) (escopo de coleta) |
 | [Git: GitHub por padrão ou Git próprio da prefeitura](gestao/git-github-ou-git-da-prefeitura.md) | Aceito |
-| [OpenTofu em vez de Terraform](gestao/opentofu-em-vez-de-terraform.md) | Proposto |
-| [Telemetria de todo o parque](gestao/telemetria-de-todo-o-parque.md) | Aceito (escopo); Proposto (regras de dados) |
+| [OpenTofu em vez de Terraform](gestao/opentofu-em-vez-de-terraform.md) | Aceito (delegado) |
+| [Telemetria de todo o parque](gestao/telemetria-de-todo-o-parque.md) | Aceito (escopo); Aceito (delegado) (dados que vão à Fundação); Proposto (demais regras de dados) |
 | [Toda a configuração como código](gestao/tudo-como-codigo.md) | Aceito |
+| [Painel do BETA Control: Fleet Free compilado pela Beta, com SSO SAML 2.0](gestao/fleet-free-compilado-pela-beta.md) | Aceito (delegado) |
+| [Commits do painel: bot com chave própria e trailer Solicitado-por](gestao/commits-do-painel-assinados-por-bot.md) | Aceito (delegado) |
+| [osquery continua como coletor de inventário até a medição T3 de RAM](gestao/osquery-ate-a-medicao-t3.md) | Aceito (delegado) |
+| [Telemetria para a Fundação: só contagens agregadas por tenant](gestao/telemetria-agregada-para-a-fundacao.md) | Aceito (delegado) |
 
 ## aplicativos
 
@@ -73,16 +82,21 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 | [BETA Workspace na versão 1.0, com a edição servidor e os módulos OpenTofu](servidores/workspace-na-versao-1.md) | Aceito |
 | [Bitwarden nas estações com servidor Vaultwarden](servidores/gerenciador-de-senhas-vaultwarden.md) | Aceito |
 | [Blocky como servidor DNS com filtragem padrão](servidores/dns-filtro-blocky.md) | Aceito |
+| [Hipervisor: a Beta é neutra, e o Proxmox é opção documentada](servidores/hipervisor-neutro.md) | Aceito (delegado) |
 
 ## seguranca
 
 | ADR | Status |
 |---|---|
 | [Aceitar o Wazuh 5.x com o motor em AGPL-3.0](seguranca/wazuh-5-agpl.md) | Aceito |
+| [Scanner de CVE: Grype, e Checkov para configuração, sem Trivy](seguranca/grype-e-checkov-sem-trivy.md) | Aceito (delegado) |
+| [Imagens OCI assinadas com cosign e chave própria, sem keyless](seguranca/cosign-com-chave-propria-para-imagens-oci.md) | Aceito (delegado) |
+| [NAC e 802.1X ficam numa onda posterior à 1.0](seguranca/nac-802-1x-apos-a-versao-1.md) | Aceito (delegado) |
+| [Antivírus nos pontos de passagem, não residente na estação Lite](seguranca/antivirus-nos-pontos-de-passagem.md) | Aceito (delegado) |
 
 ## laboratorio
 
 | ADR | Status |
 |---|---|
 | [Pendrive universal de teste, com todas as distros candidatas](laboratorio/pendrives-de-teste-bootaveis.md) | Aceito (um pendrive universal; edições Lite e Comum); Proposto (formato interno) |
-| [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito |
+| [Avaliações de qualidade no GitHub Actions, com bloqueio gradual](laboratorio/avaliacoes-de-qualidade-no-github-actions.md) | Aceito (modelo de IA e meta do Scorecard: Aceito (delegado)) |

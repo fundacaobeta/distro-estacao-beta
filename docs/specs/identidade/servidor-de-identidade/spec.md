@@ -47,7 +47,7 @@ Entregar um servidor de identidade reproduzível por tenant, com um contrato ún
 
 ## 5. Fora de escopo
 
-- Cadastro e ciclo de vida de pessoas (RH, entrada e saída). O diretório do órgão continua sendo a fonte do cadastro, e o painel só lê grupos (#46, P3).
+- Cadastro e ciclo de vida de pessoas (RH, entrada e saída). O diretório do órgão continua sendo a fonte do cadastro, e o painel só lê grupos (#46, P3). Fica de fora também um produto completo de IGA (midPoint). A governança mínima, em que a folha de pagamento importada é comparada com o diretório e o sistema abre um PR no repositório do tenant que desativa contas de quem saiu e põe data de fim em terceiros, é decidida em [identidade/governanca-de-identidade-minima-com-rh](../../../adr/identidade/governanca-de-identidade-minima-com-rh.md) e entra em tarefa própria (T-RH abaixo), não nos requisitos desta spec.
 - Migração de AD Microsoft para Samba AD (opcional e posterior; não é oferecida no 1.0).
 - Login de estação por OIDC direto (experimental no upstream) e por certificado ICP-Brasil (`aplicativos/certificados-e-assinatura`).
 - Zero Trust e proxy de acesso (`servidores/cloudflare-somente-workers-e-access`).

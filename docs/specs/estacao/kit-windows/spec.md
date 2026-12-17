@@ -11,8 +11,8 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 ## 3. Requisitos
 
 ### Níveis
-- **R1. Nível completo (Windows 10 e 11).** Instalação desatendida, ingresso no domínio, GPO, BETA Agente, navegador gerenciado, ArtCraft e fontes. A função `Get-BetaNivelSuporte` classifica a versão do sistema: build 22000 ou maior é Windows 11, build 10240 ou maior e abaixo de 22000 é Windows 10.
-- **R2. Nível isolado (Windows 7 e XP).** Só para máquina que não pode sair do sistema, em VLAN própria e sem internet. O kit entrega apenas instalação desatendida e endurecimento local. Não entrega navegador, ArtCraft nem BETA Agente no XP. O Windows 7 pode receber o BETA Agente só se houver build funcional no target `x86_64-win7-windows-msvc` (decisão de `gestao/beta-control-uem`); o kit não o instala por padrão.
+- **R1. Nível completo (Windows 10 e 11).** Instalação desatendida, ingresso no domínio, GPO, BETA Agente, navegador gerenciado, ArtCraft e fontes. A função `Get-BetaNivelSuporte` classifica a versão do sistema: build 22000 ou maior é Windows 11, build 10240 ou maior e abaixo de 22000 é Windows 10. O Windows 10 não tem ESU pago: cada máquina recebe um prazo de saída (Estação Beta, ou Windows 11 se o hardware permitir e o órgão já tiver a licença), registrado no inventário com justificativa (`estacao/prazo-de-saida-do-windows-10`). Até a saída, fica com o kit e isolamento de rede.
+- **R2. Nível isolado (Windows 7 e XP).** Só para máquina que não pode sair do sistema, em VLAN própria e sem internet. O kit entrega apenas instalação desatendida e endurecimento local. Não entrega navegador, ArtCraft nem BETA Agente, no XP nem no 7. Esses sistemas ficam só com inventário passivo e isolamento de rede (`estacao/windows-7-e-xp-sem-agente`, D22).
 - **R3. Registro de saída.** Todo arquivo de resposta do nível isolado exige `JUSTIFICATIVA_ID` e `DATA_SAIDA` (AAAA-MM-DD, no futuro). O endurecimento grava os dois valores em `HKLM\SOFTWARE\EstacaoBeta\Isolado` para o inventário.
 - **R4. Só configuração.** O repositório não contém mídia, imagem, chave de produto, binário nem ferramenta da Microsoft. Os binários entram por catálogo de URL https e SHA-256.
 
@@ -30,6 +30,9 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 - **R13. AppLocker em auditoria primeiro.** A política de AppLocker entregue tem todas as coleções em `AuditOnly`. Passar para `Enabled` é decisão humana depois de 30 dias de auditoria.
 - **R14. Dois destinos.** O mesmo texto serve ao AD (backup de GPO importado com `Import-GPO`) e ao Samba/UCS (JSON de `samba-tool gpo load`).
 - **R15. Nível isolado.** O endurecimento do 7 e do XP não usa PowerShell nem GPO: `aplicar-isolado.cmd` e `.reg` desligam execução automática, armazenamento USB, área de trabalho remota e hash LM, ligam o firewall e, no 7, desligam o SMBv1. No XP o SMBv1 não pode ser desligado (o sistema só fala SMBv1); a mitigação é o firewall com a porta 445 aberta só para um IP de administração. As Diretivas de Restrição de Software (SRP) ficam atrás da opção `/srp`, porque não têm modo auditoria.
+
+### Antivírus
+- **R21. Defender por GPO.** O kit entrega a GPO do Microsoft Defender Antivirus (Windows 10 e 11): proteção em tempo real, varredura de mídia removível, atualização de assinaturas e bloqueio do desligamento pelo usuário. O Defender vem na licença do Windows que o órgão já tem. ClamWin e Defender for Endpoint não entram. Decisão D36, ver `seguranca/defesa-contra-malware` (R9) e `seguranca/antivirus-nos-pontos-de-passagem`.
 
 ### Pós-instalação
 - **R16. Idempotente.** `Instalar-BetaPosInstalacao.ps1` pode rodar quantas vezes for preciso: pacote já instalado na versão mínima não é reinstalado, e arquivo já baixado com hash correto não é baixado de novo.
@@ -54,6 +57,7 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 - **CA10 (R15).** Os `.reg` começam com `Windows Registry Editor Version 5.00`, só usam `HKEY_LOCAL_MACHINE` e têm valores `hex(2)` terminados em dois bytes nulos. `isolado-win7.reg` define `SMB1=0`. O ramo do XP em `aplicar-isolado.cmd` não importa esse arquivo. Em VM, o Windows 7 e o XP aplicam o `.cmd` sem erro, e o XP não aceita conexão na porta 445 de IP diferente de `BETA_ADMIN_IP` (**[humano]**).
 - **CA11 (R16 a R19).** Em contêiner PowerShell (imagem `mcr.microsoft.com/powershell:lts-ubuntu-22.04`), os cinco `.ps1`/`.psm1` passam na análise de sintaxe e no PSScriptAnalyzer sem erro nem aviso, e os 23 testes de `Testar-Funcoes.ps1` passam: catálogo com URL http, hash curto, hash zerado, host `.invalid`, tipo inválido, id repetido e lista vazia é recusado; versão antiga é reinstalada e versão atual é pulada; SHA-256 de `abc` confere. Em VM Windows 11, duas execuções seguidas do script resultam em `ja-instalado` para todos os pacotes na segunda (**[humano]**).
 - **CA12 (R1, R5, R6).** Em VM Windows 11 e Windows 10, a instalação pela mídia com o `autounattend` renderizado termina sem tela de pergunta, entra no domínio (AD e Samba/UCS) e a tarefa `EstacaoBeta\PosInstalacao` conclui e se remove (**[humano]**).
+- **CA14 (R21).** A GPO do Defender é aplicada e `Get-MpPreference` confere cada opção em VM Windows 11 e Windows 10 (**[humano]**, licença de teste). Sem VM, os testes conferem o texto da política gerada.
 - **CA13 (R20).** `make test-estacao` termina com código 0 em menos de 30 segundos, sem rede.
 
 ## 5. Fora de escopo
@@ -68,13 +72,13 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 
 ## 6. Dependências
 
-- **Specs:** `estacao/navegador-gerenciado` (JSON de políticas em `estacao/politicas/chromium/`, só referência de caminho), `estacao/travas-shadow-ti` (travas equivalentes no Linux), `estacao/politicas-da-estacao`, `estacao/instalador-e-provisionamento` (perfil de uso), `identidade/servidor-de-identidade` (domínio AD ou UCS), `gestao/beta-control-uem` (BETA Agente e inventário), `gestao/configuracao-como-codigo` (tenant), `aplicativos/beta-apps-artcraft` (build Windows), `aplicativos/compatibilidade-windows` (escada e degrau 5), `aplicativos/certificados-e-assinatura` (token no Windows).
+- **Specs:** `estacao/navegador-gerenciado` (JSON de políticas em `estacao/politicas/chromium/`, só referência de caminho), `estacao/travas-shadow-ti` (travas equivalentes no Linux), `estacao/politicas-da-estacao`, `estacao/instalador-e-provisionamento` (perfil de uso), `identidade/servidor-de-identidade` (domínio AD ou UCS), `gestao/beta-control-uem` (BETA Agente e inventário), `gestao/configuracao-como-codigo` (tenant), `aplicativos/beta-apps-artcraft` (build Windows), `aplicativos/compatibilidade-windows` (escada e degrau 4, convivência), `aplicativos/certificados-e-assinatura` (token no Windows).
 - **ADRs:** `docs/adr/estacao/kit-windows-convivencia.md`, `docs/adr/aplicativos/compatibilidade-windows-wine.md`, `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/gestao/beta-control-uem-multiplataforma.md`, `docs/adr/gestao/agente-beta-em-rust.md`, `docs/adr/identidade/servidor-de-dominio-ucs.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/desenvolver-o-minimo.md`.
 
 ## 7. Perguntas em aberto
 
-- **#62, P1.** Os níveis propostos para XP e 7 (isolado, sem internet) atendem?
+- **#62, P1.** Decidida em 17/12/2026 (D22, delegada): XP e 7 ficam sem BETA Agente, só com inventário passivo e isolamento.
 - **#62, P2.** As GPOs ficam no AD da prefeitura, no UCS ou nos dois? O kit serve aos dois, mas o teste de ingresso com `djoin /provision` contra o UCS (Samba) ainda não foi feito.
 - **#62, P3.** Qual navegador no Windows 10 e 11? A pesquisa não encontrou build estável do Chromium com atualização automática publicada para Windows pelo projeto (a verificar com o projeto). O kit gera a política para as três chaves (`Chromium`, `Google\Chrome`, `Microsoft\Edge`). O Edge já vem no Windows e tem ADMX oficial; o Chrome tem MSI e ADMX gratuitos, mas não é software livre.
-- **Nova, a registrar na #62.** O Windows 10 saiu de suporte em outubro de 2025. Manter o Windows 10 como "completo" exige decisão do dono: ESU pago conflita com `produto/custo-zero-de-licenca`; a alternativa é limitar o Windows 10 a prazo de saída e priorizar a migração para a Estação.
+- **Windows 10.** Decidida em 17/12/2026 (D21, delegada): sem ESU pago, com prazo de saída por máquina (R1).
 - **Nova, a registrar na #62.** Os termos do Security Compliance Toolkit (LGPO, baselines) e dos templates ADMX do Chrome permitem redistribuição? O kit não redistribui; só aponta para o download oficial. Revisão jurídica pendente.

@@ -5,7 +5,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 ## Fase 0: prova de conceito e medição
 
 - [ ] T1 Repetir a medição de PSS e CPU do osquery e do Wazuh em máquina x86 real de 2 GB e de 4 GB, 7 dias. Resultado: tabela que substitui os 20 MB e 26 MB do contêiner arm64 (#60). [humano] fornecer as máquinas e o acesso físico (pedir a lista de modelos a Betim).
-- [ ] T2 PoC com 50 máquinas: Fleet Free × OpenUEM em inventário, instalação de aplicativo, política por pull, telemetria, deriva, RAM e CPU. Resultado: planilha e recomendação de painel (CA1). [humano] liberar 50 máquinas em Betim, começando pelo Windows atual.
+- [ ] T2 PoC com 50 máquinas, confirmando o Fleet Free sem `ee/` como padrão e medindo o OpenUEM como fallback: Fleet Free × OpenUEM em inventário, instalação de aplicativo, política por pull, telemetria, deriva, RAM e CPU. Resultado: planilha e recomendação de painel (CA1). [humano] liberar 50 máquinas em Betim, começando pelo Windows atual.
 - [ ] T3 Teste de carga com 1.000 agentes simulados no painel escolhido, com projeção para 7.000 e critério de latência definido. Resultado: relatório publicado (CA12).
 - [ ] T4 Medir MeshAgent e RustDesk (RAM, CPU, sessão) e testar em Wayland e X11. Resultado: escolha de um suporte remoto sob demanda (CA9).
 - [ ] T5 Ver o que o Fleet Free faz de verdade no Windows e no macOS sem `ee/`. Resultado: matriz de capacidades da seção 12 de #54 com os campos "?" resolvidos.
@@ -37,6 +37,8 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 ## Fase 4: decisões e documentação
 
 - [ ] T21 [humano] O dono decide: painel padrão (depois de T2), suporte remoto, Android (Headwind × AMAPI), Apple (adiar ou fazer) e escopo do painel agregado. Resultado: decisões como comentário "Decisão do dono" em #54 e #55.
+- [ ] T26 Repetir T1 incluindo o BETA Agente de `gestao/agente-beta` e decidir a fonte de inventário (osquery ou BETA Agente). Resultado: ADR que substitui `gestao/osquery-ate-a-medicao-t3` ou registro de que o osquery fica.
 - [ ] T22 Decisão escrita sobre um terceiro agente residente, se algum for pedido, com medição. Resultado: ADR futura ou "não adotar" registrado.
 - [ ] T23 Runbooks: inscrever máquina, tirar máquina do parque, renovar APNs, trocar de painel (saída). Resultado: documento testado no laboratório.
 - [ ] T24 Enviar as correções ao upstream do painel escolhido (OpenUEM ou Fleet) quando a PoC achar defeitos. Resultado: issues ou PRs abertos, segundo as regras de cada projeto. [humano] aprovar a publicação externa.
+- [ ] T25 Compilar o Fleet Free a partir do fonte sem o diretório `ee/`, com SAML 2.0 no Keycloak, e publicar o build assinado. Resultado: CA6 e CA11 verdes; se o build for inviável, registrar o motivo e adotar o OpenUEM (ADR `gestao/fleet-free-compilado-pela-beta`).

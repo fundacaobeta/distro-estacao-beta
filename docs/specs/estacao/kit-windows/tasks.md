@@ -24,7 +24,7 @@
 ## Fase 2: instalação do BETA Agente, ArtCraft e fontes
 
 - [ ] T16 [humano] Com os pacotes publicados, preencher o catálogo com URL oficial e SHA-256 e rodar `Instalar-BetaPosInstalacao.ps1` duas vezes em VM. Resultado: segunda execução com `ja-instalado` em todos (CA11).
-- [ ] T17 Registrar com `gestao/beta-control-uem` se o Windows 7 recebe o BETA Agente (target `x86_64-win7-windows-msvc`, tier 3) ou fica só com inventário por registro. Resultado: decisão em `gestao/beta-control-uem`; ajuste de `Get-BetaNivelSuporte` se mudar.
+- [x] T17 Decidido em 17/12/2026 (D22): o Windows 7 e o XP não recebem o BETA Agente, só inventário passivo e isolamento. Resultado: `estacao/windows-7-e-xp-sem-agente`; `Get-BetaNivelSuporte` já os classifica como isolados.
 - [ ] T18 Ler `HKLM\SOFTWARE\EstacaoBeta\Isolado` no inventário e alertar `DataSaida` vencida, em conjunto com `gestao/inventario-auditoria-lgpd`. Resultado: máquina isolada com data vencida aparece no relatório.
 
 ## Fase 3: nível isolado e operação
@@ -33,3 +33,4 @@
 - [ ] T20 [humano] Testar o `/srp` do `aplicar-isolado.cmd` com o sistema legado real de cada órgão. Resultado: lista de caminhos a liberar por sistema ou decisão de não usar o SRP naquela máquina.
 - [ ] T21 Montar a lista de máquinas isoladas no repositório do tenant (justificativa e data de saída), com a validação de data obrigatória, em conjunto com `gestao/configuracao-como-codigo`. Resultado: CI reprova máquina isolada sem `ate`.
 - [ ] T22 Ligar `make test-estacao` ao CI nas alterações de `estacao/windows/` e rodar `BETA_WIN_PWSH=1` num job com rede. Resultado: job verde no pull request.
+- [ ] T23 Escrever a GPO do Defender (R21) no kit, para AD e Samba/UCS. Resultado: CA14. [humano] licença de Windows de teste para a conferência final.

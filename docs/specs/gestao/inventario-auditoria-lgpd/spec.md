@@ -10,13 +10,13 @@ Ter um inventário confiável e uma trilha de auditoria suficiente para seguran�
 
 ## 3. Requisitos
 
-- **R1.** Há **uma fonte de inventário por frota**: o osquery, consumido pelo painel de `gestao/beta-control-uem`. O Wazuh, quando instalado, fornece eventos de segurança, integridade de arquivos e avaliação de configuração, e não é uma segunda fonte de inventário. O GLPI, se existir, recebe o inventário por API, sem agente próprio.
+- **R1.** Há **uma fonte de inventário por frota**: o osquery, consumido pelo painel de `gestao/beta-control-uem`, até a medição T3 de RAM do BETA Agente, que decide a fonte (`gestao/osquery-ate-a-medicao-t3`, D30). O Wazuh, quando instalado, fornece eventos de segurança, integridade de arquivos e avaliação de configuração, e não é uma segunda fonte de inventário. O GLPI, se existir, recebe o inventário por API, sem agente próprio.
 - **R2.** Existe uma **lista aprovada de tabelas e consultas do osquery**, versionada, publicada ao servidor público e ligada a esta política. Nada fora da lista é coletado.
 - **R3.** Por padrão **não se coleta**: URL navegada, conteúdo de arquivos e de e-mails, tela, teclas. A exclusão está escrita na política e no aviso de transparência.
 - **R4.** Existe uma **lista de eventos auditados**, cada um com origem, base legal, retenção e quem acessa. A lista inicial é: login e falha de login (diretório, Keycloak, SSH); elevação de privilégio; criação e alteração de conta privilegiada; negação do bloqueio de execução e de dispositivos; alteração de arquivos de política e de `/etc`; instalação e remoção de pacote; alerta de detecção de intrusão; bloqueio por CrowdSec ou fail2ban; execução suspeita em contêiner; falha de verificação de assinatura de pacote ou imagem; promoção de canal, alteração de trava, exceção, rotação de chave e acesso ao cofre (`gestao/configuracao-como-codigo`).
-- **R5.** A **retenção** padrão é de 90 dias pesquisável e 12 meses em arquivo cifrado por tenant, ou o prazo definido pelo controlador. O valor é proposta, e a validação cabe ao encarregado e ao jurídico.
+- **R5.** A **retenção** padrão é de 90 dias pesquisável e 12 meses em arquivo cifrado por tenant, ou o prazo definido pelo controlador. O valor é proposta, e a validação cabe ao encarregado e ao jurídico. Esta spec é a dona da tabela de retenção. O registro de consultas do DNS é exceção explícita (`servidores/dns-e-filtragem` R8).
 - **R6.** IP e usuário em log são dado pessoal. Os logs de segurança têm base legal e finalidade próprias, acesso restrito, separação por tenant e **registro de quem consulta**.
-- **R7.** **Nenhuma telemetria da distro vai à Fundação por padrão.** A Fundação só recebe o que ela mesma publica (SBOM e versões de release). Qualquer envio externo de sinais (por exemplo, CrowdSec Central API) é desligado por padrão, opt-in, decidido pelo controlador e feito por um único ponto do consórcio.
+- **R7.** **Nenhuma telemetria da distro vai à Fundação por padrão.** A Fundação só recebe o que ela mesma publica (SBOM e versões de release) e, do tenant, apenas contagens agregadas, como a versão do núcleo e o número de máquinas por edição, sem dado individual (`gestao/telemetria-agregada-para-a-fundacao`, D34). Qualquer envio externo de sinais (por exemplo, CrowdSec Central API) é desligado por padrão, opt-in, decidido pelo controlador e feito por um único ponto do consórcio.
 - **R8.** O relato do agente de configuração e o inventário identificam a **máquina e a secretaria, não a pessoa**, por padrão. O vínculo máquina-usuário só existe onde a política o justificar.
 - **R9.** Há **relatório de conformidade por secretaria** (máquinas atualizadas, atrasadas, com deriva, exceção a vencer, avaliação de configuração do Wazuh quando houver), sem dado pessoal além do necessário.
 - **R10.** Há um **aviso de transparência** ao servidor público, em português claro, que diz o que é coletado, para quê, por quanto tempo e quem acessa.
@@ -64,7 +64,7 @@ Ter um inventário confiável e uma trilha de auditoria suficiente para seguran�
 1. **Retenção:** 90 dias e 12 meses são proposta (#9). Validar com o encarregado e o jurídico, e se a retenção varia por secretaria.
 2. **Base legal dos logs de segurança** (proposta: segurança, LGPD art. 46, a validar) e da finalidade do inventário (#9).
 3. **Telemetria da distro:** a regra "nenhuma por padrão" é proposta de #9. Falta o dono registrar (nenhuma, opt-in ou opt-out).
-4. **Super-console da Fundação:** pode ler inventário individual de todos os tenants? Impacto LGPD (#54). Adotado: só agregado, sem dado pessoal.
+4. **Super-console da Fundação:** pode ler inventário individual de todos os tenants? Impacto LGPD (#54). Decidido em 17/12/2026 (D34): só contagens agregadas por tenant, sem dado individual.
 5. **O relato da máquina identifica o usuário?** Adotado: não, por padrão (#45, pergunta 8). Base legal e prazo se houver exceção.
 6. **Quem lê o log imutável e por quanto tempo** (controladoria, TCE e TCU, DPO) (#45, pergunta 7).
 7. **CrowdSec e compartilhamento de sinais:** decisão em #41 (P2). Adotado: nenhum envio por padrão.

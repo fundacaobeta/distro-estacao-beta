@@ -26,7 +26,7 @@ Descrever cada órgão em um repositório de arquivos revisados, validados e ass
 - **R14.** Migrar entre GitHub e Git da prefeitura é simples (`git push --mirror` mais reconfiguração do CI) e tem teste.
 - **R15.** Os **módulos OpenTofu** da edição servidor (identidade, rede e DNS, aplicação, backup, Cloudflare só Workers e Access, UEM) leem o `tenant.yaml` e fazem parte da versão 1.0. Há `plan` automático no pull request, `apply` com aprovação humana, state remoto cifrado e separado por tenant, e `plan` agendado para detectar deriva.
 - **R16.** O repositório registra a cadeia de evidência: pedido, pull request, commit assinado, pacote, promoção, relato da máquina. Eventos relevantes (promoção, alteração de trava, exceção, rotação de chave, acesso ao cofre) têm cópia em log imutável fora do Git.
-- **R17.** Um **painel** para órgão sem TI gera o pull request a partir de formulários gerados do esquema, com cartões de ação, simulação do efeito em português e bot limitado a abrir pull request. No piloto, o painel é um formulário de issue convertido em pull request por um bot.
+- **R17.** Um **painel** para órgão sem TI gera o pull request a partir de formulários gerados do esquema, com cartões de ação, simulação do efeito em português e bot limitado a abrir pull request. O bot assina o commit com chave própria de bot e põe o nome de quem pediu no trailer `Solicitado-por:`; o PR é revisado por pessoa do órgão ou da Beta (`gestao/commits-do-painel-assinados-por-bot`). No piloto, o painel é um formulário de issue convertido em pull request por um bot.
 - **R18.** O modo degradado funciona: se o painel cair, a edição direta no Git continua. Se o Git cair, as estações seguem com o último pacote bom.
 
 ## 4. Critérios de aceite
@@ -44,7 +44,7 @@ Descrever cada órgão em um repositório de arquivos revisados, validados e ass
 - **CA11 (R13, R14).** O mesmo repositório de teste roda a pipeline no GitHub Actions e em um Forgejo local. O pacote gerado nos dois é idêntico em conteúdo e verificado pela mesma estação. O teste de migração (`git push --mirror` e reconfiguração do CI) passa.
 - **CA12 (R15).** Do `tenant.yaml` de teste, `tofu plan` e `tofu apply` criam a VM de identidade, a zona DNS e o realm do Keycloak. `tofu destroy` limpa. O `plan` agendado detecta uma alteração manual feita no teste. Os módulos estão marcados na tag 1.0.
 - **CA13 (R16).** Dado o hash de um pacote, uma consulta lista o pull request, os revisores, a promoção e as máquinas que o aplicaram.
-- **CA14 (R17).** Um formulário gerado do esquema abre um pull request real em repositório de teste, com commit assinado, trailer `Requested-By` e checks verdes. Um usuário de uma secretaria não consegue pedir mudança em outra secretaria nem em campo travado. O bot não consegue fazer merge.
+- **CA14 (R17).** Um formulário gerado do esquema abre um pull request real em repositório de teste, com commit assinado, trailer `Solicitado-por:` e checks verdes. Um usuário de uma secretaria não consegue pedir mudança em outra secretaria nem em campo travado. O bot não consegue fazer merge.
 - **CA15 (R17).** Duas pessoas não técnicas decidem aprovar ou rejeitar um pedido de teste apenas pela explicação em português, sem ler YAML.
 - **CA16 (R18).** Com o painel fora do ar, uma edição direta no Git chega às máquinas. Com o Git fora do ar, as máquinas continuam com o último pacote bom.
 - **CA17 (R7).** O pico de RAM do agente de pull durante a execução em máquina de 2 GB está medido. Se passar do aceitável, o plano troca o motor por binário menor.
@@ -74,7 +74,7 @@ Sem decisão do dono registrada. O plano adota as sugestões das issues de forma
 3. **Forma do pacote** (#43, pergunta 10): arquivo OCI no registro ou tarball em espelho HTTP. Adotado: tarball em espelho HTTP, OCI como evolução.
 4. **Assinatura e custódia** (#45, P1 e P2): chaves próprias fora de KMS pago e SOPS com age no repositório, com chave no cofre do consórcio. Quem guarda a chave raiz, quantas pessoas e como é a cerimônia. Custo zero exclui HSM pago.
 5. **Quem aprova o quê** (#45, P3): dois aprovadores para trava, identidade, rede e segredo, e um para baixo risco.
-6. **Quem assina o commit do painel** (#46, P2): o bot com `Requested-By` da pessoa. A regra global de autoria exige confirmação do dono.
+6. **Quem assina o commit do painel** (#46, P2): decidido em 17/12/2026 (D27, delegada): o bot assina com chave própria e o trailer `Solicitado-por:` leva o nome de quem pediu (`gestao/commits-do-painel-assinados-por-bot`).
 7. **Agente de pull próprio ou `ansible-pull` embrulhado** (#44, P1 e pergunta 1). Adotado: agente pequeno que baixa o pacote assinado e roda Ansible local, medido na PoC.
 8. **Reação padrão à alteração local** (#44, P2), **periodicidade e atraso** (pergunta 2) e **máquina que fica semanas desligada** (pergunta 3).
 9. **Quem pode pausar ou reverter uma onda do canal `estavel`** (#44, pergunta 7).

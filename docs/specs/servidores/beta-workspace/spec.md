@@ -23,6 +23,7 @@ Oferecer, dentro da versão 1.0, um pacote fatiável por serviço (e-mail, arqui
 - **R10.** Backup de caixas e arquivos com teste de restauração de uma caixa por trimestre.
 - **R11.** Cada componente tem plano de saída: última versão aberta guardada e alternativa mapeada (e-mail: mailcow ou Mailu; arquivos: OpenCloud).
 - **R12.** Convivência: o órgão pode manter só Exchange e usar só arquivos e vídeo da Beta, ou o contrário.
+- **R15. Antivírus no e-mail.** Quando o órgão adota o e-mail da Beta, os anexos passam pelo ClamAV por milter do Stalwart ou por rspamd. Mensagem infectada é rejeitada no SMTP ou vai para a quarentena. O servidor de arquivos do Workspace usa o `vfs_virusfilter` do Samba. Decisão D36, ver `seguranca/defesa-contra-malware` (R4 e R5).
 - **R13.** Dados de saúde e assistência social podem exigir servidor dentro do órgão ou do consórcio. O Workspace roda em servidor do órgão por padrão, não em nuvem pública.
 
 ## 4. Critérios de aceite
@@ -36,6 +37,7 @@ Oferecer, dentro da versão 1.0, um pacote fatiável por serviço (e-mail, arqui
 - **CA7 (R10).** Uma caixa e uma pasta de arquivos são restauradas de backup em laboratório.
 - **CA8 (R11).** Cada componente tem registro da última versão aberta guardada e da alternativa testada em uma instalação mínima.
 - **CA9 (R2).** Matriz componente × licença × parte paga × mantenedor × estado sem "não verificado".
+- **CA12 (R15).** E-mail com anexo EICAR, enviado a uma caixa de teste, é rejeitado ou vai para a quarentena no Stalwart de laboratório (CA8 de `seguranca/defesa-contra-malware`).
 - **CA11 (R1, R14).** A release 1.0 de teste contém os módulos do Workspace, e a matriz de compatibilidade os lista com versões fixadas.
 - **CA10 (R1).** Arquitetura de referência de 500 caixas, sem Kubernetes, com CPU, RAM e disco medidos em laboratório.
 
@@ -51,7 +53,7 @@ Oferecer, dentro da versão 1.0, um pacote fatiável por serviço (e-mail, arqui
 
 ## 6. Dependências
 
-- Specs: `identidade/servidor-de-identidade` (dono do contrato de identidade), `gestao/configuracao-como-codigo` (dono do contrato do tenant), `aplicativos/compatibilidade-windows` (#35), `aplicativos/beta-apps-artcraft`, `servidores/servidor-de-aplicacao` (hospedagem em contêiner e backup), `servidores/dns-e-filtragem`, `seguranca/cadeia-de-software-segura`, `produto/operacao-gerenciada`, `produto/governanca-e-licencas` (plano de saída e espelho da última versão aberta), `gestao/inventario-auditoria-lgpd`.
+- Specs: `identidade/servidor-de-identidade` (dono do contrato de identidade), `seguranca/defesa-contra-malware` (antivírus no e-mail), `gestao/configuracao-como-codigo` (dono do contrato do tenant), `aplicativos/compatibilidade-windows` (#35), `aplicativos/beta-apps-artcraft`, `servidores/servidor-de-aplicacao` (hospedagem em contêiner e backup), `servidores/dns-e-filtragem`, `seguranca/cadeia-de-software-segura`, `produto/operacao-gerenciada`, `produto/governanca-e-licencas` (plano de saída e espelho da última versão aberta), `gestao/inventario-auditoria-lgpd`.
 - ADRs: `aplicativos/escritorio-somente-artcraft`, `produto/custo-zero-de-licenca`, `produto/politica-de-licencas-osi-fsf`, `produto/equipe-ia-e-comunidade`, `produto/desenvolver-o-minimo`, `produto/modelo-comercial-aberto-20-por-cento`, `servidores/cloudflare-somente-workers-e-access`, `servidores/edicoes-servidor-keycloak-dokploy`, `identidade/identidade-multiprovedor-keycloak`.
 
 ## 7. Perguntas em aberto

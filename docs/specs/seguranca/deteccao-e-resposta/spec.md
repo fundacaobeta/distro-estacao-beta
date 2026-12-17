@@ -21,9 +21,9 @@ Cada porte (P, M, G) tem um piso de detecção que funciona sem alguém lendo te
 - **R9.** O desktop não coleta URL navegada nem conteúdo por padrão.
 - **R10.** Níveis de serviço do SOC: 0 autosserviço, 1 horário comercial pelo consórcio ou Fundação, 2 nível 1 mais plantão 24x7 por parceiro, 3 SOC próprio 24x7. P usa o nível 1 sem SIEM local, M nível 1 com parceiro opcional, G nível 3 com parceiro nos picos.
 - **R11.** Isolamento por tenant: analista do tenant A não vê dados do B. Premissa: compartilhado em P, separado em M e G.
-- **R12.** Resposta ativa nos desktops limitada a uma lista fechada de ações (isolar a rede, desabilitar conta, reiniciar serviço), cada uma registrada, com autorização definida. Sem comando remoto livre.
+- **R12.** Resposta ativa nos desktops limitada a uma lista fechada de ações (isolar a rede, desabilitar conta, reiniciar serviço e restaurar da quarentena, esta última definida em `seguranca/defesa-contra-malware` R12), cada uma registrada, com autorização definida. Sem comando remoto livre.
 - **R13.** Acesso de analista por Keycloak do SOC, com MFA forte, sessão curta e trilha de quem consultou qual log de qual prefeitura.
-- **R14.** Retenção premissa: 90 dias quente e 12 meses frio cifrado por tenant, ou o prazo do controlador. Sem logs de usuário enviados à Fundação por padrão. O analista só vê eventos de segurança, e logs de aplicação com dado de cidadão ficam no órgão.
+- **R14.** Retenção: a da tabela de `gestao/inventario-auditoria-lgpd` R5, sem valores próprios. Sem logs de usuário enviados à Fundação por padrão. O analista só vê eventos de segurança, e logs de aplicação com dado de cidadão ficam no órgão.
 - **R15.** Runbook de incidente de uma página (detecção, triagem, contenção, comunicação, recuperação, lições aprendidas). Prazo ANPD de 3 dias úteis a partir do conhecimento, com quem decide. A controladora (prefeitura) decide comunicar. O SOC prepara o texto e o órgão assina e envia. Contatos de CTIR Gov, CERT.br, TCE e polícia no runbook.
 - **R16.** Fraude bancária: perfil de navegador dedicado ao internet banking (token A3 só nesse perfil), orientação de dupla aprovação e alertas, e material de treinamento anti-engenharia social.
 - **R17.** Backup: política com cópia 3-2-1 e uma cópia imutável ou offline, e teste de restauração periódico. O mecanismo vem de `servidores/servidor-de-aplicacao` para o papel Aplicação e dos demais papéis. Esta spec fixa a exigência de teste.
@@ -40,7 +40,7 @@ Cada porte (P, M, G) tem um piso de detecção que funciona sem alguém lendo te
 - **CA3 (R3, R5, R7, R8).** Ataque simulado (força bruta no Keycloak, varredura de portas, binário novo em contêiner) gera alerta no SIEM, com tempo medido por ataque. Meta a ratificar.
 - **CA4 (R6).** Diagrama de fluxo de dados do CrowdSec aprovado pelo encarregado, mostrando que só o consórcio chega à Central API. Ou registro de que não se usa CrowdSec.
 - **CA5 (R10, R11).** Descrição dos níveis 0 a 3 com o que cada um entrega e o que não cobre. Teste de isolamento: usuário analista do tenant A não lê nada do tenant B.
-- **CA6 (R12, R13).** A lista fechada de ações está publicada e executável. Uma ação fora da lista é recusada. Cada ação grava registro com autor, alvo e horário.
+- **CA6 (R12, R13).** A lista fechada de ações, incluindo "restaurar da quarentena", está publicada e executável. Uma ação fora da lista é recusada. Cada ação grava registro com autor, alvo e horário.
 - **CA7 (R14).** Retenção configurada e verificada por script em um tenant de laboratório.
 - **CA8 (R15).** Runbook de uma página testado em exercício de mesa com um consórcio piloto, com relatório de lacunas.
 - **CA9 (R16).** Perfil de banco instalado em estação de laboratório isola cookies e token do restante da navegação.

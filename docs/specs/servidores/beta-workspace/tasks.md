@@ -37,3 +37,4 @@
 - [ ] T22 Atualizar a spec com as perguntas fechadas e o ROADMAP.
 - [ ] T23 Incluir os módulos do Workspace e a matriz de versões na release 1.0 de teste (CA11).
 - [ ] T24 `[humano]` Rever com o responsável do ROADMAP a onda deste domínio, hoje a 5, já que o Workspace entra no 1.0.
+- [ ] T25 Ligar o milter do Stalwart (ou o rspamd) ao ClamAV do servidor do tenant, em conjunto com T7 de `seguranca/defesa-contra-malware`. Resultado: CA12.

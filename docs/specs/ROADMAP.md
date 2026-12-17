@@ -43,6 +43,7 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | [servidores/dns-e-filtragem](servidores/dns-e-filtragem/spec.md) | servidor-de-identidade (zonas do diretório) |
 | [seguranca/cadeia-de-software-segura](seguranca/cadeia-de-software-segura/spec.md) | base-e-build |
 | [seguranca/deteccao-e-resposta](seguranca/deteccao-e-resposta/spec.md) | beta-control-uem, inventario-auditoria-lgpd |
+| [seguranca/defesa-contra-malware](seguranca/defesa-contra-malware/spec.md) | travas-shadow-ti, deteccao-e-resposta, kit-windows, beta-workspace |
 | [servidores/gerenciador-de-senhas](servidores/gerenciador-de-senhas/spec.md) | servidor-de-identidade, estacao/navegador-gerenciado, configuracao-como-codigo |
 | [servidores/beta-workspace](servidores/beta-workspace/spec.md) | servidor-de-identidade, servidor-de-aplicacao (entra na 1.0: [servidores/workspace-na-versao-1](../adr/servidores/workspace-na-versao-1.md)) |
 
