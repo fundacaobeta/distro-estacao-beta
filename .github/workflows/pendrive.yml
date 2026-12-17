@@ -115,6 +115,7 @@ jobs:
           GH_REPO: ${{ github.repository }}   # o gh roda fora do checkout (pasta de saida) e precisa saber o repositorio
         run: |
           cd /mnt/beta/saida
+          sudo chmod a+r ./*   # o build roda como root e o initrd sai 0600; o gh roda como o usuario do runner
           ls -la
           ARQS=$(ls ./*.parte-* ./*.vmlinuz ./*.initrd.img ./*.raiz.squashfs 2>/dev/null || true)
           [ -n "$ARQS" ] || { echo "nenhum ativo gerado"; exit 1; }

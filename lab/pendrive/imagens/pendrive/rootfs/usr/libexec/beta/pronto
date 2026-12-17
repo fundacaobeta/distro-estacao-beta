@@ -7,7 +7,16 @@ modo=$(cat /run/beta/modo 2>/dev/null)
 raiz=$(awk '$2=="/"{t=$3} END{print t}' /proc/mounts 2>/dev/null)
 [ -n "$raiz" ] || raiz=desconhecido
 ev=/sys/firmware/efi/efivars
-[ -d "$ev" ] && ! ls "$ev" >/dev/null 2>&1 && mount -t efivarfs efivarfs "$ev" 2>/dev/null
-sb=$(od -An -t u1 -j4 -N1 "$ev"/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | tr -d " ")
+var="$ev/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+# O diretório pode existir vazio sem o efivarfs montado (o ls não falha): monta se a variável não aparece.
+if [ -d "$ev" ] && [ ! -e "$var" ] && ! grep -q " $ev efivarfs " /proc/mounts 2>/dev/null; then
+  modprobe efivarfs 2>/dev/null; mount -t efivarfs efivarfs "$ev" 2>/dev/null
+fi
+sb=$(od -An -t u1 -j4 -N1 "$var" 2>/dev/null | tr -d " ")
+# Segunda fonte: a linha que o próprio kernel imprime no boot.
+if [ -z "$sb" ]; then
+  k=$( (dmesg 2>/dev/null || journalctl -k -b --no-pager 2>/dev/null) | grep -i "secure ?boot" -E | head -3)
+  case "$k" in *[Ee]nabled*) sb=1 ;; *[Dd]isabled*) sb=0 ;; esac
+fi
 [ -n "$sb" ] || { [ -d /sys/firmware/efi ] && sb=desconhecido || sb=sem-uefi; }
 echo "BETA-PENDRIVE-PRONTO candidata=$cand modo=$modo secureboot=$sb raiz=$raiz" > /dev/console
