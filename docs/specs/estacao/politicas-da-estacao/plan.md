@@ -38,7 +38,7 @@ Em órgão com AD, `samba-gpupdate` pode rodar como backend adicional, e o agent
 | SSSD | Identidade e acesso | GPL-3.0 | Controle de acesso por GPO opcional |
 | Ansible `pull` ou agente do `gestao/beta-control-uem` | Entrega | GPL-3.0 | O escolhido é decisão de `gestao/configuracao-como-codigo` |
 | Molecule e Testinfra | Teste por papel | MIT/Apache-2.0 | VM efêmera |
-| osquery | Conferência do aplicado | Apache-2.0/GPL-2.0 | Cerca de 20 MB de PSS na #60 |
+| osquery | Conferência do aplicado | Apache-2.0/GPL-2.0 | Cerca de 20 MB de PSS <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024=20 --> na #60 |
 
 Fora: ADsys, Ubuntu Pro, Puppet e Salt (outro ecossistema para manter, sem ganho medido), FreeIPA como serviço, conversores ADMX.
 

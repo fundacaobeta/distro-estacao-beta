@@ -134,7 +134,7 @@ Builds reprodutíveis quando possível, com SBOM publicado por release.
   - CPU média: até 0,5% de um núcleo. Pico de 10% por até 60 s.
   - Binário: até 8 MB comprimido.
   - Soma dos residentes (agente + Wazuh) em 2 GB: abaixo de 100 MB (`gestao/beta-control-uem` R4), imposta por `MemoryMax` e `CPUQuota`.
-  - Referência de partida: osquery 20 MB e Wazuh 26 MB, que somam 46 MB (#55). Se o agente medir mais que o osquery, a substituição perde a justificativa e volta à discussão.
+  - Referência de partida: osquery 20 MB e Wazuh 26 MB, que somam 46 MB <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024+media([*].wazuh_pss_kib)/1024=46~1 --> (#55). Se o agente medir mais que o osquery, a substituição perde a justificativa e volta à discussão.
 - **Escolha local 2, plataformas:**
   - Tier 1: Windows 10/11, Linux das edições (x86-64-v2 e arm64), macOS.
   - Tier 3 (sem garantia): Windows 7, que depende de target tier 3 do Rust. Entra só se o custo de manter for pequeno, e sem BETA Agente em máquina do nível isolado sem internet (`estacao/kit-windows-convivencia`).

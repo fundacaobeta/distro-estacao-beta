@@ -9,6 +9,7 @@ set -eu
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
 IMAGEM=${BETA_WIN_PWSH_IMAGEM:-mcr.microsoft.com/powershell:lts-ubuntu-22.04}
 
+# CA11 estacao/kit-windows [conteiner]
 CMD='
 $ErrorActionPreference = "Stop"
 $bad = 0

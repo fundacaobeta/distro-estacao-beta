@@ -30,10 +30,10 @@
 
 | Componente | Função | Licença | Manutenção | Risco |
 |---|---|---|---|---|
-| osquery 5.x | Agente residente de observação, inventário e deriva | Apache-2.0 / GPL-2.0 (dupla) | Baixa | Tabelas aprovadas. 20 MB medidos (#60) |
+| osquery 5.x | Agente residente de observação, inventário e deriva | Apache-2.0 / GPL-2.0 (dupla) | Baixa | Tabelas aprovadas. 20 MB medidos <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024=20 --> (#60) |
 | Fleet Free (candidato) | Painel de inventário, consultas, políticas, MDM Apple básico | MIT, exceto `ee/` (assinatura) | Média | `ee/` e proxy Android do Fleet. Sem papéis |
 | OpenUEM (candidato) | Painel de desktop: inventário, Winget, Flatpak, Brew, bloqueio e limpeza | Apache-2.0 | Média | Fator ônibus 1 (cerca de 98% dos commits). 0.x. Sem Android nem iOS |
-| Wazuh agent (opcional) | FIM, avaliação de configuração, logs | GPL-2.0 / Apache-2.0 | Média | 26 MB medidos (#60). Só em 4 GB ou mais ou sob pedido do órgão |
+| Wazuh agent (opcional) | FIM, avaliação de configuração, logs | GPL-2.0 / Apache-2.0 | Média | 26 MB medidos <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> (#60). Só em 4 GB ou mais ou sob pedido do órgão |
 | Headwind MDM Community | Android | Apache-2.0 | Média | Agente oficial só. Recompilar o agente é bloqueado pelo Play Protect |
 | AMAPI + proxy da Fundação (alternativa Android) | Android | API do Google. Proxy: código novo pequeno | Alta | Exige contrato por órgão e aceite do Google |
 | NanoMDM ou MicroMDM (alternativa Apple) | MDM Apple como componente | MIT | Alta (muito código em volta) | Faltam SCEP, ADE e API de comandos no NanoMDM |

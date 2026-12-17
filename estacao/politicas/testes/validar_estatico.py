@@ -39,6 +39,7 @@ def rel(p):
     return os.path.relpath(p, RAIZ)
 
 
+# CA3 estacao/navegador-gerenciado (JSON valido em todos os arquivos de politica)
 # JSON
 for p in arquivos("**/*.json") + arquivos("**/*.json.exemplo"):
     try:
@@ -119,6 +120,7 @@ try:
             saidas.append(s)
         if not all(os.path.isdir(s) for s in saidas):
             continue
+        # CA3 estacao/navegador-gerenciado (mesmos bytes; sem politica repetida entre arquivos)
         cmp = filecmp.dircmp(*saidas)
         iguais = not (cmp.left_only or cmp.right_only or cmp.diff_files)
         for sub in cmp.subdirs.values():

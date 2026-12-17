@@ -135,6 +135,7 @@ class FluxoDePull(unittest.TestCase):
         return h
 
     # ------------------------------------------------------------ caminho feliz
+    # CA5 gestao/configuracao-como-codigo (aceita o pacote do proprio tenant)
     def test_primeira_aplicacao_e_depois_sem_novidade(self):
         h = self.publicar("a", 2)
         r = self.m.puxar()
@@ -162,6 +163,7 @@ class FluxoDePull(unittest.TestCase):
         self.assertIn(trecho, r.stderr)
         self.assertIsNone(self.m.atual())
 
+    # CA5 gestao/configuracao-como-codigo
     def test_pacote_adulterado(self):
         h = self.publicar("a", 2)
         arq = [p for p in self.m.esp_t.glob("pacote-*") if not p.name.endswith((".minisig", ".json"))][0]
@@ -178,6 +180,7 @@ class FluxoDePull(unittest.TestCase):
         self.assertEqual(r.returncode, 4)  # sem o .minisig o agente trata como pacote inacessivel
         self.assertIsNone(self.m.atual())
 
+    # CA5 gestao/configuracao-como-codigo
     def test_pacote_assinado_pela_chave_de_outro_tenant(self):
         self.m.autorizar(tenant="outra-prefeitura", chave="outro")
         self.publicar("a", 2, chave="outro")
@@ -203,6 +206,7 @@ class FluxoDePull(unittest.TestCase):
         r = self.m.puxar(agora=iso(agora() + __import__("datetime").timedelta(days=3)))
         self.assertEqual(r.returncode, 2)
 
+    # CA5 gestao/configuracao-como-codigo
     def test_pacote_expirado(self):
         self.m.autorizar(dias=400)
         self.m.revogar(dias=400)

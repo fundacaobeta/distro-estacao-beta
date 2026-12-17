@@ -42,7 +42,7 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 - **CA11 (R15, R16).** O arquivo de origem existe e lista a camada de cada chave. Usuário comum não consegue gravar nos arquivos de política.
 - **CA12 (R1, R2).** Teste de comportamento automatizado tenta (a) abrir página de configuração restrita, (b) instalar extensão fora da lista, (c) mudar a página inicial, (d) abrir site fora da lista do perfil legado e (e) acessar site interno com Kerberos. Cada tentativa é bloqueada ou funciona conforme a variante.
 - **CA13.** A matriz de variantes (núcleo puro, secretaria Saúde, secretaria Educação, perfil legado, máquina compartilhada, Escolar) passa em todos os testes acima.
-- **CA14.** Medição em máquina real de 2 GB com 3 sites de governo: Chromium próximo de 665 MiB, com registro da diferença para a referência da #60.
+- **CA14.** Medição em máquina real de 2 GB com 3 sites de governo: Chromium próximo de 665 MiB <!-- evidencia: lab/resultados/rodada-1/de.jsonl ([sessao=xfce,navegador=chromium].pss_usuario_kib-[sessao=xfce,navegador=nenhum,rep=1].pss_usuario_kib)/1024=665~1 -->, com registro da diferença para a referência da #60.
 
 ## 5. Fora de escopo
 

@@ -25,6 +25,7 @@ function gerarEventos() {
   return prepararEventos(ag.fechar(T0 + JANELA_MS), ['exemplo.com.br']);
 }
 
+// CA3 gestao/extensao-navegador
 test('eventos gerados so tem campos permitidos e nenhum dado sensivel', () => {
   const eventos = gerarEventos();
   assert.ok(eventos.length >= 4);

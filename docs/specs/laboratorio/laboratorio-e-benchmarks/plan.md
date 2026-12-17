@@ -25,7 +25,7 @@ O nível 1 serve para comparar candidatos barato e rápido. O nível 2 decide, p
 | PDF e caixas de palavras | poppler-utils (`pdftotext -bbox`, `pdfinfo`) | GPL-2.0 | Usado no layout |
 | Leitura de DOCX/XLSX de referência | python-docx, openpyxl, lxml | MIT, BSD | Referência de texto e fórmulas |
 | Régua de layout | LibreOffice, só em laboratório | MPL-2.0 | Não entra na imagem do produto ([aplicativos/escritorio-somente-artcraft](../../aplicativos/beta-apps-artcraft/spec.md) e o ADR) |
-| Agentes medidos | osquery, Wazuh agent | Apache-2.0/GPL-2.0, GPL-2.0 | 20 e 26 MB na rodada 1 |
+| Agentes medidos | osquery, Wazuh agent | Apache-2.0/GPL-2.0, GPL-2.0 | 20 e 26 MB na rodada 1 <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024=20 --> |
 | Fontes métricas | Carlito, Caladea (SIL OFL), Tahoma do Wine (LGPL) | OFL, LGPL | Condição B do layout |
 | Build das imagens A, B e C | Containerfile e CI da spec estacao/base-e-build | a definir lá | Este plano só consome |
 | Planilha de campo | CSV versionado | n/a | Tempo de instalação, intervenções, horas-pessoa |

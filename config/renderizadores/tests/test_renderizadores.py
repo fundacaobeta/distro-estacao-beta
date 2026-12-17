@@ -27,6 +27,7 @@ class Base(unittest.TestCase):
 
 
 class Determinismo(unittest.TestCase):
+    # CA4 gestao/configuracao-como-codigo
     def test_duas_execucoes_geram_os_mesmos_bytes(self):
         self.assertEqual(_util.renderizar_exemplo(), _util.renderizar_exemplo())
 

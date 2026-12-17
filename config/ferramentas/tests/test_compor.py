@@ -20,6 +20,7 @@ def rejeitado(*camadas):
 class TravasSoReforcam(unittest.TestCase):
     """CA2: camada inferior nao afrouxa trava; camada inferior substitui padrao."""
 
+    # CA2 gestao/configuracao-como-codigo (barra camada inferior afrouxando trava)
     def test_secretaria_nao_libera_flatpak_de_usuario(self):
         msg = rejeitado(("orgao", {}), ("secretaria", {"travas": {"flatpak_usuario": "permitir"}}))
         self.assertIn("flatpak_usuario", msg)
@@ -77,6 +78,7 @@ class TravasSoReforcam(unittest.TestCase):
         self.assertIn("travas.usb", msg)
         self.assertIn("travas.sudo_local", msg)
 
+    # CA2 gestao/configuracao-como-codigo (camada inferior substitui padrao)
     def test_substituir_padrao_funciona(self):
         r = com(("estado", {"localizacao": {"fuso": "America/Rio_Branco"}}),
                 ("orgao", {"agente_pull": {"intervalo_horas": 4}}),

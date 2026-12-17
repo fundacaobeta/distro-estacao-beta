@@ -42,7 +42,7 @@ Nota: as tabelas de #8 que citavam LibreOffice e Okular como padrão (Escola, Sa
 | Upstream em alfa, com 50% a 60% de prontidão autodeclarada e fila de PR muito maior que a capacidade de revisão | Issues pequenas e reproduzíveis, corpus por URL e sha256, financiamento por marco |
 | Servidor sem editor para documento oficial crítico (assinatura A3, PDF/A, DOCX com senha) | Regra operacional (assinador gov.br, exceção registrada), piloto sem esses documentos |
 | Sem plano B por decisão do dono | Aceito pelo dono. Se o corte não for atingido, segue o trabalho com o upstream, e a data de corte é revista pelo dono |
-| Paginação diferente da do Word em documentos longos | Fontes métricas (já medido: 52% → 67%), issues com URL e sha256 |
+| Paginação diferente da do Word em documentos longos | Fontes métricas (já medido: 52% <!-- evidencia: lab/resultados/rodada-1/layout_A.jsonl 100*n([ext=docx,paginas_lo=@paginas_wc])/n([ext=docx])=52 --> → 67% <!-- evidencia: lab/resultados/rodada-1/layout_B.jsonl 100*n([ext=docx,paginas_lo=@paginas_wc])/n([ext=docx])=67 -->), issues com URL e sha256 |
 | Marca restrita do ArtCraft | Binário oficial sem alteração, ou renomear pacote com patch, ou licença escrita (critério K) |
 | Medida feita em arm64 e nightly | Repetir em x86_64 e na versão estável antes de promover |
 | Divergência com a política OSI/FSF (ADR proposto) | Licença dos apps é permissiva. Confirmar a licença de cada dependência do pacote |

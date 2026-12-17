@@ -46,6 +46,7 @@ fn exemplos() -> Vec<Value> {
 }
 
 #[test]
+// CA1 gestao/agente-beta
 fn exemplos_validos_passam_no_schema_e_nos_tipos() {
     let raiz = schema_raiz();
     for e in exemplos() {
@@ -57,6 +58,7 @@ fn exemplos_validos_passam_no_schema_e_nos_tipos() {
 }
 
 #[test]
+// CA1 gestao/agente-beta
 fn campos_proibidos_sao_rejeitados_em_qualquer_nivel() {
     let raiz = schema_raiz();
     for proibido in ["url", "titulo", "email", "usuario"] {
@@ -92,6 +94,7 @@ fn url_no_lugar_de_dominio_e_rejeitada() {
 }
 
 #[test]
+// CA1 gestao/agente-beta (campo extra)
 fn envelope_invalido_e_rejeitado() {
     let raiz = schema_raiz();
     let base = exemplos().remove(6);

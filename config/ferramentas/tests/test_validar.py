@@ -168,10 +168,12 @@ class Excecoes(Base):
             "dono": "beta-ti", "vencimento": vencimento,
         })
 
+    # CA3 gestao/configuracao-como-codigo
     def test_excecao_vencida_reprova(self):
         self._excecao(dt.date(2026, 1, 14))
         self.assertErro(validar_tenant(self.t), "excecao vencida em 2026-01-14")
 
+    # CA3 gestao/configuracao-como-codigo
     def test_excecao_a_15_dias_avisa(self):
         self._excecao(dt.date(2026, 1, 30))
         rel = validar_tenant(self.t)

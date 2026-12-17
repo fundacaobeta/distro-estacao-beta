@@ -148,6 +148,7 @@ class TestEquivalencia(unittest.TestCase):
         ("edicao forcada", S.maquina(serial="EXEMPLO-ADM-0003", ram_mb=7800, nivel=3), "administracao", "administrativo", [], "lite", "monitor antigo", "lite"),
     ]
 
+    # CA3 estacao/instalador-e-provisionamento
     def test_pergunta_e_precadastro_geram_o_mesmo_hash(self):
         for rotulo, sonda, fam, perfil, resp_mod, ed, just, extra_pre in self.CASOS:
             with self.subTest(rotulo):

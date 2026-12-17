@@ -22,14 +22,14 @@ perfil de uso (portaria, administrativo, arte, escola, saúde, quiosque) = confi
 | Componente | Papel | Licença |
 |---|---|---|
 | Xfce 4.20 | Candidato Lite (GTK, Orca, X11 estável) | GPL-2.0+ (conferir) |
-| LXQt | Candidato Lite (Qt, mais leve em 88–122 MiB) | LGPL-2.1+ / GPL (conferir) |
+| LXQt | Candidato Lite (Qt, mais leve em 88 <!-- evidencia: lab/resultados/rodada-1/de.jsonl media([sessao=lxqtm,navegador=nenhum].pss_usuario_kib)/1024=88 -->–122 MiB) | LGPL-2.1+ / GPL (conferir) |
 | KDE Plasma 6 | Candidato Comum; layout tipo Windows por padrão; Kiosk | GPL/LGPL |
 | Carlito, Caladea | Substitutas métricas de Calibri e Cambria | OFL-1.1 (Carlito); Caladea Apache-2.0 no Debian, OFL-1.1 no GitHub |
 | Liberation 2.x, Croscore (Arimo, Tinos, Cousine) | Arial, Times New Roman, Courier New | OFL-1.1 |
 | Taquoma, Springald (Zorin) | Tahoma, Trebuchet MS | OFL-1.1 |
 | Hindoe UI, Fauxdana, Intos, Outfit Gothic, Smack Dab | Segoe UI, Verdana, Aptos, Century Gothic, Impact | Conferir uma a uma. Intos: OFL-1.1 em repositório de terceiro. Smack Dab: licença não declarada na API do GitHub |
 | Zorin Exec Guard, tema CSS, barra de tarefas | Estudo e possível reuso | GPL-3.0+ (Exec Guard); GPL-2.0 (tema, barra, base de dados) |
-| Chromium | Navegador da edição, cerca de 665 MiB com 3 sites | BSD-3 e outras |
+| Chromium | Navegador da edição, cerca de 665 MiB <!-- evidencia: lab/resultados/rodada-1/de.jsonl ([sessao=xfce,navegador=chromium].pss_usuario_kib-[sessao=xfce,navegador=nenhum,rep=1].pss_usuario_kib)/1024=665~1 --> com 3 sites | BSD-3 e outras |
 | Orca | Leitor de tela | LGPL-2.1+ |
 | KDE Connect | Integração com celular no Plasma | GPL |
 
@@ -50,7 +50,7 @@ Não entra: Ubuntu, GNOME Shell com extensões de layout (quebram a cada versão
 ADRs referenciadas: `docs/adr/estacao/edicoes-lite-comum-escolar.md` (substitui `duas-edicoes-lite-e-comum`), `docs/adr/estacao/fontes-metricas-livres.md`, `docs/adr/estacao/chromium-navegador-padrao.md`, `docs/adr/estacao/visual-inspirado-no-zorin.md` (proposto).
 
 Escolhas locais:
-1. **Padrão provisório para teste:** a combinação (a), Xfce na Lite e Plasma na Comum, é o primeiro candidato, porque a #60 mostra Xfce a 160 MiB e LXQt a 88–122 MiB (diferença que não decide sozinha), e Xfce traz GTK, Orca e X11 estável. A decisão final sai do laboratório. A combinação (c), um ambiente só, reduz o QA pela metade e continua em teste.
+1. **Padrão provisório para teste:** a combinação (a), Xfce na Lite e Plasma na Comum, é o primeiro candidato, porque a #60 mostra Xfce a 160 MiB <!-- evidencia: lab/resultados/rodada-1/de.jsonl media([sessao=xfce,navegador=nenhum].pss_usuario_kib)/1024=160~1 --> e LXQt a 88–122 MiB (diferença que não decide sozinha), e Xfce traz GTK, Orca e X11 estável. A decisão final sai do laboratório. A combinação (c), um ambiente só, reduz o QA pela metade e continua em teste.
 2. **Escolar sem desktop novo.** A Escolar é configuração (perfil e DNS) sobre um desktop já testado, o que mantém o QA em dois ambientes gráficos no máximo.
 3. **Sem terceiro desktop.** Com equipe mínima, cada desktop extra soma matriz própria de login, bloqueio de tela, política de navegador, impressão, leitor de tela e atualização.
 4. **Fontes empacotadas como código.** A IA mantém o pacote e a regra de fontconfig. A pessoa aprova a licença de cada fonte.

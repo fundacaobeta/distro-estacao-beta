@@ -28,6 +28,7 @@ test('etld1: secao privada separa inquilinos', () => {
   assert.equal(etld1('github.io'), null);
 });
 
+// CA3 gestao/extensao-navegador
 test('etld1: rejeita IP, host de um rotulo e lixo', () => {
   for (const h of ['127.0.0.1', '10.1.2.3', '[::1]', '::1', 'localhost', 'intranet', '', 'a..b.com', 'a b.com', null, undefined, 42]) {
     assert.equal(etld1(h), null, String(h));
@@ -42,6 +43,7 @@ test('etld1: IDN em punycode', () => {
   assert.equal(etld1(new URL('https://www.ex\u00e1mplo.com.br/').hostname), 'xn--exmplo-qta.com.br');
 });
 
+// CA3 gestao/extensao-navegador
 test('dominioDaUrl: so http(s), sem caminho nem query', () => {
   assert.equal(dominioDaUrl('https://app.exemplo.com.br:8443/a/b?token=segredo#x'), 'exemplo.com.br');
   assert.equal(dominioDaUrl('chrome://settings'), null);

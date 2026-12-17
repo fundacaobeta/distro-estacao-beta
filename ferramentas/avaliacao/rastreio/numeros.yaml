@@ -1,0 +1,115 @@
+# Numeros principais citados no repositorio e a situacao da evidencia de cada um (R5).
+# situacao: marcado = o texto tem uma marca <!-- evidencia: ... --> na linha do trecho;
+#           sem     = nao ha arquivo de resultado versionado que reproduza o numero (nao inventar).
+# Quando um numero sem evidencia ganhar resultado versionado, acrescente a marca no texto e troque para "marcado".
+numeros:
+  - id: ram-xfce
+    descricao: RAM da sessao Xfce (160 MiB)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: Xfce 160 MiB
+    situacao: marcado
+  - id: ram-lxqt
+    descricao: RAM da sessao LXQt (88 MiB, sessao lxqtm)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: LXQt 88
+    situacao: marcado
+  - id: ram-mate
+    descricao: RAM da sessao MATE (142 MiB)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: MATE 142 MiB
+    situacao: marcado
+  - id: ram-plasma
+    descricao: RAM da sessao Plasma (462 MiB)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: Plasma 462 MiB
+    situacao: marcado
+  - id: ram-lxqt-122
+    descricao: Limite superior de 122 MiB da faixa do LXQt (88 a 122)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: a 122 MiB
+    situacao: sem
+    motivo: de.jsonl tem a sessao lxqtm (88 MiB) e a lxqt (38 MiB, so 4 processos); nenhuma linha reproduz 122 MiB.
+  - id: ram-chromium-3-sites
+    descricao: Chromium com 3 sites (665 MiB)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: Chromium usa cerca de 665 MiB
+    situacao: marcado
+  - id: ram-firefox-3-sites
+    descricao: Firefox com 3 sites (1.155 MiB)
+    arquivo: docs/specs/estacao/edicoes-e-ambiente-grafico/spec.md
+    trecho: cerca de 1.155 MiB
+    situacao: marcado
+  - id: ram-osquery
+    descricao: RAM do osquery (20 MB)
+    arquivo: docs/specs/estacao/travas-shadow-ti/plan.md
+    trecho: Cerca de 20 MB. Os dois agentes
+    situacao: marcado
+  - id: ram-wazuh
+    descricao: RAM do Wazuh agent (26 MB)
+    arquivo: docs/specs/estacao/travas-shadow-ti/plan.md
+    trecho: Cerca de 26 MB de PSS
+    situacao: marcado
+  - id: ram-beta-agente
+    descricao: RAM ociosa do BETA Agente (PSS de 2,5 a 2,8 MB)
+    arquivo: alicerce/agente/RESULTADOS.md
+    trecho: 2 541 a 2 787 kB
+    situacao: sem
+    motivo: alicerce/agente/medicao/medir-ram.sh existe, mas a saida das duas execucoes nao esta versionada (nao ha arquivo em lab/resultados/ nem em alicerce/agente/).
+  - id: artcraft-abertura-pdf
+    descricao: WordCraft abre 100% (152 documentos) e gera PDF em 99%
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: Abriu 100% dos DOC
+    situacao: marcado
+  - id: artcraft-perda-texto
+    descricao: Perda de texto de 0,28% das palavras
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: perda de texto de 0,28% das palavras
+    situacao: marcado
+  - id: artcraft-formulas
+    descricao: GridCraft com 7 de 16.893 formulas divergentes
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: 7 de 16.893 fórmulas divergentes
+    situacao: marcado
+  - id: artcraft-81-de-99
+    descricao: 81 de 99 DOCX sem perda de texto
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: 81 de 99 DOCX sem perda
+    situacao: sem
+    motivo: perda_texto_pdf.json tem 31 DOCX com perda zero. O 81 coincide com perda de ate 0,5%, mas o limiar nao esta declarado no texto nem no repositorio.
+  - id: artcraft-layout-docx
+    descricao: 67% dos DOCX com o mesmo numero de paginas (condicao B) e 52% sem as fontes (condicao A)
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: dos DOCX com o mesmo número de páginas da régua
+    situacao: marcado
+  - id: artcraft-layout-mediana-30
+    descricao: Mediana de 30% das palavras na mesma pagina e a ate 5 mm (e 11% sem as fontes)
+    arquivo: docs/specs/aplicativos/beta-apps-artcraft/spec.md
+    trecho: mediana de **30%** das palavras
+    situacao: sem
+    motivo: layout_B.jsonl da mediana de frac_5mm de 40,4% (todos), 48,8% (DOCX) e 33,6% (DOCX com mais de 3 paginas). Nenhuma definicao simples chega a 30%. A condicao A da 17,5% (todos) e 12,2% (DOCX longos), nao 11%.
+  - id: artcraft-rodada-1b
+    descricao: Caminho lab/resultados/rodada-1b/ citado na spec
+    arquivo: docs/specs/laboratorio/laboratorio-e-benchmarks/spec.md
+    trecho: A rodada 1b em `lab/resultados/rodada-1b/`
+    situacao: sem
+    motivo: a pasta nao existe. Os numeros equivalentes estao em lab/resultados/rodada-1/layout_B.jsonl e foram marcados la; o texto aponta para um caminho que nao existe.
+  - id: dns-qps-blocky
+    descricao: QPS do Blocky (48 mil)
+    arquivo: docs/specs/servidores/dns-e-filtragem/plan.md
+    trecho: Blocky 48 mil
+    situacao: marcado
+  - id: dns-qps-adguard
+    descricao: QPS do AdGuard Home (3,2 a 8,3 mil)
+    arquivo: docs/specs/servidores/dns-e-filtragem/plan.md
+    trecho: 3,2 mil
+    situacao: marcado
+  - id: victorialogs-bytes-por-consulta
+    descricao: Bytes por consulta/linha de log do VictoriaLogs (base do 0,8 / 16 / 55 GB por 30 dias)
+    arquivo: docs/specs/servidores/dns-e-filtragem/plan.md
+    trecho: Log por 30 dias identificável (VictoriaLogs)
+    situacao: sem
+    motivo: lab/dns/observabilidade/vl-disk.txt esta versionado vazio (0 bytes). So loki-disk.txt tem conteudo, e a tabela nao cita o Loki.
+  - id: opentofu-tempos
+    descricao: Tempos do OpenTofu (plan, apply, destroy)
+    situacao: sem
+    motivo: nenhum texto do repositorio cita tempo do OpenTofu e nao ha arquivo de resultado versionado em alicerce/infra/. Quando o numero for citado, versionar a saida da execucao antes.

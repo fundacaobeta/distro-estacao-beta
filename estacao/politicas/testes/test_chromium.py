@@ -156,6 +156,7 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(RAIZ, "chromium", "render.py"), "--edicao", "comum",
                         "--modelos", os.path.join(plantado, "m"), "--saida", os.path.join(plantado, "o"),
                         "--vars", os.path.join(d1, "vars.env")], capture_output=True, text=True)
+    # CA3 estacao/navegador-gerenciado [conteiner]
     confere(r.returncode != 0 and "repetida" in r.stderr, "politica duplicada plantada reprova o render")
 
     # --- 1b. extensao externa: instala sem politica, e bloqueada com a politica ---

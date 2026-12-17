@@ -36,6 +36,7 @@ class TestHashEValidacao(unittest.TestCase):
         self.assertEqual(self.m["hash_configuracao"], hash_configuracao(self.m["configuracao"]))
         self.assertEqual(len(self.m["hash_configuracao"]), 64)
 
+    # CA5 estacao/instalador-e-provisionamento
     def test_manifesto_adulterado_e_recusado(self):
         adulterados = []
         m = copy.deepcopy(self.m); m["configuracao"]["modulos"].append("dicom"); adulterados.append(("modulo", m))
