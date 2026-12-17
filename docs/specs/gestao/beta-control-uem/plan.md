@@ -7,7 +7,7 @@
               ▲  APIs somente leitura de cada instância
    ┌──────────┴───────────────────────────────┐
    │ Instância por prefeitura (tenant)         │   (descrita como código: Dokploy + OpenTofu)
-   │  Painel UEM (Fleet Free ou OpenUEM)       │ ◄── login OIDC: Keycloak do tenant
+   │  Painel UEM (Fleet Free sem ee/)          │ ◄── login SAML: Keycloak do tenant
    │  MDM Apple (a definir)   Headwind CE      │
    │  Remoto: MeshCentral ou RustDesk OSS      │
    └───────▲───────────▲───────────▲───────────┘
@@ -22,7 +22,7 @@
 - **Uma instância por prefeitura.** O multi-tenant do Fleet é pago e o do OpenUEM não tem papéis por prefeitura, então a separação é física. Cada instância é implantada por código (módulo OpenTofu e catálogo do Dokploy, `servidores/servidor-de-aplicacao`), e um tenant novo é um pull request.
 - **Painel agregado da Fundação.** Lê só contadores de cada instância (dispositivos, versão do pacote, conformidade) por API somente leitura. Dado pessoal e inventário individual não saem do tenant por padrão.
 - **Linux.** Aplicação de política é feita pelo agente de pull (timer, não residente, definido em `gestao/configuracao-como-codigo`). O osquery é o único agente residente de observação e confere o estado aplicado. Wazuh é opcional.
-- **Windows.** Onde há AD, a GPO continua. O agente do painel faz inventário e aplicativos. Sem AD, o painel escolhido (OpenUEM com Winget, ou Fleet Free) faz a política.
+- **Windows.** Onde há AD, a GPO continua. O agente do painel faz inventário e aplicativos. Sem AD, o Fleet Free faz a política por scripts (a instalação de pacote é Premium). O OpenUEM com Winget é o fallback documentado.
 - **Apple e Android.** MDM por plataforma, em instância própria do tenant. Dependem de decisão e contas externas (seção 4).
 - **Suporte remoto.** Sob demanda: o pedido de suporte inicia o serviço remoto, o usuário consente, e o serviço para ao fim.
 
@@ -31,8 +31,9 @@
 | Componente | Função | Licença | Manutenção | Risco |
 |---|---|---|---|---|
 | osquery 5.x | Agente residente de observação, inventário e deriva | Apache-2.0 / GPL-2.0 (dupla) | Baixa | Tabelas aprovadas. 20 MB medidos <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024=20 --> (#60) |
-| Fleet Free (candidato) | Painel de inventário, consultas, políticas, MDM Apple básico | MIT, exceto `ee/` (assinatura) | Média | `ee/` e proxy Android do Fleet. Sem papéis |
-| OpenUEM (candidato) | Painel de desktop: inventário, Winget, Flatpak, Brew, bloqueio e limpeza | Apache-2.0 | Média | Fator ônibus 1 (cerca de 98% dos commits). 0.x. Sem Android nem iOS |
+| Fleet Free compilado pela Beta (padrão) | Painel de inventário, consultas, políticas, scripts, MDM Apple básico. Servidor com painel web e agente fleetd/orbit, ambos sem `ee/` | MIT (`ee/` fora do build) | Média: 23 pacotes de substituto e reescrita de imports a cada tag | Sem papéis por tenant. Sem identidade de host por TPM nem assinatura HTTP (agente). Proxy Android do Fleet a conferir |
+| Valkey 8.1 | Cache e filas do Fleet (consulta ao vivo) | BSD-3-Clause | Baixa | Versão fixada. Substitui o Redis 7.4 (RSALv2/SSPL) |
+| OpenUEM (fallback documentado) | Painel de desktop: inventário, Winget, Flatpak, Brew. Sem consulta ao vivo, sem papéis, sem bloqueio nem limpeza | Apache-2.0 | Média | Fator ônibus 1 (cerca de 98% dos commits). 0.x. Sem Android nem iOS. Teste encerrado em 17/12/2026 |
 | Wazuh agent (opcional) | FIM, avaliação de configuração, logs | GPL-2.0 / Apache-2.0 | Média | 26 MB medidos <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> (#60). Só em 4 GB ou mais ou sob pedido do órgão |
 | Headwind MDM Community | Android | Apache-2.0 | Média | Agente oficial só. Recompilar o agente é bloqueado pelo Play Protect |
 | AMAPI + proxy da Fundação (alternativa Android) | Android | API do Google. Proxy: código novo pequeno | Alta | Exige contrato por órgão e aceite do Google |
@@ -72,23 +73,27 @@ ADRs referenciadas:
 - `produto/equipe-ia-e-comunidade`: escolher o que dá menos manutenção.
 - `produto/politica-de-licencas-osi-fsf`: componentes críticos só OSI/FSF.
 
-Decisões do dono registradas em #54 e #55: Premium fora, instância por prefeitura com painel agregado da Fundação, bloqueio e limpeza remota por OpenUEM ou scripts assinados, papéis por Keycloak e Git, auditoria por Git e Wazuh, Android por Headwind Community ou AMAPI direta, Apple dependente da conta paga e aceita, e limite de 2 agentes.
+Decisões do dono registradas em #54 e #55: Premium fora, instância por prefeitura com painel agregado da Fundação, bloqueio e limpeza remota por scripts assinados do pacote do tenant (o OpenUEM não tem essas funções, conferido na PoC), papéis por Keycloak e Git, auditoria por Git e Wazuh, Android por Headwind Community ou AMAPI direta, Apple dependente da conta paga e aceita, e limite de 2 agentes.
 
 Escolhas locais do plano:
 
-- **L1.** O painel padrão sai da PoC. Critério de desempate: menos manutenção e menos dependência de um mantenedor. Se o Fleet Free vencer, só se usa o que está fora de `ee/`. Se o OpenUEM vencer, a Beta contribui upstream e mantém a saída documentada para o outro.
+- **L1.** O painel padrão saiu da PoC de 17/12/2026: Fleet Free compilado pela Beta, só com o que está fora de `ee/`. Critério: menos manutenção e menos dependência de um mantenedor. O OpenUEM fica como saída documentada.
 - **L2.** Suporte remoto sob demanda em todas as edições. Isso respeita o limite de 2 agentes e a RAM de 2 GB (a sugestão de #55 era residente em 4 GB, sem decisão do dono, e o plano não a adota).
 - **L3.** Apple em fases: macOS e dispositivos Apple pelo MDM do painel escolhido (Fleet Free tem MDM Apple básico no plano gratuito). Se o painel não cobrir, NanoMDM mais código mínimo. A conta Apple Developer e o D-U-N-S do ABM são ações humanas. Até o MDM existir, o macOS é gerenciado de forma limitada pelo osquery.
 - **L4.** Android em fases: Headwind Community com o agente oficial no laboratório, e a consulta ao Google em paralelo. A decisão entre Headwind e AMAPI com proxy espera a contagem de aparelhos.
 - **L5.** O painel agregado da Fundação começa como um relatório gerado pelo CI a partir das APIs, e não como um sistema novo.
 - **L6.** O agente de pull é o mecanismo de aplicação no Linux. O painel não executa política no Linux por conta própria, para não ter dois motores de configuração.
+- **L7.** O agente fleetd/orbit também é compilado pela Beta sem `ee/` (3 substitutos), e o pacote da estação traz `--disable-updates`. O orbit oficial leva `ee/` e não atende ao CA11. Custo: sem identidade de host por TPM e sem assinatura HTTP, e as atualizações do agente passam a ser pacotes da cadeia da Beta.
+- **L8.** O cache do Fleet é o Valkey, em versão fixada, porque o Redis 7.4 é RSALv2/SSPL.
+- **L9.** O painel exige HTTPS na instância (o cookie `__Host-token` só existe sob TLS). O TLS vem do servidor Fleet ou do proxy do catálogo Dokploy.
 
 ## 5. Riscos e mitigação
 
 | Risco | Mitigação |
 |---|---|
-| OpenUEM com fator ônibus 1, versão 0.x e escala não testada | PoC com 50 máquinas e depois carga com 1.000 simulados. Saída: Fleet Free |
-| Fleet Free sem papéis e com `ee/` de licença paga | Instância por tenant, varredura de licença (CA11), saída: OpenUEM |
+| OpenUEM (fallback) com fator ônibus 1 e versão 0.x | Só entra se o build sem `ee/` deixar de ser mantível. Teste de escala não feito, de propósito |
+| Fork mecânico do Fleet (imports `ee/` e substitutos) quebra a cada tag | `fleet/build-semee.sh` roda a cada tag. Símbolo novo de `ee/` vira erro de compilação. CI com `go list -deps` |
+| Fleet Free sem papéis e com `ee/` de licença paga | Instância por tenant, build próprio sem `ee/` e varredura de `go list -deps` (CA11), saída: OpenUEM |
 | Muitas instâncias para operar com 1 IA e 1 a 2 pessoas | Instância como código, atualização por canal, relatório agregado, parceiro do consórcio para suporte |
 | Android: Google bloqueia agente recompilado e AMAPI exige contrato por órgão | Usar o agente oficial, adiar até contar aparelhos, consulta ao Google |
 | Apple: certificado APNs expira e exige reinscrever tudo | Mesmo Apple ID, alerta 30 dias antes, procedimento no runbook |

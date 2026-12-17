@@ -1,0 +1,5 @@
+Valkey 8.1.13 (valkey/valkey:8.1.13-alpine3.25, BSD-3-Clause: COPYING da tag e API do GitHub) no lugar do redis:7-alpine (7.4.12). 2026-12-17.
+Servidor Fleet sem ee/ (arm64) com FLEET_REDIS_ADDRESS=valkey:6379, mesmo MySQL.
+hosts: beta-control-est-debian-1 online; beta-control-est-fedora-1 online (40 s depois do reinício)
+consulta ao vivo SELECT version FROM osquery_info: targeted 2, responded 2, error null, osquery 5.24.1
+valkey-cli dbsize: 9 chaves (estado da campanha de consulta e filas do Fleet)

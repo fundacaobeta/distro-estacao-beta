@@ -6,7 +6,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 
 - [ ] T1 Repetir a medição de PSS e CPU do osquery e do Wazuh em máquina x86 real de 2 GB e de 4 GB, 7 dias. Resultado: tabela que substitui os 20 MB e 26 MB do contêiner arm64 (#60). [humano] fornecer as máquinas e o acesso físico (pedir a lista de modelos a Betim).
 - [ ] T2 PoC com 50 máquinas, confirmando o Fleet Free sem `ee/` como padrão e medindo o OpenUEM como fallback: Fleet Free × OpenUEM em inventário, instalação de aplicativo, política por pull, telemetria, deriva, RAM e CPU. Resultado: planilha e recomendação de painel (CA1). [humano] liberar 50 máquinas em Betim, começando pelo Windows atual.
-- [ ] T3 Teste de carga com 1.000 agentes simulados no painel escolhido, com projeção para 7.000 e critério de latência definido. Resultado: relatório publicado (CA12).
+- [ ] T3 (PoC rodada em 17/12 até 1.000 agentes simulados, ver `alicerce/control/poc/resultados/carga-*.txt`; falta rodar em x86 real) Teste de carga com 1.000 agentes simulados no painel escolhido, com projeção para 7.000 e critério de latência definido. Resultado: relatório publicado (CA12).
 - [ ] T4 Medir MeshAgent e RustDesk (RAM, CPU, sessão) e testar em Wayland e X11. Resultado: escolha de um suporte remoto sob demanda (CA9).
 - [ ] T5 Ver o que o Fleet Free faz de verdade no Windows e no macOS sem `ee/`. Resultado: matriz de capacidades da seção 12 de #54 com os campos "?" resolvidos.
 - [ ] T6 [humano] Pedir à Apple o acesso ao certificado de fornecedor MDM, ou confirmar o caminho de MDM do painel escolhido, e decidir quem é o titular da conta Apple Developer. Resultado: pedido enviado ou decisão de adiar, por escrito. É o item de maior prazo.
@@ -19,7 +19,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [ ] T10 Ligar o login do painel ao Keycloak e mapear `beta-ti`, `beta-suporte`, `beta-auditor`. Resultado: CA6 verde.
 - [ ] T11 Teste que falha se uma consulta usar tabela do osquery fora da lista (CA10). Resultado: teste verde no pipeline.
 - [ ] T12 Integrar o agente de pull (de `gestao/configuracao-como-codigo`) com o painel: relato do hash aplicado e conferência de deriva por osquery. Resultado: deriva aparece no painel.
-- [ ] T13 Bloqueio e limpeza remota por OpenUEM ou por script assinado do pacote do tenant, com registro no Git. Resultado: CA5 verde.
+- [ ] T13 Bloqueio e limpeza remota por script assinado do pacote do tenant, executado pelo painel, com registro no Git. Resultado: CA5 verde.
 
 ## Fase 2: multi-tenant e painel agregado
 
@@ -41,4 +41,4 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [ ] T22 Decisão escrita sobre um terceiro agente residente, se algum for pedido, com medição. Resultado: ADR futura ou "não adotar" registrado.
 - [ ] T23 Runbooks: inscrever máquina, tirar máquina do parque, renovar APNs, trocar de painel (saída). Resultado: documento testado no laboratório.
 - [ ] T24 Enviar as correções ao upstream do painel escolhido (OpenUEM ou Fleet) quando a PoC achar defeitos. Resultado: issues ou PRs abertos, segundo as regras de cada projeto. [humano] aprovar a publicação externa.
-- [ ] T25 Compilar o Fleet Free a partir do fonte sem o diretório `ee/`, com SAML 2.0 no Keycloak, e publicar o build assinado. Resultado: CA6 e CA11 verdes; se o build for inviável, registrar o motivo e adotar o OpenUEM (ADR `gestao/fleet-free-compilado-pela-beta`).
+- [ ] T25 Compilar o Fleet Free (servidor com painel e agente fleetd/orbit) a partir do fonte sem o diretório `ee/`, com SAML 2.0 no Keycloak e Valkey, e publicar o build assinado. Provado na PoC de 17/12 (`alicerce/control/poc/`: build, `go list -deps`, painel e SAML num Chrome, estação Debian inscrita); falta a assinatura e o CI. Resultado: CA6 e CA11 verdes; se o build for inviável, registrar o motivo e adotar o OpenUEM (ADR `gestao/fleet-free-compilado-pela-beta`).

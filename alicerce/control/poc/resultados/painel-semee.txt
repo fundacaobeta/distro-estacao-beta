@@ -1,0 +1,7 @@
+Painel web no build sem ee/ com a tag full (2026-12-17). Binário segredos/fleet-noee-full-linux-arm64, sha256 1bc6aad79ae14fb3294d853510403d779385bf89f5bbf15639183b343ef8007a.
+frontend: yarn install --frozen-lockfile + webpack (NODE_ENV=production), node 24.18, webpack 5.105; go-bindata embute assets/ e templates (como make generate-go).
+go list -tags fts5,netgo,full -deps ./cmd/fleet: 0 pacotes .../v4/ee/.
+GET /login 200 text/html; /assets/bundle-*.js 200 (2,8 MB), bundle-*.css 200. Sem o panic "Assets may not be used when running Fleet as a library".
+Chrome headless (puppeteer-core, fleet/testar-painel.mjs), com TLS: botão "Sign in with SSO" -> Keycloak 26.4 -> volta ao Fleet em /dashboard -> menu Hosts, Software, Reports, Policies (observer: sem Settings) -> lista com as 3 estações online. 0 erros de JavaScript.
+Em http o login SSO cai de volta em /login: o servidor grava o cookie "__Host-token" (Secure) e o frontend, em http, procura "token". Em produção o painel exige https (servidor com TLS ou proxy do tenant). A PoC usou fleet/proxy-tls (https://localhost:8443 -> 8412) e server_url https durante o teste; depois voltou a http.
+Capturas: painel-1-login.png, painel-3-hosts-sso.png. testar-saml.py (sem navegador) continua passando no build com painel.

@@ -1,0 +1,9 @@
+Agente fleetd/orbit compilado pela Beta sem ee/ (2026-12-17), Debian 13 arm64 em contêiner com systemd.
+orbit sha256 72190642acdeb4ab7225d146f5211ef0bea8a7539c782449ec896bf1ed7375f0 (linux/arm64, -trimpath, versão 1.65.0); amd64 26e83d104440d92c70ea77fc4b54796eda6021dc0ca7514b39cb7f4794830249
+go list -deps ./orbit/cmd/orbit (fonte sem ee/): 0 pacotes .../v4/ee/; 4 pacotes .../v4/semee/ (securehw, hostidentity, httpsigproxy, pkg/hostidentity/types)
+strings no binário: 0 ocorrências de "fleet/v4/ee/"
+pacote: segredos/pacotes/fleet-semee-linux-arm64.deb sha256 05cefe8d286b36af6ae2be8c789b2322ce0bd29b15d9278627193b44072e8936
+inscrição: beta-control-est-semee-1 online, osquery 5.24.1; sha256 do binário instalado == sha256 do build
+consulta ao vivo no host 3: os_version "Debian GNU/Linux 13 (trixie)", erro null
+script síncrono no host 3: saída "ola-beta", exit_code 0 (pacote com --enable-scripts)
+ORBIT_FLEET_MANAGED_HOST_IDENTITY_CERTIFICATE=true: "run orbit failed ... identidade de host por certificado e TPM desligada nesta compilação da Beta (sem ee/)" (falha fechada)

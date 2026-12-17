@@ -1,0 +1,19 @@
+T3: 500 agentes simulados (osquery-perf, modelos ubuntu_22.04 e rhel_9, seed 42), servidor sem ee/ arm64 nativo, MySQL 8.0 (buffer pool 1 GiB), Valkey 8.1.13.
+Hosts no Fleet: 649 (online 463). Partida 180 s; janelas: partida = 0 a 270 s; regime = últimos 180 s.
+PARTIDA
+  amostras 54
+  servidor Fleet: CPU média 4% (máx 10%), RAM média 128 MiB (máx 136)
+  MySQL: CPU média 5% (máx 15%), RAM média 625 MiB (máx 667)
+  gerador osquery-perf (Mac): CPU média 2% de um núcleo, RSS 89 MiB
+  API hosts50: mediana 13 ms, p95 31 ms, máx 127 ms (54 chamadas)
+  API contagem: mediana 4 ms, p95 7 ms, máx 9 ms (54 chamadas)
+  API me: mediana 2 ms, p95 3 ms, máx 6 ms (54 chamadas)
+REGIME
+  amostras 36
+  servidor Fleet: CPU média 2% (máx 6%), RAM média 135 MiB (máx 136)
+  MySQL: CPU média 2% (máx 4%), RAM média 666 MiB (máx 668)
+  gerador osquery-perf (Mac): CPU média 2% de um núcleo, RSS 88 MiB
+  API hosts50: mediana 14 ms, p95 30 ms, máx 58 ms (36 chamadas)
+  API contagem: mediana 4 ms, p95 5 ms, máx 6 ms (36 chamadas)
+  API me: mediana 2 ms, p95 2 ms, máx 8 ms (36 chamadas)
+Latência no servidor por rota, no regime (campo took do log; só rotas com 20 ou mais chamadas), em ms:

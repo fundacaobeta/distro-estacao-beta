@@ -7,7 +7,7 @@ FLEETCTL_VERSAO=5.0.0
 mkdir -p segredos/pacotes bin
 [ -f fleet/.env ] || printf 'BETA_FLEET_DB_SENHA=%s\n' "$(openssl rand -hex 12)" > fleet/.env
 [ -x bin/fleetctl ] || curl -fsSL "https://github.com/fleetdm/fleet/releases/download/fleet-v${FLEETCTL_VERSAO}/fleetctl_v${FLEETCTL_VERSAO}_macos.tar.gz" | tar xz -C bin --strip-components=1
-(cd fleet && docker compose --env-file .env up -d mysql redis)
+(cd fleet && docker compose --env-file .env up -d mysql valkey)
 until docker inspect -f '{{.State.Health.Status}}' beta-control-fleet-mysql | grep -q healthy; do sleep 2; done
 (cd fleet && docker compose --env-file .env run --rm fleet fleet prepare db >/dev/null && docker compose --env-file .env up -d fleet)
 until curl -fs localhost:8412/healthz >/dev/null; do sleep 2; done

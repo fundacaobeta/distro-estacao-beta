@@ -9,8 +9,10 @@ Legenda de evidência: **provado** (comando rodado aqui, resultado abaixo), **fo
 A primeira rodada (16/12) parou com o disco cheio e o Docker em pane. Na retomada, depois do reinício do Docker Desktop pelo dono, rodou:
 
 - **Provado agora:** Fleet Free de volta no mesmo volume (o MySQL reabriu sem recriar), inscrição das estações Debian 13 e Fedora 42 com fleetd, OpenUEM pelo compose oficial com uma estação inscrita, medição de RAM e CPU parada e em consulta, login SAML do Fleet com o Keycloak 26.4, bloqueio de tabelas no agente com `--disable_tables` (T12) e **build do servidor Fleet sem `ee/`**, rodando no lugar do oficial (§11).
-- **Não rodou:** a carga T3 com osquery-perf. O disco livre caiu a 9,8 GB durante o build (abaixo do limite de 10 GB) e o uso desta frente passou do teto de 5 GB (§12). O script `ferramentas/carga-fleet.sh` continua só escrito, e não há projeção para 7.000.
+- **Não rodou na primeira retomada (rodou na segunda, §15):** a carga T3 com osquery-perf. O disco livre caiu a 9,8 GB durante o build (abaixo do limite de 10 GB) e o uso desta frente passou do teto de 5 GB (§12). O script `ferramentas/carga-fleet.sh` continua só escrito, e não há projeção para 7.000.
 - **Incidentes de outras frentes:** durante a rodada, os contêineres parados `beta-control-fleet-server` e `beta-control-fleet-semee` e a imagem `debian:13` sumiram sem que esta frente os removesse. A emulação amd64 também quebrou: o servidor oficial voltou com `exec /usr/bin/fleet: exec format error`. O servidor sem `ee/` é arm64 nativo e não depende dela.
+
+**Segunda retomada, 17/12 (decisões D5 e do coordenador).** Provado agora: Valkey no lugar do Redis (§14.1), fleetd/orbit compilado sem `ee/` e inscrito numa estação Debian (§14.2), painel web no build sem `ee/` com login SAML num Chrome real (§14.3), carga T3 com 200, 500, 1.000 e 2.000 agentes simulados (§15) e OpenUEM encerrado como teste. Nada foi apagado.
 
 ## 1. Licenças (custo zero)
 
@@ -27,7 +29,7 @@ A primeira rodada (16/12) parou com o disco cheio e o Docker em pane. Na retomad
 | RustDesk Server Pro | comercial | README do rustdesk-server aponta para a página de preço | **fora** |
 | MySQL 8.0 (Fleet) | GPL-2.0 da edição Community | o log do contêiner diz `MySQL Community Server - GPL` (8.0.46) | dentro |
 | Keycloak 26.4 | Apache-2.0 | não reconferida nesta PoC | não verificado |
-| Redis 7 (Fleet) | 7.2 e anteriores BSD-3; 7.4+ RSALv2/SSPL; 8+ inclui AGPL | **provado:** `redis-server --version` na imagem `redis:7-alpine` da PoC devolve `v=7.4.12`; a licença de cada faixa não foi reconferida na fonte | **fora como está**: fixar `redis:7.2` ou trocar por Valkey (BSD-3, não testado) |
+| Redis 7 (Fleet) | 7.2 e anteriores BSD-3; 7.4+ RSALv2/SSPL; 8+ inclui AGPL | **provado:** `redis-server --version` na imagem `redis:7-alpine` da PoC devolve `v=7.4.12`; a licença de cada faixa não foi reconferida na fonte | **resolvido em 17/12:** Valkey 8.1.13 (BSD-3-Clause: `COPYING` da tag 8.1.13 e API do GitHub), provado com o Fleet sem `ee/` (§14.1) |
 | PostgreSQL 17, NATS (OpenUEM) | PostgreSQL License, Apache-2.0 | não verificado na fonte | não verificado |
 
 **Achado L1 (muda o desenho).** O binário oficial do Fleet compila o código de `ee/`: `cmd/fleet/serve.go` (fleet-v5.0.0, linhas 29 a 38) importa `ee/server/service`, `ee/server/licensing`, `ee/server/scim` e outros. A licença EE diz que o Software "may only be used in production" com assinatura. Fleet trata o uso sem chave como gratuito, mas o texto não separa "código presente" de "função ativada". O CA11 ("nenhum componente `ee/` é carregado em produção") **não é atendido pelo binário oficial**. A Fundação, como operadora das instâncias, também distribuiria um binário com código EE. Saídas: parecer jurídico [humano]; ou build próprio sem `ee/` (exige stubs, vira manutenção de fork); ou OpenUEM. **Atualização de 17/12:** o build próprio do servidor foi provado (§11), mas o agente fleetd também leva `ee/` (L9).
@@ -96,7 +98,7 @@ Mac arm64, VM do Docker com 7,7 GiB, uma leitura de `docker stats --no-stream` p
 
 O `fleetctl package` grava `CPUQuota=20%` na unidade systemd (documentado no `--help`, não conferido na unidade instalada).
 
-**T3 (carga) não rodou** e não há projeção para 7.000. O motivo foi o disco (§0). Ressalvas para quando rodar: o servidor deve ser o build arm64 nativo ou x86 real, nunca o amd64 emulado; o `osquery-perf` simula a conversa do agente, não o custo do osquery na estação; e o MySQL desta PoC usa um buffer pool de 128 MB, que precisa ser ajustado antes da extrapolação.
+**T3 (carga):** rodou na segunda retomada, com projeção para 7.000 e as ressalvas (§15). O servidor foi o build arm64 nativo, o MySQL ficou com buffer pool de 1 GiB, e o `osquery-perf` simula a conversa do agente, não o custo do osquery na estação.
 
 ## 5. T10 (Keycloak), T11 e T12 (tabelas)
 
@@ -136,21 +138,28 @@ Pelos critérios da spec e do plano (L1: menos manutenção e menos dependência
 
 Esta recomendação vem de fonte e documentação, não de medição. O CA1 continua aberto.
 
-## 8. Ajustes sugeridos às specs
+## 8. Ajustes às specs
 
-- `gestao/beta-control-uem` R7: aceitar "OIDC ou SAML 2.0 no Keycloak" (SAML provado), com metadados do IdP colados no GitOps, sem buscar URL privada.
-- CA11: "o binário do servidor é compilado pela Beta a partir da tag, sem o diretório `ee/`; `go list -deps ./cmd/fleet` não mostra pacote `.../v4/ee/`". Isso foi provado (§11) e dispensa o parecer jurídico sobre o binário oficial. O parecer continua necessário para o fleetd (§11, L9).
-- R3/R11/CA10: incluir o T12. A lista de tabelas barradas vai no `osquery.flags` do pacote e em `command_line_flags` do GitOps, com teste de `no such table` pela consulta ao vivo.
-- plan.md: tirar "bloqueio e limpeza" do OpenUEM; registrar que o `redis:7-alpine` hoje é 7.4.12 (fora do custo zero) e fixar `redis:7.2` ou Valkey.
-- plan.md, OpenUEM como fallback: registrar a chave privada de agente comum a todas as estações e a admissão manual.
+Aplicados em 17/12 (segunda retomada) em `docs/specs/gestao/beta-control-uem/` e no ADR `gestao/fleet-free-compilado-pela-beta`:
+- R5: o build próprio vale para o servidor e para o agente; Valkey no lugar do Redis; OpenUEM como fallback documentado.
+- R6, T13 e plano: bloqueio e limpeza saem do OpenUEM e ficam com o script assinado do pacote do tenant.
+- R7: SAML 2.0 provado (metadados colados, usuário criado antes, papel vem do Fleet, painel só em https).
+- R11 e CA10: a trava `--disable_tables` também em `command_line_flags` do GitOps (teste de igualdade ainda por escrever).
+- CA11: binário compilado pela Beta, conferido por `go list -deps` no servidor (tag `full`) e no orbit.
+- CA12 e T3: carga rodada até 2.000 agentes simulados; falta x86 real e o teste de reinício coletivo.
+- Plano: L7 (agente), L8 (Valkey), L9 (https) e a linha do OpenUEM.
+
+Ainda abertos:
+- plano, OpenUEM como fallback: registrar a chave privada de agente comum a todas as estações e a admissão manual (§2);
 - `gestao/inventario-auditoria-lgpd`: confirmar se `flatpak` é tabela padrão do osquery (não verificado).
 
 ## 9. Itens [humano]
 
 - [humano] Aprovar a limpeza listada no §12, ou mandar manter.
-- [humano] Parecer jurídico só sobre o **fleetd/orbit**: o `orbit/cmd/orbit` importa `ee/orbit/pkg/{hostidentity,httpsig,securehw}`, então o pacote fleetd oficial também leva código EE (§11). Fica pendente decidir entre parecer e build próprio do orbit.
-- [humano] Decidir quem mantém o fork: 20 arquivos de substituto (`fleet/semee/`, 20 pacotes) mais uma reescrita mecânica de imports, a refazer a cada tag.
-- [humano] Máquina x86 ou arm64 com disco folgado para a carga T3 e a projeção para 7.000.
+- [humano] Decidir quem mantém o fork: 23 pacotes de substituto (`fleet/semee/`: 20 do servidor e 3 do agente) mais a reescrita mecânica de imports, a refazer a cada tag, e a cadeia de atualização do agente (§14.2).
+- [humano] Máquina x86 com disco folgado para repetir a carga T3, o teste de reinício coletivo de 7.000 agentes e os 7 dias de PSS (T1).
+- [humano] Ao aprovar o fim da PoC, decidir se o `fleetctl` do administrador também será compilado pela Beta (hoje é o oficial, com `ee/`).
+- Resolvido: o parecer jurídico sobre o fleetd/orbit deixa de ser necessário, porque o agente da Beta é compilado sem `ee/` (§14.2).
 
 ## 11. Build do Fleet sem `ee/` (pergunta nova, D5)
 
@@ -178,19 +187,36 @@ Como foi feito (`fleet/build-semee.sh`): cópia da tag sem `ee/` e sem `frontend
 | Painel web `/login` | **cai** (panic `Assets may not be used when running Fleet as a library`) |
 
 O que quebra ou muda:
-- **Painel web:** não é efeito da remoção de `ee/`. O build não usou a tag `full` nem gerou os assets (`make generate`, com node/yarn). O `frontend/` é MIT (LICENSE da raiz) e nenhum arquivo `.ts`/`.tsx` importa `ee/` (busca no fonte). Ficou sem testar por causa do disco. É o próximo passo do build.
+- **Painel web:** não é efeito da remoção de `ee/`. Esse build não usou a tag `full` nem gerou os assets. O `frontend/` é MIT (LICENSE da raiz) e nenhum arquivo `.ts`/`.tsx` importa `ee/`. **Resolvido em 17/12 (§14.3).**
 - **Funções Premium:** continuam indisponíveis, como no oficial sem chave. A diferença é que nem com chave elas voltam, porque o `LoadLicense` substituto recusa qualquer chave.
 - **Identidade de host por certificado (SCEP/httpsig):** o substituto falha fechado. Um host marcado com certificado é recusado. Isso só acontece com o Premium.
 - **Android MDM:** perde as extensões `ee/` e fica com o serviço MIT. Não foi testado; fora do escopo Linux.
 - **Manutenção:** os 42 símbolos são a superfície do fork. A cada tag é preciso rodar `fleet/build-semee.sh`, e um símbolo novo aparece como erro de compilação (assim apareceram 4 nesta rodada: `fleetctl`, `Platform()`, os métodos do `UserCalendar` e a assinatura de `RegisterValidationRoutes`).
 
-**Achado L9 (muda o desenho).** O agente também carrega `ee/`: `orbit/cmd/orbit/orbit.go` importa `ee/orbit/pkg/hostidentity`, `httpsigproxy` e `securehw`, e `orbit/cmd/fetch_cert` importa `ee/orbit/pkg/scep`. O pacote fleetd oficial não atende ao CA11 sem parecer. Um build próprio do orbit segue o mesmo método (não tentado), mas a Beta passaria a operar também o canal de atualização TUF do agente, porque `ORBIT_UPDATE_URL=https://updates.fleetdm.com` baixa o binário oficial.
+**Achado L9 (muda o desenho; resolvido em §14.2).** O agente também carrega `ee/`: `orbit/cmd/orbit/orbit.go` importa `ee/orbit/pkg/hostidentity`, `httpsigproxy` e `securehw`, e `orbit/cmd/fetch_cert` importa `ee/orbit/pkg/scep`. O pacote fleetd oficial não atende ao CA11 sem parecer. Um build próprio do orbit segue o mesmo método (não tentado), mas a Beta passaria a operar também o canal de atualização TUF do agente, porque `ORBIT_UPDATE_URL=https://updates.fleetdm.com` baixa o binário oficial.
 
 ## 12. Limpeza e recursos
 
-Ficou no ar para quem continuar: `beta-control-fleet-mysql`, `beta-control-fleet-redis`, `beta-control-fleet-semee` (servidor sem `ee/`), `beta-control-keycloak`, `beta-control-est-debian-1` (com `--disable_tables`), `beta-control-est-fedora-1`, `beta-control-est-uem-debian-1`, mais os 6 contêineres `openuem-*`. O compose oficial do OpenUEM fixa `container_name` sem o prefixo da frente; volumes e rede saem com o prefixo `beta-control-openuem_`. Volumes: `beta-control-fleet-mysql`, `beta-control-openuem_pgdata`, `beta-control-openuem_jetstream`. Redes: `beta-control-fleet`, `beta-control-openuem_openuem`.
+**Estado em 17/12, fim da segunda retomada.** No ar: `beta-control-fleet-mysql` (buffer pool 1 GiB), `beta-control-fleet-valkey`, `beta-control-fleet-semee` (servidor sem `ee/`, com painel), `beta-control-keycloak`, `beta-control-est-debian-1` (com `--disable_tables`), `beta-control-est-fedora-1` e `beta-control-est-semee-1` (agente da Beta sem `ee/`). **Parados** (não removidos) por ordem do coordenador, porque o OpenUEM foi encerrado como teste: `openuem-console`, `openuem-cert-manager-worker`, `openuem-agents-worker`, `openuem-nats-server`, `openuem-ocsp-responder`, `openuem-db` e `beta-control-est-uem-debian-1`. Foi removido só `beta-control-fleet-redis` (troca pelo Valkey, prefixo da frente). Nenhum `prune`, nenhum `rmi`, nenhum `docker rm` fora do prefixo `beta-control-`.
 
-Disco desta frente (fora do Git, em `segredos/`): `gocache` 2,8 GB, `gomod` 1,8 GB, `fleet-src` 632 MB, `fleet-noee` 541 MB, binários 457 MB, pacotes 90 MB; imagens do OpenUEM 2,1 GB. O total passou do teto de 5 GB. Nada foi apagado sem aprovação; a lista para aprovar está no relatório.
+**Proposta de remoção (depende de aprovação do coordenador; nada foi apagado):**
+
+| Item | Tamanho | Motivo |
+|---|---|---|
+| contêineres `openuem-console`, `openuem-cert-manager-worker`, `openuem-agents-worker`, `openuem-nats-server`, `openuem-ocsp-responder`, `openuem-db` (parados) | 14 MB de camada gravável; 1,1 GB de imagens abaixo | OpenUEM encerrado como teste |
+| contêiner `beta-control-est-uem-debian-1` (parado) | 1,46 GB de camada gravável | estação do agente OpenUEM |
+| imagens `openuem/openuem-console`, `openuem/openuem-worker`, `openuem/openuem-ocsp-responder` | 401, 327 e 354 MB (1,08 GB) | só o OpenUEM as usa |
+| volumes `beta-control-openuem_pgdata` e `beta-control-openuem_jetstream` | 51 MB e 2 KB | estado do OpenUEM |
+| rede `beta-control-openuem_openuem` | 0 | rede do OpenUEM |
+| imagem `redis:7-alpine` | 59 MB | substituída pelo Valkey (7.4.12, RSALv2/SSPL) |
+| `segredos/fleet-ui/node_modules` | 917 MB | só serve para refazer o painel; o build de `fleet/build-painel.sh` o recria em cerca de 75 s |
+| `segredos/fleet-noee.bin`, `segredos/fleet-noee-linux-arm64`, `segredos/fleet-comee.bin` | 150, 140 e 158 MB | versões antigas do servidor (sem painel, nativo mac e com `ee/`). O `fleet-comee.bin` só serviu à comparação de §11 |
+| `segredos/pacotes/openuem-agent_0.11.0_arm64.deb` | 15 MB | só o OpenUEM |
+| `/tmp/beta-control-pptr` (fora do repositório; `puppeteer-core`, capturas e logs do proxy) | 33 MB | ferramenta de teste do painel; recria-se com `npm i puppeteer-core` |
+
+**Não proponho** remover `postgres:17` (742 MB) e `nats:latest` (25 MB): o compose do OpenUEM os baixou, mas outras frentes podem usá-los. Também fica o que a frente ainda usa: `segredos/gocache` (4,4 GB) e `segredos/gomod` (1,8 GB), necessários para recompilar sem rede; `segredos/fleet-src` (632 MB) e `segredos/fleet-noee` (653 MB), fonte e árvore sem `ee/`; as imagens `beta-control-estacao-*`; o volume `beta-control-fleet-mysql` (672 MB, agora com cerca de 4.500 hosts simulados). Para esvaziar só os hosts simulados do banco, o caminho é a API do Fleet, não o volume.
+
+**Disco desta frente** (fora do Git, em `segredos/`): `gocache` 4,4 GB, `gomod` 1,8 GB, `fleet-ui` 916 MB, `fleet-noee` 653 MB, `fleet-src` 632 MB, binários 0,9 GB, pacotes 150 MB. O uso passou do teto de 5 GB por causa do cache de compilação e dos módulos Go, que o coordenador mandou reaproveitar. Livre no fim: 30 GB.
 
 ## 13. Fontes
 
@@ -198,3 +224,77 @@ Disco desta frente (fora do Git, em `segredos/`): `gocache` 2,8 GB, `gomod` 1,8 
 - https://apt.openuem.eu/pool/main/ (openuem-agent_0.11.0_arm64.deb); openuem-docs `docs/02-Installation/02-Agent/02-linux.md`.
 - https://github.com/open-uem (openuem-docker commit 666f016f, openuem-docs, openuem-agent/go.mod, contribuidores, issues #238, #416, #436).
 - https://github.com/Ylianst/MeshCentral, https://github.com/Ylianst/MeshAgent (readme.md), https://github.com/rustdesk/rustdesk-server (README).
+
+## 14. Segunda retomada: Valkey, agente e painel sem `ee/`
+
+### 14.1 Valkey no lugar do Redis (provado)
+
+`fleet/compose.yml` troca `redis:7-alpine` (7.4.12, RSALv2/SSPL) por `valkey/valkey:8.1.13-alpine3.25` (BSD-3-Clause; o `COPYING` da tag 8.1.13 e a API do GitHub dizem `BSD-3-Clause`). O serviço passou a se chamar `valkey` e o servidor usa `FLEET_REDIS_ADDRESS=valkey:6379`. Com o servidor sem `ee/` no ar sobre o Valkey, as estações voltaram `online` em 40 s e a consulta ao vivo respondeu em 2 de 2 hosts, com 9 chaves no Valkey (`resultados/valkey-fleet.txt`). O contêiner antigo `beta-control-fleet-redis` foi removido (nome com o prefixo da frente).
+
+### 14.2 fleetd/orbit sem `ee/` (provado)
+
+**O que o `ee/` faz no agente.** `orbit/cmd/orbit/orbit.go` importa `ee/orbit/pkg/{hostidentity,httpsigproxy,securehw}`, e o `go list -deps` do orbit mostra ainda `ee/orbit/pkg/scep` e `ee/pkg/hostidentity/types`, trazidos por esses três. O uso fica num único bloco, atrás da flag `--fleet-managed-host-identity-certificate` (linhas 1291 a 1380): pede um certificado SCEP ao servidor com chave guardada no TPM 2.0, e depois assina cada requisição HTTP (RFC 9421) por um proxy local. Fora dessa flag, nenhum desses pacotes roda.
+
+**Como foi feito.** O mesmo método do servidor (§11): `fleet/semee/orbit/pkg/` tem 3 substitutos curtos. `securehw` mantém só os tipos que o orbit referencia. `hostidentity.Setup` devolve `ErrSecureHWUnavailable`. `httpsigproxy.NewProxy` devolve erro. `orbit/cmd/fetch_cert` (que só emite o certificado SCEP) sai da árvore. O `build-semee.sh` agora também confere `go list -deps ./orbit/cmd/orbit` e compila linux/arm64 e linux/amd64 (`segredos/orbit-noee-linux-*`).
+
+| Verificação | Resultado |
+|---|---|
+| `go list -deps ./orbit/cmd/orbit` na árvore sem `ee/` | 0 pacotes `.../v4/ee/`; 4 pacotes `.../v4/semee/` |
+| `strings` no binário linux/arm64 | 0 ocorrências de `fleet/v4/ee/` |
+| `go build` linux/arm64 e amd64, `CGO_ENABLED=0`, `-trimpath` | ok; arm64 26,8 MB (sha256 `72190642…5f0`) |
+| Pacote Debian arm64 (`agentes/empacotar-orbit-semee.sh`) | `fleetctl package --disable-updates --enable-scripts`, depois troca o binário do orbit pelo build da Beta e fixa `ORBIT_UPDATE_URL=https://atualizacoes.beta.invalid` |
+| Estação `beta-control-est-semee-1` (Debian 13 arm64, systemd) | orbit ativo, `orbit --version` = 1.65.0, sha256 do binário instalado igual ao do build, osqueryd 5.24.1, host `online` no Fleet |
+| Consulta ao vivo e script síncrono no host | `os_version` devolve Debian 13; script `echo ola-beta` devolve exit 0 |
+| Flag de identidade de host ligada à mão | o orbit encerra com `identidade de host por certificado e TPM desligada nesta compilação da Beta (sem ee/)`: falha fechada |
+
+**O que se perde.** (1) Identidade de host por certificado com chave no TPM: o servidor não tem como saber que a requisição veio daquele equipamento, e a defesa contra clone de `node_key` some. (2) Assinatura HTTP das requisições do agente. As duas só existem com a flag ligada, e o Fleet as vende no Premium. A compensação é o que já havia: o `enroll_secret` por tenant, TLS e o servidor em rede interna. Não é possível ligar a flag mesmo com o servidor sem `ee/`: o servidor também a recusa (o osquery-perf mostrou: 10% dos agentes simulados pedem certificado ao SCEP e recebem 404).
+
+**Três pontos que mudam a operação:**
+- **O canal de atualização.** O pacote oficial atualiza o orbit pelo TUF de `updates.fleetdm.com`, que entrega o binário oficial (com `ee/`). Por isso o pacote da Beta usa `--disable-updates`, e a atualização do agente passa a ser um pacote novo da cadeia da Beta. Essa é a manutenção que o ADR registra.
+- **O `fleetctl updates` é código `ee/`.** O próprio comando diz: "licensed under the Fleet EE License". Então a Beta não monta um repositório TUF com ele. O osqueryd embutido no pacote ainda vem do TUF oficial na hora de empacotar (é o binário do osquery, Apache-2.0/GPL-2.0, e não código do Fleet).
+- **O `fleetctl` do administrador** (oficial, baixado de `releases/`) contém o `ee/` e usou-se aqui para `package` e `setup`. Ele não vai à estação nem ao servidor. Um `fleetctl` próprio sem `ee/` não foi tentado.
+
+### 14.3 Painel web no build sem `ee/` (provado)
+
+`fleet/build-painel.sh` confere que `frontend/` não referencia `ee/`, copia o necessário para `segredos/fleet-ui` (`package.json`, `yarn.lock`, `frontend/`, `assets/`, `schema/`, `pkg/file/scripts/`), roda `yarn install --frozen-lockfile --ignore-scripts`, gera o parser SQL do osquery e o `webpack` de produção (node 24.18, webpack 5.105: 30 s, assets de 28 MB), embute `assets/` e os templates com `go-bindata` (`-tags full`) e compila com `fts5,netgo,full`. O `go list -deps` com a tag `full` continua com 0 pacotes `ee/`. O binário sem `ee/` com painel tem 170,8 MB (sha256 `1bc6aad7…007a`).
+
+- `GET /login` devolve 200 e o `bundle-*.js` de 2,8 MB também; o `panic` de "Assets may not be used when running Fleet as a library" sumiu.
+- **Login SAML no painel, num navegador.** `fleet/testar-painel.mjs` (puppeteer-core com o Google Chrome sem interface) abre `/login`, clica "Sign in with SSO", entra no Keycloak 26.4 como `auditor`, volta ao Fleet em `/dashboard` e abre a lista de hosts com as 3 estações online. O menu do `observer` mostra Hosts, Software, Reports e Policies. Sem erro de JavaScript (`resultados/painel-semee.txt` e as capturas `painel-1-login.png`, `painel-3-hosts-sso.png`). O `testar-saml.py` (sem navegador) também passou no build com painel.
+- **Achado: o painel só funciona em https.** Em http o login SSO volta para `/login`. O servidor grava o token no cookie `__Host-token` (exige `Secure`), e o frontend, sob http, procura um cookie chamado `token`. O teste usou um proxy TLS de laboratório (`fleet/proxy-tls`, autoassinado) e `server_url` em https durante o teste. Em produção, o TLS vem do próprio Fleet (`FLEET_SERVER_TLS=true`) ou do proxy do catálogo Dokploy. O agente não depende disso: o orbit fala http ou https conforme o pacote.
+- O Keycloak precisou aceitar `https://localhost:8443/*` como URL de retorno. O `keycloak-saml.sh` ainda configura só o http (laboratório).
+- Os `.png` de pré-visualização de funções Premium dentro de `assets/` são imagens, não código.
+
+## 15. T3: carga com o servidor sem `ee/`
+
+**Método.** `ferramentas/medir-carga.py N` sobe o `osquery-perf` (build do próprio fonte sem `ee/`, MIT, 0 pacotes `ee/` no grafo, nativo no Mac) com N agentes (modelos `ubuntu_22.04` e `rhel_9`, `--seed 42`, intervalos padrão: configuração a cada 1 min, consulta distribuída a cada 10 s, log a cada 10 s). A cada cerca de 5 s amostra o `docker stats` do servidor e do MySQL e mede 3 chamadas à API (`/hosts?per_page=50`, `/hosts/count`, `/me`). A partida espalha a inscrição por 120 s a 600 s, e o regime são os últimos 180 s depois de 90 s de folga. Disco livre antes de cada rodada: 21 GB ou mais (limite da tarefa: 12 GB). O MySQL passou a usar buffer pool de 1 GiB (`BETA_MYSQL_BUFFER=1G` no compose). Máquina: Mac arm64, VM do Docker com 10 CPUs e 7,7 GiB, onde também rodam o Keycloak e 3 estações.
+
+**Resultados** (regime = últimos 180 s; CPU do `docker stats` em % de um núcleo; "hosts no banco" inclui os hosts velhos das rodadas anteriores, que ficam `offline`). Dados em `resultados/carga-N.txt`.
+
+| Agentes pedidos | Online no fim (com as 3 estações reais) | Hosts no banco | Servidor: CPU, RAM | MySQL: CPU, RAM | `/hosts?per_page=50`: mediana, p95 | `/hosts/count` mediana | Erros do osquery-perf |
+|---|---|---|---|---|---|---|---|
+| 200 | 189 (*) | 189 | 3%, 119 MiB | 3%, 575 MiB | 14 ms, 21 ms | 5 ms | 0 |
+| 500 | 463 (*) | 649 | 2%, 135 MiB | 2%, 666 MiB | 14 ms, 30 ms | 4 ms | 0 |
+| 1.000 | 1.003 | 2.548 | 5%, 151 MiB | 3%, 788 MiB | 33 ms, 40 ms | 9 ms | 0 |
+| 2.000 (extra) | 2.003 | 4.548 | 9%, 177 MiB | 7%, 902 MiB | 51 ms, 56 ms | 13 ms | 0 |
+
+(*) Nas rodadas de 200 e 500 faltaram de 7% a 8% dos agentes simulados (186 e 460 online). O `osquery-perf` faz 10% dos agentes pedirem um certificado de identidade de host ao SCEP (`--http_message_signature_prob 0.1`, o padrão). O servidor sem `ee/` responde 404, e esses agentes não entram em operação, como esperado (§14.2). A rodada de 1.000 foi feita duas vezes: com o padrão ficaram 902 online (`resultados/carga-1000-com-10pct-assinatura-http.txt`), e com `--http_message_signature_prob 0` ficaram 1.003. As rodadas de 1.000 (segunda) e 2.000 usam o valor 0. Por isso 200 e 500 representam um pouco menos agentes que o pedido.
+
+Outros números do mesmo teste:
+- **Picos na partida (inscrição espalhada):** servidor sem `ee/` em até 15% de um núcleo (1.000) e 14% (2.000); MySQL em até 13%. Uma amostra isolada do MySQL chegou a 100% de um núcleo no regime de 2.000 e voltou a 3% na amostra seguinte (não identifiquei a causa; pode ser uma tarefa agendada do Fleet).
+- **Pior latência da API de leitura medida:** 1,26 s para `/hosts?per_page=50` durante a partida da segunda rodada de 1.000 agentes (`máx` das 78 amostras); no regime, no máximo 217 ms.
+- **Inventário com 4.548 hosts no banco** (2.003 online): `/hosts?per_page=100` em 47 ms, `per_page=500` em 52 ms, `per_page=5000` em 120 ms (4.548 hosts), `/hosts/report?format=csv` em 110 ms (2,7 MB), `/software/titles?per_page=100` em 20 ms. A consulta `/hosts?per_page=5000&populate_software=true&populate_policies=true` levou 13,2 s e devolveu 471 MB: não é um uso razoável e fica proibida no painel.
+- **Requisições do agente simulado no teste de 500 agentes** (450 s): 16.744 leituras de consulta distribuída, 2.983 de configuração, 0 erros. O servidor não registra essas rotas no log, então a latência por rota do servidor não foi medida; só a da API de leitura, vista pelo operador. O gerador usou 10% de um núcleo do Mac com 2.000 agentes, sem limitar o teste.
+- **Tamanho do banco:** cerca de 74 MB com 4.548 hosts (soma de dados e índices da `information_schema`, aproximada; cerca de 16 KB por host).
+
+**Projeção para 7.000 agentes, com ressalvas.** Extrapolação linear dos quatro pontos (200 a 2.000 agentes), em regime:
+- **Servidor Fleet:** a CPU cresce cerca de 0,45% de um núcleo por 100 agentes, então 7.000 ficam em torno de 30% de um núcleo. A RAM cresce cerca de 0,03 MiB por agente: de 340 a 400 MiB.
+- **MySQL:** o conjunto de dados cabe no buffer pool (115 MB estimados para 7.000 hosts). A RAM medida (902 MiB com 2.000 online) é o buffer pool enchendo até o limite de 1 GiB mais a sobrecarga, não crescimento proporcional. Um buffer pool de 2 GiB dá folga. A CPU ficou em 7% de um núcleo com 2.000 agentes.
+- **Latência de leitura da API:** cresce com o número de hosts no banco, cerca de 0,01 ms por host. Com 7.000 hosts fica em 80 ms para 50 por página e abaixo de 1 s para a lista inteira. O critério proposto de 5 s para a consulta de inventário **é atendido com folga nos números medidos**.
+- **Dimensionamento sugerido por instância de 7.000 estações:** 2 vCPU e 4 GiB para o servidor e o MySQL juntos. Cada prefeitura menor cabe em máquina bem menor. Isso é uma estimativa, não uma medição em x86.
+
+**O que a projeção não cobre (limites materiais):**
+1. O `osquery-perf` não manda resultados de consultas agendadas (`result log requests: 0`), não avalia políticas nem varre vulnerabilidades, e o regime de 180 s não inclui a atualização horária dos detalhes do host. A carga real do servidor é maior que a medida. Quanto maior, não medi.
+2. **Reinício coletivo.** Se o servidor ficar fora e os 7.000 agentes voltarem juntos, a taxa de inscrição e de detalhes é muito maior que os 3 por segundo da partida testada (2.000 agentes em 600 s). Não foi testado. É o cenário mais perigoso e precisa de teste próprio (partida de 7.000 em 120 s) antes de se afirmar o dimensionamento.
+3. O servidor rodou arm64 nativo no Docker Desktop do Mac, junto com o gerador, o Keycloak e 3 estações. Em x86 de servidor o resultado muda, a princípio para melhor, mas não foi medido.
+4. Os hosts simulados reportam um inventário pequeno (`ubuntu_22.04`, `rhel_9`, 10 pacotes comuns). Estações reais têm centenas de pacotes, e isso pesa no MySQL.
+5. Não identifiquei a causa do pico isolado de 100% de CPU do MySQL (uma amostra).

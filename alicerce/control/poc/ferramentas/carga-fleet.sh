@@ -1,5 +1,5 @@
 #!/bin/sh
-# T3: simula N agentes com osquery-perf (fleetdm/fleet cmd/osquery-perf, MIT) contra o Fleet da PoC.
+# SUBSTITUÍDO por ferramentas/medir-carga.py (T3 rodado em 17/12 até 2.000 agentes). Mantido só como referência: simula N agentes com osquery-perf contra o Fleet da PoC.
 # Escrito, NÃO executado: o orçamento de disco da frente (5 GB) acabou antes (ESTUDO.md §4). Roda nativo no Mac (Go).
 # Uso: carga-fleet.sh 200|500|1000
 set -eu
