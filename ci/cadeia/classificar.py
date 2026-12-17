@@ -8,6 +8,19 @@ Código de saída 0 sempre; quem decide é o varrer.sh pela contagem.
 import json
 import sys
 
+# Checkov sem a API paga da Prisma devolve severity null. Estes IDs equivalem
+# a misconfig alta e bloqueiam;
+# o resto avisa. Ampliar só por PR.
+CHECKOV_ALTA = {
+    "CKV_DOCKER_1",   # porta 22 exposta
+    "CKV_DOCKER_3",   # sem USER: contêiner roda como root
+    "CKV_DOCKER_8",   # último USER é root
+    "CKV2_GHA_1",     # permissions: write-all
+    "CKV_GHA_1",      # ACTIONS_ALLOW_UNSECURE_COMMANDS
+    "CKV_GHA_2",      # injeção de shell com contexto não confiável
+    "CKV_GHA_7",      # workflow_dispatch com inputs no build
+}
+
 
 def sarif(ferr, d, bloqueia_se):
     for run in d.get("runs", []):
@@ -27,28 +40,34 @@ def main():
         texto = f.read().strip()
     d = json.loads(texto) if texto else {}
     linhas = []
-    if ferr == "gitleaks":
+    if ferr in ("gitleaks", "gitleaks-historico"):
         linhas = sarif(ferr, d, lambda n: True)
     elif ferr == "hadolint":
         linhas = sarif(ferr, d, lambda n: n == "error")
     elif ferr == "zizmor":
         linhas = sarif(ferr, d, lambda n: n == "error")
-    elif ferr in ("trivy-fs", "trivy-config"):
+    elif ferr == "grype":
         out = []
-        for res in d.get("Results") or []:
-            alvo = res.get("Target", "?")
-            for v in res.get("Vulnerabilities") or []:
-                grave = v.get("Severity") in ("HIGH", "CRITICAL")
-                corrigivel = bool(v.get("FixedVersion"))
-                out.append((ferr, "bloqueia" if grave and corrigivel else "avisa", alvo,
-                            v["VulnerabilityID"], v.get("Severity", "?"),
-                            f'{v.get("PkgName")} {v.get("InstalledVersion")} corrige={v.get("FixedVersion") or "nao"}'))
-            for m in res.get("Misconfigurations") or []:
-                if m.get("Status") != "FAIL":
-                    continue
-                grave = m.get("Severity") in ("HIGH", "CRITICAL")
-                out.append((ferr, "bloqueia" if grave else "avisa", alvo,
-                            m.get("ID", "?"), m.get("Severity", "?"), m.get("Title", "")[:120]))
+        for m in d.get("matches") or []:
+            v, a = m.get("vulnerability", {}), m.get("artifact", {})
+            sev = (v.get("severity") or "?").upper()
+            fix = v.get("fix") or {}
+            corrigivel = fix.get("state") == "fixed" and bool(fix.get("versions"))
+            locs = a.get("locations") or [{}]
+            alvo = (locs[0].get("path") or "?").lstrip("/")
+            out.append((ferr, "bloqueia" if sev in ("HIGH", "CRITICAL") and corrigivel else "avisa",
+                        alvo, v.get("id", "?"), sev,
+                        f'{a.get("name")} {a.get("version")} corrige={",".join(fix.get("versions") or []) or "nao"}'))
+        linhas = out
+    elif ferr == "checkov":
+        out = []
+        for r in (d if isinstance(d, list) else [d]):
+            for c in (r.get("results") or {}).get("failed_checks") or []:
+                cid = c.get("check_id", "?")
+                lin = (c.get("file_line_range") or [""])[0]
+                out.append((ferr, "bloqueia" if cid in CHECKOV_ALTA else "avisa",
+                            f'{(c.get("file_path") or "?").lstrip("/")}:{lin}', cid,
+                            c.get("severity") or "sem-severidade", (c.get("check_name") or "")[:120]))
         linhas = out
     elif ferr == "shellcheck":
         out = []

@@ -1,19 +1,19 @@
 #!/bin/sh
 # Uso: sh ci/cadeia/varrer.sh [-s SAIDA] [-c CONFIG_GITLEAKS] [-H] ALVO
 #
-# Varre ALVO com gitleaks, Trivy (fs e config), ShellCheck, hadolint, zizmor e
+# Varre ALVO com gitleaks, Grype, Checkov, ShellCheck, hadolint, zizmor e
 # actionlint, cada um em contêiner com versão e digest fixados (versoes.env).
 # Política (spec seguranca/cadeia-de-software-segura, R4):
 #   bloqueia: segredo; CVE crítico/alto COM correção; misconfig alta/crítica;
 #             ShellCheck error/warning; hadolint error; zizmor error; actionlint.
 #   avisa:    CVE alto SEM correção, médio e baixo, o restante.
-# Saída em SAIDA (padrão: diretório temporário): gitleaks.sarif, trivy-fs.json,
-# trivy-config.json, shellcheck.json, hadolint.sarif, zizmor.sarif,
+# Saída em SAIDA (padrão: diretório temporário): gitleaks.sarif, grype.json,
+# checkov.json, shellcheck.json, hadolint.sarif, zizmor.sarif,
 # actionlint.json, achados.tsv e resumo.tsv.
 # -H  também varre o histórico git do ALVO com gitleaks (gitleaks-historico.sarif).
 # Código de saída: 0 sem bloqueio; 1 com bloqueio; 2 erro de uso ou de ferramenta.
-# Requer Docker e python3. O Trivy baixa a base de CVE (rede). Os demais rodam
-# com --network none. BETA_CADEIA_TRIVY_OFFLINE=1 usa só a base já em cache.
+# Requer Docker e python3. O Grype baixa a base de CVE (rede). Os demais rodam
+# com --network none. BETA_CADEIA_OFFLINE=1 usa só a base já em cache.
 set -eu
 AQUI=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=versoes.env
@@ -43,13 +43,14 @@ SAIDA=$(cd "$SAIDA" && pwd)
 ERROS=0
 
 # Instantâneo: em repositório git, só o que o git versiona ou não ignora
-# (evita .venv, target/ e afins). Fora de git, o próprio diretório.
+# (evita .venv, target/ e afins), sem os *.plantado. Fora de git, o próprio diretório.
 SNAP=
 limpar() { [ -z "$SNAP" ] || rm -rf "$SNAP"; }
 trap limpar EXIT INT TERM
 if [ -e "$ALVO/.git" ] && [ "$(git -C "$ALVO" rev-parse --show-toplevel 2>/dev/null)" = "$ALVO" ]; then
   SNAP=$(mktemp -d "${TMPDIR:-/tmp}/beta-cadeia-snap.XXXXXX")
-  git -C "$ALVO" ls-files -z -co --exclude-standard --deduplicate |
+  # Casos plantados (*.plantado) são dados de teste de ci/cadeia e ficam de fora.
+  git -C "$ALVO" ls-files -z -co --exclude-standard --deduplicate -- . ':(exclude,glob)**/*.plantado' |
     (cd "$ALVO" && tar -c --null -T - -f - 2>/dev/null) | tar -x -C "$SNAP" 2>/dev/null || true
   FONTE=$SNAP
 else
@@ -98,24 +99,23 @@ if [ "$HISTORICO" = 1 ]; then
        -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
        -v "$ALVO:/src:ro" -v "$CONFIG:/cfg/permitidos.toml:ro" "$IMG_GITLEAKS" \
        git /src -c /cfg/permitidos.toml -f sarif -r - --exit-code 0 --no-banner --redact; then
-    classificar gitleaks gitleaks-historico.sarif
+    classificar gitleaks-historico gitleaks-historico.sarif
   fi
 fi
 
-# 2. Trivy: dependências (fs) e configuração (config). Precisa de rede para a base de CVE.
-docker volume create beta-cadeia-trivy-cache >/dev/null
-TRIVY_FLAGS=
-[ "${BETA_CADEIA_TRIVY_OFFLINE:-0}" = 1 ] && TRIVY_FLAGS="--skip-db-update --skip-java-db-update"
-trivy() {
-  sub=$1; shift
-  # shellcheck disable=SC2086
-  docker run --rm --name "beta-cadeia-trivy-$sub-$$" --cap-drop ALL \
-    --security-opt no-new-privileges -v "$FONTE:/src:ro" \
-    -v beta-cadeia-trivy-cache:/root/.cache "$IMG_TRIVY" "$sub" $TRIVY_FLAGS --quiet \
-    --format json --exit-code 0 "$@" /src
-}
-executar trivy-fs trivy-fs.json 0 -- trivy fs --scanners vuln && classificar trivy-fs trivy-fs.json
-executar trivy-config trivy-config.json 0 -- trivy config && classificar trivy-config trivy-config.json
+# 2. Dependências (Grype) e configuração (Checkov: Dockerfile, workflows, IaC).
+# Grype precisa de rede para a base de CVE; Checkov roda sem rede.
+docker volume create beta-cadeia-grype-cache >/dev/null
+GRYPE_UPD=true; [ "${BETA_CADEIA_OFFLINE:-0}" = 1 ] && GRYPE_UPD=false
+executar grype grype.json 0 -- docker run --rm --name "beta-cadeia-grype-$$" --cap-drop ALL \
+  --security-opt no-new-privileges -v "$FONTE:/src:ro" -v beta-cadeia-grype-cache:/cache \
+  -e GRYPE_DB_CACHE_DIR=/cache -e GRYPE_DB_AUTO_UPDATE=$GRYPE_UPD -e GRYPE_CHECK_FOR_APP_UPDATE=false \
+  "$IMG_GRYPE" dir:/src -o json -q && classificar grype grype.json
+# Checkov sai com 1 quando há check falho; 0 sem achados.
+executar checkov checkov.json 0 1 -- docker run --rm --name "beta-cadeia-checkov-$$" \
+  --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  -v "$FONTE:/src:ro" "$IMG_CHECKOV" -d /src -o json --quiet --compact --skip-download \
+  && classificar checkov checkov.json
 
 # 3. ShellCheck: *.sh e arquivos com shebang de shell.
 (cd "$FONTE" && find . -type f -not -path './.git/*' -print0) | tr '\0' '\n' | sed 's#^\./##' > "$SAIDA/.todos"
@@ -164,7 +164,7 @@ rm -f "$SAIDA/.todos" "$SAIDA/.shells" "$SAIDA/.dockerfiles" "$SAIDA/.workflows"
 BLOQ=$(awk -F'\t' '$2=="bloqueia"' "$SAIDA/achados.tsv" | wc -l | tr -d ' ')
 {
   printf 'ferramenta\tbloqueia\tavisa\n'
-  for f in gitleaks gitleaks-historico trivy-fs trivy-config shellcheck hadolint zizmor actionlint; do
+  for f in gitleaks gitleaks-historico grype checkov shellcheck hadolint zizmor actionlint; do
     b=$(awk -F'\t' -v f="$f" '$1==f && $2=="bloqueia"' "$SAIDA/achados.tsv" | wc -l | tr -d ' ')
     a=$(awk -F'\t' -v f="$f" '$1==f && $2=="avisa"' "$SAIDA/achados.tsv" | wc -l | tr -d ' ')
     printf '%s\t%s\t%s\n' "$f" "$b" "$a"

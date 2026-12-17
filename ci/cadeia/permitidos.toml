@@ -1,19 +1,30 @@
 # Lista de permissão do gitleaks para o monorepo (ci/cadeia/varrer.sh).
 # Só entram aqui os dados de teste propositais, cada um preso a um arquivo e a
 # um valor exatos. Qualquer outro segredo continua bloqueando.
+# gitleaks v8.30.1: num [[allowlists]] global, `paths` descarta o arquivo inteiro
+# antes da varredura, mesmo com condition = "AND" (provado: outro segredo no
+# mesmo arquivo passava). Com `targetRules` a lista vira por regra e o AND vale
+# por achado. Por isso cada entrada nomeia a regra.
 title = "Estacao Beta: permissoes explicitas"
 
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "Chave AWS de teste em config/ferramentas/tests/test_pacote.py (valor propositalmente falso)"
+description = "Chave AWS falsa de teste: config/ferramentas/tests/test_pacote.py e os testes desta pasta (também no histórico, commit 411da79)"
+targetRules = ["aws-access-token"]
 condition = "AND"
-paths = ['''^config/ferramentas/tests/test_pacote\.py$''']
+paths = ['''^(/src/)?(config/ferramentas/tests/test_pacote\.py|ci/cadeia/(testar\.sh|permitidos\.toml|ESTUDO\.md))$''']
 regexes = ['''AKIAABCDEFGHIJKLMNOP''']
 
+# O CPF de teste de config/ferramentas/tests/test_validar.py (123.456.789-09)
+# não entra: nenhuma regra padrão do gitleaks v8.30.1 o detecta (provado), e
+# uma entrada por caminho descartaria o arquivo inteiro. Se surgir uma regra de
+# CPF, a exceção entra aqui com targetRules dessa regra.
+
 [[allowlists]]
-description = "CPF de teste em config/ferramentas/tests/test_validar.py (digitos validos, pessoa inexistente)"
+description = "Chave PÚBLICA da extensão (campo key do manifest.json, fixa o ID da PoC); não é segredo"
+targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^config/ferramentas/tests/test_validar\.py$''']
-regexes = ['''123\.456\.789-09''']
+paths = ['''^(/src/)?alicerce/extensao-navegador/manifest\.json$''']
+regexes = ['''MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA40ID5Wk5GwAVnSk2nN1wi8rceX''']

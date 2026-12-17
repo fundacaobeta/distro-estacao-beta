@@ -1,0 +1,33 @@
+# Política do cargo-deny para os crates do monorepo (hoje alicerce/agente).
+# Uso: sh ci/cadeia/sbom.sh (ou cargo deny --manifest-path ... check --config ci/cadeia/deny.toml)
+# Licenças: só permissivas e copyleft compatíveis com custo zero (produto/custo-zero-de-licenca).
+
+[graph]
+all-features = true
+
+[advisories]
+db-path = "/tmp/beta-cadeia-cargo/advisory-dbs"  # fora do repositório; o sbom.sh não escreve no CARGO_HOME
+yanked = "deny"
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+# Crates internos com publish = false não precisam de campo license.
+private = { ignore = true }
+allow = [
+  "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause",
+  "ISC", "Zlib", "Unicode-3.0", "Unicode-DFS-2016", "MPL-2.0", "CC0-1.0", "0BSD",
+  "BSL-1.0", "CDLA-Permissive-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Dependência por path entre crates internos (publish = false) não é curinga.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

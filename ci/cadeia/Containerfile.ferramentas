@@ -1,0 +1,10 @@
+# Ferramentas auxiliares da cadeia (minisign, dpkg-dev) num Debian 13 fixado por digest.
+# Construir: docker build -t beta-cadeia-ferramentas:1 -f ci/cadeia/Containerfile.ferramentas ci/cadeia
+# Usado por sbom.sh (assinatura e verificação offline) e reproduzir-deb.sh (dpkg-deb, diffoscope não).
+FROM docker.io/library/debian@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends minisign dpkg-dev \
+ && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -u 10001 beta
+USER beta
+WORKDIR /w
