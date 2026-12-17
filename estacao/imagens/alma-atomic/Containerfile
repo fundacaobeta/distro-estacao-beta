@@ -26,6 +26,9 @@ ARG PACOTE_EXTRA=""
 RUN if [ -n "${PACOTE_EXTRA}" ]; then dnf install -y --setopt=install_weak_deps=False ${PACOTE_EXTRA} && dnf clean all; fi
 
 COPY comum/rootfs/ /
+# Com user namespaces bloqueados (ADR estacao/travas-userns-noexec-run-user-e-doh), o Chromium precisa do
+# helper setuid; no Fedora e no Alma o pacote traz o chrome-sandbox sem o bit (no Debian, o pacote chromium-sandbox o traz).
+RUN chmod 4755 /usr/lib64/chromium-browser/chrome-sandbox
 RUN sed -i 's/^permissive *=.*/permissive = 1/' /etc/fapolicyd/fapolicyd.conf \
     && systemctl enable pcscd.socket fapolicyd.service beta-noexec-home.service \
     && systemctl set-default graphical.target \

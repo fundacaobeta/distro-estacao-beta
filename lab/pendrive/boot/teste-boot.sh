@@ -12,7 +12,14 @@ LAB="$AQUI/.."
 W=$(mktemp -d "${BETA_TRABALHO_TESTE:-/var/tmp}/beta-teste-boot.XXXXXX"); trap 'kill $(cat "$W/qemu.pid" 2>/dev/null) 2>/dev/null; rm -rf "$W"' EXIT
 if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then apt-get update -qq; apt-get install -y -qq qemu-system-x86 ovmf zstd dosfstools >/dev/null; fi
 mkdir -p "$W/lote"
-sh "$AQUI/gerar-esp.sh" "$W/lote" >/dev/null
+# O shim e o GRUB assinados vêm dos pacotes do Debian 13. No runner (Ubuntu), o apt do host não tem o
+# shim-helpers-amd64-signed, então o ESP é gerado num contêiner debian:13, como no job "esp" do workflow.
+if command -v docker >/dev/null 2>&1; then
+  docker run --rm -v "$(cd "$LAB/../.." && pwd):/repo:ro" -v "$W/lote:/saida" debian:13 sh -c \
+    'apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends python3 zstd tar ca-certificates >/dev/null && sh /repo/lab/pendrive/boot/gerar-esp.sh /saida' >/dev/null
+else
+  sh "$AQUI/gerar-esp.sh" "$W/lote" >/dev/null
+fi
 for f in "$D"/"$ID".*; do ln -s "$(readlink -f "$f")" "$W/lote/$(basename "$f")"; done
 COMMIT=$(git -C "$LAB/../.." rev-parse HEAD 2>/dev/null || echo 0000000)
 python3 "$LAB/lib/manifesto.py" gerar --versao teste-boot --commit "$COMMIT" --bancada-commit "$COMMIT" "$W/lote/beta-esp.meta.json" "$D/$ID.meta" > "$W/lote/manifesto.json"
