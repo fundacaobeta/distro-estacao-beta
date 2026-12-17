@@ -70,3 +70,12 @@ test('fila com limite descarta os mais antigos; lotes de ate 256', () => {
   const l = lotes(Array.from({ length: 600 }, (_, i) => i));
   assert.deepEqual(l.map((x) => x.length), [256, 256, 88]);
 });
+
+test('login desconhecido e um metodo como os outros: nao e suprimido pelo agregador', () => {
+  const ag = new Agregador();
+  ag.registrar('saas.login', 'a.com', T0, 'desconhecido');
+  ag.registrar('saas.login', 'a.com', T0, 'senha');
+  ag.registrar('saas.login', 'b.com', T0, 'desconhecido');
+  const r = ag.fechar(T0 + 2 * JANELA_MS).map((e) => `${e.dados.dominio}:${e.dados.metodo}`);
+  assert.deepEqual(r, ['a.com:desconhecido', 'a.com:senha', 'b.com:desconhecido']);
+});

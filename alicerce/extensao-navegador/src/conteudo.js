@@ -1,12 +1,18 @@
 // Content script. NAO le valores de campos, URL, titulo nem conteudo da pagina.
-// 1) Ao enviar um formulario que contem input[type=password], avisa o service worker (so o fato).
+// 1) Ao enviar um formulario com input[type=password], avisa o service worker (so o fato: `senha`).
+//    Sem campo de senha, mas com sinal estrutural de login (autocomplete username, current-password
+//    ou one-time-code), avisa `desconhecido`. So atributos sao lidos, nunca valores.
 // 2) Mostra, quando o service worker pede (politica), um aviso nao bloqueante de dominio nao aprovado.
 (() => {
+  const SINAL_LOGIN = 'input[autocomplete~="username" i], input[autocomplete~="current-password" i], input[autocomplete~="one-time-code" i]';
+
   document.addEventListener('submit', (ev) => {
     const form = ev.target;
     if (!form || typeof form.querySelector !== 'function') return;
     if (form.querySelector('input[type="password" i]')) {
       try { chrome.runtime.sendMessage({ t: 'senha' }); } catch { /* extensao recarregada */ }
+    } else if (form.querySelector(SINAL_LOGIN)) {
+      try { chrome.runtime.sendMessage({ t: 'login-desconhecido' }); } catch { /* extensao recarregada */ }
     }
   }, true);
 

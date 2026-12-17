@@ -23,7 +23,8 @@ test('SAMLRequest na query', () => {
 
 test('pedido OAuth generico exige response_type e client_id', () => {
   assert.equal(classificarLogin('https://auth.exemplo.com/authorize?response_type=code&client_id=a').metodo, 'oauth');
-  assert.equal(classificarLogin('https://auth.exemplo.com/authorize?client_id=a'), null);
+  assert.equal(classificarLogin('https://auth.exemplo.com/authorize?client_id=a').metodo, 'desconhecido');
+  assert.equal(classificarLogin('https://auth.exemplo.com/pagina?client_id=a'), null);
 });
 
 test('paginas comuns e esquemas nao http nao sao login', () => {

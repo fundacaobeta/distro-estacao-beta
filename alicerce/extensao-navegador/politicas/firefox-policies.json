@@ -12,7 +12,8 @@
         "saas@beta.alicerce": {
           "CatalogoAprovado": ["gov.br", "google.com", "microsoft.com"],
           "ColetaSaas": true,
-          "AvisoNaoAprovado": false
+          "AvisoNaoAprovado": false,
+          "ContatoEncarregado": { "Email": "dpo@prefeitura.exemplo.gov.br", "Telefone": "+55 31 0000-0000" }
         }
       }
     }

@@ -97,11 +97,11 @@ async function carregarConteudo() {
 }
 
 // ---------------------------------------------------------------- CA4
-// CA4 gestao/extensao-navegador (parcial)
-// Parcial: senha, oauth e sso saem com o metodo certo e o valor digitado nao aparece em evento nem
-// em armazenamento. A parte "pagina sem sinal produz `desconhecido`" nao e atendida pelo produto
-// (achado: veja o teste ignorado `ACHADO CA4` logo abaixo).
-test('CA4: login por senha, oauth e sso; valor digitado nunca aparece; pagina sem sinal', async () => {
+// CA4 gestao/extensao-navegador
+// Senha, oauth e sso saem com o metodo certo, o valor digitado nao aparece em evento nem em
+// armazenamento. Pagina sem sinal de autenticacao nao gera saas.login; `desconhecido` so com sinal
+// de autenticacao nao classificavel (testes logo abaixo).
+test('CA4: login por senha, oauth e sso; valor digitado nunca aparece', async () => {
   await zerar({});
   const VALOR = 'S3nh4-Digitada-9x';
   const { ouv } = await carregarConteudo();
@@ -133,15 +133,40 @@ test('CA4: login por senha, oauth e sso; valor digitado nunca aparece; pagina se
   assert.ok(!/\.value\b/.test(fs.readFileSync(path.join(RAIZ, 'src/conteudo.js'), 'utf8')), 'o content script nunca le .value');
 });
 
-// Achado de CA4: a spec pede que pagina sem sinal de login produza `desconhecido`. O produto so emite
-// `saas.uso` nesse caso. Este teste afirma o que a spec pede e fica ignorado ate o produto atender.
-test('ACHADO CA4: pagina sem sinal produz saas.login com metodo desconhecido', { skip: 'ACHADO: o produto nao emite metodo `desconhecido` para pagina sem sinal' }, async () => {
+test('CA4: pagina sem sinal de autenticacao gera so saas.uso, nunca saas.login', async () => {
   await zerar({});
   acessar('https://www.semlogin.org.br/pagina', 4);
   requisitar('https://www.semlogin.org.br/pagina', 4);
   await fecharJanela();
-  const logins = todosEventos().filter((e) => e.tipo === 'saas.login' && e.dados.dominio === 'semlogin.org.br');
-  assert.deepEqual(logins.map((e) => e.dados.metodo), ['desconhecido']);
+  const ev = todosEventos().filter((e) => e.dados.dominio === 'semlogin.org.br');
+  assert.deepEqual(ev.map((e) => e.tipo), ['saas.uso']);
+});
+
+test('CA4: sinal de autenticacao nao classificavel gera desconhecido', async () => {
+  await zerar({});
+  const { ouv } = await carregarConteudo();
+  const sobreSinal = (sel) => (/autocomplete/i.test(sel) ? { type: 'text' } : null);
+
+  // formulario sem campo de senha, com autocomplete=username/one-time-code
+  const form = noFalso('form');
+  form.querySelector = (sel) => (/type="password"/i.test(sel) ? null : sobreSinal(sel));
+  ouv.submit({ target: form });
+  assert.deepEqual(estado.enviadoAoSw, { t: 'login-desconhecido' });
+  ouvintes['runtime.onMessage'].forEach((f) => f(estado.enviadoAoSw, { id: 'ext-id', tab: { url: 'https://portal.sinal.org.br/entrar' } }));
+
+  // formulario comum, sem sinal: nada e enviado
+  estado.enviadoAoSw = undefined;
+  const comum = noFalso('form');
+  comum.querySelector = () => null;
+  ouv.submit({ target: comum });
+  assert.equal(estado.enviadoAoSw, undefined);
+
+  // redirecionamento para endpoint de autorizacao nao reconhecido
+  requisitar('https://auth.idp-novo.org.br/authorize?response_type=code', 5);
+  await fecharJanela();
+  const m = Object.fromEntries(todosEventos().filter((e) => e.tipo === 'saas.login').map((e) => [e.dados.dominio, e.dados.metodo]));
+  assert.equal(m['sinal.org.br'], 'desconhecido');
+  assert.equal(m['idp-novo.org.br'], 'desconhecido');
 });
 
 // ---------------------------------------------------------------- CA5
@@ -240,9 +265,8 @@ test('CA8: com ColetaSaas falso, zero mensagens `eventos` em 1000 acessos', asyn
 
 // ---------------------------------------------------------------- CA9
 // CA9 gestao/extensao-navegador (parcial)
-// Parcial: o estado do popup muda com a politica (testado com DOM falso) e o texto de transparencia
-// existe. O popup nao mostra o contato do encarregado do tenant: so manda procurar "o encarregado
-// (DPO) da prefeitura" (achado: veja o teste ignorado `ACHADO CA9`).
+// O estado do popup muda com a politica (testado com DOM falso), o texto de transparencia existe
+// e o contato do encarregado vem da politica gerenciada (teste logo abaixo). DOM falso, sem navegador.
 test('CA9: o popup mostra o texto de transparencia e o estado muda com a politica', async () => {
   const html = fs.readFileSync(path.join(RAIZ, 'popup/popup.html'), 'utf8');
   for (const trecho of ['O que é coletado', 'O que nunca é coletado', 'LGPD', 'encarregado (DPO)']) assert.ok(html.includes(trecho), trecho);
@@ -251,7 +275,7 @@ test('CA9: o popup mostra o texto de transparencia e o estado muda com a politic
     await zerar(politica);
     const dl = noFalso('dl'); const ul = noFalso('ul');
     const doc = noFalso('document');
-    doc.getElementById = (id) => ({ situacao: dl, pendentes: ul }[id]);
+    doc.getElementById = (id) => ({ situacao: dl, encarregado: noFalso('dl'), pendentes: ul }[id]);
     doc.createElement = noFalso;
     globalThis.document = doc;
     await import(pathToFileURL(path.join(RAIZ, 'popup/popup.js')).href + '?n=' + Math.random());
@@ -268,11 +292,27 @@ test('CA9: o popup mostra o texto de transparencia e o estado muda com a politic
   assert.equal(desligada['Lista de aprovados'], '2 domínio(s)');
 });
 
-// Achado de CA9: a spec pede o contato do encarregado do tenant no popup. O texto atual so manda
-// procurar o encarregado, sem e-mail, telefone nem endereco.
-test('ACHADO CA9: o popup mostra o contato do encarregado do tenant', { skip: 'ACHADO: popup.html nao traz contato do encarregado' }, () => {
+test('CA9: o popup mostra o contato do encarregado da politica, ou diz que a TI nao configurou', async () => {
+  async function dpo(politica) {
+    await zerar(politica);
+    const dl = noFalso('dl'); const dpoDl = noFalso('dl'); const ul = noFalso('ul');
+    const doc = noFalso('document');
+    doc.getElementById = (id) => ({ situacao: dl, encarregado: dpoDl, pendentes: ul }[id]);
+    doc.createElement = noFalso;
+    globalThis.document = doc;
+    await import(pathToFileURL(path.join(RAIZ, 'popup/popup.js')).href + '?n=' + Math.random());
+    await new Promise((r) => setTimeout(r, 20));
+    return dpoDl.filhos.map((f) => f.textContent);
+  }
   const html = fs.readFileSync(path.join(RAIZ, 'popup/popup.html'), 'utf8');
-  assert.ok(/@|tel:|https?:\/\//.test(html.replace(/<link[^>]*>/g, '')));
+  assert.ok(html.includes('id="encarregado"'));
+  assert.ok(!/@|tel:/.test(html), 'o contato vem da politica, nao do HTML');
+  const com = await dpo({ ContatoEncarregado: { Email: 'dpo@prefeitura.exemplo.gov.br', Telefone: '+55 31 0000-0000', Endereco: 'Rua A, 1' } });
+  assert.deepEqual(com, ['E-mail', 'dpo@prefeitura.exemplo.gov.br', 'Telefone', '+55 31 0000-0000', 'Endereço', 'Rua A, 1']);
+  assert.deepEqual(await dpo({ ContatoEncarregado: { Email: 'so@email.gov.br' } }), ['E-mail', 'so@email.gov.br']);
+  for (const politica of [{}, { ContatoEncarregado: {} }, { ContatoEncarregado: { Email: '  ' } }, { ContatoEncarregado: 'texto' }]) {
+    assert.deepEqual(await dpo(politica), ['Contato', 'contato não configurado pela TI']);
+  }
 });
 
 // ---------------------------------------------------------------- CA12

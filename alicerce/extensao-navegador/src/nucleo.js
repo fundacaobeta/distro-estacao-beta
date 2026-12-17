@@ -32,6 +32,25 @@ export function mesclarConfig(managed, agente) {
   return { catalogo: catalogo && catalogo.length ? catalogo : null, coleta, aviso: m.AvisoNaoAprovado === true };
 }
 
+const CAMPOS_CONTATO = [['Email', 'E-mail'], ['Telefone', 'Telefone'], ['Endereco', 'Endereço']];
+const MAX_CONTATO = 200;
+
+/**
+ * Contato do encarregado (DPO) vindo da politica gerenciada (`ContatoEncarregado`), so para exibir no popup.
+ * Devolve [{rotulo, valor}] com os campos preenchidos (texto, sem controle, ate 200 caracteres), ou [] se
+ * a TI nao configurou. Nunca inventa contato.
+ */
+export function contatoEncarregado(managed) {
+  const c = managed && typeof managed === 'object' ? managed.ContatoEncarregado : null;
+  if (!c || typeof c !== 'object') return [];
+  const r = [];
+  for (const [chave, rotulo] of CAMPOS_CONTATO) {
+    const v = typeof c[chave] === 'string' ? c[chave].replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, MAX_CONTATO) : '';
+    if (v) r.push({ rotulo, valor: v });
+  }
+  return r;
+}
+
 /** Acrescenta `aprovado` (so quando ha catalogo) e descarta o que nao passa na guarda. */
 export function prepararEventos(eventos, catalogo) {
   const saida = [];

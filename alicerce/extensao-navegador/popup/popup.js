@@ -1,6 +1,6 @@
 // Pagina de transparencia: mostra a situacao e o que esta guardado, sem inventar nada.
 import { Agregador } from '../src/agregador.js';
-import { mesclarConfig } from '../src/nucleo.js';
+import { contatoEncarregado, mesclarConfig } from '../src/nucleo.js';
 
 const sim = (b) => (b ? 'sim' : 'não');
 const linha = (dl, k, v) => {
@@ -22,6 +22,12 @@ async function main() {
   linha(dl, 'Aviso em não aprovado', sim(cfg.aviso));
   linha(dl, 'BETA Agente', estado.host === 'ok' ? 'conectado' : 'não encontrado (os dados ficam guardados aqui)');
   linha(dl, 'Último envio', estado.ultimoEnvio || 'nenhum');
+
+  const dpo = document.getElementById('encarregado');
+  dpo.replaceChildren();
+  const contato = contatoEncarregado(managed);
+  if (contato.length) contato.forEach((c) => linha(dpo, c.rotulo, c.valor));
+  else linha(dpo, 'Contato', 'contato não configurado pela TI');
 
   const ul = document.getElementById('pendentes');
   const itens = [

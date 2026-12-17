@@ -39,6 +39,7 @@ Esquema em [politica.schema.json](politica.schema.json):
 | `CatalogoAprovado` | lista de domínios (eTLD+1) | vazio | Serviços aprovados. Subdomínios valem. Prevalece sobre o catálogo do agente. |
 | `ColetaSaas` | booleano | `true` | `false` desliga registro e envio. O agente também pode desligar com `coleta.saas=false`; basta um dos dois. |
 | `AvisoNaoAprovado` | booleano | `false` | Mostra o aviso não bloqueante. |
+| `ContatoEncarregado` | objeto com `Email`, `Telefone` e `Endereco` (texto, até 200 caracteres cada) | ausente | Contato do encarregado (DPO) mostrado no popup. Só exibição: não é coletado nem enviado. Sem ele, o popup diz "contato não configurado pela TI". |
 
 ## Instalação forçada por política
 
@@ -63,7 +64,8 @@ Os exemplos usam o ID **`emejdjcechjpoifokdmdhklnlgcjpjjh`**, que vem da chave p
       "emejdjcechjpoifokdmdhklnlgcjpjjh": {
         "CatalogoAprovado": ["gov.br", "google.com", "microsoft.com"],
         "ColetaSaas": true,
-        "AvisoNaoAprovado": false
+        "AvisoNaoAprovado": false,
+        "ContatoEncarregado": { "Email": "dpo@prefeitura.exemplo.gov.br", "Telefone": "+55 31 0000-0000" }
       }
     }
   }
@@ -94,7 +96,8 @@ Os exemplos usam o ID **`emejdjcechjpoifokdmdhklnlgcjpjjh`**, que vem da chave p
         "saas@beta.alicerce": {
           "CatalogoAprovado": ["gov.br", "google.com", "microsoft.com"],
           "ColetaSaas": true,
-          "AvisoNaoAprovado": false
+          "AvisoNaoAprovado": false,
+          "ContatoEncarregado": { "Email": "dpo@prefeitura.exemplo.gov.br", "Telefone": "+55 31 0000-0000" }
         }
       }
     }

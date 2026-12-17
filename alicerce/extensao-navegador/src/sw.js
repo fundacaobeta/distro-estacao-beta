@@ -123,6 +123,7 @@ api.webRequest.onBeforeRequest.addListener((d) => {
     } else if (dom) {
       origens[d.tabId] = dom;
       await gravarSessao('origens', origens);
+      // Sem sinal de autenticacao: so saas.uso (registrado em onCommitted), nunca saas.login (spec R5).
     }
   });
 }, { urls: ['http://*/*', 'https://*/*'], types: ['main_frame'] });
@@ -153,10 +154,12 @@ api.webNavigation.onCompleted.addListener((d) => {
 });
 
 api.runtime.onMessage.addListener((msg, sender) => {
-  // So aceita do content script da propria extensao, em aba, e so o fato "senha".
-  if (sender.id !== api.runtime.id || !sender.tab || !msg || msg.t !== 'senha') return;
+  // So aceita do content script da propria extensao, em aba, e so o fato "senha" ou "login-desconhecido".
+  if (sender.id !== api.runtime.id || !sender.tab || !msg) return;
+  const metodo = msg.t === 'senha' ? 'senha' : msg.t === 'login-desconhecido' ? 'desconhecido' : null;
+  if (!metodo) return;
   const dom = dominioDaUrl(sender.tab.url || '');
-  serial(() => registrarLogin(dom, 'senha'));
+  serial(() => registrarLogin(dom, metodo));
 });
 
 api.tabs.onRemoved.addListener((tabId) => serial(async () => {

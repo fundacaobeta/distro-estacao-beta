@@ -16,6 +16,16 @@
       "title": "Avisar o usuário em serviço não aprovado",
       "description": "Se true, mostra um aviso não bloqueante ao abrir um serviço fora do catálogo (padrão: false).",
       "type": "boolean"
+    },
+    "ContatoEncarregado": {
+      "title": "Contato do encarregado (DPO)",
+      "description": "Contato do encarregado pelo tratamento de dados pessoais da prefeitura, mostrado no popup da extensão. Preencha pelo menos um campo. A extensão só exibe; não coleta nem envia. Sem este campo, o popup diz que o contato não foi configurado.",
+      "type": "object",
+      "properties": {
+        "Email": { "title": "E-mail", "type": "string", "maxLength": 200 },
+        "Telefone": { "title": "Telefone", "type": "string", "maxLength": 200 },
+        "Endereco": { "title": "Endereço", "type": "string", "maxLength": 200 }
+      }
     }
   }
 }

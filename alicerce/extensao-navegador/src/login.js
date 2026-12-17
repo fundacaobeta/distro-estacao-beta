@@ -3,7 +3,7 @@
 import { etld1, dominioDaUrl } from './psl.js';
 
 /**
- * @returns {{metodo:'oauth'|'sso', destino:string|null}|null}
+ * @returns {{metodo:'oauth'|'sso'|'desconhecido', destino:string|null}|null}
  * destino: eTLD+1 do servico que iniciou o login, quando a URL informa (redirect_uri).
  */
 export function classificarLogin(url) {
@@ -24,6 +24,8 @@ export function classificarLogin(url) {
   else if (host === 'github.com' && caminho === '/login/oauth/authorize') metodo = 'oauth';
   else if (host === 'appleid.apple.com' && caminho === '/auth/authorize') metodo = 'oauth';
   else if (p.has('response_type') && p.has('client_id')) metodo = 'oauth'; // pedido de autorizacao generico
+  // Endpoint de autorizacao nao reconhecido: ha sinal de autenticacao, mas nao ha metodo classificavel.
+  else if (/\/(oauth2?\/)?authori[sz]e\/?$/.test(caminho) || p.has('response_type')) metodo = 'desconhecido';
   if (!metodo) return null;
 
   let destino = null;
