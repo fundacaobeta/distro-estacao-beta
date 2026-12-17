@@ -11,12 +11,11 @@ acoes:
     reverter: expira sozinha em 600 s (provado: 601 s). O nome da resposta no agent_control e firewall-drop600 (comando + tempo), nao firewall-drop0. Nao ha comando de remocao antecipada pelo agent_control (nao testado outro caminho)
     registro: [ator, tenant, alvo, acao, horario, autorizacao, resultado]   # active-responses.log do agente + alerta 651/652 no manager
     wazuh5:                             # Wazuh 5.x: sem ar.conf nem <active-response> no manager (lab/deteccao/wazuh5/resposta5.py)
-      executavel: block-ip              # substitui firewall-drop, host-deny e route-null
-      tipo: stateful                    # o execd manda o disable depois de expira_segundos; reiniciar o agente perde o bloqueio
-      # Proposta T34 (provada na rodada 6, entra no lugar de block-ip so com aprovacao do dono): conjunto nftables
-      # com timeout no kernel, sobrevive ao reinicio do agente. resposta5.py --persistente usa esta linha.
-      executavel_persistente: beta-nft-drop   # stateless; o prazo vem de /var/ossec/etc/beta-nft-drop.conf (expira=600) no agente
-      intervalo_segundos: 10            # monitor de agregacao (bucket-level); 10 s estavel na rodada 6 (ESTUDO)
+      executavel: beta-nft-drop         # T34 (decisao delegada, seguranca/wazuh-5-agpl): substitui block-ip, firewall-drop, host-deny e route-null
+      tipo: stateless                   # conjunto nftables com timeout no kernel: sobrevive ao reinicio do agente
+      # O prazo nao vai na configuracao (a 5.0 descarta extra_arguments): vem de /var/ossec/etc/beta-nft-drop.conf (expira=600) no agente.
+      # block-ip nao esta na lista: resposta5.py apaga a configuracao e registra a recusa em beta-resposta-auditoria.
+      intervalo_segundos: 20            # T36 (decisao delegada): detector e monitor de 20 s; polling do manager no padrao (30 s, sem remendo no cluster.json)
       # A resposta so dispara pelo achado agregado (N achados do mesmo IP na janela), nunca por uma falha unica.
       gatilhos:
         - nome: forca-bruta-ssh         # equivalente da 5763 (4.x)

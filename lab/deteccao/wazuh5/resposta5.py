@@ -8,8 +8,7 @@ Le acoes-resposta.yaml (bloco wazuh5 de cada acao) e deixa no indexador:
 Cada remocao vira um registro de tentativa recusada (T35): uma linha no stdout e um documento no indice
 beta-resposta-auditoria (@timestamp, evento, objeto, nome, executavel, criado_por, detalhe).
 
-Uso: resposta5.py acoes-resposta.yaml [--persistente] [--vigiar SEGUNDOS]
-  --persistente   usa executavel_persistente (beta-nft-drop, T34) no lugar de executavel
+Uso: resposta5.py acoes-resposta.yaml [--vigiar SEGUNDOS] [--intervalo S]
   --vigiar S      repete a cada S segundos (so remove intrusos e recria o que faltar)
   --intervalo S   intervalo dos monitores no lugar de intervalo_segundos (so para medir latencia)
 A senha do admin vem de /etc/wazuh-indexer/export/credentials.env."""
@@ -18,9 +17,8 @@ import base64, json, re, ssl, sys, time, urllib.request, urllib.error
 sys.stdout.reconfigure(line_buffering=True)   # a vigia escreve no log na hora
 args = sys.argv[1:]
 lista = args[0]
-persistente = '--persistente' in args
 vigiar = int(args[args.index('--vigiar') + 1]) if '--vigiar' in args else 0
-intervalo = int(args[args.index('--intervalo') + 1]) if '--intervalo' in args else 0   # medicao de latencia (rodada 6)
+intervalo = int(args[args.index('--intervalo') + 1]) if '--intervalo' in args else 0   # medicao de latencia 
 AUDITORIA = 'beta-resposta-auditoria'
 
 senha = re.search(r'^WAZUH_INDEXER_ADMIN_PASSWORD="?([^"\n]*)', open('/etc/wazuh-indexer/export/credentials.env').read(), re.M).group(1)
@@ -55,7 +53,7 @@ def ler_lista(txt):
             continue
         w5 = w5.group(1)
         cab, _, gat = w5.partition('gatilhos:')
-        exe = valor(cab, 'executavel_persistente') if persistente else valor(cab, 'executavel')
+        exe = valor(cab, 'executavel')
         gatilhos = []
         for g in re.split(r'\n\s*- nome: ', gat)[1:]:
             gatilhos.append({'nome': g.split('\n', 1)[0].split('#')[0].strip(), 'titulo': valor(g, 'titulo'),
@@ -63,7 +61,7 @@ def ler_lista(txt):
                              'janela': valor(g, 'janela', '1m'), 'atraso': valor(g, 'atraso', '1m'), 'minimo': int(valor(g, 'minimo', '8'))})
         if not exe or not gatilhos:
             raise SystemExit('lista invalida: acao %s sem executavel ou sem gatilhos' % nome)
-        acoes.append({'nome': 'beta-' + nome, 'exe': exe, 'tipo': 'stateless' if persistente else valor(cab, 'tipo', 'stateful'),
+        acoes.append({'nome': 'beta-' + nome, 'exe': exe, 'tipo': valor(cab, 'tipo', 'stateful'),
                       'expira': int(valor(bloco, 'expira_segundos', '600')), 'intervalo': intervalo or int(valor(cab, 'intervalo_segundos', '60')),
                       'gatilhos': gatilhos})
     return acoes

@@ -22,7 +22,7 @@ fi
 if grep -q '<agent_name>' /var/ossec/etc/ossec.conf; then
   sed -i "s#<agent_name>.*</agent_name>#<agent_name>$NOME</agent_name>#" /var/ossec/etc/ossec.conf
 fi
-# resposta persistente proposta (T34): beta-nft-drop no bin de resposta ativa, prazo em beta-nft-drop.conf
+# resposta da lista (T34): beta-nft-drop no bin de resposta ativa, prazo em beta-nft-drop.conf
 if [ -f /lab-acoes/beta-nft-drop.sh ]; then
   install -o root -g wazuh -m 750 /lab-acoes/beta-nft-drop.sh /var/ossec/active-response/bin/beta-nft-drop
   echo "expira=${BETA_NFT_EXPIRA:-600}" > /var/ossec/etc/beta-nft-drop.conf; chown root:wazuh /var/ossec/etc/beta-nft-drop.conf; chmod 640 /var/ossec/etc/beta-nft-drop.conf

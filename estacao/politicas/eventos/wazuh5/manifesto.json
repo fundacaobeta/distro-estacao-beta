@@ -90,7 +90,7 @@
         "wazuh-events-v5-security",
         "wazuh-events-v5-system-activity"
       ],
-      "intervalo_s": 10
+      "intervalo_s": 20
     },
     {
       "nome": "beta-av",
@@ -98,7 +98,7 @@
       "indices": [
         "wazuh-events-v5-security"
       ],
-      "intervalo_s": 10
+      "intervalo_s": 20
     },
     {
       "nome": "beta-keycloak",
@@ -106,7 +106,7 @@
       "indices": [
         "wazuh-events-v5-access-management"
       ],
-      "intervalo_s": 10
+      "intervalo_s": 20
     }
   ]
 }

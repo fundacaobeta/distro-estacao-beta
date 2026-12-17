@@ -32,12 +32,15 @@ import re
 y = open('acoes/acoes-resposta.yaml').read()
 w5 = y.split('wazuh5:', 1)[1]
 gat = re.findall(r'- nome: ([\w-]+)[^\n]*\n(.*?)(?=\n\s*- nome:|\Z)', w5.split('gatilhos:', 1)[1], re.S)
+assert re.search(r'executavel:\s*beta-nft-drop\s', w5) and 'executavel_persistente' not in y and not re.search(r'executavel:\s*block-ip', y), 'T34: beta-nft-drop e o executavel da lista'
+assert re.search(r'intervalo_segundos:\s*20\s', w5), 'T36: intervalo de 20 s'
 assert {g for g, _ in gat} == {'forca-bruta-ssh', 'forca-bruta-keycloak'}, gat
 for g, b in gat:
     m = int(re.search(r'minimo:\s*(\d+)', b).group(1)); assert m >= 2, (g, m)
     assert re.search(r'indice:\s*wazuh-findings-v5-[a-z-]+\s', b), g
 r5 = open('wazuh5/resposta5.py').read()
 assert "'bucket_level_monitor'" in r5 and 'doc_level_input' not in r5, 'resposta5.py deve criar so monitor de agregacao'
+assert '--persistente' not in r5 and 'persistente' not in r5, 'resposta5.py nao tem mais modo persistente'
 assert 'beta-resposta-auditoria' in r5 and 'registrar(' in r5, 'resposta5.py deve registrar a recusa (T35)'
 print('OK    5.x: resposta so por agregacao', [(g, int(re.search(r"minimo:\s*(\d+)", b).group(1))) for g, b in gat], '; recusa registrada em beta-resposta-auditoria')
 P

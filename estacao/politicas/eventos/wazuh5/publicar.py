@@ -80,7 +80,7 @@ if ate == 'custom':
             {'term': {'rule.category': d['integracao']}}, {'term': {'rule.space': 'custom'}}]}}})
         regras_ids = [h['_source']['rule']['document']['id'] for h in rs.get('hits', {}).get('hits', [])]
         j = exige(api('POST', SA + '/detectors', {'type': 'detector', 'name': d['nome'], 'detector_type': d['integracao'], 'enabled': True,
-            # intervalo_s (segundos) quando houver: a 5.0 aceita SECONDS (rodada 6: 10 s estavel, achado em 19 a 35 s)
+            # intervalo_s (segundos) quando houver: a 5.0 aceita SECONDS (T36: 20 s; a rodada 6 mediu 10 e 20 s)
             'schedule': {'period': {'interval': d['intervalo_s'], 'unit': 'SECONDS'} if 'intervalo_s' in d else {'interval': d.get('intervalo_min', 1), 'unit': 'MINUTES'}},
             'inputs': [{'detector_input': {'description': d['nome'], 'indices': d['indices'],
                         'custom_rules': [{'id': i} for i in regras_ids], 'pre_packaged_rules': []}}],

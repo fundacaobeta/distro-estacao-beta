@@ -1,0 +1,43 @@
+## prazo do bloqueio no agente: expira=120
+## intervalo detector/monitor 20 s, polling padrao (cluster.json original, 30 s)
+78:            "active_response_polling": 30,
+## ssh 1 falha
+ssh: 1 falhas de 172.22.0.4 em 4.574729793 s
+primeiro achado em 40.3 s (evento indexado em 8.5 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+SEM BLOQUEIO de 172.22.0.4 em 100 s depois da ultima falha
+## ssh 2 falhas
+ssh: 2 falhas de 172.22.0.4 em 4.631248196 s
+primeiro achado em 34.7 s (evento indexado em 2.8 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+SEM BLOQUEIO de 172.22.0.4 em 100 s depois da ultima falha
+## ssh 8 falhas
+ssh: 8 falhas de 172.22.0.4 em 22.744705247 s
+primeiro achado em 42.7 s (evento indexado em 10.6 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+BLOQUEADO 172.22.0.4 70.447565922 s depois da primeira falha (47.702860675 s depois da ultima)
+## 11:38:33 conjunto nftables
+table inet beta_ar {
+	set bloqueados {
+		type ipv4_addr
+		flags timeout
+		elements = { 172.22.0.4 timeout 2m expires 1m59s151ms,
+			     198.51.100.93 timeout 10m expires 4m57s832ms }
+	}
+}
+## active-responses.log
+2026-12-17T11:33:31Z beta-nft-drop: bloqueado 198.51.100.93 por 600s (comando enable)
+2026-12-17T11:38:32Z beta-nft-drop: bloqueado 172.22.0.4 por 120s (comando enable)
+## ssh do atacante depois do bloqueio
+ssh: connect to host beta-deteccao5-estacao port 22: Connection timed out
+## 11:38:37 wazuh-control restart no agente
+Completed.
+table inet beta_ar {
+	set bloqueados {
+		type ipv4_addr
+		flags timeout
+		elements = { 172.22.0.4 timeout 2m expires 1m21s671ms,
+			     198.51.100.93 timeout 10m expires 4m20s352ms }
+	}
+}
+## 11:40:34 172.22.0.4 saiu do conjunto (bloqueio de 11:38:32 + 120 s = 11:40:32)
+		elements = { 198.51.100.93 timeout 10m expires 2m56s303ms }
+## ssh volta a responder
+servidor@beta-deteccao5-estacao: Permission denied (publickey,password).

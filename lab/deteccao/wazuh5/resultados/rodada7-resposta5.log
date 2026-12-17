@@ -1,0 +1,5 @@
+acao beta-bloquear-ip beta-nft-drop stateless 600 s: PJx3g6IBebSEPG5C0x4I
+monitor beta-bloquear-ip-forca-bruta-ssh Beta: falha de autenticacao no ssh >= 8 em 1m (+1m de atraso do detector), a cada 20 s: bgLDg6IBAHk7VG0PBog_
+monitor beta-bloquear-ip-forca-bruta-keycloak Beta: login recusado no Keycloak >= 8 em 1m (+1m de atraso do detector), a cada 20 s: cwLDg6IBAHk7VG0PBohh
+respostas ativas no indexador: [('beta-bloquear-ip', 'beta-nft-drop')]
+RECUSADA config intrusa-block-ip block-ip criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateful); apagada (registro UALDg6IBAHk7VG0PfInf)

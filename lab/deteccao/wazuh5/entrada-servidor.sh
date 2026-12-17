@@ -47,7 +47,7 @@ if [ "${BETA_VULN:-0}" = 0 ]; then
   sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/s#<enabled>yes</enabled>#<enabled>no</enabled>#' /etc/wazuh-manager/wazuh-manager.conf
 fi
 # polling da resposta ativa no indexador (padrao 30 s, no cluster.json do pacote, sem opcao de configuracao).
-# BETA_AR_POLLING=5 reproduz a medicao da rodada 6; e um remendo de arquivo do pacote, que a atualizacao desfaz.
+# Decisao T36: fica no padrao. BETA_AR_POLLING=N so serve para medir (rodada 6 usou 5); e um remendo de arquivo do pacote, que a atualizacao desfaz.
 if [ -n "${BETA_AR_POLLING:-}" ]; then
   sed -i -E "s/(\"active_response_polling\": )[0-9]+/\1${BETA_AR_POLLING}/" /var/wazuh-manager/framework/python/lib/python3*/site-packages/wazuh/core/cluster/cluster.json
 fi

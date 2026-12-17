@@ -1,0 +1,13 @@
+## ssh 8 falhas, repeticao 2
+ssh: 8 falhas de 172.22.0.4 em 22.736042163 s
+BLOQUEADO 172.22.0.4 86.180205956 s depois da primeira falha (63.444163793 s depois da ultima)
+## keycloak 8 falhas x3 (IPs 198.51.100.101 a 103)
+keycloak: 8 falhas de 198.51.100.101 em .060926250 s
+BLOQUEADO 198.51.100.101 91.095112125 s depois da primeira falha (91.034185875 s depois da ultima)
+keycloak: 8 falhas de 198.51.100.102 em .063959167 s
+BLOQUEADO 198.51.100.102 59.540256708 s depois da primeira falha (59.476297541 s depois da ultima)
+keycloak: 8 falhas de 198.51.100.103 em .064797959 s
+BLOQUEADO 198.51.100.103 60.003408875 s depois da primeira falha (59.938610916 s depois da ultima)
+## ssh 8 falhas, repeticao 3
+ssh: 8 falhas de 172.22.0.4 em 24.976309873 s
+BLOQUEADO 172.22.0.4 110.878385704 s depois da primeira falha (85.902075831 s depois da ultima)

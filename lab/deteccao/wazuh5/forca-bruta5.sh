@@ -3,7 +3,7 @@
 # Uso: sh forca-bruta5.sh ssh|keycloak N [espera_s]
 #   ssh:      N conexoes reais do conteiner beta-deteccao5-atacante, uma senha errada por conexao
 #   keycloak: N linhas LOGIN_ERROR (formato do Keycloak 26.4) do IP BETA_IP (padrao 198.51.100.20) no log lido pelo agente (SIMULADO)
-# Imprime o tempo ate o bloqueio (iptables do block-ip ou conjunto nftables do beta-nft-drop) ou "SEM BLOQUEIO".
+# Imprime o tempo ate o bloqueio (conjunto nftables do beta-nft-drop; iptables so se alguem rodar block-ip) ou "SEM BLOQUEIO".
 # Relogio: o do contêiner da estacao (o mesmo da VM do Docker).
 set -u
 P=beta-deteccao5; E=$P-estacao; A=$P-atacante

@@ -314,6 +314,60 @@ Limites:
 - Teste com mais de um agente e com hydra (ataque paralelo).
 - Unidade de serviço da vigia e instalação do `beta-nft-drop` pelo pacote (T10).
 
+## Rodada 7 (17/12, Wazuh 5.0: decisões T34 e T36 aplicadas)
+
+Relógio único da VM do Docker (UTC, 11:23 a 11:45). Fontes em `wazuh5/resultados/rodada7-*`. Disco: 54 GB livres antes, 53 GB depois. Os mesmos contêineres da rodada 6, sem recriar o servidor.
+
+### 1. O que mudou
+
+- **T34:** `acoes/acoes-resposta.yaml` tem `executavel: beta-nft-drop` e `tipo: stateless`. A linha `executavel_persistente` e a opção `--persistente` de `resposta5.py` saíram. O `block-ip` deixou a lista.
+- **T36:** `intervalo_segundos: 20` (monitor de agregação) e `intervalo_s: 20` nos três detectores (`estacao/politicas/eventos/wazuh5/manifesto.json`). O polling do manager ficou no padrão de 30 s. `entrada-servidor.sh` só remenda o `cluster.json` se alguém passar `BETA_AR_POLLING`.
+- **Testes estáticos** (`wazuh5/testar.sh`): falham se a lista voltar a ter `block-ip` ou `executavel_persistente`, se o intervalo não for 20 s ou se `resposta5.py` voltar a ter o modo persistente.
+
+### 2. Cluster.json de volta ao original
+
+No servidor, o `cluster.json` ainda estava com `active_response_polling: 5` (remendo da rodada 6). Copiei `/tmp/cluster.json.orig` por cima e reiniciei o manager. Conferi com `diff` (sem diferença; saída em `rodada7-cluster-json.txt`) e com `grep` (30).
+
+Achado: o `cp -p` deixou o arquivo como `root:root` com modo 640, e o `apid` (usuário do grupo `wazuh-manager`) passou a responder 500 em `/security/user/authenticate` (`Error 3005 - Error reading cluster JSON file: Permission denied`). Isso quebrou o passo de `subir.sh` que apaga a inscrição antiga do agente pela API. Corrigi com `chown`/`chmod --reference` de um arquivo vizinho (`root:wazuh-manager`, 640). Quem restaurar o arquivo à mão precisa manter dono e grupo.
+
+### 3. Provas (prazo do bloqueio em 120 s no agente; detector e monitor de 20 s; polling de 30 s)
+
+| Prova | Resultado | Evidência |
+|---|---|---|
+| `BETA_COM_DOCKER=1 sh wazuh5/testar.sh` | passou (1 e 2 falhas sem bloqueio, 8 com bloqueio, Keycloak simulado) | `rodada7-testar-docker.txt` |
+| SSH real, 1 falha | sem bloqueio em 100 s | `rodada7-ssh.txt` |
+| SSH real, 2 falhas | sem bloqueio em 100 s | `rodada7-ssh.txt` |
+| SSH real, 8 falhas em 22,7 s | bloqueado 70,4 s depois da primeira falha e 47,7 s depois da última; o `ssh` seguinte deu `Connection timed out`; `active-responses.log`: `beta-nft-drop: bloqueado 172.22.0.4 por 120s (comando enable)` | `rodada7-ssh.txt` |
+| `wazuh-control restart` no agente, 5 s depois do bloqueio | o IP continuou no conjunto (`expires 1m21s`) | `rodada7-ssh.txt` |
+| Expiração | saiu do conjunto às 11:40:34; bloqueio às 11:38:32 mais 120 s dá 11:40:32; o `ssh` voltou a responder (`Permission denied`, ou seja, chegou ao sshd) | `rodada7-ssh.txt` |
+| Recusa do `block-ip` | uma configuração `intrusa-block-ip` (`block-ip`, `stateful`) criada às 11:29:13 estava apagada na volta seguinte da vigia (5 s); linha `RECUSADA` no log e documento `acao-fora-da-lista` em `beta-resposta-auditoria` | `rodada7-t34-recusa-block-ip.txt` |
+
+O `testar.sh` ao vivo não imprime tempos, e o SSH real só tem uma prova de 1 e de 2 falhas. Não repeti os casos negativos.
+
+### 4. Latência com 20 s e polling padrão
+
+Da última falha até o `nft` do agente listar o IP (`rodada7-latencia.txt`, `rodada7-ssh.txt`):
+
+| Caso | Última falha até o bloqueio |
+|---|---|
+| SSH real, 8 falhas, 1ª | 47,7 s |
+| SSH real, 8 falhas, 2ª | 63,4 s |
+| SSH real, 8 falhas, 3ª | 85,9 s |
+| Keycloak simulado, 8 falhas, IP .101 | 91,0 s |
+| Keycloak simulado, 8 falhas, IP .102 | 59,5 s |
+| Keycloak simulado, 8 falhas, IP .103 | 59,9 s |
+
+Seis medidas: mínimo 47,7 s, mediana 61,7 s, máximo 91,0 s. O primeiro achado ficou consultável 35 a 43 s depois do início das falhas (SSH, 3 medidas). A rodada 6 mediu 57 a 81 s com os mesmos 20 s e polling de 30 s (3 casos), e 39 a 46 s com 10 s e polling de 5 s. As seis medidas desta rodada ficam na mesma ordem de grandeza da rodada 6, com amostra pequena. A parte que não depende de nós é o polling de 30 s do manager.
+
+### 5. Limites e estado do laboratório
+
+- **O que ficou de fora:** a prova ao vivo usa um agente e um IP atacante. Não medi custo de CPU com 20 s nesta rodada (a rodada 6 mediu: 2,2 % de média).
+- **O prazo de 120 s** foi só para a prova caber em minutos; a lista usa `expira=600`, que o `beta-nft-drop.conf` do agente tinha antes. Troquei o valor à mão em `/var/ossec/etc/beta-nft-drop.conf` do contêiner `beta-deteccao5-estacao`; o `subir.sh` recria o contêiner com 600.
+- **Monitores antigos:** o indexador ainda tem os monitores `beta-proto-*` de experimentos da rodada 6, a 20 s. Não apontam para resposta ativa. Não apaguei.
+- **A vigia** (`resposta5.py --vigiar 5`) roda dentro do contêiner do servidor, à mão, e morre com o contêiner.
+- **Sem recriar o servidor do zero:** o servidor é o da rodada 6, com `/etc/beta-heap` de 768m e os detectores padrão desligados.
+- **Apid:** a API do manager ficou ligada nesta rodada (por causa de `subir.sh`). A RAM do contêiner foi 2,36 GiB antes da prova; não medi depois.
+
 ## Interrupção (rodadas 1 e 2, já superada pela rodada 3)
 
 Às ~00:24 (relógio da VM) o disco do Mac ficou com 1,3 GB livres (outros agentes escreviam ao mesmo tempo; o Docker tinha 11 GB de cache de build). O Docker Desktop passou o sistema de arquivos da VM para somente leitura. Depois disso `docker run` falha com `write ...meta.db: read-only file system`, e dentro de cada contêiner qualquer escrita falha. O disco voltou para 9 GB livres, mas a VM continua somente leitura. Recuperar exige reiniciar o Docker Desktop, o que derruba os contêineres dos outros agentes. Não reiniciei. `[humano]`
