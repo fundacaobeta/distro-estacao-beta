@@ -68,6 +68,14 @@ if [ -e "$ALVO/.git" ] && [ "$(git -C "$ALVO" rev-parse --show-toplevel 2>/dev/n
   # Casos plantados (*.plantado) são dados de teste de ci/cadeia e ficam de fora.
   git -C "$ALVO" ls-files -z -co --exclude-standard --deduplicate -- . ':(exclude,glob)**/*.plantado' |
     (cd "$ALVO" && tar -c --null -T - -f - 2>/dev/null) | tar -x -C "$SNAP" 2>/dev/null || true
+  # mktemp -d cria 0700. No Linux, o contêiner sem capacidades (sem CAP_DAC_OVERRIDE) não entra
+  # num diretório de outro dono e a ferramenta "varre" 0 bytes e diz que está limpo. No Mac o
+  # Docker Desktop ignora a permissão, por isso o defeito só apareceu no runner.
+  chmod -R a+rX "$SNAP"
+  # Instantâneo vazio é erro, nunca "limpo".
+  if [ -z "$(find "$SNAP" -type f | head -1)" ]; then
+    echo "ERRO: instantâneo vazio em $SNAP; nada seria varrido" >&2; exit 2
+  fi
   FONTE=$SNAP
 else
   FONTE=$ALVO
@@ -88,6 +96,11 @@ executar() {
   shift
   st=0
   "$@" > "$SAIDA/$arq" 2> "$SAIDA/$ferr.log" || st=$?
+  # Uma ferramenta que não conseguiu ler os arquivos não pode passar como "sem achados".
+  if grep -qiE 'permission denied|os error 13|no audit was performed' "$SAIDA/$ferr.log" "$SAIDA/$arq" 2>/dev/null; then
+    echo "ERRO: $ferr não conseguiu ler os arquivos (ver $SAIDA/$ferr.log)" >&2
+    ERROS=$((ERROS + 1)); return 1
+  fi
   for ok in $oks; do [ "$st" = "$ok" ] && return 0; done
   echo "ERRO: $ferr terminou com status $st (ver $SAIDA/$ferr.log)" >&2
   ERROS=$((ERROS + 1))
