@@ -15,7 +15,7 @@ Todo artefato publicado pela Beta sai de um pipeline que roda verificações, bl
 - **R3.** Verificações por tipo de repositório: segredos (gitleaks) em pre-commit, CI e histórico; SAST de linguagem (ShellCheck, hadolint, Bandit, gosec onde houver a linguagem; Semgrep CE e CodeQL); SCA e SBOM (Syft e Grype); IaC (Checkov).
 - **R4.** Política de bloqueio: segredo bloqueia em PR e release. CVE crítico ou alto com correção em dependência direta bloqueia. CVE alto sem correção avisa no PR e libera na release com exceção assinada (VEX) com validade. Misconfig alta em IaC ou Dockerfile bloqueia. Médio e baixo avisam. Artefato sem assinatura, SBOM ou proveniência bloqueia a release.
 - **R5.** Toda exceção tem responsável, justificativa e data de expiração.
-- **R6.** Toda release publica SBOM (CycloneDX ou SPDX) anexo, assinatura (cosign) e proveniência in-toto, com nível SLSA 2 na primeira release e nível 3 como alvo.
+- **R6.** Toda release publica SBOM (CycloneDX ou SPDX) anexo, assinatura minisign Ed25519 com chave própria ([gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md)) e proveniência in-toto, com nível SLSA 2 na primeira release e nível 3 como alvo.
 - **R7.** Um terceiro verifica assinatura, SBOM e proveniência de uma release de teste, inclusive sem acesso ao log público (órgão offline).
 - **R8.** CVEs de pacotes Debian: debsecan no build da imagem como gate de release. Na frota, a fonte é o detector de vulnerabilidades da spec `seguranca/deteccao-e-resposta`, com um relatório por tenant. Sem duas fontes concorrentes na frota.
 - **R9.** Regras do Semgrep (licença Semgrep Rules) só no CI interno. Elas não vão para a distro, e não se oferece "scan como serviço" a prefeituras.
@@ -62,7 +62,7 @@ Sem decisão do dono nas issues. As sugestões estão no plano como premissa.
 1. **Onde roda o CI (#39, P1).** Sugestão: GitHub Actions no início com scripts portáveis, e runner próprio efêmero para build e assinatura de release quando houver consórcio com código privado ou órgão offline.
 2. **Dependency-Track: instância única da Fundação ou uma por consórcio (#39, pergunta 4).** Dados de inventário de prefeitura são sensíveis. A instância é opcional por causa da manutenção.
 3. **Quem aprova exceção de CVE e em quanto tempo (#39, pergunta 6).** Prazos de correção sugeridos: crítico em 7 dias, alto em 30.
-4. **Como o órgão offline verifica assinatura sem log público (#39, pergunta 8).** O cosign keyless usa Fulcio e Rekor públicos. Sem eles, é preciso chave própria ou TUF próprio. A prova de conceito T4 responde, mas o dono decide quem guarda a chave.
+4. ~~Como o órgão offline verifica assinatura sem log público (#39, pergunta 8).~~ Decidido em [gestao/assinatura-minisign-e-segredos-age](../../../adr/gestao/assinatura-minisign-e-segredos-age.md): minisign com chave própria da Fundação e de cada tenant, sem cosign keyless. Quem guarda a chave é definido na cerimônia de chaves (#45).
 5. **A Beta publica Scorecard, SBOM e VEX no contrato com o órgão (#39, pergunta 3)?**
 6. **Escopo do DAST (#40, P1).** Sugestão: só o que a Beta entrega e opera, mais o kit; serviço para sistemas do órgão só depois do modelo jurídico.
 7. **Quem assina e guarda o termo de autorização (#40, P3).** Sugestão: consórcio quando houver, Fundação nos demais casos.

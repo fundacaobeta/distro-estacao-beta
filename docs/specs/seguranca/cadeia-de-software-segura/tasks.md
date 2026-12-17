@@ -6,7 +6,7 @@
 
 - [ ] T1 Medir o Scorecard de cada repositório da Beta. Resultado: linha de base e proposta de nota mínima (CA10).
 - [ ] T2 Montar um repositório de casos plantados (segredo, CVE crítico corrigível, CVE alto sem correção, misconfig alta, ação sem SHA). Resultado: base de CA1 e CA2.
-- [ ] T3 Fazer uma release de teste com Syft, cosign keyless e atestação in-toto, e verificar em máquina sem internet com chave própria ou TUF próprio. Resultado: dizer qual modelo funciona offline (CA3, CA4, pergunta 4).
+- [ ] T3 Fazer uma release de teste com Syft, assinatura minisign e atestação in-toto, e verificar em máquina sem internet. Resultado: verificação offline provada (CA3, CA4).
 - [ ] T4 Confirmar a licença e a versão de cada ferramenta marcada como "não verificado" no plano (gitleaks, ShellCheck, hadolint, Bandit, gosec, Checkov, debsecan, OSV-Scanner, Scorecard, ZAP, Forgejo). Resultado: lista de licenças e o que pode ser redistribuído na distro (CA6).
 - [ ] T5 Testar o ZAP baseline e ativo autenticado contra um app de exemplo com Keycloak de teste, com realm criado por OpenTofu. Resultado: CA8.
 - [ ] T6 Testar se um build de imagem pode ser reproduzido por um segundo builder para pacotes `.deb` próprios. Resultado: hash igual ou lista das diferenças.

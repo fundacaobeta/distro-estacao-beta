@@ -10,7 +10,7 @@ Release ──► [runner de release, isolado e efêmero (premissa; ver P1)]
         ├─ reexecuta as verificações e a política de bloqueio
         ├─ debsecan na imagem
         ├─ ZAP ativo autenticado em pré-produção efêmera (realm de teste por OpenTofu)
-        ├─ SBOM (Syft) + assinatura (cosign) + proveniência (in-toto, SLSA 2)
+        ├─ SBOM (Syft) + assinatura (minisign) + proveniência (in-toto, SLSA 2)
         └─ publica artefato + pacote de verificação offline (chave pública, atestações, SBOM, VEX)
 Operação: Nuclei semanal e de baixa taxa nos domínios da Beta
 Opcional: Dependency-Track recebe SBOM e reavalia contra CVEs novos
@@ -33,7 +33,7 @@ Opcional: Dependency-Track recebe SBOM e reavalia contra CVEs novos
 | Syft e Grype | SBOM e SCA | Apache-2.0 | Binários verificados e espelhados |
 | Checkov | IaC e Dockerfile | Apache-2.0 (não verificado) | Escolhido no lugar do Trivy config por causa do incidente de março de 2026 |
 | debsecan | CVE em pacotes Debian | GPL (não verificado) | Só no build |
-| cosign, Fulcio, Rekor | Assinatura keyless | Apache-2.0 | Offline exige chave própria ou TUF próprio |
+| minisign | Assinatura com chave própria (ADR gestao/assinatura-minisign-e-segredos-age) | ISC | O cosign keyless foi rejeitado porque depende do Sigstore e do Rekor públicos |
 | in-toto, SLSA | Atestações e níveis | Apache-2.0 | L2 na primeira release, L3 alvo |
 | OSV-Scanner | Segunda fonte de dados | Apache-2.0 (não verificado) | Opcional |
 | OpenSSF Scorecard | Nota de práticas | Apache-2.0 (não verificado) | Medir e publicar |
@@ -50,7 +50,7 @@ Excluídos: SonarQube Community (analisadores sob licença própria; opcional pa
 | Contrato | Dono | Situação |
 |---|---|---|
 | Política de bloqueio e exceção (VEX) | Este plano | `politica-verificacao.yaml` no repositório; exceções em `excecoes/*.yaml` com `responsavel`, `justificativa`, `expira_em` e `cve` ou `regra` |
-| Pacote de verificação offline | Este plano | Diretório publicado com cada release: `cosign.pub` (ou raiz TUF), `sbom.cdx.json`, `provenance.intoto.jsonl`, `vex.json`, `LEIA-ME` com o comando de verificação |
+| Pacote de verificação offline | Este plano | Diretório publicado com cada release: `minisign.pub`, `sbom.cdx.json`, `provenance.intoto.jsonl`, `vex.json`, `LEIA-ME` com o comando de verificação |
 | Termo de autorização de teste | Este plano | `docs/` ou anexo contratual com os 8 itens mínimos; revisão jurídica `[humano]` |
 | Identidade (realm de teste) | `identidade/servidor-de-identidade` | Apenas referenciado; o realm de teste é clone do padrão por OpenTofu, e o contrato do realm não muda |
 | Tenant | `gestao/configuracao-como-codigo` | Apenas referenciado; os módulos de tenant são alvo das verificações de IaC |
