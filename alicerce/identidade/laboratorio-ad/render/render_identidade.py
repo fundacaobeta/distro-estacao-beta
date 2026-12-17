@@ -7,7 +7,7 @@ Saída (caminhos relativos, mesmos bytes para a mesma entrada):
     etc/sssd/sssd.conf                  modo 0600
     etc/krb5.conf
     etc/sudoers.d/beta                  modo 0440
-    etc/pam-configs/beta-mkhomedir      home no primeiro login, 0700 (T9)
+    usr/share/pam-configs/beta-mkhomedir      home no primeiro login, 0700 (T9)
     etc/beta/identidade.json            cópia do bloco, sem segredo
     etc/beta/perfis-por-grupo.tsv       grupo sec-* -> secretaria -> perfil (T7)
     modos.json                          modo de cada arquivo (o instalador aplica)
@@ -71,7 +71,6 @@ def _sssd(ident: dict) -> str:
     linhas = [
         "# Gerado por render_identidade.py a partir do bloco identidade do tenant. Não edite à mão.",
         "[sssd]",
-        "config_file_version = 2",
         "services = nss, pam",
         f"domains = {dominio}",
         "",
@@ -85,6 +84,7 @@ def _sssd(ident: dict) -> str:
         "id_provider = ad",
         "auth_provider = ad",
         "chpass_provider = ad",
+        "sudo_provider = none",
         "access_provider = simple",
         "simple_allow_groups = " + ", ".join(permitidos),
         f"ad_domain = {dominio}",
@@ -166,7 +166,7 @@ def renderizar(ctx: Contexto) -> dict[str, bytes]:
         "etc/sssd/sssd.conf": _sssd(ident),
         "etc/krb5.conf": _krb5(ident),
         "etc/sudoers.d/beta": _sudoers(ident),
-        "etc/pam-configs/beta-mkhomedir": _pam_mkhomedir(),
+        "usr/share/pam-configs/beta-mkhomedir": _pam_mkhomedir(),
         "etc/beta/identidade.json": json.dumps(
             {k: ident[k] for k in sorted(ident) if k in ("contrato", "realm", "maquina", "mapeamento_grupos", "cache_offline_dias")},
             ensure_ascii=False, sort_keys=True, indent=2) + "\n",

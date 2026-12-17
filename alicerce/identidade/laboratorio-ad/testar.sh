@@ -1,6 +1,6 @@
 #!/bin/sh
 # Testes do laboratório de identidade. Sem rede e sem Docker por padrão.
-# BETA_COM_DOCKER=1 só confere a sintaxe dos scripts e que o Docker responde; o roteiro completo ainda não existe (ver ESTUDO.md).
+# BETA_COM_DOCKER=1 só confere que o Docker responde; o roteiro em contêiner está em README.md.
 set -eu
 AQUI=$(cd "$(dirname "$0")" && pwd)
 RAIZ=$(cd "$AQUI/../../.." && pwd)

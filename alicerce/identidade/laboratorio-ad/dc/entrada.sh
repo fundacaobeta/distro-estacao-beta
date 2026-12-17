@@ -3,12 +3,13 @@
 set -eu
 : "${REINO:?}" "${DOMINIO_NB:?}" "${FQDN:?}"
 SENHA_ARQ=/var/lib/samba/.senha-admin
-if [ ! -f /var/lib/samba/private/sam.ldb ]; then
-  rm -f /etc/samba/smb.conf
+if [ ! -f /var/lib/samba/etc/smb.conf ]; then
+  rm -f /etc/samba/smb.conf; rm -rf /var/lib/samba/private/* /var/lib/samba/sysvol/*
   openssl rand -base64 18 | tr -d '/+=' | sed 's/$/aA1!/' > "$SENHA_ARQ"; chmod 600 "$SENHA_ARQ"
   samba-tool domain provision --realm="$REINO" --domain="$DOMINIO_NB" --server-role=dc \
     --dns-backend=SAMBA_INTERNAL --use-rfc2307 --adminpass="$(cat "$SENHA_ARQ")" \
-    --option="dns forwarder=none" >/var/log/provision.log 2>&1
+    --option="dns forwarder=none" --option="posix:eadb=/var/lib/samba/eadb.tdb" >/var/log/provision.log 2>&1
+  # (security.NTACL não é gravável em contêiner no Docker Desktop: o ACL vai para eadb.tdb no volume)
   # Certificado LDAPS com SAN do domínio e do host (o Keycloak confere o nome)
   d=/var/lib/samba/private/tls; mkdir -p "$d"
   openssl req -x509 -newkey rsa:2048 -nodes -days 30 -keyout "$d/key.pem" -out "$d/cert.pem" \
