@@ -8,7 +8,7 @@ docker network inspect beta-deteccao-rede >/dev/null 2>&1 || docker network crea
 for i in servidor agente; do
   docker image inspect $P-$i >/dev/null 2>&1 || docker build -q -t $P-$i -f "$AQUI/Dockerfile.$i" "$AQUI"
 done
-if ! docker inspect $P-servidor >/dev/null 2>&1; then
+if ! docker container inspect $P-servidor >/dev/null 2>&1; then
   docker run -d --name $P-servidor --hostname $P-servidor --network beta-deteccao-rede \
     --memory "${BETA_MEM_SERVIDOR:-4608m}" --memory-swap "${BETA_MEM_SERVIDOR:-4608m}" --ulimit memlock=-1:-1 --ulimit nofile=65535:65535 \
     -v "$AQUI/entrada-servidor.sh":/entrada.sh:ro $P-servidor sh /entrada.sh >/dev/null
@@ -35,7 +35,9 @@ for a in ags:
 PY
 docker run -d --name $P-estacao --hostname estacao5-01 --network beta-deteccao-rede --memory 512m --cap-add NET_ADMIN \
   -e BETA_NOME=estacao5-01 -e BETA_CONF_AGENTE=/lab/agente-estacao.conf -e BETA_TOKEN_ARQ=/segredo/token \
-  -v "$LAB/wazuh":/lab:ro -v "$SEG/$P-token":/segredo/token:ro \
+  -v "$LAB/wazuh":/lab:ro -v "$LAB/acoes":/lab-acoes:ro -v "$SEG/$P-token":/segredo/token:ro \
   -v "$RAIZ/estacao/politicas/eventos/rsyslog/10-beta-eventos.conf":/etc/rsyslog.d/10-beta-eventos.conf:ro \
   -v "$AQUI/entrada-agente.sh":/entrada.sh:ro $P-agente sh /entrada.sh >/dev/null
+# atacante (forca-bruta5.sh ssh): a mesma imagem do agente, so com o cliente ssh
+docker container inspect $P-atacante >/dev/null 2>&1 || docker run -d --name $P-atacante --hostname atacante5 --network beta-deteccao-rede --memory 128m --entrypoint sleep $P-agente infinity >/dev/null
 echo pronto

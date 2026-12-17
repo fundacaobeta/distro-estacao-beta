@@ -1,0 +1,8 @@
+RECUSADA config beta-teste-args beta-nft-drop criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateless); apagada (registro lTCvg6IBptm_fKSooAb6)
+RECUSADA config beta-teste-args beta-nft-drop criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateless); apagada (registro ljCvg6IBptm_fKSooQYP)
+RECUSADA config beta-teste-args beta-nft-drop criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateless); apagada (registro lzCvg6IBptm_fKSooQYh)
+RECUSADA config beta-teste-args2 beta-nft-drop criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateless); apagada (registro mDCvg6IBptm_fKSooQYz)
+acao beta-bloquear-ip beta-nft-drop stateless 120 s: PJx3g6IBebSEPG5C0x4I
+monitor beta-bloquear-ip-forca-bruta-ssh Beta: falha de autenticacao no ssh >= 8 em 1m (+1m de atraso do detector), a cada 10 s: rzCvg6IBptm_fKSooQZ4
+monitor beta-bloquear-ip-forca-bruta-keycloak Beta: login recusado no Keycloak >= 8 em 1m (+1m de atraso do detector), a cada 10 s: tDCvg6IBptm_fKSooQab
+respostas ativas no indexador: [('beta-bloquear-ip', 'beta-nft-drop')]

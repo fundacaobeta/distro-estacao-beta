@@ -1,0 +1,1 @@
+CPU media 3.4% max 17.6% (de 10 nucleos = 1000%), RAM media 2094 MiB, n=12

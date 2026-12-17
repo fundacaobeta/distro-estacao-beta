@@ -1,0 +1,24 @@
+# config: detector 10 s, monitor 10 s, polling AR 5 s, consulta janela 1m + atraso 1m, minimo 8
+keycloak: 1 falhas de 198.51.100.61 em .060447083 s
+primeiro achado em 11.3 s (evento indexado em 3.5 s): Beta: login recusado no Keycloak - 198.51.100.61 | nivel medium
+SEM BLOQUEIO de 198.51.100.61 em 90 s depois da ultima falha
+keycloak: 2 falhas de 198.51.100.62 em .063209666 s
+primeiro achado em 21.0 s (evento indexado em 3.3 s): Beta: login recusado no Keycloak - 198.51.100.62 | nivel medium
+SEM BLOQUEIO de 198.51.100.62 em 90 s depois da ultima falha
+## ssh 1 (10:56:44)
+ssh: 1 falhas de 172.22.0.4 em 2.402938418 s
+primeiro achado em 33.4 s (evento indexado em 5.3 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+SEM BLOQUEIO de 172.22.0.4 em 125 s depois da ultima falha
+## ssh 2 (10:58:52)
+ssh: 2 falhas de 172.22.0.4 em 6.842015129 s
+primeiro achado em 25.1 s (evento indexado em 7.2 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+SEM BLOQUEIO de 172.22.0.4 em 125 s depois da ultima falha
+## ssh 8 (11:01:04)
+ssh: 8 falhas de 172.22.0.4 em 22.793007510 s
+primeiro achado em 33.1 s (evento indexado em 15.3 s): Beta: falha de autenticacao no ssh - 172.22.0.4 | nivel low
+BLOQUEADO 172.22.0.4 65.371789627 s depois da primeira falha (42.578782117 s depois da ultima)
+java: 157
+61
+2026/12/17 11:02:10 active-response/bin/block-ip: [INFO] Method=iptables Action=success Details=IP 172.22.0.4 successfully blocked
+2026/12/17 11:02:10 active-response/bin/block-ip: Ended
+ssh: connect to host beta-deteccao5-estacao port 22: Connection timed out

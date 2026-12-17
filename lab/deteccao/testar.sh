@@ -34,3 +34,6 @@ if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then
   sh subir.sh && sleep 60 && for c in ssh keycloak varredura binario-tmp binario-home sudoers usb sudo-negado fapolicyd; do echo "## $c"; sh ataques/rodar.sh $c; done
   sh parar.sh
 fi
+
+# Wazuh 5.x (estático por padrão; contêiner com BETA_COM_DOCKER=1)
+sh wazuh5/testar.sh

@@ -1,0 +1,17 @@
+# rodada com beta-nft-drop corrigido (le so a primeira linha), prazo 120 s (laboratorio)
+keycloak: 8 falhas de 198.51.100.72 em .071695875 s
+primeiro achado em 32.7 s (evento indexado em 8.4 s): Beta: login recusado no Keycloak - 198.51.100.72 | nivel medium
+BLOQUEADO 198.51.100.72 50.620307926 s depois da primeira falha (50.548612051 s depois da ultima)
+-- antes do reinicio (11:08:26)
+		elements = { 172.22.0.4 timeout 10m expires 6m37s437ms,
+2026-12-17T11:08:25Z beta-nft-drop: bloqueado 198.51.100.72 por 120s (comando enable)
+-- depois de wazuh-control restart (11:09:00)
+5
+		elements = { 172.22.0.4 timeout 10m expires 6m3s95ms,
+-- conjunto depois do reinicio (11:09:05)
+		elements = { 172.22.0.4 timeout 10m expires 5m57s699ms,
+			     198.51.100.72 timeout 2m expires 1m19s651ms }
+-- depois do prazo de 120 s (11:10:40)
+		elements = { 172.22.0.4 timeout 10m expires 4m22s657ms }
+	}
+0

@@ -12,6 +12,23 @@ acoes:
     registro: [ator, tenant, alvo, acao, horario, autorizacao, resultado]   # active-responses.log do agente + alerta 651/652 no manager
     wazuh5:                             # Wazuh 5.x: sem ar.conf nem <active-response> no manager (lab/deteccao/wazuh5/resposta5.py)
       executavel: block-ip              # substitui firewall-drop, host-deny e route-null
-      tipo: stateful
-      monitor_titulos: ["Beta: falha de autenticacao no ssh"]   # monitor de resposta ativa casa o titulo do achado (wazuh.rule.title)
-      indices_achados: ["wazuh-findings-v5-system-activity"]    # monitor de documento nao aceita padrao com *
+      tipo: stateful                    # o execd manda o disable depois de expira_segundos; reiniciar o agente perde o bloqueio
+      # Proposta T34 (provada na rodada 6, entra no lugar de block-ip so com aprovacao do dono): conjunto nftables
+      # com timeout no kernel, sobrevive ao reinicio do agente. resposta5.py --persistente usa esta linha.
+      executavel_persistente: beta-nft-drop   # stateless; o prazo vem de /var/ossec/etc/beta-nft-drop.conf (expira=600) no agente
+      intervalo_segundos: 10            # monitor de agregacao (bucket-level); 10 s estavel na rodada 6 (ESTUDO)
+      # A resposta so dispara pelo achado agregado (N achados do mesmo IP na janela), nunca por uma falha unica.
+      gatilhos:
+        - nome: forca-bruta-ssh         # equivalente da 5763 (4.x)
+          titulo: "Beta: falha de autenticacao no ssh"
+          excluir_mensagem: "pam_unix"  # o PAM registra a mesma falha em outra linha; conta so a do sshd
+          indice: wazuh-findings-v5-system-activity
+          janela: 1m
+          atraso: 1m                    # o achado chega depois do evento (detector); a consulta cobre janela + atraso
+          minimo: 8
+        - nome: forca-bruta-keycloak    # equivalente da 100602 (4.x)
+          titulo: "Beta: login recusado no Keycloak"
+          indice: wazuh-findings-v5-access-management
+          janela: 1m
+          atraso: 1m                    # o achado chega depois do evento (detector); a consulta cobre janela + atraso
+          minimo: 8

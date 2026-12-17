@@ -1,0 +1,9 @@
+keycloak: 8 falhas de 198.51.100.41 em .078748917 s
+primeiro achado em 35.3 s (evento indexado em 7.0 s): Beta: login recusado no Keycloak - 198.51.100.41 | nivel medium
+BLOQUEADO 198.51.100.41 50.884345260 s depois da primeira falha (50.805596343 s depois da ultima)
+keycloak: 8 falhas de 198.51.100.42 em .070600792 s
+primeiro achado em 22.0 s (evento indexado em 6.0 s): Beta: login recusado no Keycloak - 198.51.100.42 | nivel medium
+BLOQUEADO 198.51.100.42 60.880389417 s depois da primeira falha (60.809788625 s depois da ultima)
+keycloak: 8 falhas de 198.51.100.43 em .075431125 s
+primeiro achado em 23.1 s (evento indexado em 5.1 s): Beta: login recusado no Keycloak - 198.51.100.43 | nivel medium
+BLOQUEADO 198.51.100.43 59.824574000 s depois da primeira falha (59.749142875 s depois da ultima)

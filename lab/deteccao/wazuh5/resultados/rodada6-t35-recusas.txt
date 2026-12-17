@@ -1,0 +1,9 @@
+## intrusos criados 11:11:03
+config intrusa YDCyg6IBptm_fKSozgeQ
+monitor intruso (falha unica, usa a acao da lista) YzCyg6IBptm_fKSozwcL 
+## vigia
+## indice beta-resposta-auditoria
+{'@timestamp': '2026-12-17T11:11:05Z', 'evento': 'acao-fora-da-lista', 'objeto': 'config', 'nome': 'intrusa-disable-account', 'executavel': 'disable-account', 'criado_por': None, 'detalhe': 'resposta ativa criada fora de acoes-resposta.yaml (local=all, tipo=stateful); apagada', 'origem': 'lab/deteccao/wazuh5/resposta5.py'}
+{'@timestamp': '2026-12-17T11:11:05Z', 'evento': 'monitor-fora-da-lista', 'objeto': 'monitor', 'nome': 'intruso-falha-unica', 'executavel': None, 'criado_por': None, 'detalhe': 'monitor active_response_monitor que dispara resposta ativa e nao esta em acoes-resposta.yaml; apagado', 'origem': 'lab/deteccao/wazuh5/resposta5.py'}
+{'@timestamp': '2026-12-17T11:07:35Z', 'evento': 'acao-fora-da-lista', 'objeto': 'config', 'nome': 'beta-teste-args', 'executavel': 'beta-nft-drop', 'criado_por': None, 'detalhe': 'resposta ativa criada fora de acoes-resposta.yaml (local=local, tipo=stateless); apagada', 'origem': 'lab/deteccao/wazuh5/resposta5.py'}
+RECUSADA config intrusa-2 disable-account criado_por=? resposta ativa criada fora de acoes-resposta.yaml (local=all, tipo=stateful); apagada (registro 3jCzg6IBptm_fKSorQf_)

@@ -207,6 +207,113 @@ Na 4.14.11 os mesmos casos davam alerta em 0,1 a 4,5 s. Na 5.0 o piso é o inter
 - Unidade systemd `.path` do `fechar-ar.sh` e adaptação do `beta-nft-drop.sh` ao formato 5.x.
 - Captura de tráfego para provar que não sai nada além da configuração; licença do repositório do Wazuh Indexer.
 
+## Rodada 6 (17/12, Wazuh 5.0: agregação, resposta, bloqueio persistente)
+
+Relógio único da VM do Docker (UTC, 09:29 a 11:15; no Mac, UTC−3). Disco: 54 GB livres antes e depois; o laboratório 5.0 ocupa 685 MB de camada no contêiner do servidor. Fontes em `wazuh5/resultados/rodada6-*.txt`. Configuração da prova final: detectores de 10 s, monitores de 10 s, polling de resposta ativa de 5 s.
+
+### 0. Achados que mudam o desenho
+
+- **Conteúdo sem rede.** Num contêiner novo, com `update_on_demand: false`, o indexador não carregou nenhum conteúdo: `publicar.py` falhou sem o índice `.opensearch-sap-pre-packaged-rules-config`. O conteúdo padrão vem empacotado no plugin (`snapshots/ruleset.stable.zip`, `iocs.stable.zip`, `vulnerabilities.zip`) e carrega sem rede com `POST /_plugins/_content_manager/update?offline=true`, mas só com `update_on_demand: true` (a opção não muda com o cluster no ar). `wazuh5/entrada-servidor.sh` agora deixa essa opção ligada e faz a carga local na primeira subida. Na rodada 5 o conteúdo tinha vindo da rede.
+- **O `@timestamp` do achado é o do evento.** O achado só fica consultável depois da volta do detector: 19 a 36 s com detector de 10 ou 20 s, e mais de 60 s com 1 min. Uma janela de 1 min sobre o `@timestamp` perdeu achados: 8 falhas no Keycloak não bloquearam (`rodada6-t33-keycloak.txt`). A consulta do monitor cobre janela + atraso (1 min + 1 min). O efeito colateral é que 8 falhas em até 2 min também disparam; 1 e 2 continuam sem disparar.
+- **Memória da VM.** Com as outras frentes, a VM de 7,7 GiB ficou com 0,5 a 1,9 GiB disponíveis e swap cheio. O indexador foi morto 7 vezes pelo OOM da VM (não pelo limite do contêiner: `memory.events` com `oom 0` e `oom_kill 1`), e uma vez o OOM matou também o `wazuh-manager-remoted`. Ficou estável com heap de 768 MiB, `MaxDirectMemorySize=256m`, os 23 detectores pré-empacotados desligados e a API do manager (`apid`) parada. Medido no fim: contêiner com 2,1 GiB, Java com 1,5 GiB de RSS e heap usado de 455 de 768 MiB, `analysisd` 235 MiB, `wazuh-engine` 163 MiB. O agente usou 74 MiB.
+- **OpenSSH 10 limita sozinho.** O `PerSourcePenalties` do Debian 13 recusou conexões depois de algumas falhas: de 8 tentativas seguidas, só 6 viraram `Failed password`. No laboratório ele fica desligado (`wazuh5/entrada-agente.sh`) para testar 8 falhas reais; em produção é uma proteção a mais e deixa a contagem menor que o número de tentativas.
+- **Linhas em dobro no laboratório.** A entrada do agente repetia a regra `auth,authpriv.*` que o `rsyslog.conf` do Debian 13 já tem, e cada falha virava 2 eventos. Corrigido; antes disso a contagem saía em dobro.
+
+### 1. Força bruta por agregação (T33): provado
+
+Alternativas avaliadas:
+- **Regra Sigma com `count() by`:** continua falhando (rodada 5).
+- **Agregação no decoder ou no engine:** não achei contador nem estado no engine da 5.0; os KVDBs são só consulta. Não testado além disso.
+- **Correlação do Security Analytics:** liga achados de categorias diferentes, não conta repetição. Não testado.
+- **Monitor de agregação do Alerting (`bucket_level_monitor`):** adotado. É o caminho mais simples que funcionou.
+
+Como funciona (`wazuh5/resposta5.py`, gatilhos em `acoes/acoes-resposta.yaml`):
+- Uma consulta no índice de achados pelo título (`Beta: falha de autenticacao no ssh`, sem a linha do `pam_unix`, que repete a mesma falha; `Beta: login recusado no Keycloak`).
+- Uma agregação `composite` por `source.ip`, com o gatilho `params.n >= 8`.
+- A ação vai ao canal de resposta ativa com a mensagem `{{ctx.newAlerts.0.sample_documents.0._id}}|{{ctx.newAlerts.0.sample_documents.0._index}}`. O canal exige `docId|índice` de um documento que traga o agente e o IP; eu li a mensagem de erro do plugin de notificações para descobrir esse formato.
+- Detalhes que custaram tentativas: o Alerting só devolve as amostras (`sample_documents`) se a agregação se chamar `composite_agg` e os subagregados forem métricas simples. Com `top_hits`, o plugin dá `ClassCastException`. O alerta fica ativo enquanto o IP passa do limite e só dispara de novo depois de sair.
+
+Resultado com a configuração final (`rodada6-t33-final.txt`):
+
+| Caso | Bloqueio |
+|---|---|
+| Keycloak, 1 falha (simulada) | não, em 90 s |
+| Keycloak, 2 falhas | não, em 90 s |
+| SSH real, 1 falha | não, em 125 s |
+| SSH real, 2 falhas | não, em 125 s |
+| SSH real, 8 falhas em 23 s | `DROP` de 172.22.0.4 65 s depois da primeira falha; o `ssh` seguinte deu `Connection timed out` |
+| Keycloak, 8 falhas (11 IPs, detector de 20 s ou menos) | 11 de 11 bloquearam; ver latência |
+
+`BETA_COM_DOCKER=1 sh wazuh5/testar.sh` repete os casos do Keycloak (1, 2 e 8) e passou em 3 min 45 s.
+
+Limite: o achado agregado não vira documento no índice de achados. O registro é o alerta do monitor (`/_plugins/_alerting/monitors/alerts`) e o documento em `wazuh-active-responses`.
+
+### 2. A resposta só dispara pela agregação: provado
+
+A tabela acima prova os dois lados com `block-ip`. Além disso, `resposta5.py` apaga qualquer monitor que aponte para uma resposta ativa e não esteja na lista, inclusive o monitor por documento da rodada 5. O teste criou o monitor `intruso-falha-unica` (`active_response_monitor` sobre a falha única, usando a ação da lista), e a vigia o apagou em cerca de 2 s (`rodada6-t35-recusas.txt`). `wazuh5/testar.sh` falha se `resposta5.py` voltar a criar monitor por documento ou se um gatilho tiver mínimo abaixo de 2.
+
+### 3. Bloqueio persistente na 5.x (T34): provado
+
+`acoes/beta-nft-drop.sh` passou a ler o formato da 5.x (`command` `enable`/`disable`, `parameters.alert.source.ip`) e o da 4.x. A 5.0 descarta `extra_arguments` da configuração de resposta (testei texto e lista), então o prazo vem de `/var/ossec/etc/beta-nft-drop.conf` (`expira=N`). Na 5.x a resposta é `stateless` e quem expira o bloqueio é o kernel.
+
+Achado: a primeira versão travava. O `wazuh-execd` deixa o stdin aberto, e ler até o fim do stdin (`head -c`) prendeu o script até o reinício do agente. Agora o script lê só a primeira linha, e o teste estático cobre isso.
+
+Prova pelo caminho real, com 8 falhas no Keycloak (198.51.100.72), prazo de 120 s (`rodada6-t34-persistente.txt`):
+- bloqueado 50,6 s depois das falhas, com a linha `beta-nft-drop: bloqueado 198.51.100.72 por 120s (comando enable)` em `active-responses.log`;
+- depois de `wazuh-control restart` no agente, às 11:09:05, o elemento continuava no conjunto (`expires 1m19s`);
+- às 11:10:40 o elemento tinha saído sozinho.
+
+O script recusa IP que não seja IPv4 literal e IP vindo de texto escapado, e registra a recusa. Na troca da lista, `resposta5.py --persistente` usa `executavel_persistente`. A troca depende de aprovação do dono.
+
+Achado: recriar um monitor dispara de novo para um IP que ainda está acima do limite. O 172.22.0.4 foi bloqueado outra vez quando `resposta5.py` recriou os monitores. Com o bloqueio persistente, isso só renova o prazo.
+
+### 4. Latência e custo: medido
+
+Detector do Security Analytics, monitor e polling de resposta ativa aceitam menos de 1 min. O detector e o monitor aceitam `SECONDS` (testei 20 e 10 s). O polling de resposta ativa do manager é `active_response_polling` (30 s) no `cluster.json` do pacote, sem opção de configuração; mudei para 5 s no arquivo (`BETA_AR_POLLING=5` em `entrada-servidor.sh`). `publicar.py` agora aceita `intervalo_s` no manifesto (10 s).
+
+| Configuração | 1º achado consultável | Bloqueio depois da última falha | Casos |
+|---|---|---|---|
+| detector 1 min, monitor 20 s, polling 30 s | não medido | 77 s (SSH) | 1 |
+| detector 20 s, monitor 20 s, polling 30 s | 32 a 36 s | 57 a 81 s | 3 (Keycloak) |
+| detector 10 s, monitor 10 s, polling 30 s | 22 a 35 s | 51 a 61 s | 3 |
+| detector 10 s, monitor 10 s, polling 5 s | 11 a 34 s | 39 a 46 s (Keycloak), 43 s (SSH) | 3 + 1 + 4 negativos |
+
+Na 4.14.11 o alerta saía em 0,1 a 4,5 s. O evento entra no índice em 2 a 15 s; o resto é a volta do detector, a volta do monitor e o polling.
+
+Custo do servidor (`docker stats`, 12 amostras em cerca de 1 min, sem ataque; CPU em % de 10 núcleos, em que 1000 % é tudo):
+
+| Configuração | CPU média | CPU máxima | RAM média |
+|---|---|---|---|
+| detector 1 min, monitor 60 s | 3,4 % | 17,6 % | 2094 MiB |
+| detector 20 s, monitor 20 s | 2,2 % | 5,2 % | 2091 MiB |
+| detector 10 s, monitor 10 s | 6,1 % | 16,4 % | 2094 MiB |
+
+A diferença de CPU fica dentro do ruído de uma amostra de 1 min. A RAM não mudou. A configuração de 10 s ficou estável por cerca de 25 min de testes, sem erro de monitor. Limite: 1 agente e 3 detectores; com mais agentes o custo do detector cresce, não medido.
+
+### 5. Registro da recusa (T35): provado na 5.x
+
+`resposta5.py` grava cada remoção no índice `beta-resposta-auditoria` (`@timestamp`, `evento`, `objeto`, `nome`, `executavel`, `criado_por`, `detalhe`) e imprime uma linha `RECUSADA`. Com `--vigiar 5` ele repete a cada 5 s. Prova (`rodada6-t35-recusas.txt`): às 11:11:03 criei a configuração `intrusa-disable-account` (`disable-account`, todos os agentes) e o monitor `intruso-falha-unica`. Às 11:11:05 os dois já tinham sido apagados, com dois documentos (`acao-fora-da-lista` e `monitor-fora-da-lista`). Antes, outras 6 configurações de teste viraram registros do mesmo jeito.
+
+Limites:
+- `criado_por` fica vazio. Liguei o `write_watched_indices` do log de auditoria do indexador para `.opensearch-notifications-config` e `.opendistro-alerting-config`, e nenhuma escrita foi registrada: o plugin grava como usuário do sistema. Voltei a configuração ao valor anterior.
+- Entre a criação e a vigia há até 5 s em que a ação intrusa existe. Um monitor intruso com intervalo menor que isso pode disparar uma vez.
+- A vigia rodou à mão no laboratório. A unidade de serviço no servidor não foi escrita.
+- Na 4.x continua sem registro.
+
+### 6. Feed de CVE: limite registrado, detector desligado
+
+- O manager 5.0 não baixa o feed da internet. Ele lê o feed do indexador (`IndexerDownloader`, consumidor `cti:catalog:consumer:vulnerabilities` em `.wazuh-cti-consumers`), e o indexador o recebe da CTI pelo Content Manager.
+- O pacote do indexador já traz `snapshots/vulnerabilities.zip`: 165 MB, um JSON de 4,28 GB descompactado (offset 827384). Isso funciona como espelho local. A carga sem rede (`update?offline=true`) carregou o conjunto de regras e os IOCs (691.512 documentos, 292 MB em `wazuh-threatintel-enrichments-a`), mas não criou o consumidor de vulnerabilidades. Não descobri por quê.
+- O esquema de `<vulnerability-detection>` só tem `enabled`, `feed-update-interval`, `pageSize` e `numSlices` (`additionalProperties: false`). Não há URL de espelho nem filtro de feed. Um feed reduzido exigiria editar o snapshot, sem suporte. Não testado.
+- Somando o índice do indexador e a fila do manager (8,7 GB na rodada 5), o detector passa do limite de disco desta frente. Ele fica desligado (`BETA_VULN=0`, padrão).
+
+### O que não rodou nesta rodada
+
+- Painel, T5 na 5.x e agente 4.14 contra manager 5.0.
+- Captura de tráfego para provar que a carga `offline=true` não sai para a rede. A rede do laboratório (`beta-deteccao-rede`) não é `--internal`; a prova é o nome da opção e os índices carregados a partir dos arquivos do pacote.
+- Teste com mais de um agente e com hydra (ataque paralelo).
+- Unidade de serviço da vigia e instalação do `beta-nft-drop` pelo pacote (T10).
+
 ## Interrupção (rodadas 1 e 2, já superada pela rodada 3)
 
 Às ~00:24 (relógio da VM) o disco do Mac ficou com 1,3 GB livres (outros agentes escreviam ao mesmo tempo; o Docker tinha 11 GB de cache de build). O Docker Desktop passou o sistema de arquivos da VM para somente leitura. Depois disso `docker run` falha com `write ...meta.db: read-only file system`, e dentro de cada contêiner qualquer escrita falha. O disco voltou para 9 GB livres, mas a VM continua somente leitura. Recuperar exige reiniciar o Docker Desktop, o que derruba os contêineres dos outros agentes. Não reiniciei. `[humano]`
