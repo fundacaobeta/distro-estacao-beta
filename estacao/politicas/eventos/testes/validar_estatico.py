@@ -38,6 +38,21 @@ for i, r in regras.items():
         for e in r.findall(tag):
             for ref in re.split(r"[,\s]+", e.text.strip()):
                 if ref and int(ref) not in regras and int(ref) not in NATIVAS: falha(f"regra {i}: {tag} {ref} desconhecida")
+# 2b. Invariantes de seguranca das regras: toda negacao do fapolicyd alerta (nivel >= 7) e o campo da decisao casa "deny", nunca "allow"
+for i, r in regras.items():
+    grupos = (r.findtext("group") or "")
+    if "beta_exec_negado" in grupos and int(r.get("level")) < 7: falha(f"regra {i} (negacao de execucao) com nivel {r.get('level')}: sem alerta")
+for f in regras[100510].findall("field"):
+    if f.get("name") == "fapolicyd.decisao":
+        pad = re.compile(f.text.strip())
+        for v in ("deny", "deny_log", "deny_audit"):
+            if not pad.search(v): falha(f"regra 100510: o campo da decisao nao casa '{v}'")
+        for v in ("allow", "allow_log", "allow_audit"):
+            if pad.search(v): falha(f"regra 100510: o campo da decisao casa '{v}'")
+        break
+else: falha("regra 100510 nao filtra o campo fapolicyd.decisao")
+if regras[100510].findtext("decoded_as") != "beta-fapolicyd": falha("regra 100510 nao usa o decoder beta-fapolicyd")
+ok("negacoes do fapolicyd alertam (nivel >= 7) e so casam decisao deny")
 ok("referencias if_sid resolvem (locais ou nativas conhecidas)")
 
 # 3. Cobertura: toda regra tem amostra no esperado.tsv (menos as listadas)
@@ -49,6 +64,12 @@ for i in sorted(regras):
 for i, m in sem.items(): aviso(f"regra {i} sem amostra: {m}")
 ok("toda regra com alerta tem amostra e resultado esperado")
 
+for l in open(f"{aqui}/amostras/esperado.tsv"):
+    if l.strip() and not l.startswith("#"):
+        a, n, rid, nivel = l.split()[:4]
+        if int(rid) not in regras: falha(f"esperado.tsv cita a regra {rid}, que nao existe")
+        elif int(nivel) != int(regras[int(rid)].get("level")): falha(f"regra {rid}: nivel {regras[int(rid)].get('level')} difere do esperado ({nivel}) em esperado.tsv")
+ok("nivel de cada regra igual ao esperado nas amostras")
 # 4. Arquivos de amostra existem
 for l in open(f"{aqui}/amostras/esperado.tsv"):
     if l.strip() and not l.startswith("#"):
@@ -84,6 +105,17 @@ else: ok(f"auditd: formato valido e chaves {sorted(chaves)} iguais as das regras
 vig = open(f"{aqui}/auditd/beta-seguranca.rules").read()
 for d in ("/etc/chromium/policies/", "/etc/fapolicyd/", "/etc/usbguard/", "/etc/polkit-1/rules.d/", "/etc/sudoers.d/", "/etc/dconf/"):
     if f"-w {d} " not in vig: falha(f"auditd nao vigia {d}")
+# o que cada vigia precisa registrar: escrita/atributo nas politicas, execucao nos binarios de elevacao
+vigias = {}
+for l in vig.splitlines():
+    m = re.fullmatch(r"-w (\S+) -p ([rwxa]+) -k (\S+)\s*", l)
+    if m: vigias[m.group(1)] = (set(m.group(2)), m.group(3))
+for d in ("/etc/chromium/policies/", "/etc/fapolicyd/", "/etc/usbguard/", "/etc/polkit-1/rules.d/", "/etc/sudoers", "/etc/sudoers.d/", "/etc/dconf/", "/etc/fstab", "/etc/systemd/system/"):
+    if d not in vigias: falha(f"auditd nao vigia {d}")
+    elif not {"w", "a"} <= vigias[d][0] or vigias[d][1] != "beta-politica": falha(f"auditd: vigia de {d} sem escrita/atributo ou fora de beta-politica")
+for b in ("/usr/bin/sudo", "/usr/bin/pkexec"):
+    if b not in vigias: falha(f"auditd nao vigia a execucao de {b}")
+    elif "x" not in vigias[b][0] or vigias[b][1] != "beta-elevacao": falha(f"auditd: vigia de {b} sem execucao ou fora de beta-elevacao")
 ok("auditd vigia chromium, fapolicyd, usbguard, polkit, sudoers e dconf")
 
 # 7. Coerencia com as politicas dos outros diretorios (so leitura)
@@ -96,7 +128,10 @@ else: aviso("as regras do fapolicyd usam so deny_audit: pela fapolicyd.rules(5) 
 ug = open(f"{pol}/desktop/usbguard/usbguard-daemon.conf").read()
 if re.search(r"^AuditBackend=LinuxAudit", ug, re.M): ok("USBGuard usa AuditBackend=LinuxAudit: os eventos vao ao audit.log (regras 100520-100522)")
 else: falha("AuditBackend do USBGuard mudou: ajustar as regras do USB")
-if "--log-level=notice" in open(f"{pol}/desktop/polkit/camada-comum/polkit.service.d/10-beta-log.conf").read(): ok("polkitd sobe com log, entao o polkit.log chega ao journal")
+_pk = "\n".join(l for l in open(f"{pol}/desktop/polkit/camada-comum/polkit.service.d/10-beta-log.conf").read().splitlines() if not l.lstrip().startswith("#"))
+_ex = [l for l in _pk.splitlines() if l.startswith("ExecStart=") and l != "ExecStart="]
+if _ex and "polkitd" in _ex[-1] and "--no-debug" not in _ex[-1] and re.search(r"--log-level=(notice|info|debug)", _ex[-1]): ok("polkitd sobe com log, entao o polkit.log chega ao journal")
+else: falha("polkitd sem --log-level=notice (ou com --no-debug): as negacoes do polkit nao chegam ao journal")
 lf = open(f"{aqui}/wazuh/ossec-localfile.conf").read()
 for p in ("sudo", "pkexec", "polkitd", "fapolicyd", "usbguard-daemon"):
     if p not in lf: falha(f"ossec-localfile.conf nao coleta {p}")

@@ -19,6 +19,8 @@ done
 grep -q 'policy accept' "$T/comum/beta.nft" || falha "comum deveria aceitar a saida"
 grep -q 'policy accept' "$T/lite/beta.nft" || falha "lite deveria aceitar a saida"
 grep -q 'chain saida' "$T/escolar/beta.nft" && grep -A1 'chain saida' "$T/escolar/beta.nft" | grep -q 'policy drop' || falha "escolar deveria negar a saida por padrao"
+# 1b. Invariantes de seguranca (DNS externo, DoH, VPN, SSH, pacote invalido, gestao), avaliados sobre o render.
+python3 "$AQUI/testes/validar_estatico.py" "$AQUI" > "$T/invariantes.txt" || { grep -v '^OK' "$T/invariantes.txt" >&2; falha "invariantes do firewall"; }
 # 2. Determinismo (mesma entrada, mesmos bytes).
 sh "$AQUI/renderizar.sh" --edicao comum --vars "$AQUI/exemplo.env" --saida "$T/c2" >/dev/null
 cmp -s "$T/comum/beta.nft" "$T/c2/beta.nft" && cmp -s "$T/comum/doh-sets.nft" "$T/c2/doh-sets.nft" || falha "saida nao deterministica"
