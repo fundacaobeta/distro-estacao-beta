@@ -12,7 +12,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 
 - **R1.** O Dokploy instalado vem do código sob Apache-2.0 e **não contém** a pasta `/proprietary` nem código dela (verificável por varredura do artefato e da imagem).
 - **R2.** Nenhuma função usada no piloto depende de roteador ou recurso de `/proprietary` (lista de funções usadas conferida contra a pasta).
-- **R3.** O painel do Dokploy e cada app interno ficam atrás de um proxy com autenticação OIDC no Keycloak (oauth2-proxy ou equivalente OSI), sem expor o painel direto à internet.
+- **R3.** O painel do Dokploy e cada app interno ficam atrás de um proxy com autenticação OIDC no Keycloak (oauth2-proxy ou equivalente OSI), sem expor o painel direto à internet. Só o grupo `beta-ti` abre o painel. O painel não publica porta própria; o Dokploy mantém uma conta local da TI, sem ligação técnica com o Keycloak.
 - **R4.** A auditoria de acesso (quem entrou, quando, em qual app) vem dos logs do proxy e do host, com retenção definida e exportável. Não depende do `audit-log` do Dokploy.
 - **R5.** O uso de Cloudflare se limita a Workers e Access, conforme `servidores/cloudflare-somente-workers-e-access`. Nenhum componente exige DNS, proxy, Tunnel ou WAF da Cloudflare. O Access é opcional.
 - **R6.** O catálogo de apps é um conjunto de imagens OCI mais arquivos compose (ou helm), com imagens fixadas por digest e publicadas com SBOM e assinatura.
@@ -27,7 +27,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 ## 4. Critérios de aceite
 
 - **CA1 (R1, R2).** Varredura da imagem e do repositório usados no build não encontra o caminho `proprietary/`. Um app de exemplo é implantado, atualizado e removido sem erro de "licença necessária".
-- **CA2 (R3, R4).** Acesso ao painel sem login Keycloak retorna redirecionamento ao login, nunca o painel. O log do proxy registra usuário, app e horário de 100% dos acessos do teste.
+- **CA2 (R3, R4).** Acesso ao painel sem login Keycloak retorna redirecionamento ao login, nunca o painel. Usuário fora do grupo `beta-ti` recebe 403. O log do proxy registra usuário, app e horário de 100% dos acessos do teste. Provado em laboratório (`poc/proxy-testar.sh`), em http; falta o teste com https e a retenção do log (T13).
 - **CA3 (R5, R7).** A lista de componentes não contém item com licença paga ou fora de OSI/FSF nos componentes críticos. Uma varredura de configuração não encontra registro DNS, Tunnel ou proxy Cloudflare.
 - **CA4 (R6).** Cada imagem do catálogo tem digest fixo, SBOM e assinatura verificáveis pelo fluxo de `seguranca/cadeia-de-software-segura`.
 - **CA5 (R8).** Teste de restauração: um tenant de laboratório é apagado e recriado a partir do repositório do tenant mais o backup, com apps funcionando. RPO e RTO medidos ficam dentro das metas premissa: porte P RPO 24 h e RTO 2 dias; porte M RPO 4 h e RTO 8 h.
@@ -49,7 +49,7 @@ Entregar um servidor de aplicação que um órgão sem TI consiga manter: Dokplo
 ## 6. Dependências
 
 - Specs: `identidade/servidor-de-identidade` (dono do contrato OIDC e dos realms), `gestao/configuracao-como-codigo` (dono do contrato do tenant), `seguranca/cadeia-de-software-segura`, `seguranca/deteccao-e-resposta`, `estacao/base-e-build`, `produto/operacao-gerenciada`, `servidores/dns-e-filtragem`.
-- ADRs: `servidores/edicoes-servidor-keycloak-dokploy`, `servidores/cloudflare-somente-workers-e-access`, `produto/custo-zero-de-licenca`, `produto/politica-de-licencas-osi-fsf`, `produto/equipe-ia-e-comunidade`, `produto/desenvolver-o-minimo`, `gestao/tudo-como-codigo`, `gestao/opentofu-em-vez-de-terraform`, `identidade/identidade-multiprovedor-keycloak`, `estacao/base-da-distro`.
+- ADRs: `servidores/edicoes-servidor-keycloak-dokploy`, `servidores/dokploy-nucleo-compilado-pela-beta`, `servidores/cloudflare-somente-workers-e-access`, `produto/custo-zero-de-licenca`, `produto/politica-de-licencas-osi-fsf`, `produto/equipe-ia-e-comunidade`, `produto/desenvolver-o-minimo`, `gestao/tudo-como-codigo`, `gestao/opentofu-em-vez-de-terraform`, `identidade/identidade-multiprovedor-keycloak`, `estacao/base-da-distro`.
 
 ## 7. Perguntas em aberto
 
@@ -57,7 +57,7 @@ Sem decisão do dono registrada nas issues (as sugestões entram como premissa n
 
 1. **Observabilidade padrão (#20, pergunta 3).** Por orientação do dono, comparar quatro pilhas: (a) Prometheus, Grafana e Loki; (b) Elastic (Elasticsearch e Kibana, com a opção AGPL-3.0 existente desde 2024); (c) OpenSearch (Apache-2.0); (d) Zabbix, sugestão original da #20 para P e M. Critérios: licença, RAM e disco no porte P, esforço de manter com equipe mínima, reuso pelo SIEM (Wazuh Indexer é baseado em OpenSearch). Decisão do dono depois da prova de conceito. Não se decide por métricas e logs em separado se uma pilha única servir.
 2. **Quem paga o armazenamento remoto do backup (#20, pergunta 6)?** O custo de objeto remoto não é licença, mas fere o custo zero se o órgão não puder arcar.
-3. **Cloudflare Access sem Tunnel (#15, #17):** o Access para app hospedado em servidor próprio normalmente usa Tunnel ou DNS proxied, o que a ADR de Cloudflare não permite. Há um modo compatível? Até a resposta, o padrão é oauth2-proxy com Keycloak (R3).
+3. **Cloudflare Access sem Tunnel (#15, #17):** o Access para app hospedado em servidor próprio normalmente usa Tunnel ou DNS proxied, o que a ADR de Cloudflare não permite. Há um modo compatível? Até a resposta, o padrão é oauth2-proxy com Keycloak (R3), provado em laboratório em 17/12/2026 (T3).
 4. **Base do servidor (#15, pergunta 2):** Debian estável (sugestão) ou a base do desktop definida em `estacao/base-da-distro` (ADR ainda Proposto).
 5. **Hipervisor do porte P (#15):** decidida em 17/12/2026 (D15, delegada): a Beta é neutra, e o Proxmox é opção documentada. A prova de conceito de R13 mede Incus ou libvirt só como referência de pegada.
 6. **Calendário de releases do ecossistema (#20):** semestral com LTS de 5 anos (sugestão). Pertence também a `produto/governanca-e-licencas`.

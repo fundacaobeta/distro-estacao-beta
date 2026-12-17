@@ -2,7 +2,7 @@
 
 Prova em contêiner (Mac arm64) da spec [servidores/servidor-de-aplicacao](../../../docs/specs/servidores/servidor-de-aplicacao/spec.md). Resultado e fontes em [ESTUDO.md](ESTUDO.md).
 
-**Resultado curto:** a imagem oficial `dokploy/dokploy` distribui o código `/proprietary` (compilado e nos source maps). O build só com o núcleo exige um patch pequeno, que está em `nucleo/` e funcionou: deploy, redeploy, rollback, banco gerenciado e backup para S3 local. O login OIDC do painel com Keycloak não tem caminho suportado no núcleo.
+**Resultado curto:** a imagem oficial `dokploy/dokploy` distribui o código `/proprietary` (compilado e nos source maps). O build só com o núcleo exige um patch pequeno, que está em `nucleo/` e funcionou: deploy, redeploy, rollback, banco gerenciado e backup para S3 local. O login OIDC nativo do painel não tem caminho suportado no núcleo, e o oauth2-proxy com Keycloak resolve (só o grupo `beta-ti` entra). O módulo `alicerce/infra/modulos/aplicacao` foi corrigido e aplicado com `tofu apply`.
 
 ## Arquivos
 
@@ -18,6 +18,9 @@ Prova em contêiner (Mac arm64) da spec [servidores/servidor-de-aplicacao](../..
 | `esperar-deploy.sh`, `restaurar-banco.sh` | Espera o deploy; restaura o backup do S3 num banco novo |
 | `medir.sh`, `medir-cenarios.sh` | RAM e CPU por contêiner e por cenário |
 | `oidc-teste.py`, `oidc-dentro.py` | Prova do login OIDC com Keycloak (ver ESTUDO §5) |
+| `proxy-subir.sh`, `proxy-testar.sh`, `proxy-teste.py` | Keycloak do laboratório (cliente `painel-apps`, grupo `beta-ti`) e oauth2-proxy na frente do painel; prova de redirecionamento, login e grupo (ESTUDO §5.1) |
+| `proxy-medir.sh`, `proxy-carga.py` | RAM do oauth2-proxy parado e sob 300 requisições |
+| `aplicar-modulo.sh`, `tofu-aplicacao/` | `tofu plan` e `apply` do módulo `aplicacao` contra um dind com Swarm (ESTUDO §12). Sem `destroy` |
 | `testar.sh` | Testes curtos (sem rede e sem Docker). `BETA_COM_DOCKER=1` confere o laboratório em pé |
 
 ## Como repetir

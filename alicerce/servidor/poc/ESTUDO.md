@@ -12,6 +12,7 @@ Ambiente: macOS arm64, Docker Desktop com 8 GB e 10 CPUs compartilhados com outr
 | Dá para tirar `/proprietary` do build? | **Sim, mas só com patch.** O núcleo importa o código pago em 39 linhas de 20 arquivos, então apagar as pastas quebra o build. Um patch de 13 stubs de servidor (5 serviços e 8 rotas) e 11 de interface resolve. | §3.2 |
 | O Dokploy sem `/proprietary` funciona? | **Sim** no que o piloto usa: deploy, redeploy, rollback, banco gerenciado, backup S3, domínios. | §4 |
 | O login do painel por OIDC com Keycloak funciona no núcleo? | **O fluxo de login funciona, mas o cadastro do provedor, o botão e a lista de origens confiáveis são do `/proprietary`.** Só consegui por INSERT no banco. Não recomendo. | §5 |
+| oauth2-proxy na frente do painel, só o grupo `beta-ti`? | **Sim**, provado em §5.1 e de novo no Dokploy subido pelo módulo (§12). 6 a 9 MiB de RAM. | §5.1 |
 | Custo | RAM do painel entre 140 e 225 MiB. Núcleo completo (painel, Postgres, Traefik e dockerd) entre 360 e 440 MiB parado. | §6 |
 
 ## 2. Licença (T1, T6)
@@ -107,7 +108,37 @@ Keycloak 26.4 (Apache-2.0) no dind, realm `beta`, cliente confidencial `dokploy`
 2. O plugin `sso()` (`@better-auth/sso`, MIT) **está ligado** no núcleo. Inseri uma linha em `sso_provider` por SQL e o `POST /api/auth/sign-in/sso` primeiro recusou: `The tokenEndpoint host … resolves to a non-publicly-routable address`. Para liberar, gravei `trustedOrigins` na tabela `user` por SQL. A tela e a rota que gerenciam isso também são do `/proprietary`.
 3. Com a linha e a origem no banco, o fluxo completo funcionou (`oidc-teste.py`, `oidc-dentro.py`): Dokploy gerou a URL do Keycloak, a usuária entrou, voltou ao Dokploy e a sessão ficou como `maria@beta.local`, com papel `member` na organização.
 
-Achado: **o login OIDC existe no núcleo, mas o cadastro, a tela e as origens confiáveis ficam do lado pago.** Usar por SQL é um caminho que o fornecedor não suporta, quebra a cada migração e exige decisão `[humano]` sobre o risco de licença (o código executado está fora de `/proprietary`, mas a intenção comercial da Dokploy é vender isso). O desenho do plano continua certo: **oauth2-proxy na frente do painel (R3)**. O botão de login do Dokploy continua local, então o painel terá dois logins (o do proxy e o do Dokploy) e uma conta de emergência (T14). O oauth2-proxy em si **não foi testado** nesta prova.
+Achado: **o login OIDC existe no núcleo, mas o cadastro, a tela e as origens confiáveis ficam do lado pago.** Usar por SQL é um caminho que o fornecedor não suporta, quebra a cada migração e exige decisão `[humano]` sobre o risco de licença (o código executado está fora de `/proprietary`, mas a intenção comercial da Dokploy é vender isso). O desenho do plano continua certo: **oauth2-proxy na frente do painel (R3)**. O botão de login do Dokploy continua local, então o painel terá dois logins (o do proxy e o do Dokploy) e uma conta de emergência (T14). O oauth2-proxy foi provado depois, em §5.1 a §5.3.
+
+### 5.1 oauth2-proxy na frente do painel (provado em 17/12/2026)
+
+oauth2-proxy v7.15.6 (MIT, arm64, `quay.io/oauth2-proxy/oauth2-proxy@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048`) com Keycloak 26.4.7 (`start-dev`). Cliente `painel-apps` confidencial, PKCE S256, mapper de grupos (`groups`, sem caminho completo), grupo `beta-ti` com a usuária `maria`; `joao` existe no realm e fica fora do grupo. Flags que decidem o resultado: `--provider=keycloak-oidc --code-challenge-method=S256 --allowed-group=beta-ti --oidc-groups-claim=groups --skip-provider-button=true --upstream=http://dokploy:3000`. O segredo do cliente e o do cookie vão por variável de ambiente (`proxy-subir.sh`). `proxy-testar.sh` roda `proxy-teste.py` na rede do dind e imprime uma linha por prova:
+
+| Prova | Resultado |
+|---|---|
+| Sem sessão, `GET /` | 302 para `/oauth2/start`, depois 302 para o `auth` do Keycloak com `code_challenge_method=S256`. Nenhum byte do Dokploy. |
+| Sem sessão, `/api/auth/get-session`, `/api/trpc/user.get`, `/dashboard/projects` (com `Accept: application/json`) | 401 nos três |
+| `maria` (grupo `beta-ti`), login no Keycloak | 200, página do Dokploy pelo proxy; `/oauth2/userinfo` traz `maria@beta.local` e `groups=[beta-ti, ...]` |
+| Login local do Dokploy por trás do proxy (`/api/auth/sign-in/email`, `Origin` do proxy) | 200. O Dokploy aceita o `Origin` do endereço do proxy. |
+| `joao` (fora do grupo), login correto no Keycloak | **403** e, depois, 401 nas rotas da API. Log do proxy: `[AuthFailure] Invalid authentication via OAuth2: unauthorized` |
+| Log de auditoria | `AuthSuccess` com `maria@beta.local`; cada requisição leva usuário, host (`beta-dokploy-proxy:4180`), caminho e hora. O IP do cliente aparece como o da rede overlay (`10.0.1.14`); o IP real exige `--trusted-proxy-ip` e o Traefik na frente. |
+
+Os mesmos 11 resultados saíram duas vezes: no laboratório da prova (Dokploy instalado por `subir.sh`) e no Dokploy subido pelo módulo `aplicacao` com `tofu apply` (§12).
+
+Limite: o teste usa `http` e nomes de rede do dind, porque o Keycloak do laboratório só existe lá. Não provei `https` nem o navegador real. O teste confere o redirecionamento e o código, não o aspecto da tela. A prova de controle (mesmo `joao` com o proxy sem `--allowed-group`) não foi feita; o motivo do 403 está no log do proxy.
+
+### 5.2 O limite de taxa do Dokploy
+
+Com 300 chamadas seguidas a `/api/auth/get-session` pelo proxy, o Dokploy respondeu **429**. É o limite do better-auth, não do proxy. Testes e automação devem usar `/` ou a chave de API sem limite (§7).
+
+### 5.3 Como o usuário do Dokploy se liga ao usuário do Keycloak
+
+**Decisão:** não existe ligação técnica, e isso é de propósito. Conferi o código do núcleo: ele não aceita cabeçalho de usuário confiável (`X-Forwarded-Email` e parecidos não aparecem), e `/sso/register` está em `disabledPaths`. Então o proxy decide **quem entra na porta**, e o Dokploy decide **quem é o administrador lá dentro**, com a conta local dele.
+
+- A conta local do Dokploy é uma **conta da TI**, criada na instalação com senha gerada, guardada no cofre do órgão. É a mesma conta de emergência de T14. O painel só é alcançável pelo proxy; sem Keycloak o acesso de emergência é pela máquina (rede interna ou VPN), por procedimento de T14.
+- A chave que une os dois lados é o **e-mail**. O log do proxy diz quem abriu o painel e quando (`maria@beta.local`). O Dokploy não registra pessoa por ação neste núcleo (a auditoria dele é `/proprietary`). Quem usa a conta compartilhada fica identificado só pelo horário da sessão no log do proxy.
+- Por que não uma conta Dokploy por pessoa: criar conta exige o convite do painel (não testei) e cada pessoa passa a ter duas senhas, sem ganho de segurança que o log do proxy já não dê. Se o órgão tiver mais de uma pessoa na TI e quiser ação por pessoa, é uma decisão `[humano]` a registrar depois, com teste do convite.
+- Proteção contra desvio do proxy: o painel não publica porta (§12). A única entrada é o proxy no loopback e o Traefik.
 
 ## 6. Medidas (T5 parcial, CA10 só como referência)
 
@@ -122,6 +153,7 @@ Achado: **o login OIDC existe no núcleo, mas o cadastro, a tela e as origens co
 | Pico durante um deploy (clone e build) | 333 MiB | 48 MiB | 34 MiB | 591 MiB (com Gitea, registry e Garage ligados) |
 
 CPU parada: 0,0 a 0,8% por contêiner e 1 a 2% no total. Pico de CPU do Dokploy no deploy: 3,2%.
+oauth2-proxy v7.15.6 (`proxy-medir.sh`, média de 3 amostras): **6,2 MiB parado** e **8,8 MiB** depois de 300 requisições autenticadas ao painel; CPU 0,0%. Soma insignificante frente ao Dokploy.
 Outros componentes do laboratório: Keycloak em `start-dev` 560 a 577 MiB, Gitea 87 a 125 MiB, registry 9 a 25 MiB, Garage 5 a 7 MiB.
 
 Leitura: o Dokploy núcleo, com Postgres e Traefik, fica em torno de **250 a 350 MiB** e o total com o Docker em **360 a 440 MiB** sem apps. Os números oscilam (o Node coleta lixo a seu tempo), e o host estava sob carga. Eles **não** servem como hardware mínimo do porte P: isso exige máquina real e a medição com identidade na mesma caixa (CA10, `[humano]` T21).
@@ -141,15 +173,22 @@ Disco: dind 545 MB, volume do dind 3,3 GB, imagem oficial 1,68 GB e imagem núcl
 | **Dois logins** | Sem o SSO do painel, vale o login local do Dokploy mais o do oauth2-proxy. | Aceito pela spec (R3, T14). |
 | **Swarm sob carga** | Uma vez o gerenciador perdeu o heartbeat e o Swarm reiniciou os três serviços, com o painel indisponível por alguns segundos (não cronometrei). | Reservar CPU e RAM; monitorar (R10). |
 
-## 8. O módulo `alicerce/infra/modulos/aplicacao` (o que ele espera)
+## 8. O módulo `alicerce/infra/modulos/aplicacao` (corrigido em 17/12/2026)
 
-Lido de `main.tf` e `variables.tf`, **não executado** (`tofu apply` fica de fora desta frente). Pelo que o laboratório mostrou:
+A primeira leitura (código, sem execução) achou cinco problemas. O módulo foi reescrito e executado (§12).
 
-1. Recusa `dokploy/dokploy` por uma boa razão (§3.1). Espera uma imagem em `imagem_dokploy` sem valor padrão, ou o pulo explícito `aceitar_imagem_upstream = true`. A imagem Beta (`beta-dokploy-nucleo:v0.31.12`) preenche isso, mas ainda **não está publicada** em registry.
-2. Sobe **Redis** (`imagem_redis`, padrão `redis:7-alpine`, hoje 7.4.12, RSALv2/SSPL). O Dokploy 0.31 **não usa Redis** (a fila é `in-memory-queue.ts`; o `redis.ts` das rotas é só o tipo de banco gerenciado). `REDIS_URL` não é lido. Recomendo tirar o Redis do módulo.
-3. Passa `DATABASE_URL` e `PORT`. `DATABASE_URL` é aceito, mas o `constants.ts` marca o caminho como legado e prefere `POSTGRES_PASSWORD_FILE` com host `dokploy-postgres`.
-4. Cria o Postgres como contêiner comum e o Dokploy com `/etc/dokploy` como **volume nomeado**. O Dokploy precisa de **Swarm** (o instalador faz `docker swarm init`) e monta `/etc/dokploy` do **host** para o Traefik e para os apps, com o mesmo caminho dos dois lados. Com volume nomeado e sem Swarm o módulo não deve funcionar. É uma leitura do código, não uma execução.
-5. Publica o painel só em `127.0.0.1` (bom, alinhado a L6).
+| Achado | Correção |
+|---|---|
+| Subia `redis:7-alpine` (7.4.12, RSALv2/SSPL) e passava `REDIS_URL`. O Dokploy 0.31 não usa Redis. | Redis removido (variável, imagem, volume, contêiner). Teste `sem_redis`. |
+| Postgres e Dokploy como contêineres comuns, com `DATABASE_URL`. | Serviços Swarm `dokploy-postgres` e `dokploy` e secrets `POSTGRES_PASSWORD_FILE` e `BETTER_AUTH_SECRET_FILE`, como o `install.sh`. Rede overlay `dokploy-network` (attachable). Nomes fixos: o Dokploy os procura. |
+| `/etc/dokploy` como volume nomeado. | Bind do host, mesmo caminho nos dois lados (`dir_dokploy`). O Swarm não cria a origem do bind: um contêiner `...-apps-preparo`, que nunca executa, faz o Docker criar o diretório. |
+| Sem Traefik e sem registry. | `dokploy-traefik` (lê o `traefik.yml` que o Dokploy grava; reinicia até o arquivo existir) e registry `registry:2` no loopback (rollback). |
+| Painel publicado em `127.0.0.1:3000` pelo contêiner. | **Swarm só publica porta em todas as interfaces**, então o painel **não publica porta**. Só o oauth2-proxy publica, em `127.0.0.1:4180`. |
+| Imagem sem digest. | Aceita a imagem Beta por digest (`exigir_digest = true` recusa tag). A oficial continua recusada, também com registro explícito (`docker.io/dokploy/dokploy@sha256:...`). |
+
+O oauth2-proxy entra quando `oidc` é definido (cliente, emissor, URL pública, `oidc_client_secret` sensitive). Grupo vazio é recusado: liberaria o realm todo. Sem `oidc`, o painel fica sem acesso externo.
+
+Pré-requisito que o módulo **não** cumpre: o Docker do host já é manager Swarm (o provedor não faz `swarm init`). [humano] ou playbook.
 
 ## 9. Não verificado
 
@@ -158,20 +197,54 @@ Lido de `main.tf` e `variables.tf`, **não executado** (`tofu apply` fica de for
 - Remoção de app e de banco pelo Dokploy (CA1, parte final).
 - Atualização entre versões do Dokploy, falha injetada e retorno (CA6).
 - Multi-nó, servidor remoto por SSH, HA.
-- oauth2-proxy na frente do painel e Cloudflare Access (T7).
+- Cloudflare Access (T7). O oauth2-proxy está provado só em http, sem navegador real (§5.1).
 - Coolify e k3s com o mesmo app (T4, CA8).
-- Execução do módulo `aplicacao` com `tofu apply`.
+- O módulo `aplicacao` em Linux amd64, em máquina real e com mais de um nó (só arm64, dind de um nó, §12). Destruição (`tofu destroy`): não executada, exige lista aprovada.
 - Imagem oficial em execução: só inspecionada, não subida.
 - Hardware mínimo do porte P, com e sem Incus (CA10).
 - Comportamento de um usuário `member` criado por SSO sobre os projetos (só vi o papel).
 
 ## 10. Itens `[humano]`
 
+- Decidir se a TI usa uma conta Dokploy por pessoa (§5.3). O padrão provado é uma conta da TI, com a senha no cofre.
 - T24: decidir entre imagem Beta (núcleo + patch) e troca por Coolify. Com os dados, a imagem Beta é viável (build de poucos minutos, patch pequeno), mas é manutenção a cada versão.
 - Decidir se o caminho SSO por SQL (§5) pode ser usado. Recomendo não usar.
 - Publicar a imagem Beta com SBOM e assinatura e fixar o digest.
 - Conferir com a Dokploy ou com jurídico se distribuir a imagem derivada está dentro da DSAL, que só trata dos arquivos `/proprietary` (a Beta não os inclui).
 
-## 11. Limpeza proposta
+## 12. O módulo aplicado de verdade (T28, T29)
 
-Veja o fim do relatório da frente: lista de contêineres, volumes, imagens e arquivos em `/tmp/beta-dokploy`. Nada foi apagado.
+Ambiente: segundo dind, `beta-dokploy-dind-tofu` (volume `beta-dokploy-dind-tofu-data`), Swarm de um nó. Raiz de laboratório em `tofu-aplicacao/` e `aplicar-modulo.sh` (sem `destroy`). OpenTofu `ghcr.io/opentofu/opentofu:1.13`, provedor `kreuzwerker/docker` ~> 4.0. A imagem Beta foi enviada a um registry de origem (`localhost:5000/beta/dokploy-nucleo`) e o módulo a puxou **por digest** (`sha256:769025ed...c6d9`) com `exigir_digest = true`.
+
+| Prova | Resultado |
+|---|---|
+| `tofu plan` | 20 recursos a criar |
+| `tofu apply` | 20 criados, 0 erros, na primeira execução. Dokploy `1/1` (healthy), `dokploy-postgres` `1/1`, Traefik e proxy em pé, registry em `127.0.0.1:5001` |
+| Segundo `tofu plan` | **No changes** (depois de ignorar no ciclo de vida o que o Swarm preenche: plataformas e digest do Postgres) |
+| Painel | O serviço `dokploy` não tem porta publicada (`Endpoint.Ports` nulo) |
+| Traefik | Responde 404 em `:80` (sem rota), contêiner com 0 reinícios |
+| Registry | `GET /v2/` devolve `{}`; `docker push localhost:5001/lab/teste:v1` ok |
+| oauth2-proxy do módulo | Os 11 testes de §5.1 passaram contra o Dokploy do módulo |
+| `BETA_COM_DOCKER=1 sh alicerce/infra/testar.sh` | `infra: ok`; `tofu test` do módulo: 12 passaram, 0 falharam; os demais módulos e os tenants também passaram |
+
+Achado que muda o desenho: **o botão "atualizar servidor" do painel troca a imagem para a oficial.** `packages/server/src/services/settings.ts` linha 301 executa `docker service update --force --image dokploy/dokploy:<tag> dokploy`. Quem clicar instala a imagem com `/proprietary` e desfaz a decisão da ADR. Mitigação a fazer: stub no patch `nucleo/` que desliga essa rota (exige reconstruir a imagem), mais um teste de varredura. Ficou como tarefa T31.
+
+Achado menor: o `traefik.yml` gerado pelo Dokploy traz `api.insecure: true` e o e-mail ACME `test@localhost.com`. O painel do Traefik não é publicado, mas o e-mail de ACME precisa vir do tenant.
+
+Não provado: o rollback do Dokploy usando o registry do módulo (provado no laboratório anterior, §4, com outro registry), TLS/ACME, multi-nó, atualização do módulo para uma imagem nova.
+
+## 13. Limpeza proposta
+
+Nada foi apagado. Contêineres `beta-dokploy-dind` e `beta-dokploy-dind-tofu` parados. Proposta, que só vale depois de aprovação da lista pelo dono:
+
+| Recurso | Tamanho | Motivo |
+|---|---|---|
+| contêiner `beta-dokploy-dind` | 430 kB (camada) | laboratório da prova de §4 e §5 |
+| contêiner `beta-dokploy-dind-tofu` | 770 kB (camada) | laboratório do módulo (§12) |
+| volume `beta-dokploy-dind-data` | 3,3 GB | Docker interno do primeiro laboratório |
+| volume `beta-dokploy-dind-tofu-data` | 3,2 GB | Docker interno do segundo laboratório |
+| imagem `beta-dokploy-nucleo:v0.31.12` | 1,68 GB (349 MB exclusivos) | imagem Beta; só apagar depois de publicada (T27) |
+| `/tmp/beta-dokploy/` (`nucleo`, `nucleo-repro`, `fonte`, `build.log`, `schema.json`, `install.sh`) | cerca de 165 MB | fontes e logs de build |
+| `/tmp/beta-dokploy/estado/` | 112 kB | senhas e chaves do laboratório (geradas na hora) |
+
+Dentro dos dind há `beta-dokploy-proxy`, `beta-lab-apps-proxy`, Keycloak, registries, Gitea e Garage; somem junto com os volumes.

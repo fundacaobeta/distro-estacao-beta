@@ -8,10 +8,10 @@ ok()   { echo "ok   $1"; }
 erro() { echo "ERRO $1"; falhas=$((falhas+1)); }
 
 # Sintaxe dos scripts sh e do Python
-for s in testar.sh subir.sh git-lab.sh s3-lab.sh medir.sh medir-cenarios.sh restaurar-banco.sh esperar-deploy.sh nucleo/aplicar-nucleo.sh nucleo/construir-nucleo.sh; do
+for s in testar.sh subir.sh git-lab.sh s3-lab.sh medir.sh medir-cenarios.sh restaurar-banco.sh esperar-deploy.sh proxy-subir.sh proxy-testar.sh proxy-medir.sh aplicar-modulo.sh nucleo/aplicar-nucleo.sh nucleo/construir-nucleo.sh; do
   sh -n "$s" && ok "sintaxe $s" || erro "sintaxe $s"
 done
-for py in dok.py oidc-teste.py oidc-dentro.py; do
+for py in dok.py oidc-teste.py oidc-dentro.py proxy-teste.py proxy-carga.py; do
   python3 -c 'import ast,sys;ast.parse(open(sys.argv[1]).read())' "$py" && ok "sintaxe $py" || erro "sintaxe $py"
 done
 
@@ -35,6 +35,18 @@ grep -q 'hasValidLicense = async (_organizationId: string) => false' nucleo/stub
 
 # Custo zero: Redis 7.4+ (RSALv2/SSPL) e MinIO não entram no laboratório
 if grep -v '^[[:space:]]*#' subir.sh git-lab.sh s3-lab.sh | grep -Eqi 'redis:|minio/|elastic'; then erro "imagem fora da política no laboratório"; else ok "laboratório sem Redis 7.4+, MinIO ou Elastic"; fi
+# oauth2-proxy (ADR dokploy-nucleo-compilado-pela-beta): só o grupo beta-ti, PKCE e segredo fora dos argumentos
+grep -q -- '--allowed-group=beta-ti' proxy-subir.sh && grep -q -- '--code-challenge-method=S256' proxy-subir.sh \
+  && ok "proxy com grupo beta-ti e PKCE S256" || erro "proxy sem allowed-group ou PKCE"
+grep -q 'OAUTH2_PROXY_CLIENT_SECRET' proxy-subir.sh && ok "segredo do cliente por variável de ambiente" || erro "segredo do cliente"
+# Os laboratórios não removem nada (regra de exclusão): nenhum rm, prune ou destroy nos scripts
+if grep -v '^[[:space:]]*#' proxy-*.sh aplicar-modulo.sh | grep -Eq 'docker( exec [a-z0-9-]+ docker)? (rm|rmi|system prune|volume rm)|[[:space:]]dx rm|destroy'; then erro "script remove recursos"; else ok "scripts do proxy e do módulo sem remoção"; fi
+# O módulo aplicacao: sem Redis, com registry e proxy
+m=../../infra/modulos/aplicacao
+if grep -v '^[[:space:]]*#' "$m"/main.tf "$m"/variables.tf | grep -qi 'redis:'; then erro "módulo aplicacao ainda usa Redis"; else ok "módulo aplicacao sem Redis"; fi
+grep -q 'docker_container" "registry"' "$m/main.tf" && grep -q 'docker_container" "proxy"' "$m/main.tf" \
+  && ok "módulo aplicacao com registry e oauth2-proxy" || erro "módulo aplicacao sem registry ou proxy"
+
 # Sem segredo no diretório
 if grep -rIEn '(password|secret|api[_-]?key)[[:space:]]*[:=][[:space:]]*["'"'"'][A-Za-z0-9]{16,}' . >/dev/null 2>&1; then erro "possível segredo literal"; else ok "sem segredo literal"; fi
 # Caminho absoluto de máquina só pode aparecer em /tmp/beta-dokploy (área de trabalho do laboratório)

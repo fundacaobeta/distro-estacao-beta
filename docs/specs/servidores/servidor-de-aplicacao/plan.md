@@ -108,8 +108,13 @@ Detalhes, comandos e limites em `alicerce/servidor/poc/ESTUDO.md`. Versão testa
 - **Licença.** Três pastas `proprietary` (serviços, rotas e componentes). A imagem oficial leva o código compilado e as fontes nos source maps. O núcleo importa o código pago em 39 linhas de 20 arquivos. O patch `poc/nucleo/` gera uma imagem com 0 caminhos e 0 símbolos pagos.
 - **Funciona no núcleo sem `/proprietary`:** deploy de repositório Git (Gitea), redeploy (só reconstrói, não busca o Git), rollback (exige registry), Postgres e Valkey gerenciados, backup para Garage e restauração (formato custom do `pg_dump`, usa `pg_restore`).
 - **Registry.** O rollback só existe com registry (`rollbackRegistryId`). Multi-nó também exige registry.
-- **Redis.** O Dokploy 0.31 não usa Redis. O módulo `aplicacao` ainda sobe `redis:7-alpine` (7.4.12, fora da política).
+- **Redis.** O Dokploy 0.31 não usa Redis. O módulo `aplicacao` foi corrigido: sem Redis, com serviços Swarm, `/etc/dokploy` do host, registry e oauth2-proxy.
 - **S3 local.** Garage (AGPL-3.0) serve. MinIO está arquivado desde 24/04/2026 e fica de fora.
-- **OIDC no painel.** Fluxo de login funciona com Keycloak, mas só com linhas inseridas no banco. Não é caminho suportado.
+- **OIDC no painel.** O login OIDC nativo só funciona com linhas inseridas no banco. Não é caminho suportado.
+- **oauth2-proxy.** Provado com Keycloak 26.4 e PKCE S256: sem sessão, redirecionamento (302) e 401 na API; o grupo `beta-ti` abre o painel; usuário fora do grupo recebe 403; o log traz usuário, host e hora. RAM de 6 a 9 MiB.
+- **Usuário do Dokploy.** Sem ligação técnica (o núcleo não aceita cabeçalho de usuário e o SSO é pago). O proxy controla a entrada; o Dokploy usa uma conta local da TI, com senha no cofre, que também é a conta de emergência (T14). A chave de correlação é o e-mail no log do proxy.
+- **Painel sem porta publicada.** O Swarm só publica em todas as interfaces, então o módulo não publica a porta do painel (L6). Só o oauth2-proxy publica, em 127.0.0.1.
+- **Módulo aplicado.** `tofu apply` criou 20 recursos num dind com Swarm, o segundo plano deu "No changes" e os testes do proxy passaram contra esse Dokploy.
+- **Risco novo.** O botão "atualizar servidor" do painel troca a imagem para `dokploy/dokploy` (T31).
 - **Pegada.** Painel de 140 a 225 MiB; núcleo com Postgres, Traefik e dockerd entre 360 e 440 MiB parado. Não vale como hardware mínimo.
 - **Painel parado.** Os apps e o Traefik continuam servindo.
