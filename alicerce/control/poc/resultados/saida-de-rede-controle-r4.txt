@@ -1,0 +1,21 @@
+SAÍDA DE REDE [controle]: Fleet fleet-noee-full-linux-arm64.sem-patch (sha256 1bc6aad79ae1…) numa rede Docker --internal, banco novo, 2 min de observação a partir de 13:11:52 UTC.
+enable_analytics na API: antes do PATCH=true; depois de PATCH enable_analytics=false (modo controle)=true.
+Rede interna: curl https://fleetdm.com/ de dentro da rede: 000 (esperado: erro de resolução, sem código HTTP).
+disparo usage_statistics: HTTP 200
+disparo vulnerabilities: HTTP 200
+Tentativas de saída registradas pelo proxy (cada uma foi recusada; nada saiu):
+  nenhuma
+Linhas do log do Fleet que citam fleetdm.com, github.com, nvd.nist, cisa.gov ou 'dial tcp'/'no such host':
+  {"ts":"2026-12-17T13:12:04Z","level":"error","msg":"running job","cron":"usage_statistics","schedule":"usage_statistics","instanceID":"HIt/VhTuf+fpjLeFP+HqzNiRtztiq/2bh1Y2C1+8HIDh5+IYavV2nS1lIcAYOGC/luFXNDrF2BzhTNkaRKkcGw==","err":"failed to POST to https://fl
+  {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"updating Go vulnerability database","cron":"vulnerabilities","err":"getting latest Go vulnerability database asset: fetching latest release: Get \"https://api.github.com/repos/fleetdm/vulnerabilities/releases
+  {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"syncing vulnerability database","cron":"vulnerabilities","err":"sync CPE database: Get \"https://api.github.com/repos/fleetdm/nvd/releases?per_page=10\": proxyconnect tcp: connections to private network addre
+  {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"updating mac office release notes","cron":"vulnerabilities","err":"macoffice release sync: Get \"https://api.github.com/repos/fleetdm/nvd/releases?per_page=10\": proxyconnect tcp: connections to private netwo
+  {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"updating windows office bulletin","cron":"vulnerabilities","err":"winoffice bulletin sync: Get \"https://api.github.com/repos/fleetdm/nvd/releases?per_page=10\": proxyconnect tcp: connections to private netwo
+  {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"updating msrc definitions","cron":"vulnerabilities","err":"msrc sync: Get \"https://api.github.com/repos/fleetdm/nvd/releases?per_page=10\": proxyconnect tcp: connections to private network addresses are bloc
+Agendas de vulnerabilidades e de estatísticas no log do Fleet:
+     2 {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"failed to set mmap_size pragma","cron":"vulnerabilities","err":"Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a
+     2 {"ts":"2026-12-17T13:12:05Z","level":"error","msg":"failed to load cpe translations","cron":"vulnerabilities","err":"open /tmp/vulndbs/cpe_translations.json: no such file or directory"}
+     1 {"ts":"2026-12-17T13:12:05Z","level":"warn","msg":"no Go toolchain install rules: Go toolchain installs fall back to NVD","cron":"vulnerabilities","reason":"Go vulnerability database not loaded"}
+     1 {"ts":"2026-12-17T13:12:05Z","level":"info","msg":"vulnerability host counts updated","cron":"vulnerabilities","took":"99.516708ms"}
+     1 {"ts":"2026-12-17T13:12:05Z","level":"info","msg":"updating vulnerability host counts","cron":"vulnerabilities"}
+     1 {"ts":"2026-12-17T13:12:05Z","level":"info","msg":"skipping cve_meta parsing due to license check","cron":"vulnerabilities"}

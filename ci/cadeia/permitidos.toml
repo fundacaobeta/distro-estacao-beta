@@ -14,7 +14,7 @@ useDefault = true
 description = "Chave AWS falsa de teste: config/ferramentas/tests/test_pacote.py e os testes desta pasta (também no histórico, commit 411da79)"
 targetRules = ["aws-access-token"]
 condition = "AND"
-paths = ['''^(/src/)?(config/ferramentas/tests/test_pacote\.py|ci/cadeia/(testar\.sh|permitidos\.toml|ESTUDO\.md))$''']
+paths = ['''^(/src/)?(config/ferramentas/tests/test_pacote\.py|config/ferramentas/tests/test_criterios\.py|config/renderizadores/tests/test_criterios\.py|ci/cadeia/(testar\.sh|permitidos\.toml|ESTUDO\.md))$''']
 regexes = ['''AKIAABCDEFGHIJKLMNOP''']
 
 # O CPF de teste de config/ferramentas/tests/test_validar.py (123.456.789-09)
@@ -30,10 +30,9 @@ paths = ['''^(/src/)?alicerce/extensao-navegador/manifest\.json$''']
 regexes = ['''MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA40ID5Wk5GwAVnSk2nN1wi8rceX''']
 
 [[allowlists]]
-description = "Falso positivo: a regra generic-api-key casa com a palavra 'valkey' no nome da imagem do Valkey; não é segredo"
+description = "Falso positivo: a regra generic-api-key casa com a palavra 'valkey' no nome da imagem do Valkey (compose, ESTUDO e ADR); não é segredo. Preso ao formato exato do nome da imagem."
 targetRules = ["generic-api-key"]
-condition = "AND"
-paths = ['''^(/src/)?alicerce/control/poc/fleet/compose\.yml$''']
+regexTarget = "line"
 regexes = ['''valkey/valkey:[0-9][0-9a-z.\-]*''']
 
 # Exceções do gate para os demais scanners (lidas por classificar.py; o gitleaks

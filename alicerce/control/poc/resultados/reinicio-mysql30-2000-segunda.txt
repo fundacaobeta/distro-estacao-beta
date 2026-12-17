@@ -1,0 +1,42 @@
+REINÍCIO COLETIVO [mysql30-2000-segunda]: cenário segunda, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 30, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 5 s; chaves de nó guardadas (node_key_file); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 3 s
+  90%: 3 s
+  99%: 6 s
+  100%: 18 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 3 s
+  90%: 3 s
+  99%: 12 s
+  100%: 15 s
+Vistos no fim: 2000 de 2000 (faltaram 0); detalhes atualizados: 2000. API: online 2003 (3 são estações reais), total de hosts 16696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 31, Connection_errors_max_connections 1836, Aborted_connects 1001.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 107% (pico 314%, de um núcleo), RAM média 167 MiB (pico 200)
+  MySQL: CPU média 106% (pico 317%, de um núcleo), RAM média 1786 MiB (pico 1793)
+  gerador osquery-perf (Mac): CPU média 33%, RSS 110 MiB
+  API /hosts?per_page=50: mediana 191 ms, máx 257 ms (6 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 31, consultas em execução pico 24
+Depois (regime):
+  servidor Fleet: CPU média 6% (pico 24%, de um núcleo), RAM média 125 MiB (pico 136)
+  MySQL: CPU média 5% (pico 20%, de um núcleo), RAM média 1796 MiB (pico 1799)
+  gerador osquery-perf (Mac): CPU média 6%, RSS 128 MiB
+  API /hosts?per_page=50: mediana 185 ms, máx 193 ms (21 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 31, consultas em execução pico 4
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.00
+  contadores finais do gerador, osquery enrolls: 2000
+  contadores finais do gerador, distributed: reads=14000 writes=2011 (errs: reads=67 writes=11)
+  contadores finais do gerador, config requests: 4000 (errs: 68)
+Erros (nível error) no log do servidor durante o teste:
+  40x error in query ingestion | error in query ingestion
+  24x retrieve label queries: selecting label queries for host: Error 1040 (08004): Too many con | retrieve label queries: selecting label queries for host: Error 1040 (08004): Too many connections
+  22x retrieve label queries: selecting label queries for host: Error 1040: Too many connections | retrieve label queries: selecting label queries for host: Error 1040: Too many connections
+  20x internal error: build pack config: get global scheduled queries: list scheduled queries fo | internal error: build pack config: get global scheduled queries: list scheduled queries for agents: Error 1040: Too many connections
+  6x error in query ingestion || retrieve label queries: selecting label queries for host: Erro | error in query ingestion || retrieve label queries: selecting label queries for host: Error 1040: Too many connections
+  4x check if host is in setup experience: check setup experience pending or running items: ret | check if host is in setup experience: check setup experience pending or running items: retrieving setup experience results: select setup experience status resul
+  2x error in query ingestion || error in query ingestion | error in query ingestion || error in query ingestion
+  1x error in query ingestion || error in query ingestion || error in query ingestion || retrie | error in query ingestion || error in query ingestion || error in query ingestion || retrieve label queries: selecting label queries for host: Error 1040 (08004)

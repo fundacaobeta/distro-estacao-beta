@@ -1,0 +1,11 @@
+127.0.0.1:8412 K=2000 janela=5.0s segurar=0s -> ok: 2000; latência mediana 1 ms, p99 6 ms, máx 23 ms
+127.0.0.1:8412 K=2000 janela=5.0s segurar=60.0s -> ok: 2000; latência mediana 60002 ms, p99 60006 ms, máx 60015 ms
+127.0.0.1:8412 K=2000 janela=60.0s segurar=60.0s -> ok: 2000; latência mediana 60004 ms, p99 60010 ms, máx 60025 ms
+127.0.0.1:8412 K=2000 janela=1.0s segurar=0s -> ok: 2000; latência mediana 2 ms, p99 51 ms, máx 81 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 1401, reset: 599; latência mediana 401 ms, p99 873 ms, máx 909 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=30.0s -> ok: 2000; latência mediana 30503 ms, p99 30929 ms, máx 30980 ms
+localhost:8412 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 864 ms, p99 1190 ms, máx 1238 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 1042 ms, p99 1611 ms, máx 1652 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 1989, reset: 11; latência mediana 1006 ms, p99 2114 ms, máx 2343 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 796 ms, p99 1770 ms, máx 1838 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 741 ms, p99 1216 ms, máx 1271 ms

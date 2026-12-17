@@ -1,0 +1,35 @@
+REINÍCIO COLETIVO [jitter300-5000-semchaves]: cenário segunda, 5000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 300 s; chaves de nó NÃO guardadas (reinscrição total); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 238 s
+  90%: 397 s
+  99%: 427 s
+  100%: 427 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 238 s
+  90%: 397 s
+  99%: 427 s
+  100%: 427 s
+Vistos no fim: 5000 de 5000 (faltaram 0); detalhes atualizados: 5000. API: online 5003 (3 são estações reais), total de hosts 34696 (hosts criados pelo teste: 5000).
+MySQL no período: Max_used_connections 53, Connection_errors_max_connections 1836, Aborted_connects 1001.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 52% (pico 585%, de um núcleo), RAM média 174 MiB (pico 187)
+  MySQL: CPU média 52% (pico 358%, de um núcleo), RAM média 1894 MiB (pico 1943)
+  gerador osquery-perf (Mac): CPU média 13%, RSS 196 MiB
+  API /hosts?per_page=50: mediana 618 ms, máx 4659 ms (100 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 6
+Depois (regime):
+  servidor Fleet: CPU média 21% (pico 26%, de um núcleo), RAM média 172 MiB (pico 173)
+  MySQL: CPU média 7% (pico 10%, de um núcleo), RAM média 1946 MiB (pico 1951)
+  gerador osquery-perf (Mac): CPU média 17%, RSS 238 MiB
+  API /hosts?per_page=50: mediana 658 ms, máx 893 ms (20 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 3
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  sem resposta (conexão recusada) depois: 4   (failed to run request: Post "http://localhost:8412/api/osquery/enroll": dial tcp [::1]:8412: connect: connection refused)
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.00
+  contadores finais do gerador, osquery enrolls: 5000
+  contadores finais do gerador, distributed: reads=104827 writes=5000 (errs: reads=0 writes=0)
+  contadores finais do gerador, config requests: 19538 (errs: 0)
+Erros (nível error) no log do servidor durante o teste:
+  nenhum

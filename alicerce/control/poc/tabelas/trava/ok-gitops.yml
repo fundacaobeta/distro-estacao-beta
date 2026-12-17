@@ -1,0 +1,9 @@
+# Exemplo do tenant: agent_options com a mesma trava do pacote, em outra ordem e com aspas.
+agent_options:
+  config:
+    options:
+      distributed_interval: 10
+  command_line_flags:
+    verbose: false  # outras flags podem ficar ao lado
+    disable_tables: "users, chrome_extensions,google_chrome_profiles"
+    logger_path: /var/log/osquery

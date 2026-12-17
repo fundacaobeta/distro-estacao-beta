@@ -1,0 +1,3 @@
+agent_options:
+  command_line_flags:
+    disable_tables: google_chrome_profiles,chrome_extensions

@@ -1,0 +1,3 @@
+# Flagfile do pacote da estação (fleetctl package --osquery-flagfile). Valor provado no T12 (resultados/disable-tables-t12.txt).
+# O mesmo --disable_tables precisa estar em command_line_flags do GitOps do tenant (tabelas/conferir-trava.sh confere).
+--disable_tables=google_chrome_profiles,users,chrome_extensions

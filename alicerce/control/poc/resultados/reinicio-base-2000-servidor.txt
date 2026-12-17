@@ -1,0 +1,26 @@
+REINÍCIO COLETIVO [base-2000-servidor]: cenário servidor, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 120 s; chaves de nó guardadas (node_key_file); queda do servidor de 30 s; extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a volta do servidor:
+  50%: 9 s
+  90%: 12 s
+  99%: 12 s
+  100%: 12 s
+Vistos no fim: 2000 de 2000 (faltaram 0). API: online 2003 (3 são estações reais), total de hosts 6696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 52, Connection_errors_max_connections 0, Aborted_connects 0.
+Janela do evento até 100% (ou até o fim):
+  servidor Fleet: CPU média 15% (pico 37%, de um núcleo), RAM média 71 MiB (pico 76)
+  MySQL: CPU média 8% (pico 11%, de um núcleo), RAM média 837 MiB (pico 859)
+  gerador osquery-perf (Mac): CPU média 9%, RSS 126 MiB
+  API /hosts?per_page=50: mediana 112 ms, máx 304 ms (5 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 7, consultas em execução pico 2
+Depois (regime):
+  servidor Fleet: CPU média 7% (pico 16%, de um núcleo), RAM média 82 MiB (pico 94)
+  MySQL: CPU média 3% (pico 5%, de um núcleo), RAM média 834 MiB (pico 863)
+  gerador osquery-perf (Mac): CPU média 8%, RSS 128 MiB
+  API /hosts?per_page=50: mediana 90 ms, máx 174 ms (20 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 13, consultas em execução pico 2
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+Erros (nível error) no log do servidor durante o teste:
+  5x internal error: build pack config: get global scheduled queries: list scheduled queries fo | internal error: build pack config: get global scheduled queries: list scheduled queries for agents: context canceled

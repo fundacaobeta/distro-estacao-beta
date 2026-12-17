@@ -24,16 +24,38 @@ rm -f /tmp/beta-control-t11.$$
 set +e; sh $C /nao/existe tabelas/casos/ok-cte-subconsulta.sql 2>/dev/null; rc=$?; set -e
 [ $rc -eq 2 ] && ok "T11 lista ausente devolve 2" || erro "T11 lista ausente devolveu $rc"
 
+# T12/CA10: o --disable_tables do pacote (tabelas/trava/osquery.flags) tem de ser igual ao de command_line_flags no GitOps do tenant.
+# Se o GitOps religar uma tabela barrada (ou zerar, ou trocar as flags), o orbit sobrescreve o osquery.flags e o teste precisa falhar.
+TR=tabelas/conferir-trava.sh; TF=tabelas/trava/osquery.flags
+if sh $TR $TF tabelas/trava/ok-gitops.yml >/dev/null; then ok "T12 GitOps igual ao pacote passa"; else erro "T12 GitOps igual ao pacote"; fi
+for par in ruim-religa-users.yml:TABELA_RELIGADA:users ruim-duas-ocorrencias.yml:TABELA_RELIGADA:users ruim-extra.yml:TABELA_EXTRA:processes \
+           ruim-vazio.yml:COMMAND_LINE_FLAGS_VAZIO: ruim-null.yml:COMMAND_LINE_FLAGS_VAZIO: ruim-chave-vazia.yml:COMMAND_LINE_FLAGS_VAZIO: \
+           ruim-outra-flag.yml:SEM_DISABLE_TABLES: ruim-sem-command-line-flags.yml:SEM_COMMAND_LINE_FLAGS:; do
+  f=${par%%:*}; r=${par#*:}; cod=${r%%:*}; tab=${r#*:}
+  esperado="$cod tabelas/trava/$f${tab:+ $tab}"
+  if saida=$(sh $TR $TF tabelas/trava/$f 2>&1); then erro "T12 $f deveria falhar"
+  elif [ "$saida" = "$esperado" ]; then ok "T12 $f falha com $cod${tab:+ $tab}"
+  else erro "T12 $f: esperava '$esperado', veio '$saida'"; fi
+done
+# disable_tables vazio ou em lista YAML (o Fleet espera texto): religa as 3 tabelas, então falha fechado
+for f in ruim-string-vazia.yml ruim-lista-yaml.yml; do
+  n=$(sh $TR $TF tabelas/trava/$f 2>&1 | grep -c '^TABELA_RELIGADA' || true)
+  [ "$n" = 3 ] && ok "T12 $f religa as 3 tabelas e falha" || erro "T12 $f: $n tabelas religadas (esperava 3)"
+done
+set +e; sh $TR /nao/existe tabelas/trava/ok-gitops.yml 2>/dev/null; rc=$?; set -e
+[ $rc -eq 2 ] && ok "T12 flagfile ausente devolve 2" || erro "T12 flagfile ausente devolveu $rc"
+grep -q -- '--osquery-flagfile=tabelas/trava/osquery.flags' agentes/empacotar-orbit-semee.sh && ok "pacote do agente leva o flagfile da trava" || erro "pacote do agente não usa tabelas/trava/osquery.flags"
+
 # Custo zero: o compose do Fleet não pode carregar chave de licença Premium
 if grep -v '^[[:space:]]*#' fleet/compose.yml | grep -qi 'FLEET_LICENSE_KEY:'; then erro "compose do Fleet cita FLEET_LICENSE"; else ok "compose do Fleet sem chave de licença"; fi
 # Segredos não versionados
 grep -qx 'segredos/' .gitignore && grep -qx '.env\*' .gitignore && ok ".gitignore cobre segredos e .env" || erro ".gitignore incompleto"
 # Scripts com sintaxe sh válida
-for s in testar.sh tabelas/conferir-tabelas.sh fleet/*.sh openuem/subir.sh agentes/*.sh ferramentas/*.sh; do
+for s in testar.sh tabelas/conferir-tabelas.sh tabelas/conferir-trava.sh fleet/*.sh openuem/subir.sh agentes/*.sh ferramentas/*.sh; do
   sh -n "$s" && ok "sintaxe $s" || erro "sintaxe $s"
 done
 
-for py in fleet/testar-saml.py ferramentas/medir-carga.py; do
+for py in fleet/testar-saml.py ferramentas/medir-carga.py ferramentas/medir-reinicio.py; do
   python3 -c 'import ast,sys;ast.parse(open(sys.argv[1]).read())' $py && ok "sintaxe $py" || erro "sintaxe $py"
 done
 

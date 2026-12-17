@@ -13,6 +13,7 @@ export GOCACHE="$PWD/segredos/gocache" GOMODCACHE="$PWD/segredos/gomod" GOFLAGS=
 grep -rl '"github.com/fleetdm/fleet/v4/ee/' --include='*.go' $D | xargs sed -i.orig 's#"github.com/fleetdm/fleet/v4/ee/#"github.com/fleetdm/fleet/v4/semee/#' || true
 find $D -name '*.go.orig' -exec rm {} +
 rsync -a --delete fleet/semee/ $D/semee/
+# Telemetria: sem patch. No Free, enable_analytics=false já vale (IsAllowDisableTelemetry é !IsPremium || ...; provado em resultados/saida-de-rede-*.txt, ESTUDO.md §16.5).
 rm -rf $D/orbit/cmd/fetch_cert   # só emite certificado SCEP de identidade de host (ee/orbit/pkg/scep)
 ( cd $D
   go list -tags fts5,netgo -deps ./cmd/fleet | grep 'fleet/v4/ee/' && { echo "ERRO: pacote ee/ no grafo" >&2; exit 1; }

@@ -1,0 +1,26 @@
+REINÍCIO COLETIVO [teste100b]: cenário segunda, 100 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 5 s; chaves de nó guardadas (node_key_file); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 9 s
+  90%: 9 s
+  99%: 9 s
+  100%: 9 s
+Vistos no fim: 100 de 100 (faltaram 0). API: online 103 (3 são estações reais), total de hosts 4696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 20, Connection_errors_max_connections 0, Aborted_connects 0.
+Janela do evento até 100% (ou até o fim):
+  servidor Fleet: CPU média 29% (pico 61%, de um núcleo), RAM média 168 MiB (pico 172)
+  MySQL: CPU média 72% (pico 157%, de um núcleo), RAM média 498 MiB (pico 514)
+  gerador osquery-perf (Mac): CPU média 2%, RSS 51 MiB
+  API /hosts?per_page=50: mediana 229 ms, máx 281 ms (4 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 20, consultas em execução pico 6
+Depois (regime):
+  servidor Fleet: CPU média 7% (pico 20%, de um núcleo), RAM média 145 MiB (pico 168)
+  MySQL: CPU média 14% (pico 25%, de um núcleo), RAM média 502 MiB (pico 509)
+  gerador osquery-perf (Mac): CPU média 0%, RSS 23 MiB
+  API /hosts?per_page=50: mediana 385 ms, máx 1148 ms (5 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 20, consultas em execução pico 3
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+Erros (nível error) no log do servidor durante o teste:
+  nenhum

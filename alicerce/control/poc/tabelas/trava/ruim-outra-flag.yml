@@ -1,0 +1,3 @@
+agent_options:
+  command_line_flags:
+    verbose: true

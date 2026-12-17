@@ -1,0 +1,35 @@
+REINÍCIO COLETIVO [base-5000-segunda]: cenário segunda, 5000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 5 s; chaves de nó guardadas (node_key_file); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 4 s
+  90%: 4 s
+  99%: 14 s
+  100%: 14 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 82 s
+  90%: 145 s
+  99%: 232 s
+  100%: 232 s
+Vistos no fim: 5000 de 5000 (faltaram 0); detalhes atualizados: 5000. API: online 5003 (3 são estações reais), total de hosts 39696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 53, Connection_errors_max_connections 1836, Aborted_connects 1001.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 70% (pico 338%, de um núcleo), RAM média 529 MiB (pico 1274)
+  MySQL: CPU média 65% (pico 460%, de um núcleo), RAM média 2027 MiB (pico 2046)
+  gerador osquery-perf (Mac): CPU média 20%, RSS 309 MiB
+  API /hosts?per_page=50: mediana 800 ms, máx 7478 ms (40 chamadas, 7 sem resposta)
+  MySQL: conexões abertas pico 53, consultas em execução pico 47
+Depois (regime):
+  servidor Fleet: CPU média 16% (pico 34%, de um núcleo), RAM média 477 MiB (pico 705)
+  MySQL: CPU média 5% (pico 26%, de um núcleo), RAM média 2047 MiB (pico 2048)
+  gerador osquery-perf (Mac): CPU média 16%, RSS 392 MiB
+  API /hosts?per_page=50: mediana 770 ms, máx 7331 ms (16 chamadas, 2 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 2
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.00
+  contadores finais do gerador, osquery enrolls: 5000
+  contadores finais do gerador, distributed: reads=92842 writes=5000 (errs: reads=0 writes=0)
+  contadores finais do gerador, config requests: 9615 (errs: 0)
+Erros (nível error) no log do servidor durante o teste:
+  nenhum

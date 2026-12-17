@@ -1,0 +1,43 @@
+REINÍCIO COLETIVO [mem512-2000-semchaves]: cenário segunda, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee-mem512, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 5 s; chaves de nó NÃO guardadas (reinscrição total); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 3 s
+  90%: 3 s
+  99%: 169 s
+  100%: 262 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 145 s
+  90%: 151 s
+  99%: 259 s
+  100%: NÃO chegou em 900 s
+Vistos no fim: 2000 de 2000 (faltaram 0); detalhes atualizados: 1983. API: online 2003 (3 são estações reais), total de hosts 22696 (hosts criados pelo teste: 2000).
+MySQL no período: Max_used_connections 52, Connection_errors_max_connections 1836, Aborted_connects 1001.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 72% (pico 350%, de um núcleo), RAM média 164 MiB (pico 511)
+  MySQL: CPU média 21% (pico 352%, de um núcleo), RAM média 1836 MiB (pico 1840)
+  gerador osquery-perf (Mac): CPU média 9%, RSS 277 MiB
+  API /hosts?per_page=50: mediana 228 ms, máx 1260 ms (42 chamadas, 9 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 51
+Depois (regime):
+  servidor Fleet: CPU média 8% (pico 18%, de um núcleo), RAM média 88 MiB (pico 88)
+  MySQL: CPU média 3% (pico 8%, de um núcleo), RAM média 1840 MiB (pico 1846)
+  gerador osquery-perf (Mac): CPU média 7%, RSS 160 MiB
+  API /hosts?per_page=50: mediana 225 ms, máx 255 ms (232 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 46, consultas em execução pico 2
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  sem resposta (reset/EOF) depois: 43   (failed to run request: Post "http://localhost:8412/api/osquery/enroll": EOF)
+  sem resposta (tempo esgotado) depois: 170   (failed to run request: Post "http://localhost:8412/api/osquery/enroll": context deadline exceeded (Client.Timeout exceeded while awaiting headers))
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.11
+  contadores finais do gerador, osquery enrolls: 2000
+  contadores finais do gerador, distributed: reads=167133 writes=2000 (errs: reads=20 writes=0)
+  contadores finais do gerador, config requests: 29292 (errs: 1)
+Erros (nível error) no log do servidor durante o teste:
+  1196x retrieve label queries: selecting label queries for host: context canceled | retrieve label queries: selecting label queries for host: context canceled
+  464x read app config: selecting app config: context canceled | read app config: selecting app config: context canceled
+  314x internal error: build pack config: get global scheduled queries: list scheduled queries fo | internal error: build pack config: get global scheduled queries: list scheduled queries for agents: context canceled
+  145x retrieve policy queries: selecting policies for host: context canceled | retrieve policy queries: selecting policies for host: context canceled
+  140x check if host is in setup experience: check setup experience pending or running items: ret | check if host is in setup experience: check setup experience pending or running items: retrieving setup experience results: select setup experience status resul
+  95x internal error: fetch base config: load app config: selecting app config: context canceled | internal error: fetch base config: load app config: selecting app config: context canceled
+  73x error in query ingestion || error in query ingestion || error in query ingestion || error  | error in query ingestion || error in query ingestion || error in query ingestion || error in query ingestion || retrieve label queries: selecting label queries 
+  58x error in query ingestion || retrieve label queries: selecting label queries for host: cont | error in query ingestion || retrieve label queries: selecting label queries for host: context canceled

@@ -1,0 +1,42 @@
+REINÍCIO COLETIVO [mysql30-2000-semchaves]: cenário segunda, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 30, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 5 s; chaves de nó NÃO guardadas (reinscrição total); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 3 s
+  90%: 54 s
+  99%: 117 s
+  100%: 126 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 3 s
+  90%: 54 s
+  99%: 117 s
+  100%: 126 s
+Vistos no fim: 2000 de 2000 (faltaram 0); detalhes atualizados: 2000. API: online 2003 (3 são estações reais), total de hosts 16696 (hosts criados pelo teste: 2000).
+MySQL no período: Max_used_connections 31, Connection_errors_max_connections 1616, Aborted_connects 887.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 21% (pico 255%, de um núcleo), RAM média 180 MiB (pico 244)
+  MySQL: CPU média 28% (pico 381%, de um núcleo), RAM média 1412 MiB (pico 1427)
+  gerador osquery-perf (Mac): CPU média 10%, RSS 120 MiB
+  API /hosts?per_page=50: mediana 170 ms, máx 325 ms (43 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 31, consultas em execução pico 20
+Depois (regime):
+  servidor Fleet: CPU média 9% (pico 36%, de um núcleo), RAM média 123 MiB (pico 124)
+  MySQL: CPU média 24% (pico 104%, de um núcleo), RAM média 1658 MiB (pico 1752)
+  gerador osquery-perf (Mac): CPU média 7%, RSS 125 MiB
+  API /hosts?per_page=50: mediana 182 ms, máx 243 ms (20 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 31, consultas em execução pico 3
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  401 depois: 328   (request failed: 401)
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.16
+  contadores finais do gerador, osquery enrolls: 2000
+  contadores finais do gerador, distributed: reads=34005 writes=2045 (errs: reads=339 writes=45)
+  contadores finais do gerador, config requests: 5812 (errs: 241)
+Erros (nível error) no log do servidor durante o teste:
+  8488x error translating to CPE, skipping | getting cpes for: common.extension_2: Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub
+  145x error in query ingestion | error in query ingestion
+  95x internal error: build pack config: get global scheduled queries: list scheduled queries fo | internal error: build pack config: get global scheduled queries: list scheduled queries for agents: Error 1040 (08004): Too many connections
+  83x retrieve label queries: selecting label queries for host: Error 1040 (08004): Too many con | retrieve label queries: selecting label queries for host: Error 1040 (08004): Too many connections
+  68x retrieve label queries: selecting label queries for host: Error 1040: Too many connections | retrieve label queries: selecting label queries for host: Error 1040: Too many connections
+  44x error in query ingestion || error in query ingestion | error in query ingestion || error in query ingestion
+  25x analyzing OSV artifacts | loading OSV artifact: no OSV artifact found for osv-ubuntu-2204
+  16x error in query ingestion || retrieve label queries: selecting label queries for host: Erro | error in query ingestion || retrieve label queries: selecting label queries for host: Error 1040 (08004): Too many connections

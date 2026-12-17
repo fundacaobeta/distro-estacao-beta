@@ -11,9 +11,12 @@ Provado em 17/12 (duas retomadas):
 - o servidor Fleet compila e roda **sem `ee/`**, agora com o **painel web** (tag `full`) e o cache em **Valkey 8.1.13** (BSD-3) no lugar do Redis 7.4;
 - o **agente fleetd/orbit** também compila sem `ee/` (3 substitutos), vira um pacote Debian arm64 e uma estação se inscreveu com ele;
 - o painel abre e o login SAML funciona nele num Chrome real, sob https;
-- a carga T3 rodou com 200, 500, 1.000 e 2.000 agentes simulados contra o servidor sem `ee/`, com projeção para 7.000 (ESTUDO §15).
+- a carga T3 rodou com 200, 500, 1.000 e 2.000 agentes simulados contra o servidor sem `ee/`, com projeção para 7.000 (ESTUDO §15);
+- o reinício coletivo rodou com 2.000 e 5.000 agentes (tabela única, ESTUDO §16.2): todos voltam em até 14 s e o inventário fecha em 232 s com 5.000. O que quebra é `max_connections` do MySQL abaixo de 60 e memória do servidor de 512 MiB, e a recomendação é dimensionar (§16.7);
+- a telemetria do Fleet (estatísticas de uso e bases de vulnerabilidade) fica desligada só com `enable_analytics=false` e a agenda de vulnerabilidades desligada, sem patch no código (§16.5, provado numa rede `--internal`);
+- `tabelas/conferir-trava.sh` confere o `--disable_tables` do GitOps contra o do pacote, com 12 verificações no `testar.sh` (§16.6).
 
-Falta: carga em x86 real e o teste de reinício coletivo de 7.000 agentes; assinar e publicar os binários e rodar o `go list -deps` no CI; um `fleetctl` do administrador sem `ee/`; o teste que compara o `--disable_tables` do pacote com o `command_line_flags` do GitOps. A lista de limpeza proposta está no ESTUDO §12.
+Falta: carga em x86 real e com 7.000 agentes (o máximo medido foi 5.000); captura de pacotes de 24 h para provar a ausência de saída do servidor; assinar e publicar os binários e rodar o `go list -deps` no CI; um `fleetctl` do administrador sem `ee/`; aplicar o GitOps do tenant e ver a trava de tabelas valer na estação (a conferência de texto já existe). A lista de limpeza proposta está no ESTUDO §12.
 
 ## Conteúdo
 
@@ -36,6 +39,13 @@ Falta: carga em x86 real e o teste de reinício coletivo de 7.000 agentes; assin
 | `ferramentas/conferir-premium.sh` | Respostas das rotas Premium e Free | provado |
 | `ferramentas/medir-carga.py` | T3: osquery-perf com N agentes, amostras do servidor e do MySQL, latência da API | provado (200 a 2.000) |
 | `ferramentas/carga-fleet.sh` | Versão antiga do T3, só com `fleetctl` | substituída por `medir-carga.py` |
+| `ferramentas/medir-reinicio.py`, `reinicio-base.sh`, `reinicio-5000.sh`, `reinicio-mitigacoes.sh` | T3, reinício coletivo: cenários segunda e servidor, com e sem chave de nó, com variantes do servidor e do MySQL | provado (2.000 e 5.000) |
+| `ferramentas/tabela-reinicio.py` | Junta `resultados/reinicio-*.txt` na tabela única (`resultados/reinicio-tabela.md`) | provado |
+| `ferramentas/rajada-conexoes.py` | Abre K conexões TCP em J segundos para separar o servidor do encaminhador de portas do Docker Desktop (ESTUDO §16.4) | provado |
+| `ferramentas/saida-de-rede.sh`, `ferramentas/proxy-registro.py` | Prova de saída de rede do servidor em rede `--internal`, com e sem `enable_analytics=false` (ESTUDO §16.5). Não apaga nada | provado |
+| `fleet/subir-variante.sh` | Servidor sem `ee/` com limites de CPU, memória e conexões para os testes de reinício | provado |
+| `fleet/sem-telemetria.sh` | Patch de telemetria. **Não usado** (o Free já respeita `enable_analytics=false`); proposto para remoção | descartado |
+| `tabelas/conferir-trava.sh`, `tabelas/trava/` | T12/CA10: `--disable_tables` do GitOps igual ao do pacote | provado (texto); falta aplicar no tenant |
 | `resultados/` | Medições, T10, T12, build sem `ee/` e extratos de fonte | — |
 
 `segredos/` e `bin/` ficam fora do Git (`.gitignore`): senhas geradas na hora, segredo de inscrição, pacotes, `fleetctl`, fonte do Fleet, cache Go e binários.

@@ -14,6 +14,8 @@ A primeira rodada (16/12) parou com o disco cheio e o Docker em pane. Na retomad
 
 **Segunda retomada, 17/12 (decisões D5 e do coordenador).** Provado agora: Valkey no lugar do Redis (§14.1), fleetd/orbit compilado sem `ee/` e inscrito numa estação Debian (§14.2), painel web no build sem `ee/` com login SAML num Chrome real (§14.3), carga T3 com 200, 500, 1.000 e 2.000 agentes simulados (§15) e OpenUEM encerrado como teste. Nada foi apagado.
 
+**Terceira retomada, 17/12.** Fechamento do T3 (§16): reinício coletivo com 2.000 e 5.000 agentes (tabela única, causa das conexões recusadas, projeção para 7.000 e mitigação), telemetria desligada provada numa rede `--internal` (o patch `sem-telemetria.sh` era desnecessário: o Free já respeita `enable_analytics=false`) e conferência da trava de tabelas (T12/CA10). Nada foi apagado.
+
 ## 1. Licenças (custo zero)
 
 | Componente | Licença conferida | Fonte | Situação |
@@ -214,6 +216,20 @@ O que quebra ou muda:
 | `segredos/pacotes/openuem-agent_0.11.0_arm64.deb` | 15 MB | só o OpenUEM |
 | `/tmp/beta-control-pptr` (fora do repositório; `puppeteer-core`, capturas e logs do proxy) | 33 MB | ferramenta de teste do painel; recria-se com `npm i puppeteer-core` |
 
+**Acrescentado na terceira retomada (§16).** Nada foi apagado; todos os contêineres abaixo estão parados.
+
+| Item | Tamanho | Motivo |
+|---|---|---|
+| 40 contêineres `beta-control-int-{controle,config,patch,dados}[-r2..r5]-{mysql,valkey,proxy,fleet}` (parados) | cerca de 30 MB de camada gravável (MySQL em tmpfs) | testes de saída de rede de §16.5. Só os de `controle-r4`, `config-r5`, `config-r4`, `patch` e `dados` valem como evidência; o resto são rodadas inválidas (§16.5) |
+| rede `beta-control-int` | 0 | rede `--internal` dos testes |
+| imagens `curlimages/curl:latest` e `python:3.13-alpine` | 38 e 75 MB | baixadas para o teste de saída de rede e de rajada de conexões |
+| `fleet/sem-telemetria.sh` | 2 KB | patch desnecessário (§16.5), marcado "não usado" |
+| `resultados/bruto/saida-invalida-*.txt` (4 arquivos) | 8 KB | rodadas inválidas do teste de saída de rede |
+| `resultados/reinicio-teste100.txt`, `reinicio-teste100b.txt` e `resultados/bruto/reinicio-teste100*` | 40 KB | rodadas de teste do script com 100 agentes |
+| `segredos/fleet-noee-full-linux-arm64.sem-patch` e `segredos/fleet-noee-linux-arm64.sem-patch` | 171 e 147 MB | cópias do binário anterior ao patch, feitas antes de recompilar (a cópia `-full-` é o binário igual ao do servidor no ar) |
+| `segredos/perf-keys-{100,2000,5000}.txt` | 234 KB | chaves de nó dos agentes simulados (lab, sem valor fora da PoC) |
+| `segredos/gocache` e `segredos/gomod` | 3,4 e 1,7 GB | refeitos nesta rodada para compilar o servidor; só servem para recompilar |
+
 **Não proponho** remover `postgres:17` (742 MB) e `nats:latest` (25 MB): o compose do OpenUEM os baixou, mas outras frentes podem usá-los. Também fica o que a frente ainda usa: `segredos/gocache` (4,4 GB) e `segredos/gomod` (1,8 GB), necessários para recompilar sem rede; `segredos/fleet-src` (632 MB) e `segredos/fleet-noee` (653 MB), fonte e árvore sem `ee/`; as imagens `beta-control-estacao-*`; o volume `beta-control-fleet-mysql` (672 MB, agora com cerca de 4.500 hosts simulados). Para esvaziar só os hosts simulados do banco, o caminho é a API do Fleet, não o volume.
 
 **Disco desta frente** (fora do Git, em `segredos/`): `gocache` 4,4 GB, `gomod` 1,8 GB, `fleet-ui` 916 MB, `fleet-noee` 653 MB, `fleet-src` 632 MB, binários 0,9 GB, pacotes 150 MB. O uso passou do teto de 5 GB por causa do cache de compilação e dos módulos Go, que o coordenador mandou reaproveitar. Livre no fim: 30 GB.
@@ -294,7 +310,150 @@ Outros números do mesmo teste:
 
 **O que a projeção não cobre (limites materiais):**
 1. O `osquery-perf` não manda resultados de consultas agendadas (`result log requests: 0`), não avalia políticas nem varre vulnerabilidades, e o regime de 180 s não inclui a atualização horária dos detalhes do host. A carga real do servidor é maior que a medida. Quanto maior, não medi.
-2. **Reinício coletivo.** Se o servidor ficar fora e os 7.000 agentes voltarem juntos, a taxa de inscrição e de detalhes é muito maior que os 3 por segundo da partida testada (2.000 agentes em 600 s). Não foi testado. É o cenário mais perigoso e precisa de teste próprio (partida de 7.000 em 120 s) antes de se afirmar o dimensionamento.
+2. **Reinício coletivo.** Testado em §16 com 2.000 e 5.000 agentes (não com 7.000). O dimensionamento de 2 vCPU e 4 GiB vale só para o regime; para a volta coletiva, §16.7 propõe 8 vCPU e 8 GiB por instância de 7.000 estações.
 3. O servidor rodou arm64 nativo no Docker Desktop do Mac, junto com o gerador, o Keycloak e 3 estações. Em x86 de servidor o resultado muda, a princípio para melhor, mas não foi medido.
 4. Os hosts simulados reportam um inventário pequeno (`ubuntu_22.04`, `rhel_9`, 10 pacotes comuns). Estações reais têm centenas de pacotes, e isso pesa no MySQL.
 5. Não identifiquei a causa do pico isolado de 100% de CPU do MySQL (uma amostra).
+
+## 16. T3: reinício coletivo, telemetria desligada e trava de tabelas
+
+Este capítulo fecha o item 2 dos limites de §15. Todas as medições abaixo foram feitas na rodada de 17/12 (Mac arm64, Docker Desktop, 7,7 GiB), com o servidor sem `ee/` (`beta-control-fleet-semee`), MySQL 8 com buffer pool de 1 GiB e Valkey 8.1.13. O gerador é o `osquery-perf` nativo no mesmo Mac. Os números são de **uma rodada por caso** (só o caso `base-2000-semchaves` tem repetição) e não valem como média.
+
+### 16.1 Método
+
+`ferramentas/medir-reinicio.py CENÁRIO N RÓTULO` mede, a cada cerca de 3 s, `host_seen_times` (quem voltou) e `detail_updated_at` (quem teve o inventário atualizado), o `docker stats` do servidor e do MySQL, 3 chamadas à API de leitura e o log do gerador. Cenários:
+- **segunda**: os N agentes estão parados há 2 dias (hosts `offline`, detalhes velhos) e todos sobem juntos ("segunda-feira, 8 h"). A coluna "Partida" é o tempo em que o gerador abre os N agentes.
+- **servidor**: o servidor sai do ar por 30 s com os N agentes conectados e volta (caso `base-2000-servidor`, agentes espalhados em 120 s).
+- **Chaves = sim**: o agente guarda a chave de nó (o fleetd real guarda; o `osquery-perf` usa `node_key_file`) e só retoma o ciclo. **Chaves = não**: o agente perdeu o estado e se reinscreve (pior caso: enroll de todos).
+- Casos de mitigação mudam um parâmetro do servidor: `jitterN` (partida espalhada em N s), `mysqlN` (`max_connections` do MySQL, base 200), `cpu1` (servidor limitado a 1 CPU), `pool20` (`FLEET_MYSQL_MAX_OPEN_CONNS=20`), `mem512` (servidor limitado a 512 MiB).
+- CPU é em % de **um núcleo** (200% = dois núcleos). O pico é o da janela entre a partida e os detalhes a 100% (ou o limite de 900 s). RAM é o pico da mesma janela.
+- Reprodução: `ferramentas/reinicio-base.sh`, `reinicio-5000.sh` e `reinicio-mitigacoes.sh`. A tabela é gerada por `ferramentas/tabela-reinicio.py` (arquivo `resultados/reinicio-tabela.md`). Os registros brutos estão em `resultados/reinicio-*.txt` e `resultados/bruto/`.
+
+### 16.2 Tabela única
+
+| Caso | Agentes | Partida | Chaves | Todos vistos em | Detalhes 100% em | Servidor pico CPU / RAM | MySQL pico CPU / RAM | API máx (sem resposta) | Erros dos agentes | Agentes de fora |
+|---|---|---|---|---|---|---|---|---|---|---|
+| base-2000-segunda2 | 2000 | 5 s | sim | 7 s | 15 s | 187% / 1745 MiB | 223% / 1005 MiB | 5.2 s (0) | 0 | 0 vistos |
+| base-2000-semchaves | 2000 | 5 s | não | 131 s | 131 s | 225% / 1042 MiB | 430% / 1015 MiB | 2.5 s (1) | 529 sem resposta | 0 vistos |
+| base-2000-semchaves-repeticao | 2000 | 5 s | não | 7 s | 7 s | 320% / 691 MiB | 388% / 1865 MiB | 1.3 s (0) | 0 | 0 vistos |
+| base-2000-servidor | 2000 | 120 s | sim | 12 s | - | 37% / 76 MiB | 11% / 859 MiB | 0.3 s (0) | 0 | 0 vistos |
+| jitter60-2000-segunda | 2000 | 60 s | sim | 48 s | NÃO chegou em 900 s (1998 de 2000) | 51% / 184 MiB | 116% / 1031 MiB | 2.9 s (0) | 0 | 0 vistos; detalhes 2 |
+| jitter60-2000-semchaves | 2000 | 60 s | não | 60 s | 60 s | 42% / 250 MiB | 73% / 925 MiB | 0.2 s (0) | 0 | 0 vistos |
+| jitter300-2000-segunda | 2000 | 300 s | sim | 304 s | 301 s | 82% / 373 MiB | 158% / 1109 MiB | 11.9 s (0) | 0 | 0 vistos |
+| jitter300-2000-semchaves | 2000 | 300 s | não | 301 s | 301 s | 39% / 443 MiB | 45% / 1116 MiB | 0.4 s (0) | 0 | 0 vistos |
+| mysql60-2000-semchaves | 2000 | 5 s | não | 7 s | NÃO chegou em 900 s (1993 de 2000) | 293% / 702 MiB | 485% / 1261 MiB | 2.0 s (0) | 0 | 0 vistos; detalhes 7 |
+| mysql30-2000-semchaves | 2000 | 5 s | não | 126 s | 126 s | 255% / 244 MiB | 381% / 1427 MiB | 0.3 s (0) | 328 HTTP 401/4xx | 0 vistos |
+| mysql30-2000-segunda | 2000 | 5 s | sim | 18 s | 15 s | 314% / 200 MiB | 317% / 1793 MiB | 0.3 s (0) | 0 | 0 vistos |
+| cpu1-2000-semchaves | 2000 | 5 s | não | 3 s | 18 s | 102% / 1340 MiB | 285% / 1809 MiB | 7.6 s (0) | 0 | 0 vistos |
+| pool20-2000-semchaves | 2000 | 5 s | não | 6 s | 9 s | 267% / 731 MiB | 368% / 1774 MiB | 1.3 s (0) | 0 | 0 vistos |
+| mem512-2000-semchaves | 2000 | 5 s | não | 262 s | NÃO chegou em 900 s (1983 de 2000) | 350% / 511 MiB | 352% / 1840 MiB | 1.3 s (9) | 213 sem resposta | 0 vistos; detalhes 17 |
+| base-5000-segunda | 5000 | 5 s | sim | 14 s | 232 s | 338% / 1274 MiB | 460% / 2046 MiB | 7.5 s (7) | 0 | 0 vistos |
+| base-5000-semchaves | 5000 | 5 s | não | 7 s | NÃO chegou em 600 s (4998 de 5000) | 421% / 1805 MiB | 396% / 1883 MiB | 7.1 s (0) | 0 | 0 vistos; detalhes 2 |
+| jitter300-5000-semchaves | 5000 | 300 s | não | 427 s | 427 s | 585% / 187 MiB | 358% / 1943 MiB | 4.7 s (0) | 4 sem resposta | 0 vistos |
+
+Como ler:
+- "Todos vistos em" conta a partir da partida do gerador, com resolução de cerca de 3 s mais o intervalo de gravação do Fleet. "Detalhes 100%" é o trabalho pesado do servidor depois da volta.
+- "Agentes de fora": 0 em todos os casos no fim, ou seja, **todos os agentes voltaram**. A observação "detalhes N" aponta os agentes que voltaram mas cujo inventário não atualizou no limite (900 s, ou 600 s no caso de 5.000): 2 de 2.000 (`jitter60-2000-segunda`), 7 (`mysql60`), 17 (`mem512`) e 2 de 5.000 (`base-5000-semchaves`). Não investiguei por que esses poucos ficam para trás (hipótese: o intervalo de atualização dos detalhes tem variação por host, `osquery.max_jitter_percent`; **não verificado**).
+- "Erros dos agentes": `sem resposta` é conexão recusada, reset, EOF ou tempo esgotado; `HTTP 401` é resposta do servidor. Nenhum caso teve 5xx nem 429 (o servidor só devolve 429 em login e SSO).
+- O log do servidor ficou sem linha `error` em todos os casos.
+- Os contadores `Connection_errors_max_connections` e `Aborted_connects` dos arquivos são **acumulados desde o início do MySQL**, não do caso. Os 1.836 e 1.001 que aparecem em casos posteriores a `mysql30` vêm do `mysql30` (1.616 recusas na primeira rodada e 220 na segunda), e não do caso em que aparecem.
+
+### 16.3 O que a tabela mostra
+
+1. **Com a chave guardada, 5.000 agentes voltando juntos não derrubam o servidor.** Todos aparecem em 14 s, sem 5xx. O inventário leva 232 s para chegar a 100%. O pico é de 338% de CPU e 1,3 GiB no servidor e de 460% e 2,0 GiB no MySQL. A API de leitura chega a 7,5 s no pior momento (7 chamadas sem resposta). Depois do inventário completo, a mediana ainda é de 770 ms, com máximo de 7,3 s e 2 chamadas sem resposta, contra 207 ms e 467 ms no caso de 2.000. O banco dessas rodadas guardava hosts de testes anteriores (34.696 hosts no `jitter300-5000`, contra 8.696 no `base-2000-segunda2`), então parte da lentidão é tamanho do banco, e não separei os dois efeitos. Com 2.000 agentes o inventário fecha em 15 s e a API em 5,2 s no pior momento.
+2. **O pior caso, sem chaves, não foi pior que o caso com chaves**, exceto na rodada de 131 s (item 3). Com 5.000 agentes sem chaves, todos voltam em 7 s.
+3. **A rodada `base-2000-semchaves` (131 s, 529 conexões recusadas ou resetadas) não é limite do servidor.** Ela não se repetiu: a repetição do mesmo caso levou 7 s e 0 erros (`base-2000-semchaves-repeticao`). A causa está em 16.4.
+4. **`max_connections` é o parâmetro que quebra.** Com 30, o MySQL recusou 1.616 conexões, os agentes viram 328 respostas 401 e a volta levou 126 s. Com 60 e com 200 não houve erro de conexão. O Fleet usa até cerca de 52 conexões nessa carga (`Max_used_connections` 52 a 53), então 60 ainda passou por pouco. A causa dos 401 (o servidor responde 401 quando não consegue consultar a chave de nó no banco) é **hipótese, não provada**.
+5. **Memória do servidor abaixo de 1 GiB não serve.** Com 512 MiB o servidor ficou com tempo esgotado em 213 inscrições, 9 chamadas da API sem resposta e levou 262 s para ver todos. Os picos dos casos sem limite foram de 0,1 a 1,7 GiB, então 2 GiB dão folga.
+6. **CPU não é o gargalo da volta.** Com 1 CPU (`cpu1`) os agentes voltaram em 3 s e os detalhes em 18 s, mas a API de leitura subiu a 7,6 s. **`pool20`** (20 conexões do Fleet) também passou sem erro (6 s e 9 s).
+7. **O espalhamento da partida (`jitter`) baixa o pico, mas não é necessário para a volta.** Em 2.000 agentes, 60 s de partida reduzem o pico do servidor de 187% e 1,7 GiB para 51% e 184 MiB (cenário segunda) e o do MySQL de 223% para 116%. Em 300 s a API chegou a 11,9 s no cenário segunda, pior que sem espalhar; com uma rodada por caso não dá para dizer se é efeito do espalhamento ou variação. Em 5.000 agentes sem chaves, 300 s derrubaram a API máxima de 7,1 s para 4,7 s, mas o servidor chegou a 585% de CPU, o maior da tabela.
+8. **Queda de 30 s do servidor com 2.000 agentes conectados** (`base-2000-servidor`): todos voltam em 12 s, o servidor chega a 37% de CPU e 76 MiB. O reinício do servidor com agentes já espalhados é o caso fácil.
+
+### 16.4 Causa das conexões recusadas e resetadas (rodada `base-2000-semchaves`)
+
+Fatos:
+- As 529 falhas são `dial tcp [::1]:8412: connect: connection refused` (415) e `read tcp 127.0.0.1:...->127.0.0.1:8412: connection reset by peer` (114). Todas na rota `/api/osquery/enroll`, e todas em dois segundos do relógio (176 às 06:50:50 e 261 às 06:50:52 no log do gerador). Nenhuma foi 5xx.
+- No mesmo intervalo o servidor Fleet não registrou linha `error`, o MySQL registrou `Connection_errors_max_connections 0` e `Aborted_connects 0` (`max_connections 200`, no máximo 53 conexões), e a API de leitura teve 1 chamada sem resposta.
+- O endereço é `localhost:8412` no Mac: o caminho do gerador passa pelo encaminhador de portas do Docker Desktop (host para a VM), antes de chegar ao Fleet.
+
+Teste que fiz agora (`ferramentas/rajada-conexoes.py`, 2.000 conexões TCP contra `/healthz`, resultados em `resultados/rajada-conexoes-mac.txt` e `resultados/rajada-conexoes-container.txt`; o gerador não foi rodado de novo):
+
+| Origem e destino | Abertura das 2.000 conexões | Resultado |
+|---|---|---|
+| Mac, `127.0.0.1:8412` (encaminhador do Docker Desktop) | 5 s, 1 s | 2.000 ok nas duas |
+| Mac, `127.0.0.1:8412`, sem manter abertas | 0,2 s (10.000 conexões por segundo) e 0,05 s, 7 rodadas | 5 com 2.000 ok; uma com 1.401 ok e **599 reset**; outra com 1.989 ok e **11 reset** |
+| Mac, `localhost:8412` (como o gerador) | 0,2 s, 1 rodada | 2.000 ok |
+| Mac, `127.0.0.1:8412`, conexões mantidas abertas por 30 a 60 s | 5 s, 60 s e 0,2 s | 2.000 ok, nenhuma recusa (o limite de conexões simultâneas não é atingido) |
+| contêiner na rede do Fleet, `beta-control-fleet-server:8080` (sem encaminhador) | 0,2 s e 0,05 s (40.000 conexões por segundo) | 2.000 ok em todas |
+
+Conclusão: **a recusa e o reset acontecem antes do Fleet, no encaminhador de portas do Docker Desktop do Mac, quando milhares de conexões novas chegam em menos de cerca de 1 s** (a fila de `listen` de um processo no macOS tem `kern.ipc.somaxconn` = 128). Isso reproduziu em 2 de 7 rajadas de 0,2 s ou menos (599 e 11 resets), então é intermitente, e não é um limite do servidor nem do MySQL: dentro da rede do Docker, sem o encaminhador, nenhuma conexão foi recusada, nem a 40.000 por segundo. Só o reset reproduziu; a recusa (`connection refused`) em `[::1]`, que o gerador viu com `localhost`, não reproduziu na rajada com `localhost` (hipótese: é a primeira tentativa do Go com `localhost`, e o encaminhador não atende o IPv6 sob carga; **não verificado**). A atribuição ao `somaxconn` e ao encaminhador é **inferência** dos dados acima, não medição da fila: não li o código do Docker Desktop. A rodada de 131 s é um artefato do ambiente de teste. Em produção, os agentes falam com o servidor por rede real, e a mesma rajada aparece, no máximo, como fila de `accept` do kernel Linux (`somaxconn` 4096 nos kernels atuais, **não verificado nesta máquina**).
+
+### 16.5 Telemetria desligada (estatísticas de uso e vulnerabilidades)
+
+**O que o servidor tenta mandar para fora** (rodada `controle`, Fleet padrão numa rede Docker `--internal`, sem rota para a internet):
+- `usage_statistics`: `POST https://fleetdm.com/api/v1/webhooks/receive-usage-analytics` (número de hosts, versões e uso de funções), uma vez por hora.
+- `vulnerabilities`: `GET https://api.github.com/repos/fleetdm/nvd/releases` (base de CPE e CVE), a base de vulnerabilidades do Go, as notas de versão do Office para macOS, o boletim do Office para Windows e as definições da MSRC.
+- Ao instalar, `enable_analytics` nasce **true**.
+- As duas agendas só rodam 1 h depois de o servidor subir (`wait remaining interval 59m49s`). `ferramentas/saida-de-rede.sh` dispara as duas pela API (`POST /fleet/trigger`) para ver a tentativa em minutos.
+
+**Resultado** (`resultados/saida-de-rede-*.txt`, 2 min de observação depois do disparo, banco novo):
+
+| Modo | Binário | Configuração | Tentativa de saída no log do Fleet |
+|---|---|---|---|
+| `controle` (r4) | oficial do Free como compilado, sem patch | nada | **sim**: 1 POST para `fleetdm.com` e 5 erros citando `api.github.com`; todas falharam (rede interna) |
+| `config` (r5) | sem patch | `PATCH enable_analytics=false` e `FLEET_VULNERABILITIES_DISABLE_SCHEDULE=true` | **nenhuma**; a API devolve `enable_analytics=false` |
+| `dados` | com patch | `enable_analytics=false` e `FLEET_VULNERABILITIES_DISABLE_DATA_SYNC=true` (agenda ligada, sem baixar base) | **nenhuma** (a agenda de vulnerabilidades roda e avisa que não tem base: `failed to load cpe translations`) |
+| `config` (r4) e `patch` | com patch | como `config` | nenhuma |
+
+**Achado que corrige a premissa anterior.** O patch `fleet/sem-telemetria.sh` partia de que o Free ignora `enable_analytics`. O fonte diz o contrário: `IsAllowDisableTelemetry()` é `!IsPremium() || AllowDisableTelemetry` (`server/fleet/app.go:2242`), então o Free **pode** desligar, e só a licença Premium sem a cláusula `notel` força a telemetria. O teste `config` com o binário **sem** patch (r5) prova isso. O patch foi retirado do `fleet/build-semee.sh`; o arquivo fica como registro, marcado "não usado", e entra na lista de remoção (§12).
+
+**O que o teste prova e o que não prova:**
+- Prova: com `enable_analytics=false` e a agenda de vulnerabilidades desligada, as duas tarefas que o Fleet usa para falar com fora não tentam a conexão (o log do Fleet não cita `fleetdm.com`, `github.com`, `nvd.nist`, `cisa.gov`, `no such host` nem `dial tcp`), e o mesmo Fleet, sem a configuração, tenta.
+- O proxy de registro (`proxy-registro.py`) **não viu nada**, nem no `controle`. O cliente HTTP do Fleet recusa um proxy em endereço privado (`proxyconnect tcp: connections to private network addresses are blocked`, a proteção SSRF de §14), então a prova está no log do Fleet e na rede `--internal`, não no proxy. Se algum código ignorasse o proxy, o erro apareceria como `dial tcp`/`no such host` no log, e não apareceu.
+- Não prova: que outras funções do Fleet, que não são essas duas agendas, nunca falem com fora (por exemplo, o aviso de nova versão do painel, feito pelo navegador, e as páginas de documentação). A janela foi de 2 min por modo. Uma prova completa pede captura de pacotes (`tcpdump`) na rede do Fleet num ciclo de pelo menos 24 h, em ambiente com rota para a internet e bloqueio por firewall. **Não feito.**
+- O gerenciamento do agente (orbit) já tem o canal de atualização desligado (§14.2). O `osqueryd` não foi observado na rede.
+
+**O que se perde com a telemetria desligada:**
+- **Vulnerabilidades:** com a agenda desligada, o painel não mostra CVE por software nem contagem de hosts vulneráveis. Com `DISABLE_DATA_SYNC` e uma base local mantida pela Beta, a agenda funciona, mas o servidor compilado pela Beta (`CGO_ENABLED=0`) **não consegue abrir a base SQLite** (`go-sqlite3 requires cgo`, visto no log do modo `dados`). Para ter CVE seria preciso compilar com CGO e fornecer a base (NVD e a base CPE do Fleet em `github.com/fleetdm/nvd`; **licença não verificada**). Isso é trabalho novo e não está no escopo do T3. Alternativa: varredura de vulnerabilidade fora do Fleet (spec `seguranca/`).
+- **Estatísticas de uso:** a Fleet deixa de receber os números de uso. Não muda nada no painel.
+- O `enable_analytics` precisa estar `false` no GitOps (`server_settings.enable_analytics: false`) desde a primeira aplicação, porque ao instalar ele vem `true` e a primeira rodada ocorre 1 h depois de o servidor subir.
+
+Os modos `config-r4`, `patch` e `dados` usaram o binário compilado nesta sessão (sha256 `6e392fe5cbf5…`, com o patch; o binário `1bc6aad79ae1…` é o que está no ar e é o equivalente sem patch). As rodadas em `resultados/bruto/saida-invalida-*` não valem: a janela de 4 min era menor que a espera de 1 h das agendas e o proxy não era alcançado, então "nenhuma tentativa" não provava nada.
+
+### 16.6 Trava de tabelas (T12 e CA10)
+
+`tabelas/conferir-trava.sh OSQUERY.FLAGS GITOPS.yml...` compara o `--disable_tables` do `osquery.flags` do pacote (`tabelas/trava/osquery.flags`, entra no `.deb` por `--osquery-flagfile` em `agentes/empacotar-orbit-semee.sh`) com o `command_line_flags.disable_tables` do GitOps. O motivo está no orbit (`orbit/pkg/update/flag_runner.go`): se o Fleet manda `command_line_flags`, o orbit troca o arquivo da estação pelo do servidor.
+
+Conferido nesta rodada:
+- O `testar.sh` roda 12 verificações da trava: o exemplo igual (outra ordem, aspas) passa com código 0, e falham com código 1 e a mensagem esperada: tabela religada, duas ocorrências no mesmo arquivo, tabela a mais, `command_line_flags` vazio (`{}`, `null`, chave sem valor), outra flag sem `disable_tables`, arquivo sem `command_line_flags`, `disable_tables: ""` e `disable_tables` em lista YAML (as duas religam as 3 tabelas). Flagfile ausente devolve 2. Os dois últimos casos foram acrescentados agora.
+- Falha **para o lado seguro**: a lista YAML não é a forma que o Fleet aceita (flag é texto), e o script a trata como trava religada.
+- O `empacotar-orbit-semee.sh` usa o flagfile (o `testar.sh` confere o texto do script). O efeito no estação foi provado antes (T12, `resultados/disable-tables-t12.txt`: `users` devolve `no such table`).
+
+Limites: o script lê `chave: valor` simples, em bloco; não entende âncoras, `!include` nem YAML com várias equipes em arquivos separados (cada arquivo passado é conferido sozinho); **não rodei o `.deb` com o flagfile novo** (o último pacote é de antes da mudança), nem confirmei que o Fleet 5.0.0 entrega ao orbit exatamente o `command_line_flags` que o GitOps contém. O teste real é aplicar o GitOps e ver `users` barrada na estação, e fica como tarefa de CI do tenant (spec `gestao/configuracao-como-codigo`).
+
+### 16.7 Projeção para 7.000 agentes e mitigação
+
+Projeção, **com duas medições (2.000 e 5.000) e extrapolação**, no cenário em que os 7.000 agentes voltam juntos com a chave guardada:
+
+| Item | 2.000 | 5.000 | 7.000 (estimativa) |
+|---|---|---|---|
+| Todos vistos | 7 s | 14 s | cerca de 20 s |
+| Inventário 100% | 15 s | 232 s | **não extrapola**: cresceu 15 vezes para 2,5 vezes mais agentes. Esperar mais de 6 min e possivelmente mais de 15 min |
+| Servidor, pico | 187% e 1,7 GiB | 338% e 1,3 GiB | cerca de 450% e 2 GiB |
+| MySQL, pico | 223% e 1,0 GiB | 460% e 2,0 GiB | cerca de 600% e 3 GiB |
+| API de leitura, pior momento | 5,2 s | 7,5 s | cerca de 10 s |
+
+Ressalvas: o servidor, o MySQL, o gerador e o Keycloak dividem a VM do Mac (7,7 GiB no total); o `osquery-perf` não manda inventário real de estação (centenas de pacotes) nem resultados de consultas agendadas; as CPUs do Docker Desktop não equivalem a x86 de servidor; as rodadas são únicas. O critério de §15 (consulta de inventário em até 5 s com 7.000 dispositivos) **vale no regime e não vale nos primeiros minutos da volta coletiva**: a API passa de 5 s em 2.000 agentes (5,2 s) e piora com a escala. Proponho que o critério diga "em regime", e que a volta coletiva tenha critério próprio: todos vistos em 1 min e inventário completo em 15 min, sem erro 5xx.
+
+**Mitigação recomendada (proposta, depende do dono):**
+1. **Dimensionar e travar parâmetros, sem desenvolver código.** Servidor Fleet com 4 vCPU e 4 GiB de memória (limite de 2 GiB no processo). MySQL com 4 vCPU, 4 GiB e buffer pool de 2 GiB. `max_connections` do MySQL em pelo menos 200 (o Fleet usa cerca de 52 com a configuração padrão; 30 quebra e 60 fica no limite). Total por instância de 7.000 estações: 8 vCPU e 8 GiB, em vez dos 2 vCPU e 4 GiB de §15 (que valem só para o regime).
+2. **Não escrever espalhamento próprio da partida.** O ganho do `jitter` é real nos picos (16.3, item 7), mas o fleetd já tem espera exponencial com variação aleatória quando o servidor responde erro (`orbit/pkg/backoff`, no CHANGELOG do orbit), e as estações ligam espalhadas ao longo da manhã. Escrever um espalhamento próprio seria código novo para um ganho que uma rodada só não sustenta. Reavaliar se a medição em x86 real mostrar a API acima do critério na volta coletiva.
+3. **Janela de manutenção para o servidor.** Reiniciar o servidor fora do horário de pico: o caso `servidor` (queda de 30 s) é o mais barato de todos.
+4. **Monitorar** `Connection_errors_max_connections` do MySQL (deve ficar em 0) e a memória do processo do servidor.
+5. Se a volta coletiva continuar pesada em x86 real: `FLEET_OSQUERY_MAX_JITTER_PERCENT` (espalha as consultas de detalhes por host; **não medido aqui**) antes de qualquer código do agente.
+
+### 16.8 Limites desta seção
+
+- O que **não** se mediu: x86 real, rede real entre agentes e servidor (o gerador fala por `localhost` com o encaminhador do Docker Desktop), 7.000 agentes (o máximo foi 5.000), inventário real de estação, resultados de consultas agendadas, avaliação de políticas e varredura de vulnerabilidade (desligada). Cada caso de 5.000 e de mitigação tem uma rodada.
+- Os scripts `ferramentas/proxy-registro.py` e `ferramentas/saida-de-rede.sh` criaram os contêineres `beta-control-int-*` e a rede `beta-control-int`, todos parados no fim e nenhum apagado (lista em §12).
+- Esta frente passou do teto de 8 GB em `segredos/` (8,2 GB): o `build-semee.sh` refez o cache de compilação Go (`gocache`, `gomod`) e a árvore `fleet-noee` para compilar o binário com patch usado no teste de saída de rede (§12).

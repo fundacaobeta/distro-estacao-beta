@@ -1,0 +1,8 @@
+# Duas ocorrências (por exemplo, default e equipe): a segunda religa uma tabela.
+agent_options:
+  command_line_flags:
+    disable_tables: google_chrome_profiles,users,chrome_extensions
+---
+agent_options:
+  command_line_flags:
+    disable_tables: google_chrome_profiles,chrome_extensions

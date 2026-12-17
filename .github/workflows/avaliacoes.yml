@@ -29,7 +29,7 @@ jobs:
         run: sh ferramentas/avaliacao/placar/avaliar.sh
       - name: Golden set, pontuação da última rodada versionada (sem chamar modelo)
         run: |
-          ult=$(ls lab/resultados/avaliacoes/*-golden-respostas.jsonl 2>/dev/null | sort | tail -1)
+          ult=$(find lab/resultados/avaliacoes -name "*-golden-respostas.jsonl" | sort | tail -1)
           if [ -n "$ult" ]; then
             python ferramentas/avaliacao/perguntas/perguntas.py --respostas "$ult" || echo "aviso: golden set abaixo do esperado"
             echo "última rodada: $ult"

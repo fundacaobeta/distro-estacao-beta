@@ -183,7 +183,8 @@ if [ -s "$SAIDA/.workflows" ]; then
   if executar zizmor zizmor.sarif 0 -- ct zizmor "$IMG_ZIZMOR" --offline --no-exit-codes --format sarif .; then
     classificar zizmor zizmor.sarif
   fi
-  if executar actionlint actionlint.json 0 1 -- \
+  # actionlint sai 1 com achados; o xargs do GNU repassa como 123.
+  if executar actionlint actionlint.json 0 1 123 -- \
        sh -c 'tr "\n" "\0" < "$1" | xargs -0 docker run --rm --name "beta-cadeia-actionlint-$2" --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges -v "$3:/src:ro" -w /src "$4" -format "{{json .}}"' _ "$SAIDA/.workflows" "$$" "$FONTE" "$IMG_ACTIONLINT"; then
     classificar actionlint actionlint.json
   fi

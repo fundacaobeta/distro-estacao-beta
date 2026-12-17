@@ -1,0 +1,14 @@
+SAÍDA DE REDE [config]: Fleet fleet-noee-full-linux-arm64.sem-patch (sha256 1bc6aad79ae1…) numa rede Docker --internal, banco novo, 2 min de observação a partir de 13:19:22 UTC.
+enable_analytics na API: antes do PATCH=true; depois de PATCH enable_analytics=false (modo config)=false.
+Rede interna: curl https://fleetdm.com/ de dentro da rede: 000 (esperado: erro de resolução, sem código HTTP).
+disparo usage_statistics: HTTP 200
+disparo vulnerabilities: HTTP 200
+Tentativas de saída registradas pelo proxy (cada uma foi recusada; nada saiu):
+  nenhuma
+Linhas do log do Fleet que citam fleetdm.com, github.com, nvd.nist, cisa.gov ou 'dial tcp'/'no such host':
+  nenhuma
+Agendas de vulnerabilidades e de estatísticas no log do Fleet:
+     1 {"ts":"2026-12-17T13:19:30Z","level":"info","msg":"wait remaining interval 59m49.240445082s","cron":"usage_statistics","schedule":"usage_statistics","instanceID":"ODXfi9j2XXp9qIOOU2cXxS8wDb7KeACmnJSne
+     1 {"ts":"2026-12-17T13:19:29Z","level":"info","msg":"run finished","cron":"usage_statistics","schedule":"usage_statistics","instanceID":"ODXfi9j2XXp9qIOOU2cXxS8wDb7KeACmnJSneLSe1KEX+/fNIMh/7+5ItVIxqcEzJ
+     1 {"ts":"2026-12-17T13:19:29Z","level":"info","msg":"pending","cron":"usage_statistics","schedule":"usage_statistics","instanceID":"ODXfi9j2XXp9qIOOU2cXxS8wDb7KeACmnJSneLSe1KEX+/fNIMh/7+5ItVIxqcEzJ1fItc
+     1 {"ts":"2026-12-17T13:19:20Z","level":"info","msg":"vulnerabilities schedule disabled via vulnerabilities.disable_schedule"}

@@ -1,0 +1,4 @@
+agent_options:
+  config:
+    options:
+      distributed_interval: 10

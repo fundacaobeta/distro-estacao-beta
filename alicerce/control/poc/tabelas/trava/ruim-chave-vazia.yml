@@ -1,0 +1,5 @@
+agent_options:
+  command_line_flags:
+  config:
+    options:
+      distributed_interval: 10

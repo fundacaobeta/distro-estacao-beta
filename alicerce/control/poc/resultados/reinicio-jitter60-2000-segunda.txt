@@ -1,0 +1,37 @@
+REINÍCIO COLETIVO [jitter60-2000-segunda]: cenário segunda, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 60 s; chaves de nó guardadas (node_key_file); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 36 s
+  90%: 48 s
+  99%: 48 s
+  100%: 48 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 33 s
+  90%: 68 s
+  99%: 68 s
+  100%: NÃO chegou em 900 s
+Vistos no fim: 2000 de 2000 (faltaram 0); detalhes atualizados: 1998. API: online 2003 (3 são estações reais), total de hosts 8696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 53, Connection_errors_max_connections 0, Aborted_connects 0.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 30% (pico 51%, de um núcleo), RAM média 138 MiB (pico 184)
+  MySQL: CPU média 28% (pico 116%, de um núcleo), RAM média 998 MiB (pico 1031)
+  gerador osquery-perf (Mac): CPU média 12%, RSS 190 MiB
+  API /hosts?per_page=50: mediana 109 ms, máx 2903 ms (17 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 28
+Depois (regime):
+  servidor Fleet: CPU média 10% (pico 125%, de um núcleo), RAM média 141 MiB (pico 750)
+  MySQL: CPU média 6% (pico 181%, de um núcleo), RAM média 991 MiB (pico 1040)
+  gerador osquery-perf (Mac): CPU média 7%, RSS 187 MiB
+  API /hosts?per_page=50: mediana 107 ms, máx 13162 ms (285 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 53, consultas em execução pico 6
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.00
+  contadores finais do gerador, osquery enrolls: 2000
+  contadores finais do gerador, distributed: reads=186042 writes=2000 (errs: reads=0 writes=0)
+  contadores finais do gerador, config requests: 31509 (errs: 0)
+Erros (nível error) no log do servidor durante o teste:
+  18x dial tcp 172.20.0.3:6379: i/o timeout | dial tcp 172.20.0.3:6379: i/o timeout
+  3x extra query executed with errors | 
+  1x internal error: build pack config: get global scheduled queries: list scheduled queries fo | internal error: build pack config: get global scheduled queries: list scheduled queries for agents: context canceled

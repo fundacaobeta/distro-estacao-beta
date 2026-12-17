@@ -1,0 +1,42 @@
+REINÍCIO COLETIVO [jitter300-2000-segunda]: cenário segunda, 2000 agentes osquery-perf (ubuntu_22.04 e rhel_9, seed 42, http_message_signature_prob 0, orbit_prob 0: o fleetd real guarda a chave do orbit em arquivo, então o reinício só reinscreve se o estado se perdeu), servidor beta-control-fleet-semee, MySQL max_connections 200, buffer pool 1024 MiB.
+Parâmetros: partida dos agentes 300 s; chaves de nó guardadas (node_key_file); extras do gerador: ''.
+Tempo até os agentes serem vistos de novo (host_seen_times; resolução de cerca de 3 s mais o intervalo de gravação do Fleet), contado a partir de a partida do gerador:
+  50%: 154 s
+  90%: 271 s
+  99%: 301 s
+  100%: 304 s
+Tempo até a atualização dos detalhes do host (inventário, software, rótulos; é o trabalho pesado do servidor depois da volta):
+  50%: 154 s
+  90%: 271 s
+  99%: 298 s
+  100%: 301 s
+Vistos no fim: 2000 de 2000 (faltaram 0); detalhes atualizados: 2000. API: online 2003 (3 são estações reais), total de hosts 8696 (hosts criados pelo teste: 0).
+MySQL no período: Max_used_connections 53, Connection_errors_max_connections 0, Aborted_connects 0.
+Janela do evento até 100% dos detalhes (ou até o fim):
+  servidor Fleet: CPU média 12% (pico 82%, de um núcleo), RAM média 235 MiB (pico 373)
+  MySQL: CPU média 15% (pico 158%, de um núcleo), RAM média 988 MiB (pico 1109)
+  gerador osquery-perf (Mac): CPU média 5%, RSS 98 MiB
+  API /hosts?per_page=50: mediana 96 ms, máx 11912 ms (97 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 53, consultas em execução pico 11
+Depois (regime):
+  servidor Fleet: CPU média 7% (pico 11%, de um núcleo), RAM média 380 MiB (pico 403)
+  MySQL: CPU média 3% (pico 5%, de um núcleo), RAM média 1110 MiB (pico 1110)
+  gerador osquery-perf (Mac): CPU média 7%, RSS 112 MiB
+  API /hosts?per_page=50: mediana 96 ms, máx 109 ms (21 chamadas, 0 sem resposta)
+  MySQL: conexões abertas pico 52, consultas em execução pico 2
+Erros vistos pelos agentes (log do osquery-perf; o servidor não devolve 429 nas rotas de agente, só nas de login e SSO):
+  nenhum
+  total 5xx: 0; total 429: 0
+  contadores finais do gerador, error rate: 0.00
+  contadores finais do gerador, osquery enrolls: 2000
+  contadores finais do gerador, distributed: reads=42691 writes=2000 (errs: reads=0 writes=0)
+  contadores finais do gerador, config requests: 7953 (errs: 0)
+Erros (nível error) no log do servidor durante o teste:
+  7539x error translating to CPE, skipping | getting cpes for: common.extension_2: Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub
+  25x analyzing OSV artifacts | loading OSV artifact: no OSV artifact found for osv-ubuntu-2204
+  2x failed to set mmap_size pragma | Binary was compiled with 'CGO_ENABLED=0', go-sqlite3 requires cgo to work. This is a stub
+  2x failed to load cpe translations | open /tmp/vulndbs/cpe_translations.json: no such file or directory
+  1x updating Go vulnerability database | getting latest Go vulnerability database asset: fetching latest release: Get "https://api.github.com/repos/fleetdm/vulnerabilities/releases/latest": tls: failed
+  1x syncing vulnerability database | sync CPE database: Get "https://api.github.com/repos/fleetdm/nvd/releases?per_page=10": tls: failed to verify certificate: x509: certificate signed by unknown a
+  1x updating oval definitions | getOvalSources: Get "https://api.github.com/repos/fleetdm/nvd/contents/": tls: failed to verify certificate: x509: certificate signed by unknown authority
+  1x running job | failed to POST to https://fleetdm.com/api/v1/webhooks/receive-usage-analytics: Post "https://fleetdm.com/api/v1/webhooks/receive-usage-analytics": tls: failed t

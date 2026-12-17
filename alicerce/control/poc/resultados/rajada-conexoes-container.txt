@@ -1,0 +1,5 @@
+beta-control-fleet-server:8080 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 1892 ms, p99 2566 ms, máx 2609 ms
+beta-control-fleet-server:8080 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 1309 ms, p99 2145 ms, máx 2210 ms
+beta-control-fleet-server:8080 K=2000 janela=0.05s segurar=0s -> ok: 2000; latência mediana 927 ms, p99 1137 ms, máx 1154 ms
+127.0.0.1:8412 K=2000 janela=0.05s segurar=0s -> ok: 2000; latência mediana 631 ms, p99 1034 ms, máx 1079 ms
+127.0.0.1:8412 K=2000 janela=0.2s segurar=0s -> ok: 2000; latência mediana 228 ms, p99 533 ms, máx 600 ms
