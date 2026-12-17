@@ -1,7 +1,6 @@
-# Análise estática sem licença paga. O CodeQL fica fora: em repositório privado exige GitHub Code
-# Security (docs.github.com, "About code scanning"). Aqui rodam Bandit (Python), ShellCheck (sh) e
-# zizmor (workflows). Os achados vão para um artefato e não bloqueiam; o resultado não é SARIF porque
-# o upload para o code scanning também exige a licença.
+# Análise estática sem licença paga: Bandit (Python), ShellCheck (sh) e zizmor (workflows). Os achados
+# vão para um artefato e não bloqueiam. O CodeQL roda em codeql.yml e envia SARIF ao code scanning,
+# que é gratuito porque o repositório é público.
 name: sast
 on:
   push:

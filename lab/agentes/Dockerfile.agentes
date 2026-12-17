@@ -1,7 +1,7 @@
 # Imagem com osquery e Wazuh agent (Debian 13) para medir o custo dos agentes de gestão e segurança.
 # Uso (contexto = lab/agentes): docker build -t beta-lab:agentes -f Dockerfile.agentes .
 # Arquitetura do .deb do osquery segue a do build (arm64 ou amd64); versão por --build-arg OSQUERY_VERSION=...
-FROM debian:trixie
+FROM debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 ARG OSQUERY_VERSION=5.24.1
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg ca-certificates smem procps lsb-release \

@@ -1,7 +1,7 @@
 # Imagem de teste de certificados, token e Kerberos (Debian 13, mesma base finalista).
 # Nao e a imagem da distro: so reune as ferramentas para validar os arquivos.
 # Tag: beta-certificados-teste:debian13 (cerca de 1,5 GB).
-FROM debian:13
+FROM debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
       softhsm2 opensc opensc-pkcs11 libnss3-tools openssl pkcs11-provider p11-kit \

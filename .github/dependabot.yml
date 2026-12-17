@@ -1,5 +1,6 @@
-# Atualizações semanais. O Dependabot só lê arquivos chamados Dockerfile*; os Containerfile
-# (estacao/imagens/*) ficam de fora e têm os digests propostos em .github/DIGESTS-PROPOSTOS.md.
+# Atualizações semanais. O leitor do Dependabot (dependabot-core, docker/file_fetcher.rb) casa /dockerfile|containerfile/i,
+# então Containerfile também entra. Os FROM ${BASE} com `ARG BASE=imagem@sha256:...` não são
+# reescritos com segurança: ver a atualização manual em .github/DIGESTS-PROPOSTOS.md.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -41,6 +42,19 @@ updates:
       - /estacao/politicas/eventos/testes
       - /estacao/politicas/rede/testes
       - /estacao/politicas/certificados/testes
+      - /estacao/imagens/debian
+      - /estacao/imagens/fedora-bootc
+      - /estacao/imagens/alma-atomic
+      - /estacao/pacotes/fontes/empacotamento
+      - /alicerce/workspace/poc/clamav
+      - /lab/agentes
+      - /lab/antivirus
+      - /lab/bancada-x86/testes/docker
+      - /lab/deteccao/imagens
+      - /lab/deteccao/wazuh5
+      - /lab/dns/dns
+      - /lab/office
+      - /lab/wine/imagem
     schedule:
       interval: weekly
       day: monday

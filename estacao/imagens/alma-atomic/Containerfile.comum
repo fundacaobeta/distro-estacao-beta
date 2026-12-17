@@ -4,7 +4,7 @@
 # Mesma estrutura da edicao Lite (alma-atomic/Containerfile) e a mesma camada comum. Aqui o Plasma vem do EPEL 10
 # (plasma-desktop, plasma-workspace, sddm, dolphin, konsole e plasma-nm conferidos no repositorio, sem instalar).
 # Nao ha Xorg no AlmaLinux 10: a sessao do Plasma e Wayland, com Xwayland para aplicativos X11.
-ARG BASE=quay.io/almalinuxorg/almalinux-bootc:10
+ARG BASE=quay.io/almalinuxorg/almalinux-bootc:10@sha256:883cec05fa46a443476388685f35becef7d2debb8e6de0498ac4619314809cc5
 FROM ${BASE}
 
 # O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do remove.

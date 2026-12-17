@@ -1,6 +1,8 @@
 # Imagem beta-lab:layout: parte de beta-lab:artcraft e acrescenta a régua (LibreOffice, só laboratório) e as fontes métricas.
 # Uso (contexto = lab/office): docker build -t beta-lab:layout -f Dockerfile.layout .
-FROM beta-lab:artcraft
+# Imagem local (construída por lab/office/Dockerfile), por isso sem digest.
+ARG ARTCRAFT=beta-lab:artcraft
+FROM ${ARTCRAFT}
 ENV DEBIAN_FRONTEND=noninteractive
 # LibreOffice apenas como régua de laboratório (decisão 20b em #58); não vai para a distro.
 RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer-nogui python3-numpy python3-pil \

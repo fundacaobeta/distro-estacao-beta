@@ -1,6 +1,6 @@
-# Digests propostos para os `FROM` sem digest
+# Digests dos `FROM` e `ARG BASE` (aplicados)
 
-Não editei os Dockerfiles do produto. Os digests abaixo foram lidos do registro em 17/12/2026 (índice multi-arquitetura, serve a amd64 e arm64). Forma: `FROM debian:13-slim@sha256:...`. O Dependabot (`docker`) atualiza o digest junto com a tag nos arquivos chamados `Dockerfile*`; os `Containerfile` ficam sem atualização automática.
+Aplicados em 17/12/2026 em todos os Dockerfile/Containerfile do produto e de `lab/`. Os digests são os do índice multi-arquitetura (amd64 e arm64), lidos com `docker buildx imagetools inspect <imagem> --format '{{.Manifest.Digest}}'`.
 
 | Imagem | Digest |
 |---|---|
@@ -9,21 +9,10 @@ Não editei os Dockerfiles do produto. Os digests abaixo foram lidos do registro
 | `debian:bookworm-slim` | `sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e` |
 | `node:22-slim` | `sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070` |
 | `fedora:42` | `sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814` |
-| `quay.io/fedora/fedora-bootc:43` | não obtido: o quay.io recusou a consulta anônima. Rodar `skopeo inspect --format '{{.Digest}}' docker://quay.io/fedora/fedora-bootc:43` |
-| `quay.io/almalinuxorg/almalinux-bootc:10` | não obtido, mesmo motivo |
+| `quay.io/fedora/fedora-bootc:43` | `sha256:836e4f50ba2840c7bd01639ebcddc3f85b9e1c32388d83442065a216b133aff7` |
+| `quay.io/almalinuxorg/almalinux-bootc:10` | `sha256:883cec05fa46a443476388685f35becef7d2debb8e6de0498ac4619314809cc5` |
 
-## Arquivos (somente os do produto)
-| Arquivo | `FROM` atual | Digest a usar |
-|---|---|---|
-| `alicerce/identidade/laboratorio-ad/dc/Dockerfile`, `.../estacao/Dockerfile`, `alicerce/senhas/lab/chromium/Dockerfile`, `alicerce/control/poc/agentes/Dockerfile.debian` | `debian:13` | debian:13 |
-| `alicerce/senhas/lab/Dockerfile.bw` | `node:22-slim` | node:22-slim |
-| `alicerce/extensao-navegador/teste-integracao/Dockerfile` | `debian:trixie-slim` | debian:trixie-slim |
-| `alicerce/control/poc/agentes/Dockerfile.fedora` | `fedora:42` | fedora:42 |
-| `estacao/politicas/testes/Dockerfile.debian13`, `estacao/politicas/eventos/testes/Dockerfile.ferramentas`, `.../Dockerfile.wazuh`, `estacao/politicas/rede/testes/Dockerfile`, `estacao/politicas/certificados/testes/Dockerfile.debian13` | `debian:13` | debian:13 |
-| `estacao/imagens/debian/Containerfile`, `Containerfile.comum` | `ARG BASE=debian:13-slim` | debian:13-slim (no valor padrão do `ARG`) |
-| `estacao/pacotes/fontes/empacotamento/Containerfile.camada` | `ARG BASE=debian:trixie-slim` | debian:trixie-slim |
-| `estacao/imagens/fedora-bootc/Containerfile`, `Containerfile.comum` | `ARG BASE=quay.io/fedora/fedora-bootc:43` | pendente (quay) |
-| `estacao/imagens/alma-atomic/Containerfile`, `Containerfile.comum` | `ARG BASE=quay.io/almalinuxorg/almalinux-bootc:10` | pendente (quay) |
-
-Fora da lista: `lab/*` (laboratório; `debian:trixie`, `trixie-slim`, `13`, `bookworm-slim` com os mesmos digests da tabela), `lab/office/Dockerfile.layout` (`FROM beta-lab:artcraft`, imagem local) e `alicerce/control/poc/segredos/fleet-src/` (código de terceiros, já com digests em quase todos).
-Atenção: `debian:13` fixado por digest deixa de receber correções de segurança até o Dependabot abrir o PR de atualização. Ele só atua nos `Dockerfile*`; para os `Containerfile` a atualização é manual.
+## Atualização
+- Arquivos chamados `Dockerfile*` ou `Containerfile*` nos diretórios de `.github/dependabot.yml`: o Dependabot (`docker`) abre o PR semanal. O leitor dele casa `/dockerfile|containerfile/i` (`docker/lib/dependabot/docker/file_fetcher.rb` no dependabot-core). A documentação oficial não cita `Containerfile`, então confira no primeiro PR.
+- `ARG BASE=imagem@sha256:...` seguido de `FROM ${BASE}` (`estacao/imagens/*/Containerfile*` e `estacao/pacotes/fontes/empacotamento/Containerfile.camada`): o Dependabot não resolve o `ARG`. Atualização manual, a cada mudança de tag ou no mínimo uma vez por mês: leia o digest novo com o comando acima e troque o valor padrão do `ARG` nos arquivos listados. Lembrete: issue recorrente no repositório.
+- Um digest fixo deixa de receber correções de segurança da imagem base até a troca.

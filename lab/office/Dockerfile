@@ -2,7 +2,7 @@
 # Uso (contexto = lab/office): coloque wordcraft.deb, gridcraft.deb, deckcraft.deb e pdfcraft.deb em ./pkgs/
 #   (baixados pelo SHA-256 registrado em execucao.json; os .deb não são versionados) e rode
 #   docker build -t beta-lab:artcraft -f Dockerfile .
-FROM debian:trixie
+FROM debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
       xvfb xauth dbus-x11 mesa-vulkan-drivers libgl1-mesa-dri libegl1 libvulkan1 libxkbcommon0 libxkbcommon-x11-0 \

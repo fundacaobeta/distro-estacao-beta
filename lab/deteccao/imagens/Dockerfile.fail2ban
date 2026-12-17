@@ -1,5 +1,5 @@
 # fail2ban (GPL-2.0) para comparar com o CrowdSec: mesmo sshd, mesmo nftables.
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -qq && apt-get install -y --no-install-recommends procps iproute2 openssh-server rsyslog nftables fail2ban \
  && rm -rf /var/lib/apt/lists/* && mkdir -p /run/sshd && useradd -m -s /bin/bash servidor

@@ -1,5 +1,5 @@
 # Estação Debian 13 de laboratório com agente Wazuh 5.0.0. Sem systemd.
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 ENV DEBIAN_FRONTEND=noninteractive
 ARG WAZUH_REPO=https://packages.wazuh.com/production/5.x/apt/
 RUN apt-get update -qq && apt-get install -y --no-install-recommends curl gnupg ca-certificates procps iproute2 openssh-server rsyslog sudo nftables iptables apt-transport-https \

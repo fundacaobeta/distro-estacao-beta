@@ -1,6 +1,6 @@
 # Imagem de teste das politicas da Estacao Beta (Debian 13, mesma base finalista).
 # Nao e a imagem da distro: so reune as ferramentas para validar os arquivos.
-FROM debian:13
+FROM debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
       chromium chromium-common fonts-liberation \

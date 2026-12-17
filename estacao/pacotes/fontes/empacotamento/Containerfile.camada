@@ -2,7 +2,7 @@
 # Serve para Debian 13 (e, trocando o gerenciador de pacotes, Fedora bootc e
 # AlmaLinux 10 Atomic). Contexto de build: a pasta estacao/pacotes/fontes, com as
 # fontes baixadas em ./build/fontes (scripts/baixar_fontes.py --dest build/fontes).
-ARG BASE=debian:trixie-slim
+ARG BASE=debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 FROM ${BASE}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
