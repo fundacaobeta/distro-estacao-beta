@@ -9,7 +9,7 @@
 O dono decidiu que haverá um agente próprio de coleta, escrito em Rust, rodando em Windows, Linux e macOS, com telemetria de todo o parque e integrado a uma extensão de navegador. Antes, a proposta era usar só osquery e Wazuh, com no máximo 2 agentes residentes (#55). A medição de #60 deu 20 MB para o osquery e 26 MB para o Wazuh.
 
 ## Decisão
-A Beta desenvolve o **BETA Agente** em Rust, com um único binário por sistema (Windows, Linux e macOS) e baixo consumo. Ele é o **agente principal** da estação: coleta inventário, estado de conformidade e telemetria; faz de host para mensagens nativas da extensão de navegador; guarda os eventos localmente quando está sem rede; e envia com autenticação mútua. Esta é uma exceção justificada a `produto/desenvolver-o-minimo`: nenhum projeto livre junta descoberta de SaaS pelo navegador e telemetria unificada nos três sistemas com o orçamento de memória de máquinas de 2 GB.
+A Beta desenvolve o **BETA Agente** em Rust, com um único código-fonte e um único pacote por sistema (Windows, Linux e macOS), que entrega dois binários (`beta-agente` e `beta-agente-host`), e baixo consumo. Ele é o **agente principal** da estação: coleta inventário, estado de conformidade e telemetria; faz de host para mensagens nativas da extensão de navegador; guarda os eventos localmente quando está sem rede; e envia com autenticação mútua. Esta é uma exceção justificada a `produto/desenvolver-o-minimo`: nenhum projeto livre junta descoberta de SaaS pelo navegador e telemetria unificada nos três sistemas com o orçamento de memória de máquinas de 2 GB.
 
 ## Status
 Aceito.

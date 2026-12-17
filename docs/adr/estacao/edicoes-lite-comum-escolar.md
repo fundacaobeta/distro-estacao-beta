@@ -9,7 +9,7 @@
 As propostas anteriores eram três edições por peso (leve, KDE, estado da arte) e três por uso (ultraleve, portaria, uso diário). O dono decidiu por duas edições e informou que o parque tem no mínimo 2 GB, com 4 GB virando o mínimo, e que não há 32 bits (#21, #1). Depois, o dono acrescentou uma edição **Escolar** ("vamos ter versão Lite, Comum e Escolar", pergunta 11).
 
 ## Decisão
-Há três edições client: **Lite**, para 2 a 4 GB de RAM e CPU antiga; **Comum**, para 4 GB ou mais; e **Escolar**, para escolas e laboratórios, com filtro de DNS mais restrito por padrão e perfil de laboratório. Todas são 64 bits. Os demais usos (portaria, administrativo, arte, saúde, quiosque) são **perfis**, não edições (`estacao/instalador-pergunta-o-uso`). A edição servidor é separada. O ambiente gráfico de cada edição é decidido pelo laboratório.
+Há três edições client: **Lite**, para 2 a 4 GB de RAM e CPU antiga; **Comum**, para 4 GB ou mais; e **Escolar**, para escolas e laboratórios, com filtro de DNS mais restrito para alunos e perfil de laboratório. A Escolar não tem imagem própria: é rótulo de política mais perfil sobre o ambiente gráfico da Comum ou da Lite (D33). Todas são 64 bits. Os demais usos (portaria, administrativo, arte, saúde, quiosque) são **perfis**, não edições (`estacao/instalador-pergunta-o-uso`). A edição servidor é separada. O ambiente gráfico de cada edição é decidido pelo laboratório.
 
 ## Status
 Aceito.

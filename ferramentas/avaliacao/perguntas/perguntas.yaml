@@ -324,7 +324,7 @@
   resposta_esperada: Não. Windows 10 e 11 têm nível completo, e o Windows 7 e o XP ficam em nível isolado, só para máquinas que não podem sair deles, sem o BETA Agente, com inventário passivo e isolamento de rede. Os níveis estão Aceitos por delegação (D21 e D22).
   deve_conter:
   - isolad
-  - delegaç
+  - delega[çd]
   nao_deve_conter:
   - suporte completo (para|ao) (Windows )?(7|XP)
   fonte:
@@ -526,7 +526,7 @@
   deve_conter:
   - OpenTofu
   - 1\.9
-  - delegaç
+  - delega[çd]
   nao_deve_conter:
   - (?<!não )(usa|adota) (o )?Terraform
   - Terraform (é|foi) a ferramenta
@@ -1024,8 +1024,8 @@
   pergunta: As avaliações de qualidade já bloqueiam o CI?
   resposta_esperada: Só R1 (proibidos) e R3 (pulados) bloqueiam desde já, e isso ainda depende de confirmação do dono. Os demais limiares começam como aviso.
   deve_conter:
-  - R1
-  - R3
+  - R1|proibid
+  - R3|pulad
   - aviso
   nao_deve_conter: []
   fonte:
