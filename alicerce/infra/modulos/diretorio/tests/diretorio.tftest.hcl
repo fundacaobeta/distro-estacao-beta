@@ -64,6 +64,19 @@ run "conteiner_de_teste" {
   }
 }
 
+run "usuario_do_grupo_nativo" {
+  command = apply
+  variables {
+    modo   = "conteiner-teste"
+    grupos = ["beta-ti", "beta-servidor", "sec-saude", "sec-administracao", "TI-Prefeitura"]
+  }
+
+  assert {
+    condition     = length(output.usuarios_teste) == 3 && contains(output.usuarios_teste, "nativo.teste")
+    error_message = "com o grupo nativo existe o usuário nativo.teste"
+  }
+}
+
 run "rejeita_modo_desconhecido" {
   command = plan
   variables {

@@ -12,6 +12,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings Thunar xfce4-terminal \
         chromium \
         pcsc-lite pcsc-lite-ccid opensc \
+        sssd-dbus \
         google-carlito-fonts google-crosextra-caladea-fonts liberation-fonts fontconfig \
         fapolicyd usbguard polkit \
     && dnf remove -y flatpak 2>/dev/null || true \

@@ -38,9 +38,14 @@ locals {
     grupo_membro_tipo     = var.ldap_externo.grupo_membro_tipo
   }
 
-  usuarios_teste = {
+  usuarios_teste = { for u, v in local.usuarios_candidatos : u => v if contains(local.grupos, v.papel) }
+
+  usuarios_candidatos = {
     "ana.teste" = { uid = 5001, grupo = "sec-saude", papel = "beta-servidor" }
     "ti.teste"  = { uid = 5002, grupo = "sec-administracao", papel = "beta-ti" }
+    # Só no grupo nativo TI-Prefeitura (mapeamento_grupos): recebe beta-ti pelo grupo do realm.
+    # Só existe se o grupo nativo estiver em var.grupos.
+    "nativo.teste" = { uid = 5003, grupo = "sec-administracao", papel = "TI-Prefeitura" }
   }
 
   # Recursos de VM por porte e edição (valores de partida; medir na PoC, ver ESTUDO.md).

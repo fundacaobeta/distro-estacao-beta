@@ -16,7 +16,8 @@ resource "docker_network" "tenant" {
 }
 
 locals {
-  rede = docker_network.tenant.name
+  rede              = docker_network.tenant.name
+  mapeamento_grupos = try(var.tenant.identidade.mapeamento_grupos, {})
 }
 
 module "diretorio" {
@@ -31,6 +32,8 @@ module "diretorio" {
     module.tenant.grupos_beta,
     values(module.tenant.grupos_secretaria),
     module.tenant.grupos_org,
+    # Grupos nativos do órgão (mapeamento_grupos): existem só no diretório.
+    flatten(values(local.mapeamento_grupos)),
   )
 }
 
@@ -54,6 +57,7 @@ module "realm" {
   grupos_org        = module.tenant.grupos_org
   apps              = module.tenant.apps
   mfa               = module.tenant.mfa
+  mapeamento_grupos = local.mapeamento_grupos
   provedores_idp    = module.tenant.provedores_idp
   govbr_habilitar   = module.tenant.govbr_habilitar
   ldap              = module.diretorio.ldap

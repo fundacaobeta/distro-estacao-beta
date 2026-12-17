@@ -64,6 +64,16 @@ if [ -n "$ID" ]; then
     ESP=$(echo "$esperados" | tr ',' '\n' | sort | paste -sd, -)
     [ "$G" = "$ESP" ] && ok "grupos de $u pela federacao LDAP: $G" || nok "grupos de $u: obtidos=[$G] esperados=[$ESP]"
   done
+  # mapeamento_grupos (grupo nativo -> papel Beta): nativo.teste só está em TI-Prefeitura no diretório
+  # e precisa receber beta-ti (e o papel de MFA, pois beta-ti está em mfa.exigir_para) pelo grupo do realm.
+  uid=$(api "/$REALM/users?username=nativo.teste&exact=true" | python3 -c 'import sys,json;print(json.load(sys.stdin)[0]["id"])' 2>/dev/null) || uid=
+  if [ -z "$uid" ]; then nok "mapeamento_grupos: nativo.teste nao encontrado"; else
+    G=$(api "/$REALM/users/$uid/groups" | python3 -c 'import sys,json;print(",".join(sorted(g["name"] for g in json.load(sys.stdin))))' 2>/dev/null) || G=
+    R=$(api "/$REALM/users/$uid/role-mappings/realm/composite" | python3 -c 'import sys,json;print(",".join(sorted(r["name"] for r in json.load(sys.stdin) if r["name"].startswith("beta-")  )))' 2>/dev/null) || R=
+    case ",$G," in *,TI-Prefeitura,*) ok "nativo.teste esta no grupo nativo TI-Prefeitura ($G)" ;; *) nok "nativo.teste sem TI-Prefeitura (grupos=[$G])" ;; esac
+    case ",$R," in *,beta-ti,*) ok "mapeamento_grupos: TI-Prefeitura -> papel beta-ti ($R)" ;; *) nok "nativo.teste sem beta-ti (papeis=[$R])" ;; esac
+    case ",$R," in *,beta-mfa-obrigatorio,*) ok "nativo.teste herda beta-mfa-obrigatorio" ;; *) nok "nativo.teste sem beta-mfa-obrigatorio (papeis=[$R])" ;; esac
+  fi
 else nok "componente LDAP ausente"; fi
 
 # DNS: o filtro bloqueia o domínio de teste e resolve o permitido pelo Unbound.

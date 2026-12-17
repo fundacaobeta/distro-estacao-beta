@@ -11,7 +11,7 @@ Um servidor público liga a estação, entra com a credencial do órgão (com ou
 ## 3. Requisitos
 
 - **R1.** A estação ingressa no diretório do tenant (UCS como padrão, Samba AD como alternativa, AD Microsoft, FreeIPA ou OpenLDAP) de forma automatizada no primeiro boot. O ingresso usa credencial descartável ou delegada, nunca a senha de um administrador.
-- **R2.** A imagem traz SSSD, Kerberos e os módulos necessários. O provedor e os parâmetros do órgão vêm do pacote de configuração do tenant (bloco `identidade`, contrato em `identidade/servidor-de-identidade`) e do DNS SRV, sem rebuild.
+- **R2.** A imagem traz SSSD, Kerberos e os módulos necessários, incluindo o responder `ifp` do SSSD (pacote `sssd-dbus` no Debian, no Fedora e no AlmaLinux), que `sssctl domain-status` exige. O provedor e os parâmetros do órgão vêm do pacote de configuração do tenant (bloco `identidade`, contrato em `identidade/servidor-de-identidade`) e do DNS SRV, sem rebuild.
 - **R3.** O login funciona com o servidor ou a rede fora do ar, usando o cache do SSSD, por no máximo `identidade.cache_offline_dias` (padrão proposto de 30 dias, parâmetro por tenant).
 - **R4.** Ao voltar a rede, uma conta desativada ou revogada no diretório perde o acesso no primeiro contato com o servidor. Fica documentado o intervalo em que a conta revogada ainda entra offline.
 - **R5.** Os grupos do contrato (`beta-*` e `sec-*`) chegam à estação pelo SSSD e controlam: `sudo` local (só `beta-ti` e `beta-suporte`), perfil de desktop e de navegador por secretaria, e permissões definidas por `estacao/politicas-da-estacao`.
@@ -36,6 +36,21 @@ Um servidor público liga a estação, entra com a credencial do órgão (com ou
 - **CA10 (R10).** O PSS do `sssd` e dos filhos em repouso, medido em máquina de 2 GB, está registrado. O valor entra no orçamento da edição (`estacao/edicoes-e-ambiente-grafico`), e a meta é ficar abaixo de 30 MB no total (proposta, a validar).
 - **CA11 (R11).** O pipeline falha quando se quebra o ingresso, o cache ou o mapeamento de grupos (mutação intencional de teste).
 
+## 4.1 Resultados medidos no laboratório Samba AD
+
+Laboratório `alicerce/identidade/laboratorio-ad` (contêineres arm64 no Docker Desktop: Samba AD 4.22, SSSD 2.10.1 no Debian 13). Os números vêm do `ESTUDO.md` do laboratório. Medido em contêiner, não em VM nem em máquina de 2 GB.
+
+| Item | Resultado medido | Situação |
+|---|---|---|
+| T1, `id` e grupos (R1, R5, CA1 em parte) | `id ana.ti` mostra `beta-ti`, `ti-prefeitura`, `sec-administracao` e `beta-servidor`. O login passou pela pilha PAM com `pamtester` (`authenticate`, `acct_mgmt`, `open_session`). | Provado sem login gráfico, que fica `[humano]` ou em VM. Só Samba AD; UCS não testado. |
+| T3, login offline (R3, CA3) | Com o DC parado, usuário conhecido entra na 1ª tentativa em 6,1 s e na 2ª em 0,1 s; senha errada é recusada em 2,6 a 3,7 s; usuário novo é recusado em 2,8 a 3,6 s. O DC volta e o usuário novo loga 52 a 64 s depois (`offline_timeout` de 60 s). | Provado. A mensagem em português do CA3 não foi conferida. |
+| T4, revogação (R4, CA4) | Online: 3,0 a 4,0 s até a primeira recusa. Offline: a conta desativada continua aceita pelo cache; da volta da rede até a recusa passam 5,4 a 8,8 s. O pior caso é o tempo até a máquina voltar à rede, limitado por `cache_offline_dias`. | Provado. O dia 15 do cache não foi simulado (CA4 parcial). |
+| T7, `sudo` por grupo (R5, CA5 em parte) | `ana.ti` (`beta-ti`), `bruno.suporte` (`beta-suporte`) e `tipref.so` (só `TI-Prefeitura`) têm `sudo`. `carla.saude` (`beta-servidor`), `eva.estagio` e `diego.gabinete` recebem "may not run sudo". | Provado para `sudo`. Perfil de desktop e de navegador por secretaria não testados. |
+| CA9 de `identidade/servidor-de-identidade` (R1) | `ms-DS-MachineAccountQuota=0`. `svc-ingresso` cria computador só em `OU=Estacoes` e ingressou a `EST01`; usuário comum e `svc-ingresso` fora da OU foram recusados, e `svc-ingresso` não cria usuário nem grupo. | Provado no Samba AD. Não confundir com o CA9 desta spec (Entra e Google), que segue sem teste. |
+| RAM do SSSD (R10, CA10) | 60,9 MiB <!-- evidencia: alicerce/identidade/laboratorio-ad/ESTUDO.md re:/SSSD \(5 processos[^|]*\|\s*\*\*([\d,]+) MiB\*\* com os padrões/=60.9~0.05 --> no padrão e 33,5 MiB <!-- evidencia: alicerce/identidade/laboratorio-ad/ESTUDO.md re:/memcache_size_\{passwd,group,initgroups,sid\} = 1`\s*\|\s*\*\*([\d,]+) MiB/=33.5~0.05 --> com `memcache_size_* = 1`. | Medido em contêiner, sem o `ifp`. `smem` conta páginas de arquivo mapeado: vale como teto. A meta de 30 MB não foi atingida; máquina de 2 GB segue `[humano]` (T2). |
+
+O responder `ifp` (`services = nss, pam, ifp`) faz `sssctl domain-status` responder (`Online status: Online`, DC descoberto). Ele exige o pacote `sssd-dbus`, que entrou na camada comum das três bases em `estacao/imagens/`. O custo de RAM do `ifp` não foi medido.
+
 ## 5. Fora de escopo
 
 - O servidor de identidade, o Keycloak e o contrato de identidade (`identidade/servidor-de-identidade`).
@@ -57,3 +72,4 @@ Um servidor público liga a estação, entra com a credencial do órgão (com ou
 3. **Home:** local, roaming ou compartilhamento por padrão em escola e saúde (#4). Adotado: local.
 4. **Mecanismo técnico do login com Entra e Google via Keycloak:** a escolha sai da PoC de `identidade/servidor-de-identidade` (plano, seção 3.9). O nível de suporte já está decidido (suportado).
 5. **Quem custodia** a conta de ingresso e a senha de emergência: órgão, consórcio ou Fundação (#4, #16 pergunta 7).
+6. **`memcache_size_*` no SSSD:** deixar o padrão (60,9 MiB) ou fixar `memcache_size_{passwd,group,initgroups,sid} = 1` (33,5 MiB)? O cache de memória acelera `id` e `getent` e o custo é de RAM; com valor 1, login e `id` continuaram funcionando no laboratório, sem medida de latência. O renderizador mantém o padrão até a decisão do dono (T19 e T20).

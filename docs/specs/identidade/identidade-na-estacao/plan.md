@@ -67,6 +67,8 @@ Escolhas locais:
 - **L4.** `access_provider` por grupo: só entra quem pertence a `beta-*` do tenant. Evita que qualquer conta do diretório entre em qualquer estação.
 - **L5.** Entra e Google são suportados e ativados por `identidade.maquina.login_nuvem`. Os módulos de apoio (Himmelblau, Secure LDAP) só entram na imagem se o perfil de uso do instalador os pedir (`estacao/instalador-e-provisionamento`).
 - **L6.** O MFA da estação segue o provedor. Não se cria um mecanismo próprio.
+- **L7.** O SSSD roda com o responder `ifp` (`services = nss, pam, ifp`) para que `sssctl domain-status` mostre o estado online e o DC. O `ifp` exige o pacote `sssd-dbus` (Debian, Fedora e AlmaLinux), instalado na camada comum das imagens. O custo de RAM do `ifp` ainda não foi medido.
+- **L8.** `memcache_size_*` fica no padrão do SSSD até o dono decidir (pergunta 6 da spec): 60,9 MiB no padrão contra 33,5 MiB com valor 1.
 
 ## 5. Riscos e mitigação
 

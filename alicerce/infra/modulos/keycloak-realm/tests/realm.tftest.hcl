@@ -132,6 +132,68 @@ run "federacao_ldap_grupos_por_dn" {
   }
 }
 
+run "mapeamento_grupos_nativos" {
+  command = apply
+  variables {
+    mapeamento_grupos = {
+      "beta-ti"       = ["TI-Prefeitura"]
+      "beta-servidor" = ["Servidores", "TI-Prefeitura"]
+      "org-gabinete"  = ["Gabinete.Nativo"]
+    }
+    ldap = {
+      url                   = "ldap://ldap:3893"
+      bind_dn               = "cn=leitura,dc=teste"
+      users_dn              = "dc=teste"
+      groups_dn             = "ou=groups,dc=teste"
+      grupo_classes         = ["groupOfUniqueNames"]
+      grupo_membro_atributo = "uniqueMember"
+      grupo_membro_tipo     = "DN"
+    }
+    segredos = { "ldap-bind" = "valor-de-teste" }
+  }
+
+  assert {
+    condition     = length(keycloak_group.nativo) == 3 && keycloak_group.nativo["TI-Prefeitura"].name == "TI-Prefeitura"
+    error_message = "um grupo do realm por grupo nativo"
+  }
+  assert {
+    condition     = length(keycloak_group_roles.nativo) == 3
+    error_message = "papel ligado a cada grupo nativo (inclui o de MFA do org-gabinete)"
+  }
+  assert {
+    condition     = join(",", output.papeis_grupos_nativos["TI-Prefeitura"]) == "beta-servidor,beta-ti,beta-mfa-obrigatorio"
+    error_message = "TI-Prefeitura: beta-servidor, beta-ti e beta-mfa-obrigatorio"
+  }
+  assert {
+    condition     = join(",", output.papeis_grupos_nativos["Servidores"]) == "beta-servidor"
+    error_message = "Servidores: só beta-servidor (beta-servidor não exige MFA)"
+  }
+  assert {
+    condition     = join(",", output.papeis_grupos_nativos["Gabinete.Nativo"]) == "beta-mfa-obrigatorio"
+    error_message = "chave org-* não é papel: o grupo só herda beta-mfa-obrigatorio"
+  }
+  assert {
+    condition     = keycloak_ldap_group_mapper.grupos[0].groups_ldap_filter == "(|(cn=beta-*)(cn=sec-*)(cn=org-*)(cn=Gabinete.Nativo)(cn=Servidores)(cn=TI-Prefeitura))"
+    error_message = "o filtro do mapeador inclui os nomes nativos"
+  }
+}
+
+run "rejeita_nome_nativo_com_metacaractere" {
+  command = plan
+  variables {
+    mapeamento_grupos = { "beta-ti" = ["TI)(cn=*"] }
+  }
+  expect_failures = [var.mapeamento_grupos]
+}
+
+run "rejeita_nome_nativo_igual_a_grupo_beta" {
+  command = plan
+  variables {
+    mapeamento_grupos = { "beta-ti" = ["beta-servidor"] }
+  }
+  expect_failures = [var.mapeamento_grupos]
+}
+
 run "rejeita_realm_master" {
   command = plan
   variables {

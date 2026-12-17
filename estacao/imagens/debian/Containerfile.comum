@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         plasma-desktop plasma-workspace kwin-x11 kwin-wayland breeze plasma-nm kscreen dolphin konsole \
         chromium \
         pcscd libccid opensc \
+        sssd-dbus \
         fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig \
         fapolicyd usbguard \
     && apt-get purge -y flatpak 2>/dev/null || true \

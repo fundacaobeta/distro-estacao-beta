@@ -32,6 +32,31 @@ variable "grupos_org" {
   default = []
 }
 
+variable "mapeamento_grupos" {
+  description = <<-EOT
+    Grupos nativos do diretório do órgão por papel Beta (por exemplo, beta-ti = ["TI-Prefeitura"]).
+    Cada grupo nativo vira um grupo do realm de mesmo nome, com o papel Beta (e beta-mfa-obrigatorio,
+    se o papel está em mfa.exigir_para), e entra no filtro do mapeador de grupos LDAP.
+    O nome só aceita letras, dígitos, ponto, sublinhado e hífen: ( ) * e \\ ficam de fora para
+    não injetar nada no filtro LDAP.
+  EOT
+  type        = map(list(string))
+  default     = {}
+  validation {
+    condition = alltrue([
+      for n in flatten(values(var.mapeamento_grupos)) : can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*$", n))
+    ])
+    error_message = "mapeamento_grupos: nome de grupo nativo inválido (use só letras, dígitos, '.', '_' e '-'; sem '(', ')', '*' ou '\\')."
+  }
+  validation {
+    condition = alltrue([
+      for n in flatten(values(var.mapeamento_grupos)) :
+      !contains(concat(var.grupos_beta, values(var.grupos_secretaria), var.grupos_org), n)
+    ])
+    error_message = "mapeamento_grupos: um grupo nativo não pode ter o nome de um grupo Beta do realm."
+  }
+}
+
 variable "apps" {
   description = "Aplicativos do Dokploy. Cada um recebe o cliente app-<nome>."
   type        = list(string)

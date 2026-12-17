@@ -23,6 +23,21 @@ locals {
   exigir_mfa = toset(var.mfa.exigir_para)
   usa_mfa    = length(local.exigir_mfa) > 0
 
+  # mapeamento_grupos: grupo nativo -> papéis Beta. Só papéis de grupos_beta viram papel;
+  # chave org-* não é papel e só herda o papel de MFA.
+  nativos = toset(flatten(values(var.mapeamento_grupos)))
+  papeis_nativo = {
+    for n in local.nativos : n => sort([
+      for beta, ns in var.mapeamento_grupos : beta
+      if contains(ns, n) && contains(var.grupos_beta, beta)
+    ])
+  }
+  mfa_nativo = {
+    for n in local.nativos : n => local.usa_mfa && anytrue([
+      for beta, ns in var.mapeamento_grupos : contains(ns, n) && contains(local.exigir_mfa, beta)
+    ])
+  }
+
   idps_ativos = {
     for k, p in var.provedores_idp : k => p
     if contains(local.segredos_presentes, "idp-${k}")
@@ -88,6 +103,31 @@ resource "keycloak_group" "grupo" {
   for_each = local.grupos_todos
   realm_id = keycloak_realm.tenant.id
   name     = each.value
+}
+
+# Papéis de realm beta-* (3.5). O papel de um grupo nativo vem de keycloak_group_roles abaixo.
+resource "keycloak_role" "papel" {
+  for_each = toset(var.grupos_beta)
+  realm_id = keycloak_realm.tenant.id
+  name     = each.value
+}
+
+# Grupos nativos do órgão (mapeamento_grupos). O mapeador de grupos LDAP reaproveita o grupo do realm
+# com o mesmo nome e mantém o papel; quem está em TI-Prefeitura recebe beta-ti por herança de grupo.
+resource "keycloak_group" "nativo" {
+  for_each = local.nativos
+  realm_id = keycloak_realm.tenant.id
+  name     = each.value
+}
+
+resource "keycloak_group_roles" "nativo" {
+  for_each = { for n, p in local.papeis_nativo : n => p if length(p) > 0 || local.mfa_nativo[n] }
+  realm_id = keycloak_realm.tenant.id
+  group_id = keycloak_group.nativo[each.key].id
+  role_ids = concat(
+    [for p in each.value : keycloak_role.papel[p].id],
+    local.mfa_nativo[each.key] ? [keycloak_role.mfa_obrigatorio[0].id] : [],
+  )
 }
 
 # ---------------------------------------------------------------- Escopo Beta (claims 3.4)
@@ -362,11 +402,13 @@ resource "keycloak_ldap_user_attribute_mapper" "email" {
 }
 
 resource "keycloak_ldap_group_mapper" "grupos" {
-  count                                = var.ldap == null ? 0 : 1
-  realm_id                             = keycloak_realm.tenant.id
-  ldap_user_federation_id              = keycloak_ldap_user_federation.diretorio[0].id
-  name                                 = "grupos"
-  ldap_groups_dn                       = var.ldap.groups_dn
+  count                   = var.ldap == null ? 0 : 1
+  realm_id                = keycloak_realm.tenant.id
+  ldap_user_federation_id = keycloak_ldap_user_federation.diretorio[0].id
+  name                    = "grupos"
+  ldap_groups_dn          = var.ldap.groups_dn
+  # Só os grupos do contrato (beta-*, sec-*, org-*) e os nativos de mapeamento_grupos.
+  groups_ldap_filter                   = "(|(cn=beta-*)(cn=sec-*)(cn=org-*)${join("", [for n in sort(tolist(local.nativos)) : "(cn=${n})"])})"
   group_name_ldap_attribute            = "cn"
   group_object_classes                 = var.ldap.grupo_classes
   membership_attribute_type            = var.ldap.grupo_membro_tipo
@@ -377,5 +419,5 @@ resource "keycloak_ldap_group_mapper" "grupos" {
   memberof_ldap_attribute              = "memberOf"
   drop_non_existing_groups_during_sync = false
   preserve_group_inheritance           = false
-  depends_on                           = [keycloak_group.grupo]
+  depends_on                           = [keycloak_group.grupo, keycloak_group.nativo]
 }

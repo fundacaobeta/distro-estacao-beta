@@ -29,3 +29,10 @@ output "idps_pendentes" {
 output "mfa_ativo" {
   value = local.usa_mfa
 }
+
+output "papeis_grupos_nativos" {
+  description = "Papéis ligados a cada grupo nativo de mapeamento_grupos (inclui beta-mfa-obrigatorio)."
+  value = {
+    for n, p in local.papeis_nativo : n => concat(p, local.mfa_nativo[n] ? ["beta-mfa-obrigatorio"] : [])
+  }
+}
