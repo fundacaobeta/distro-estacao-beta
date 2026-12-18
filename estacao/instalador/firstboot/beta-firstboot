@@ -205,8 +205,9 @@ def aplicar_politica(raiz, edicao, perfil=None):
     if not os.path.exists(instalar):
         raise OSError("politicas ausentes na imagem: %s" % POLITICAS)
     cmd = ["bash", instalar, "--edicao", edicao]
-    if edicao == "workstation":
-        # a Workstation exige o perfil (excecoes por perfil: namespaces, /srv/dev, teto de USB)
+    if edicao in ("workstation", "escolar"):
+        # Workstation: exige o perfil (excecoes por perfil: namespaces, /srv/dev, teto de USB).
+        # Escolar: o perfil escolhe as travas (professor e secretaria saem como a Comum; aluno mantem as de aluno).
         cmd += ["--perfil", perfil]
     cmd += ["--destino"]
     vars_env = os.path.join(raiz, VARS_POLITICA)

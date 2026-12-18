@@ -128,6 +128,26 @@ class TestCaminhoFeliz(Base):
                 self.assertEqual(Path(raiz, "etc/systemd/system/srv-dev.mount").exists(), dev)
                 self.assertEqual(json.loads(Path(raiz, fb.PERFIL).read_text())["edicao"], "workstation")
 
+    def test_escolar_repassa_perfil_ao_instalar_sh(self):
+        # professor e secretaria saem com as travas da Comum (sem sessao descartavel); aluno mantem as de aluno
+        sys.path.insert(0, str(RAIZ / "estacao" / "instalador" / "decisao" / "testes"))
+        import sinteticos as S
+        from _comum import planejar
+        casos = (("escola", True), ("escola-professor", False), ("escola-secretaria", False))
+        for perfil, aluno in casos:
+            with self.subTest(perfil):
+                m = planejar(S.maquina(ram_mb=15800, nivel=3), perfil)
+                c = m["configuracao"]
+                c["edicao"] = "escolar"  # o catalogo prefere a Comum para a secretaria; aqui a TI a poe na Escolar
+                c["politica"] = {"edicao": "escolar", "desktop": c["edicao_desktop"]}
+                m["hash_configuracao"] = hashlib.sha256(json_canonico(c)).hexdigest()
+                raiz = montar_raiz(m)
+                self.addCleanup(shutil.rmtree, raiz, True)
+                r = rodar(raiz)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("perfil=%s" % perfil, r.stdout)
+                self.assertEqual(Path(raiz, "usr/libexec/beta/aluno-home").exists(), aluno)
+
     def test_workstation_com_desktop_lite_e_recusada(self):
         self.m["configuracao"]["edicao"] = "workstation"
         self.m["configuracao"]["politica"] = {"edicao": "workstation", "desktop": self.m["configuracao"]["edicao_desktop"]}
