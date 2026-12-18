@@ -57,8 +57,6 @@ Entregar uma arquitetura de DNS em camadas, com política de filtragem escrita c
 
 ## 7. Perguntas em aberto
 
-Pergunta 10 segue sem decisão. A pergunta 11 (filtro escolar) foi decidida pelo dono e está em R12. Um estudo mais profundo, com dimensionamento por porte, está em andamento e será anexado; ele pode fechar a pergunta 10.
-
 1. **Filtro de DNS padrão (#51, P1). Decidida pelo dono em 17/12/2026: o Blocky é o padrão** (`servidores/dns-filtro-blocky`), com base na medição em `lab/dns/` (Blocky cerca de 48 mil QPS, AdGuard Home entre 3,2 mil e 8,3 mil, pico estimado de Betim cerca de 21 mil). A política continua neutra, e a troca de backend não muda o repositório do órgão. O alcance do filtro Escolar foi decidido em 17/12/2026 (D24, delegada): vale só para a rede e os perfis de alunos, e professores usam o filtro padrão.
 2. **Categorias da edição Escolar.** Que categorias exatas o perfil restritivo cobre. A edição é rótulo de política mais perfil sobre o desktop da Comum ou da Lite, sem imagem própria (D33, `estacao/edicoes-lite-comum-escolar`), e o conteúdo é de `setores/perfil-escola`. Depende ainda do parecer jurídico sobre a Estação Beta como produto de acesso provável por crianças.
 

@@ -4,7 +4,7 @@ Formato Michael Nygard (Contexto, Decisão, Status, Consequências). Uma decisã
 
 **Status:** *Aceito* é decisão do dono do produto. *Aceito (delegado)* é decisão tomada pelo coordenador por delegação do dono, que pode revê-la a qualquer momento. *Proposto* é recomendação que ainda depende de confirmação ou de medição.
 
-Cada ADR tem um único status. Quando uma decisão tem partes com status diferentes (por exemplo, uma aceita pelo dono, outra aceita por delegação e outra ainda proposta), cada parte vira uma ADR própria, com referência cruzada. Exceções: `identidade/servidor-de-dominio-ucs` e `laboratorio/pendrives-de-teste-bootaveis`, descritas em seus próprios campos Status.
+Cada ADR tem um único status. Quando uma decisão tem partes com status diferentes (por exemplo, uma aceita pelo dono, outra aceita por delegação e outra ainda proposta), cada parte vira uma ADR própria, com referência cruzada. Exceções: `identidade/servidor-de-dominio-ucs`, `laboratorio/pendrives-de-teste-bootaveis` e `seguranca/wazuh-5-agpl` (as decisões T34, T36 e T37 são Aceito (delegado)), descritas em seus próprios campos Status.
 
 
 ## produto

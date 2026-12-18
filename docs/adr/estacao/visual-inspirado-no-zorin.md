@@ -16,4 +16,4 @@ Proposto.
 
 ## Consequências
 - Exige atribuição e respeito às licenças GPL dos componentes reaproveitados.
-- O layout precisa existir nas duas edições, mesmo que os ambientes gráficos sejam diferentes.
+- O layout precisa existir em todas as edições, mesmo que os ambientes gráficos sejam diferentes.

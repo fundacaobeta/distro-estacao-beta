@@ -69,7 +69,7 @@ Os campos abaixo vêm dos scripts existentes. Os nomes são parte do contrato.
 
 ## 4. Decisões
 - ADR `docs/adr/estacao/base-da-distro.md` (Proposto): o laboratório existe para fechá-lo.
-- ADR `docs/adr/estacao/imutavel-preferido.md` (Proposto): critérios de rollback e travas por `noexec`/`fapolicyd`.
+- ADR `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado)): critérios de rollback e travas por `noexec`/`fapolicyd`.
 - ADR `docs/adr/estacao/edicoes-lite-comum-escolar.md` e `docs/adr/estacao/chromium-navegador-padrao.md`: a rodada 1 os sustenta, e a máquina real os confirma.
 - ADR `docs/adr/estacao/fontes-metricas-livres.md`: a condição B do layout é a evidência.
 - ADR `docs/adr/aplicativos/escritorio-somente-artcraft.md`: o LibreOffice é só régua, e não entra na imagem.

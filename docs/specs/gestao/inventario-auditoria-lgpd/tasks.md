@@ -38,3 +38,4 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [ ] T23 Procedimento de pedido de titular (acesso, correção, eliminação) e de descomissionamento de tenant. Resultado: CA15 verde em tenant de teste.
 - [ ] T24 [humano] Nomear o encarregado de dados (DPO) por órgão piloto e definir quem lê o log imutável (controladoria, TCE, TCU). Resultado: nomes registrados fora do manuscrito, na issue.
 - [ ] T25 Alinhar a política com a lista de eventos de `seguranca/deteccao-e-resposta` e com o log central escolhido. Resultado: nenhuma divergência entre as duas specs.
+- [ ] T26 Gravar prazo de saída e justificativa das máquinas Windows no inventário e marcar prazo vencido no relatório. Resultado: CA16 verde.

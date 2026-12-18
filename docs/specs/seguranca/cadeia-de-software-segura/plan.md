@@ -65,7 +65,7 @@ Escolhas locais (premissas das sugestões de #39 e #40, revogáveis):
 
 - **L1.** GitHub Actions no início, com scripts portáveis e endurecimento do R2. Runner próprio efêmero e isolado para build e assinatura de release quando houver consórcio com código privado ou órgão offline.
 - **L2.** Política de bloqueio da tabela (opção b de #39). Bloquear o que não tem correção paralisa a release sem reduzir o risco.
-- **L3.** Meta de primeira release: assinatura mais SBOM mais SLSA nível 2. Nível 3 e reprodutibilidade completa dependem do formato da imagem (ADR `estacao/imutavel-preferido`, Proposto).
+- **L3.** Meta de primeira release: assinatura mais SBOM mais SLSA nível 2. Nível 3 e reprodutibilidade completa dependem do formato da imagem (ADR `estacao/imutavel-preferido`, Aceito (delegado)).
 - **L4.** Só ferramentas gratuitas, mais CodeQL nos repositórios públicos.
 - **L5.** DAST: só o que a Beta entrega e opera, mais um kit para o órgão; serviço sobre sistemas do órgão só depois de modelo jurídico aprovado (#40, P1). Varredura ativa em produção só em janela e com termo (P2). O termo fica com o consórcio quando houver (P3).
 - **L6.** Menos peças por equipe mínima: um scanner de SCA (Grype), um de segredos (gitleaks), um de IaC (Checkov). Dependency-Track só na fase opcional.

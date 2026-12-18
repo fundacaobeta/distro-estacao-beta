@@ -12,7 +12,7 @@ O Wazuh v5.0.0, de 15/12/2026, passou o motor para AGPL-3.0, com bibliotecas em 
 A Beta adota o **Wazuh 5.x**. Toda modificação própria é publicada como contribuição upstream ou num fork público.
 
 ## Status
-Aceito (decisão do dono, 17/12/2026).
+Aceito (decisão do dono, 17/12/2026). As decisões T34, T36 e T37 desta ADR são Aceito (delegado) em 17/12/2026, e o dono pode revê-las a qualquer momento.
 
 ## Confirmação com as regressões medidas
 Em 17/12/2026 o laboratório (`lab/deteccao`, Rodada 5) mostrou que, contra a 4.14, a 5.0:

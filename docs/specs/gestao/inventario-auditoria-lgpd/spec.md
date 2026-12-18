@@ -26,6 +26,7 @@ Ter um inventário confiável e uma trilha de auditoria suficiente para seguran�
 - **R14.** Dado que sai do país tem regra: terminação TLS e logs na Cloudflare podem configurar transferência internacional. A política por classe de dado respeita a Resolução CD/ANPD 19/2024 e o ADR `servidores/cloudflare-somente-workers-e-access`. O desktop não passa por Zero Trust da Cloudflare por padrão.
 - **R15.** Os logs centrais têm retenção, acesso e separação por tenant, e a Fundação não recebe logs de usuário por padrão.
 - **R16.** O descomissionamento de um tenant e o pedido de um titular (acesso, correção, eliminação) têm procedimento testado.
+- **R17.** O inventário guarda, por máquina com Windows 10, 7 ou XP, o **prazo de saída** (`DATA_SAIDA`) e a **justificativa** (`JUSTIFICATIVA_ID`) registrados pelo kit Windows (`estacao/kit-windows` R3, `estacao/prazo-de-saida-do-windows-10`). A máquina com prazo vencido aparece no relatório de conformidade (R9).
 
 ## 4. Critérios de aceite
 
@@ -44,6 +45,7 @@ Ter um inventário confiável e uma trilha de auditoria suficiente para seguran�
 - **CA13 (R14).** A política por classe de dado diz o que pode passar pela Cloudflare e o que não pode, com a base na Resolução CD/ANPD 19/2024. [humano] revisão jurídica.
 - **CA14 (R15).** Os logs de dois tenants de teste ficam separados, e um operador de um tenant não lê o outro.
 - **CA15 (R16).** O descomissionamento de um tenant de teste apaga dados dentro da retenção definida, e um pedido de titular de teste é atendido no prazo definido.
+- **CA16 (R17).** O inventário de teste lista uma máquina Windows 10 com prazo de saída e justificativa, e o relatório de conformidade marca a de prazo vencido.
 
 ## 5. Fora de escopo
 

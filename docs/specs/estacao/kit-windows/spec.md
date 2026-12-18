@@ -2,7 +2,7 @@
 
 ## 1. Contexto
 
-O dono decidiu que a Estação também terá instalador para Windows XP, 7, 10 e 11, com a configuração de GPO, para as máquinas que continuarão em Windows (#62, derivada da #37). A ADR `docs/adr/estacao/kit-windows-convivencia.md` fixa que o kit é só configuração, aplicada à mídia e às licenças da prefeitura, e `docs/adr/estacao/kit-windows-niveis-por-versao.md` propõe os níveis: 10 e 11 completos, 7 e XP isolados. O Chromium atual não roda no XP nem no 7 (o Chrome 109 é a última versão que roda no 7, segundo o suporte do Google), e o Rust não suporta o XP e só tem o target `x86_64-win7-windows-msvc` em tier 3 para o 7. A pesquisa desta spec encontrou ainda que o Windows 10 também saiu de suporte da Microsoft em outubro de 2025 (data listada na tabela de suporte do Chrome Enterprise), o que a ADR não menciona.
+O dono decidiu que a Estação também terá instalador para Windows XP, 7, 10 e 11, com a configuração de GPO, para as máquinas que continuarão em Windows (#62, derivada da #37). A ADR `docs/adr/estacao/kit-windows-convivencia.md` fixa que o kit é só configuração, aplicada à mídia e às licenças da prefeitura, e `docs/adr/estacao/kit-windows-niveis-por-versao.md` aceita (por delegação) os níveis: 10 e 11 completos, 7 e XP isolados. O Chromium atual não roda no XP nem no 7 (o Chrome 109 é a última versão que roda no 7, segundo o suporte do Google), e o Rust não suporta o XP e só tem o target `x86_64-win7-windows-msvc` em tier 3 para o 7. O Windows 10 também saiu de suporte da Microsoft em outubro de 2025 (data listada na tabela de suporte do Chrome Enterprise), e o prazo de saída dele está em `docs/adr/estacao/prazo-de-saida-do-windows-10.md`.
 
 ## 2. Objetivo
 
@@ -13,7 +13,7 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 ### Níveis
 - **R1. Nível completo (Windows 10 e 11).** Instalação desatendida, ingresso no domínio, GPO, BETA Agente, navegador gerenciado, ArtCraft e fontes. A função `Get-BetaNivelSuporte` classifica a versão do sistema: build 22000 ou maior é Windows 11, build 10240 ou maior e abaixo de 22000 é Windows 10. O Windows 10 não tem ESU pago: cada máquina recebe um prazo de saída (Estação Beta, ou Windows 11 se o hardware permitir e o órgão já tiver a licença), registrado no inventário com justificativa (`estacao/prazo-de-saida-do-windows-10`). Até a saída, fica com o kit e isolamento de rede.
 - **R2. Nível isolado (Windows 7 e XP).** Só para máquina que não pode sair do sistema, em VLAN própria e sem internet. O kit entrega apenas instalação desatendida e endurecimento local. Não entrega navegador, ArtCraft nem BETA Agente, no XP nem no 7. Esses sistemas ficam só com inventário passivo e isolamento de rede (`estacao/windows-7-e-xp-sem-agente`, D22).
-- **R3. Registro de saída.** Todo arquivo de resposta do nível isolado exige `JUSTIFICATIVA_ID` e `DATA_SAIDA` (AAAA-MM-DD, no futuro). O endurecimento grava os dois valores em `HKLM\SOFTWARE\EstacaoBeta\Isolado` para o inventário.
+- **R3. Registro de saída.** Todo arquivo de resposta do nível isolado (7 e XP) e do Windows 10 exige `JUSTIFICATIVA_ID` e `DATA_SAIDA` (AAAA-MM-DD, no futuro). O endurecimento grava os dois valores em `HKLM\SOFTWARE\EstacaoBeta\Isolado` para o inventário.
 - **R4. Só configuração.** O repositório não contém mídia, imagem, chave de produto, binário nem ferramenta da Microsoft. Os binários entram por catálogo de URL https e SHA-256.
 
 ### Instalação desatendida
@@ -46,7 +46,7 @@ Entregar, como código versionado em `estacao/windows/`, os arquivos de resposta
 ## 4. Critérios de aceite
 
 - **CA1 (R1, R2).** Os testes confirmam `Get-BetaNivelSuporte` para as versões 10.0.22631 (Windows 11 completo), 10.0.19045 (Windows 10 completo), 6.1.7601 (Windows 7 isolado), 5.1.2600 (XP isolado, sem agente) e 6.3.9600 (não suportado).
-- **CA2 (R3).** `renderizar.py` falha para o modelo do Windows 7 sem `JUSTIFICATIVA_ID`, sem `DATA_SAIDA` ou com data igual ou anterior a hoje. `aplicar-isolado.cmd` sem os três argumentos devolve código 2.
+- **CA2 (R3).** `renderizar.py` falha para o modelo do Windows 7 ou do Windows 10 sem `JUSTIFICATIVA_ID`, sem `DATA_SAIDA` ou com data igual ou anterior a hoje. `aplicar-isolado.cmd` sem os três argumentos devolve código 2. O modelo do Windows 11 não exige os dois campos.
 - **CA3 (R4).** Nenhum arquivo em `estacao/windows/` tem extensão `.iso`, `.wim`, `.esd`, `.exe`, `.msi`, `.cab`, `.dll`, `.zip`, `.vhd(x)` ou `.pol`, nem mais de 200 KiB, nem sequência no formato de chave de produto (`XXXXX-XXXXX-XXXXX-XXXXX-XXXXX`).
 - **CA4 (R5).** Os dois `autounattend` são XML bem-formado no espaço de nomes `urn:schemas-microsoft-com:unattend`, com os três passes e os componentes `Microsoft-Windows-Setup`, `International-Core-WinPE`, `UnattendedJoin` e `Shell-Setup`, e com `HideEULAPage`, `HideOnlineAccountScreens` e `HideWirelessSetupInOOBE` verdadeiros.
 - **CA5 (R6, R7).** Nos dois `autounattend`: zero elementos `Credentials`, `Password`, `UserAccounts` e `ProductKey`; `AccountData` igual a `@@BLOB_INGRESSO@@`; a palavra `LabConfig` só aparece no arquivo do Windows 11 e só dentro de comentário.

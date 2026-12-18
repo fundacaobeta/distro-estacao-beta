@@ -50,7 +50,7 @@ Fora: CentOS Stream 10, Ubuntu, Aeon/Kalpa, Vanilla OS inteiro, Endless OS intei
 
 ADRs referenciadas:
 - `docs/adr/estacao/base-da-distro.md` (proposto): finalistas e critério de laboratório.
-- `docs/adr/estacao/imutavel-preferido.md` (proposto): imagem imutável por CI é preferida, dada a equipe mínima. As travas por `noexec` e `fapolicyd` valem em qualquer base.
+- `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado)): imagem imutável por CI é preferida, dada a equipe mínima. As travas por `noexec` e `fapolicyd` valem em qualquer base.
 - `docs/adr/produto/desenvolver-o-minimo.md`: derivada fina, fork só com gatilho.
 - `docs/adr/produto/equipe-ia-e-comunidade.md` e `docs/adr/produto/custo-zero-de-licenca.md`.
 

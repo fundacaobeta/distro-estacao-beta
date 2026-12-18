@@ -47,7 +47,7 @@ Definir como a Beta classifica, certifica e prolonga a vida do hardware do setor
 
 ## 6. Dependências
 - Specs: laboratorio/laboratorio-e-benchmarks (medições, inventário e scripts em `pesquisa/compras/`), estacao/base-e-build (nível de CPU exigido pela base), estacao/edicoes-e-ambiente-grafico (pisos de RAM por edição), gestao/inventario-auditoria-lgpd (inventário e apagamento), setores/perfil-escola (Chromebooks), aplicativos/certificados-e-assinatura (tokens), gestao/beta-control-uem.
-- ADRs: `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/base-da-distro.md` (Proposto), `docs/adr/estacao/imutavel-preferido.md` (Proposto), `docs/adr/produto/produto-nacional-betim-homologacao.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`. Não há ADR de hardware na lista atual. O ADR "Linha de hardware e certificação", pedido nos critérios da #23, é uma proposta a decidir (ver tarefa T21).
+- ADRs: `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/estacao/base-da-distro.md` (Proposto), `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado)), `docs/adr/produto/produto-nacional-betim-homologacao.md`, `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/custo-zero-de-licenca.md`. Não há ADR de hardware na lista atual. O ADR "Linha de hardware e certificação", pedido nos critérios da #23, é uma proposta a decidir (ver tarefa T21).
 
 ## 7. Perguntas em aberto
 - Q1 (#23 P1). A Beta fabrica, revende hardware de parceiros certificados (sugestão) ou só certifica?

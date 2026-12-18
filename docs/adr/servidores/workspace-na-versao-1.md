@@ -16,5 +16,5 @@ Aceito.
 
 ## Consequências
 - E-mail próprio é a peça de maior operação (reputação de IP, SPF/DKIM/DMARC, antispam e backup) e precisa caber na operação gerenciada.
-- Escritório online sem LibreOffice depende da versão web dos apps ArtCraft (WebAssembly) ou fica fora da 1.0. É pergunta em `servidores/beta-workspace`.
+- Escritório online sem LibreOffice depende da versão web dos apps ArtCraft (WebAssembly) ou fica fora da 1.0. Decidido depois por delegação: sem editor online no MVP (`servidores/workspace-sem-editor-nat-e-jitsi-por-oidc`).
 - Os módulos OpenTofu do Workspace seguem o contrato do tenant (`gestao/configuracao-como-codigo`).

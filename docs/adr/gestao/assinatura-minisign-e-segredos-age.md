@@ -15,6 +15,7 @@ A assinatura usa **minisign com Ed25519** e chaves próprias da Fundação e de 
 Aceito (decisão do dono, 17/12/2026).
 
 ## Consequências
+- A regra vale para pacotes, ponteiro do canal e manifestos. As imagens OCI são outro papel: usam cosign com chave própria, sem keyless e sem Rekor público (`seguranca/cosign-com-chave-propria-para-imagens-oci`, Aceito (delegado)).
 - O ponteiro do canal só avança e tem `valido_ate`. Sem isso, um espelho malicioso congelaria a estação.
 - As versões padrão mudaram: o minisign Go 2.0 gera chave SLH-DSA e o age 1.4 gera chave pós-quântica. Os scripts forçam Ed25519 (`-E`) e `-pq=false`. SLH-DSA fica como migração futura da chave raiz.
 - A verificação da tag do núcleo usa `git tag -v`, testada com chave SSH. GPG não foi testado.

@@ -47,7 +47,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 
 ## Fase 5: painel
 
-- [ ] T29 Formulário de issue gerado do esquema e bot que abre o PR com commit assinado e `Requested-By`. Resultado: CA14 verde. [humano] o dono confirma a regra de autoria do commit do bot.
+- [ ] T29 Formulário de issue gerado do esquema e bot que abre o PR com commit assinado e `Solicitado-por` (D27, `gestao/commits-do-painel-assinados-por-bot`). Resultado: CA14 verde.
 - [ ] T30 Tradução do plano e do diff para português, e teste com duas pessoas não técnicas. Resultado: CA15 verde. [humano] reunir as duas pessoas.
 - [ ] T31 Teste de segurança do bot e do painel: usuário de uma secretaria, campo travado, merge pelo bot. Resultado: todos falham como esperado (CA14).
 - [ ] T32 Teste do modo degradado: painel fora do ar e Git fora do ar. Resultado: CA16 verde.

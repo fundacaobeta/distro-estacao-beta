@@ -93,7 +93,7 @@ apps: [glpi, nextcloud]
 uem: { painel: fleet-free, wazuh: false }        # detalhes em gestao/beta-control-uem
 cloudflare: { workers: [], access: false }       # somente Workers e Access
 backup: { destino: "s3://…", retencao_dias: 30 }
-travas: { usb: bloquear-por-padrao, sudo_local: nao }   # só reforça
+travas: { usb: bloquear-por-padrao, sudo_local: nao }   # só reforça. usb: o USBGuard bloqueia o que não é aprovado; armazenamento entra só leitura (D23)
 ```
 
 Regras entre campos (aplicadas na validação): `porte: P` não pode desligar backup; `identidade.aplicacao.govbr.habilitar` exige Keycloak (sempre ligado); `travas` só aceita valores igual ou mais rígidos que os do núcleo; `cloudflare` só aceita Workers e Access; `nucleo.versao` existe como tag assinada. Cada campo tem `descricao`, `impacto` e `risco` (`baixo` ou `alto`) no esquema, usados pelo painel e pelas regras de aprovação.
@@ -158,7 +158,7 @@ Raiz: `modulos/` no núcleo, com versão semântica. Cada tenant fixa a versão 
 
 - Piloto: formulários de issue (GitHub e Forgejo) com campos gerados do esquema, e um bot que valida e abre o PR. Painel próprio só depois.
 - O bot tem permissão só de abrir PR no repositório do tenant, não faz merge, não lê segredos, token por instalação, rotação trimestral.
-- O commit sai assinado pelo bot com o trailer `Requested-By:` da pessoa autenticada pelo Keycloak (proposta, sujeita a confirmação do dono). A aprovação humana fica no PR.
+- O commit sai assinado pelo bot com o trailer `Solicitado-por:` da pessoa autenticada pelo Keycloak (D27, delegada: `gestao/commits-do-painel-assinados-por-bot`). A aprovação humana fica no PR.
 - Cartões iniciais (risco baixo ou médio): liberar ou bloquear site, papel de parede e energia, pedir software do catálogo, nova máquina. Trava e exceção de USB têm risco alto e exigem dois aprovadores.
 - O painel traduz diff e plano em português a partir de `descricao` e `impacto` do esquema. Quando não souber explicar, mostra o diff bruto e marca "requer revisão técnica".
 
@@ -205,7 +205,7 @@ Escolhas locais:
 | Repositório público expõe topologia | Repositório do tenant privado por padrão (a decidir). Segredo sempre cifrado |
 | Dependência do GitHub | Scripts portáveis, teste de migração, Forgejo como segunda forja |
 | Muitos repositórios para operar | Bot de atualização do núcleo, relatório de núcleo desatualizado, consórcio |
-| Bot que assina em nome de pessoa fere a regra de autoria | Confirmação do dono (pergunta 6), trailer `Requested-By`, aprovação humana registrada |
+| Bot que assina em nome de pessoa fere a regra de autoria | Confirmação do dono (pergunta 6), trailer `Solicitado-por` (D27, `gestao/commits-do-painel-assinados-por-bot`), aprovação humana registrada |
 | Módulos OpenTofu dependem de providers comunitários (Keycloak, Proxmox) | Versões fixadas, teste em libvirt, módulos por fornecedor, API por HTTP onde faltar provider (Dokploy) |
 
 ## 6. Estratégia de teste

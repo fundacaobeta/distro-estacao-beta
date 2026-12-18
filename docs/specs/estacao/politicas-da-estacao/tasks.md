@@ -4,7 +4,7 @@
 
 - [ ] T1 Escrever a primeira versão do guia "do GPO ao Linux" a partir da tabela de equivalência da #5. Resultado: tabela com categoria, mecanismo, arquivo, como travar e como auditar.
 - [ ] T2 Validar a sintaxe de bloqueio no Plasma (kconfig `[$i]` e Kiosk) e no Xfce na versão da imagem de teste. Resultado: cada linha da tabela marcada como "confere" ou "não confere".
-- [ ] T3 PoC das cinco políticas (papel de parede travado, bloqueio de tela, USB por grupo, elevação polkit de rede, AC interna) em VM. Resultado: testes verdes e usuário comum sem conseguir desfazer.
+- [ ] T3 PoC das cinco políticas (papel de parede travado, bloqueio de tela, USB de armazenamento só leitura e exceção por grupo, elevação polkit de rede, AC interna) em VM. Resultado: testes verdes e usuário comum sem conseguir desfazer.
 - [ ] T4 PoC do perfil por grupo no login (dconf ou equivalente). Resultado: dois usuários de grupos diferentes com perfis diferentes.
 - [ ] T5 PoC com `samba-gpupdate` em AD de teste (`--rsop`, `--unapply`, `--force`). Resultado: tabela de categorias confirmadas ou não, incluindo navegador, firewall e impressora.
 - [ ] T6 [humano] Montar o AD de teste e fornecer acesso. Resultado: domínio de teste acessível pelo agente.

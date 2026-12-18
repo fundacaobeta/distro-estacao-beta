@@ -47,7 +47,7 @@ Fora: ferramentas de EDR proprietárias, DLP que leia conteúdo ou tela, `sudo` 
 
 ## 4. Decisões
 
-ADRs referenciadas: `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/imutavel-preferido.md` (proposto: imutável preferido, com travas por `noexec` e `fapolicyd` em qualquer base), `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/custo-zero-de-licenca.md`.
+ADRs referenciadas: `docs/adr/estacao/nenhuma-instalacao-sem-ti.md`, `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado): imutável preferido, com travas por `noexec` e `fapolicyd` em qualquer base), `docs/adr/estacao/edicoes-lite-comum-escolar.md`, `docs/adr/gestao/tudo-como-codigo.md`, `docs/adr/produto/custo-zero-de-licenca.md`.
 
 Escolhas locais:
 1. **Prevenir primeiro, detectar depois.** Cada trava gera evento. Trava sem evento não conta.

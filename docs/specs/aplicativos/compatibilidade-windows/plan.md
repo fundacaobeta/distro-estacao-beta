@@ -42,7 +42,7 @@
   4. A `compat-db` começa com os 5 fornecedores citados e tem contribuição aberta depois, com revisão e assinatura da Fundação (sugestão de #37, P4, em aberto).
   5. Aplicativo cuja instalação exija driver de kernel não entra no degrau 2.
   6. Windows remoto e VM ficam de fora por decisão do dono. Onde o Wine não resolve, vale a convivência com a máquina Windows gerenciada pelo BETA Control.
-  7. Se a base escolhida em `estacao/base-e-build` for imutável, o Wine entra como camada OCI ou como Flatpak do pipeline. A escolha depende de `docs/adr/estacao/imutavel-preferido.md` (proposto).
+  7. Se a base escolhida em `estacao/base-e-build` for imutável, o Wine entra como camada OCI ou como Flatpak do pipeline. A escolha depende de `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado)).
   8. Reaproveitar antes de escrever: a primeira versão do `beta-compat` adapta o Exec Guard em vez de criar do zero.
 
 ## 5. Riscos e mitigação

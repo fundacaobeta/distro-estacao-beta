@@ -69,7 +69,7 @@ Não consegui abrir nas fontes da Microsoft: a página de ciclo de vida do Windo
 | `FUSO_HORARIO` | 10, 11, 7 | padrão do tenant (Brasília: `E. South America Standard Time`) |
 | `SENHA_ADMIN_LOCAL` | 7, XP | gerada por máquina, guardada no cofre da TI |
 | `CHAVE_XP` | XP | licença da prefeitura |
-| `JUSTIFICATIVA_ID`, `DATA_SAIDA` | 7, XP | registro de exceção do tenant |
+| `JUSTIFICATIVA_ID`, `DATA_SAIDA` | 10, 7, XP | registro de exceção do tenant |
 
 - **Ingresso de uso único.** O blob nasce da conta de máquina criada antes, só para aquele nome. Não carrega senha de administrador nem conta de ingresso com privilégio. Se a mídia vazar, a TI apaga ou redefine a conta de máquina. A alternativa por `Credentials` (conta delegada só para ingressar computadores na OU) fica documentada e não é usada: a senha vai no arquivo da mídia, e o Setup guarda uma cópia do arquivo de resposta em `%WINDIR%\Panther` (página de visão geral do Setup). Não verifiquei se o Setup remove a senha dessa cópia.
 - **Catálogo de pacotes** (`catalogo.json`, mora no repositório do tenant): `pacotes[]` com `id`, `nomeExibicao` (curinga do nome em Programas e Recursos), `tipo` (`msi`, `exe` ou `fonte`), `url` https, `sha256`, e opcionais `versaoMinima` e `argumentos`. O esquema do tenant é de `gestao/configuracao-como-codigo`; aqui só o formato do catálogo do Windows.

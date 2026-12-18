@@ -57,7 +57,7 @@ Escolher a base da Estação Beta por evidência medida em máquinas reais, fixa
 ## 6. Dependências
 
 - Specs: `laboratorio/laboratorio-e-benchmarks` (método e máquinas), `seguranca/cadeia-de-software-segura` (assinatura e SBOM), `produto/governanca-e-licencas` (licenças e marca), `hardware/hardware-e-obsolescencia` (classes de máquina), `estacao/travas-shadow-ti` (bateria de contornos), `identidade/servidor-de-identidade` (login em cada finalista).
-- ADRs: `docs/adr/estacao/base-da-distro.md` (proposto), `docs/adr/estacao/imutavel-preferido.md` (proposto), `docs/adr/estacao/edicoes-lite-comum-escolar.md` (substitui `duas-edicoes-lite-e-comum`), `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/desenvolver-o-minimo.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/politica-de-licencas-osi-fsf.md`.
+- ADRs: `docs/adr/estacao/base-da-distro.md` (proposto), `docs/adr/estacao/imutavel-preferido.md` (Aceito (delegado)), `docs/adr/estacao/edicoes-lite-comum-escolar.md` (substitui `duas-edicoes-lite-e-comum`), `docs/adr/produto/equipe-ia-e-comunidade.md`, `docs/adr/produto/desenvolver-o-minimo.md`, `docs/adr/produto/custo-zero-de-licenca.md`, `docs/adr/produto/politica-de-licencas-osi-fsf.md`.
 
 ## 7. Perguntas em aberto
 

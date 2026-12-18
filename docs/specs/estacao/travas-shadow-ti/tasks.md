@@ -16,7 +16,7 @@
 - [ ] T9 Implementar a allowlist de execução com a ferramenta escolhida. Resultado: binário fora da lista é negado e gera evento.
 - [ ] T10 Implementar as regras de polkit contra Flatpak de sistema e o remote fixo. Resultado: usuário comum não instala Flatpak de sistema.
 - [ ] T11 Remover `sudo` do usuário comum e implementar elevação por ação (polkit) com registro. Resultado: elevação de teste aparece no evento.
-- [ ] T12 Implementar o USBGuard com bloqueio por padrão e exceção por classe e grupo, com `ate`. Resultado: USB de armazenamento bloqueado e mesa digitalizadora liberada por exceção com prazo.
+- [ ] T12 Implementar o USBGuard com bloqueio por padrão e exceção por classe e grupo, com `ate`. Resultado: USB não aprovado bloqueado (o armazenamento entra só leitura, T26) e mesa digitalizadora liberada por exceção com prazo.
 - [ ] T13 Implementar o firewall nftables com saída 53/853 só dos resolvedores e DoH conhecido bloqueado. Resultado: troca de resolvedor falha e gera evento.
 - [ ] T14 Enviar os eventos das travas ao agente Wazuh. Resultado: evento de cada trava no coletor de teste.
 - [ ] T15 Definir a fonte única de inventário de software aprovado com `gestao/beta-control-uem`. Resultado: decisão registrada.
@@ -37,3 +37,4 @@
 - [ ] T24 Implementar a verificação "o sistema bate com o digest da imagem assinada" quando a base for imutável. Resultado: alteração em `/usr` é detectada em teste.
 - [ ] T25 Implementar `unshare` bloqueado com exceção do sandbox do Chromium, `noexec` em `/run/user` e o timer da lista de DoH, medindo o efeito em sessão gráfica, Flatpak de sistema e Wine. Resultado: CA14.
 - [ ] T26 Implementar USB de armazenamento só leitura com exceção da TI por prazo e registro, mantendo HID e token. Resultado: CA6.
+- [ ] T27 Liberar o armazenamento só leitura na Escolar (hoje `estacao/politicas/desktop/usbguard/edicoes/escolar/50-perfil.conf` e o teste de `validar_estatico.py` mantêm a Escolar sem armazenamento), com o `clamdscan` varrendo o pendrive. Resultado: CA6 verde na Escolar.
