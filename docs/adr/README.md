@@ -54,6 +54,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Identidade multiprovedor com Keycloak como broker](identidade/identidade-multiprovedor-keycloak.md) | Aceito |
 | [Governança de identidade mínima: folha comparada com o diretório, sem midPoint](identidade/governanca-de-identidade-minima-com-rh.md) | Aceito (delegado) |
 | [Servidor de domínio: UCS como primeira opção](identidade/servidor-de-dominio-ucs.md) | Aceito (escolha delegada pelo dono; sujeita à prova de conceito) |
+| [Zonas internas do tenant em subdomínio real do órgão, sem `.local` nem `.test`](identidade/zonas-internas-em-subdominio-real.md) | Aceito (delegado) |
 
 ## gestao
 
