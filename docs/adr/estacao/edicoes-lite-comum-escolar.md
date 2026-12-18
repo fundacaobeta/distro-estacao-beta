@@ -18,3 +18,4 @@ Aceito.
 - Na medição de #60, Plasma usou 462 MiB e Xfce 160 MiB. Isso tende a pôr Xfce ou LXQt na Lite e Plasma na Comum, a confirmar em máquina real.
 - **Decisão D33 (delegada, 17/12/2026):** a Escolar é **edição como rótulo de política mais perfil**, sobre o ambiente gráfico da Comum ou da Lite, **sem imagem própria**. São no máximo dois ambientes gráficos para manter, por causa da equipe mínima. Isso vale no lugar de qualquer leitura de "imagem própria" para a Escolar.
 - A mesma base, as mesmas políticas e os mesmos agentes valem para as três edições.
+- **Nota (17/12/2026):** o dono acrescentou a Workstation como quarta edição client (`estacao/quarta-edicao-workstation`). Esta ADR continua valendo para Lite, Comum e Escolar.

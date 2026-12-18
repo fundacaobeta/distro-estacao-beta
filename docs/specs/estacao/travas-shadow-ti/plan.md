@@ -11,7 +11,7 @@ execução:    noexec em /home, /tmp, /var/tmp + fapolicyd (allowlist)
 instalação:  Flatpak de sistema só do remote fixo da Beta; repositório aprovado assinado, com SBOM
 dispositivos: USBGuard (bloquear por padrão)
 rede:        nftables local; saída 53/853 só dos resolvedores do órgão; DoH desligado no navegador
-detecção:    eventos de cada trava -> agente Wazuh; inventário único (osquery ou syscollector)
+detecção:    eventos de cada trava -> BETA Agente até a T3 (agente Wazuh só se a T3 retirar o osquery, `gestao/limite-de-dois-agentes-residentes`); inventário único (osquery ou syscollector)
 exceção:     política com prazo no repositório do tenant, evento próprio
 ```
 
@@ -28,9 +28,9 @@ Cada camada gera evento ao negar. O evento é entregue ao coletor de `seguranca/
 | Flatpak (remote fixo) | Entrega de apps aprovados | LGPL-2.1+ | Remote da Beta, assinado |
 | USBGuard | Controle de USB | GPL-2.0+ | Regras em ordem; primeira que casa decide |
 | nftables | Firewall local | GPL-2.0 | Saída 53/853 restrita |
-| Wazuh agent | Eventos de segurança | GPL-2.0 (agente) | Cerca de 26 MB de PSS <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> na #60 |
+| Wazuh agent (na Comum só se a T3 retirar o osquery) | Eventos de segurança | GPL-2.0 (agente) | Cerca de 26 MB de PSS <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> na #60 |
 | auditd | Eventos de sistema | GPL-2.0+ | Complementa o Wazuh |
-| osquery | Inventário e conferência | Apache-2.0/GPL-2.0 | Cerca de 20 MB. Os dois agentes somam cerca de 46 MB <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024+media([*].wazuh_pss_kib)/1024=46~1 --> |
+| osquery | Inventário e conferência | Apache-2.0/GPL-2.0 | Cerca de 20 MB. Osquery e Wazuh somam cerca de 46 MB (referência da #60; a Comum até a T3 tem osquery e BETA Agente) <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024+media([*].wazuh_pss_kib)/1024=46~1 --> |
 | LUKS (cryptsetup) | Cifra de disco | GPL-2.0+ | Base do controle em máquina sem Secure Boot |
 | Secure Boot (shim/MOK ou cadeia própria) | Integridade de boot | Conforme o fornecedor | Cadeia própria só nas máquinas vendidas pela Beta |
 | Conftest | Rejeitar exceção sem validade na CI | Apache-2.0 | Regra Rego |

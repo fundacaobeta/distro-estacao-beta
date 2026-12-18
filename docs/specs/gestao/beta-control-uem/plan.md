@@ -21,7 +21,7 @@
 
 - **Uma instância por prefeitura.** O multi-tenant do Fleet é pago e o do OpenUEM não tem papéis por prefeitura, então a separação é física. Cada instância é implantada por código (módulo OpenTofu e catálogo do Dokploy, `servidores/servidor-de-aplicacao`), e um tenant novo é um pull request.
 - **Painel agregado da Fundação.** Lê só contadores de cada instância (dispositivos, versão do pacote, conformidade) por API somente leitura. Dado pessoal e inventário individual não saem do tenant por padrão.
-- **Linux.** Aplicação de política é feita pelo agente de pull (timer, não residente, definido em `gestao/configuracao-como-codigo`). O osquery é o único agente residente de observação e confere o estado aplicado. Wazuh é opcional.
+- **Linux.** Aplicação de política é feita pelo agente de pull (timer, não residente, definido em `gestao/configuracao-como-codigo`). O osquery (com o fleetd/orbit do painel, que conta como parte dele) é o agente residente de observação e confere o estado aplicado, ao lado do BETA Agente. Wazuh só entra se a T3 retirar o osquery.
 - **Windows.** Onde há AD, a GPO continua. O agente do painel faz inventário e aplicativos. Sem AD, o Fleet Free faz a política por scripts (a instalação de pacote é Premium). O OpenUEM com Winget é o fallback documentado.
 - **Apple e Android.** MDM por plataforma, em instância própria do tenant. Dependem de decisão e contas externas (seção 4).
 - **Suporte remoto.** Sob demanda: o pedido de suporte inicia o serviço remoto, o usuário consente, e o serviço para ao fim.
@@ -52,8 +52,8 @@ Não entram: Fleet Premium, Ubuntu Pro (ADsys avançado), Tactical RMM (licença
 
 | Edição (spec `estacao/edicoes-e-ambiente-grafico`) | Residentes | Observação |
 |---|---|---|
-| Lite (2 GB) | osquery (restritivo) | Wazuh não instalado. Remoto e pull sob demanda ou temporizador |
-| Comum (4 GB ou mais) | osquery e, opcionalmente, Wazuh | No máximo 2 residentes. Terceiro agente só por ADR com medição |
+| Lite (2 GB) | BETA Agente e osquery (restritivo) | Wazuh não instalado. Remoto e pull sob demanda ou temporizador |
+| Comum (4 GB ou mais) | BETA Agente e osquery | No máximo 2 residentes. O fleetd/orbit conta como parte do osquery. Wazuh só entra se a T3 retirar o osquery. Terceiro agente só por ADR com medição (`gestao/limite-de-dois-agentes-residentes`) |
 
   O limite vale para qualquer combinação. O suporte remoto nunca fica residente sem ADR.
 - **Limites de systemd por agente:** `MemoryMax`, `MemoryHigh`, `CPUQuota`, `Nice`, `IOSchedulingClass=idle`, `OOMScoreAdjust` alto. Os valores finais saem da medição em máquina de 2 GB. O osquery roda com o watchdog no nível restritivo (100 MB e 18% de CPU por 9 s como teto) até a medição indicar outro valor.

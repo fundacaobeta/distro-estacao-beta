@@ -22,7 +22,7 @@
 - [ ] T12 Criar o pacote de fontes com o mapa Microsoft para substituta. Resultado: `fc-match Calibri` retorna Carlito, `fc-match Cambria` retorna Caladea, e o mesmo teste passa para cada fonte empacotada.
 - [ ] T13 Empacotar só as fontes substitutas com licença aprovada em T7 e [humano] aprovar a lista. Resultado: pacote com avisos de copyright e tabela de licenças.
 - [ ] T14 Repetir o teste de layout do corpus de 99 DOCX com as fontes da imagem. Resultado: paginação igual à régua ≥ 67%, com o valor medido registrado.
-- [ ] T15 Implementar o tema Beta (nome, ícones e arte próprios) nas sessões das três edições. Resultado: captura de tela por edição e teste de CI de regressão visual.
+- [ ] T15 Implementar o tema Beta (nome, ícones e arte próprios) nas sessões de todas as edições. Resultado: captura de tela por edição e teste de CI de regressão visual.
 - [ ] T16 Implementar o seletor de layout (Clássico, Moderno) com o inicial definido por perfil. Resultado: troca de layout sem reiniciar a sessão, em uma VM por edição.
 - [ ] T17b Definir com `setores/perfil-escola` e `servidores/dns-e-filtragem` o perfil de laboratório e o filtro mais restrito da edição Escolar. Resultado: consulta a domínio bloqueado só na Escolar falha nela e passa na Comum, em VM.
 - [ ] T17 Aplicar as políticas de travar interface com `estacao/politicas-da-estacao`. Resultado: o usuário comum não consegue desfazer papel de parede, bloqueio e painel pela interface.

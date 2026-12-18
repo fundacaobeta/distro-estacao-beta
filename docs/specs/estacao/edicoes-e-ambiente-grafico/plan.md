@@ -2,13 +2,14 @@
 
 ## 1. Arquitetura
 
-Uma base, três edições, um tema comum:
+Uma base, quatro edições, um tema comum:
 
 ```
 imagem da base (estacao/base-e-build)
   ├─ edição Lite  = sessão leve (Xfce ou LXQt, X11) + tema Beta + fontes + Chromium
   ├─ edição Comum = Plasma (Wayland; fallback X11 enquanto houver suporte) + tema Beta + fontes + Chromium
   └─ edição Escolar = desktop da Lite ou da Comum + perfil de laboratório + filtro de DNS mais restrito (sem desktop novo)
+  └─ edição Workstation = imagem própria sobre o desktop da Comum (`estacao/edicao-workstation`)
 perfil de uso (portaria, administrativo, arte, escola, saúde, quiosque) = configuração aplicada depois
 ```
 

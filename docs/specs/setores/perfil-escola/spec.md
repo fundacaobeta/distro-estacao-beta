@@ -65,7 +65,7 @@ Definir a **edição Escolar** e o **perfil de uso Escola** (configuração esco
 - **PNED (Lei 14.533/2023)** não foi lida em detalhe e precisa ser lida antes dos requisitos finais (#28).
 - **Quem opera o servidor local da unidade** (#30).
 - **Lista exata de categorias do DNS restrito** e quem pode relaxá-las. O princípio está aprovado; a lista não.
-- A ADR `estacao/edicoes-lite-comum-escolar` já substituiu a das duas edições e fixa as três (Lite, Comum, Escolar).
+- A ADR `estacao/edicoes-lite-comum-escolar` já substituiu a das duas edições e fixa Lite, Comum e Escolar (a Workstation é a quarta edição, `estacao/quarta-edicao-workstation`).
 - **Orca nos apps ArtCraft** e leitura do PDF não foram testados com usuário (#8).
 - **Limite de tempo de sessão, modo prova e bloqueio de tela compartilhada.** Esta spec não pede nenhum dos três. A sugestão é não implementar antes do piloto: o modo prova seria uma lista de sites própria no Chromium por política do tenant, e o limite de tempo seria uma regra de `pam_time` ou do logind por grupo. Precisa de decisão do dono.
 - **Impressão do aluno.** No laboratório, o USBGuard do aluno já não aceita impressora USB (classe 07). Falta decidir se o aluno imprime pela fila de rede da escola, com cota ou sem ela, e quem administra a fila.

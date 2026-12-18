@@ -15,7 +15,7 @@ A Beta desenvolve o **BETA Agente** em Rust, com um único código-fonte e um ú
 Aceito.
 
 ## Consequências
-- **Proposto:** o BETA Agente substitui o osquery como agente residente, e o Wazuh continua como segundo agente (segurança e detecção), o que mantém o limite de 2 agentes. A medição define a meta de RAM.
+- **Proposto:** o BETA Agente substitui o osquery como agente residente, e o Wazuh vira o segundo agente (segurança e detecção) na Comum, o que mantém o limite de 2 agentes. Até a medição T3 o osquery continua, e a Comum tem o BETA Agente e o osquery (`gestao/limite-de-dois-agentes-residentes`). A medição define a meta de RAM.
 - **Dois binários por sistema:** "um único binário" quer dizer um único código-fonte e um único pacote por sistema. Ele entrega `beta-agente` (daemon) e `beta-agente-host` (ponte de mensagens nativas da extensão), como descreve `alicerce/agente/README.md`. A decisão não muda.
 - **Contrato:** o evento `beta.telemetria/v1` e o protocolo de mensagens nativas são definidos em `gestao/agente-beta`. A extensão e o backend só consomem.
 - **Custo obrigatório aceito:** distribuir no macOS exige assinatura e notarização (Apple Developer Program, `produto/custo-zero-de-licenca`). No Windows, a assinatura de código pode ter custo, a confirmar.

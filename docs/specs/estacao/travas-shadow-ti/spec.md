@@ -25,7 +25,7 @@ Impedir instalação e execução de software não aprovado, dispositivo não ap
 - **R13. Exceções.** Cada exceção é política com responsável, motivo e prazo, gera evento próprio e é pedida por pull request no repositório do tenant. Exceção sem validade é rejeitada pela CI.
 - **R14. Privacidade.** Coleta-se evento de segurança e inventário, não URL navegada, conteúdo de arquivo nem tela. O que é coletado e por quanto tempo está em `gestao/inventario-auditoria-lgpd`.
 - **R15. Inventário de software aprovado.** Há uma única fonte (osquery/Fleet ou syscollector do Wazuh), para não haver duas listas divergentes.
-- **R16. Edições.** A edição Escolar herda as travas e acrescenta o filtro de DNS mais restrito e o perfil de laboratório. As travas valem nas três edições.
+- **R16. Edições.** A edição Escolar herda as travas e acrescenta o filtro de DNS mais restrito e o perfil de laboratório. As travas valem nas quatro edições (na Workstation, com as exceções por perfil de `estacao/workstation-excecoes-as-travas`).
 - **R17. Bateria de contornos.** Uma bateria automatizada executa os contornos e confere o bloqueio e o evento.
 
 ## 4. Critérios de aceite

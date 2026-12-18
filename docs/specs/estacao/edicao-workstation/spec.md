@@ -2,7 +2,7 @@
 
 ## 1. Contexto
 
-O dono decidiu (17/12/2026, #21) que passa a existir a versão **Workstation**, ao lado de Lite, Comum e Escolar. Quatro perfis de `config/nucleo/perfis.yaml` pedem 16 GB de RAM e GPU: `engenharia-cad`, `geoprocessamento`, `audiovisual` e `desenvolvimento`. Hoje eles apontam para a Comum, que não traz os aplicativos deles e fecha as travas que o desenvolvimento em contêiner precisa abrir. As ADRs desta spec estão em Proposto: `estacao/edicao-workstation`, `estacao/workstation-excecoes-as-travas` e `estacao/workstation-driver-nvidia`.
+O dono decidiu (17/12/2026, #21) que passa a existir a versão **Workstation**, ao lado de Lite, Comum e Escolar. Quatro perfis de `config/nucleo/perfis.yaml` pedem 16 GB de RAM e GPU: `engenharia-cad`, `geoprocessamento`, `audiovisual` e `desenvolvimento`. Hoje eles apontam para a Comum, que não traz os aplicativos deles e fecha as travas que o desenvolvimento em contêiner precisa abrir. A existência da edição está na ADR `estacao/quarta-edicao-workstation` (Aceito). As ADRs do desenho estão em Proposto: `estacao/edicao-workstation`, `estacao/workstation-excecoes-as-travas` e `estacao/workstation-driver-nvidia`.
 
 ## 2. Objetivo
 

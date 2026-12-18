@@ -29,7 +29,8 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Chromium como navegador padrão](estacao/chromium-navegador-padrao.md) | Aceito |
 | [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
 | [Três edições client: Lite, Comum e Escolar](estacao/edicoes-lite-comum-escolar.md) | Aceito |
-| [Quarta edição client: Workstation, para perfis de 16 GB e GPU](estacao/edicao-workstation.md) | Proposto |
+| [Quarta edição client: a Workstation existe](estacao/quarta-edicao-workstation.md) | Aceito |
+| [Workstation: desenho técnico (imagem própria, piso de 16 GB e GPU, camada de pacotes)](estacao/edicao-workstation.md) | Proposto |
 | [Workstation: exceções às travas só por perfil, com auditoria](estacao/workstation-excecoes-as-travas.md) | Proposto |
 | [Workstation: Mesa livre por padrão, driver proprietário da NVIDIA só por exceção](estacao/workstation-driver-nvidia.md) | Proposto |
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
@@ -71,6 +72,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Painel do BETA Control: Fleet Free compilado pela Beta, com SSO SAML 2.0](gestao/fleet-free-compilado-pela-beta.md) | Aceito (delegado) |
 | [Commits do painel: bot com chave própria e trailer Solicitado-por](gestao/commits-do-painel-assinados-por-bot.md) | Aceito (delegado) |
 | [osquery continua como coletor de inventário até a medição T3 de RAM](gestao/osquery-ate-a-medicao-t3.md) | Aceito (delegado) |
+| [O limite de 2 agentes residentes continua: BETA Agente e osquery, sem Wazuh na Comum até a T3](gestao/limite-de-dois-agentes-residentes.md) | Aceito (delegado) |
 | [Telemetria para a Fundação: só contagens agregadas por tenant](gestao/telemetria-agregada-para-a-fundacao.md) | Aceito (delegado) |
 
 ## aplicativos

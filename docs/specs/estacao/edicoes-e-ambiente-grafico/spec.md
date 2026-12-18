@@ -2,22 +2,22 @@
 
 ## 1. Contexto
 
-O dono decidiu primeiro duas edições de cliente, **Lite** e **Comum** (#21, rodada 4), e depois acrescentou a **Escolar**: são três edições. A ideia anterior de três embalagens (leve, Plasma, estado da arte) e a de três edições por uso (ultraleve, portaria, uso diário) foram substituídas. Portaria e periféricos viram perfil escolhido no instalador. O ambiente gráfico ainda não está decidido e deve sair dos números do laboratório. A #38 pede que a experiência seja familiar a quem vem do Windows, inspirada no Zorin sem derivar dele. A #60 trouxe a primeira medição própria de RAM, de navegador, de agentes e de fidelidade de layout. Nela, as fontes métricas livres subiram a igualdade de paginação com a régua de 52% para 67% nos DOCX. O dono decidiu incluir também as fontes substitutas do Zorin, após conferir a licença.
+O dono decidiu primeiro duas edições de cliente, **Lite** e **Comum** (#21, rodada 4), e depois acrescentou a **Escolar**: são três edições. Depois o dono acrescentou a **Workstation** como quarta edição (#21, 17/12/2026; `estacao/quarta-edicao-workstation`), especificada em `estacao/edicao-workstation`. A ideia anterior de três embalagens (leve, Plasma, estado da arte) e a de três edições por uso (ultraleve, portaria, uso diário) foram substituídas. Portaria e periféricos viram perfil escolhido no instalador. O ambiente gráfico ainda não está decidido e deve sair dos números do laboratório. A #38 pede que a experiência seja familiar a quem vem do Windows, inspirada no Zorin sem derivar dele. A #60 trouxe a primeira medição própria de RAM, de navegador, de agentes e de fidelidade de layout. Nela, as fontes métricas livres subiram a igualdade de paginação com a régua de 52% para 67% nos DOCX. O dono decidiu incluir também as fontes substitutas do Zorin, após conferir a licença.
 
 ## 2. Objetivo
 
-Definir as três edições (piso de hardware, desktop, sessão, tema, layouts e fontes) e a forma de decidir o ambiente gráfico por medição em máquinas reais, mantendo no máximo dois ambientes gráficos.
+Definir as edições Lite, Comum e Escolar (a Workstation é definida em `estacao/edicao-workstation`; piso de hardware, desktop, sessão, tema, layouts e fontes) e a forma de decidir o ambiente gráfico por medição em máquinas reais, mantendo no máximo dois ambientes gráficos.
 
 ## 3. Requisitos
 
-- **R1. Três edições.** Lite (2–4 GB de RAM, CPU antiga), Comum (4 GB ou mais) e Escolar. A Escolar tem filtro de DNS mais restrito e perfil de laboratório. Ela é um rótulo de política mais perfil, sem imagem própria (D33, 17/12/2026, `estacao/edicoes-lite-comum-escolar`). Não há quarta edição. Portaria é perfil de uso, definido em `estacao/instalador-e-provisionamento`.
+- **R1. Edições Lite, Comum e Escolar.** Lite (2–4 GB de RAM, CPU antiga), Comum (4 GB ou mais) e Escolar. A Escolar tem filtro de DNS mais restrito e perfil de laboratório. Ela é um rótulo de política mais perfil, sem imagem própria (D33, 17/12/2026, `estacao/edicoes-lite-comum-escolar`). A quarta edição, a Workstation, é decisão do dono (#21, 17/12/2026) e tem spec própria (`estacao/edicao-workstation`; ADR `estacao/quarta-edicao-workstation`). Portaria é perfil de uso, definido em `estacao/instalador-e-provisionamento`.
 - **R16. Escolar.** A edição Escolar usa o ambiente gráfico da Comum ou da Lite, sem desktop novo e sem imagem própria, de modo que há no máximo dois ambientes gráficos para manter (D33). O que a diferencia é o perfil de laboratório (offline, sem instalação, sessões efêmeras) e o filtro de DNS mais restrito. O servidor de filtragem é de `servidores/dns-e-filtragem` e o conteúdo do perfil é de `setores/perfil-escola`. A Escolar é uma edição que se escolhe no instalador, definida em `estacao/instalador-e-provisionamento`. Na estação, o rótulo vira `estacao/politicas/instalar.sh --edicao escolar --perfil <perfil>`. Só o perfil `escola` (aluno) recebe as travas de aluno e a sessão descartável. `escola-professor` e `escola-secretaria` recebem o mesmo conjunto da Comum (D24). No pendrive de teste, a Escolar é uma entrada de menu sobre a candidata Lite, com os mesmos arquivos (`laboratorio/pendrives-de-teste`).
 - **R2. No máximo dois ambientes gráficos.** Candidatos da Lite: Xfce, LXQt. Candidatos da Comum: KDE Plasma, Xfce, GNOME, COSMIC. As combinações em disputa são: (a) Xfce na Lite e Plasma na Comum; (b) LXQt na Lite e Plasma na Comum; (c) um ambiente só nas duas edições.
 - **R3. Lite cabe em 2 GB.** Com o navegador padrão (Chromium) e o WordCraft abertos, a máquina de 2 GB não entra em OOM em 8 horas de uso simulado.
 - **R4. Sessão por hardware.** A Lite mantém X11 estável. O Plasma 6.8 é só Wayland. O instalador testa aceleração OpenGL por hardware antes de propor Plasma/Wayland, e a GPU legada tem política documentada.
 - **R5. GPU legada.** NVIDIA Maxwell, Pascal e Volta usam o ramo 580 ou o `nouveau`, e Turing em diante usa o ramo aberto. A escolha é do instalador, não do usuário. Intel Ivy Bridge ou anterior em Plasma/Wayland é teste obrigatório.
-- **R6. Acessibilidade.** Orca, lupa, alto contraste e teclado funcionam nas três edições, inclusive no instalador com fala. Um usuário real de leitor de tela valida.
-- **R7. Layout familiar ao Windows.** Painel embaixo, menu iniciar à esquerda com busca, bandeja à direita, relógio, alternância de janelas na barra e atalhos equivalentes. Existem de dois a três layouts (Clássico, Moderno e, opcionalmente, Nativo) nas três edições, com o inicial definido por perfil.
+- **R6. Acessibilidade.** Orca, lupa, alto contraste e teclado funcionam em todas as edições, inclusive no instalador com fala. Um usuário real de leitor de tela valida.
+- **R7. Layout familiar ao Windows.** Painel embaixo, menu iniciar à esquerda com busca, bandeja à direita, relógio, alternância de janelas na barra e atalhos equivalentes. Existem de dois a três layouts (Clássico, Moderno e, opcionalmente, Nativo) em todas as edições, com o inicial definido por perfil.
 - **R8. Tema, nome e arte próprios.** Nenhum logotipo, ícone, nome ou arte do Zorin ou da Microsoft. Código GPL do Zorin só entra com o arquivo LICENSE conferido.
 - **R9. Fontes métricas livres.** A imagem inclui Carlito (Calibri), Caladea (Cambria), Liberation e Croscore (Arial, Times New Roman, Courier New e equivalentes), com a regra de fontconfig que liga o nome Microsoft à substituta.
 - **R10. Substitutas do Zorin.** Taquoma (Tahoma) e Springald (Trebuchet MS), em OFL-1.1, entram depois de conferir a licença. Hindoe UI (Segoe UI), Fauxdana (Verdana), Intos (Aptos), Outfit Gothic (Century Gothic) e Smack Dab (Impact) entram só se a licença permitir redistribuir. Cada fonte vai empacotada com os avisos de copyright.
@@ -39,13 +39,13 @@ Definir as três edições (piso de hardware, desktop, sessão, tema, layouts e 
 - **CA8 (R8).** Parecer jurídico sobre marca, trade dress e reuso do código GPL do Zorin registrado.
 - **CA9 (R9, R10).** `fc-match Calibri` retorna Carlito e `fc-match Cambria` retorna Caladea na imagem. A tabela de licenças das fontes substitutas está preenchida com o arquivo de licença de cada uma.
 - **CA10 (R9, R10).** Repetição do teste de layout da #60 (corpus de 99 DOCX de prefeituras, LibreOffice só como régua de laboratório) com as fontes da imagem: mesmo número de páginas em pelo menos 67% dos DOCX (valor com Carlito, Caladea e Tahoma do Wine) e, com Taquoma, Springald e as substitutas de Segoe UI e Verdana, o valor medido é registrado. As fontes usadas no corpus: Arial em 89 documentos, Times New Roman 87, Calibri 68, Tahoma 55, Segoe UI 35, Courier New 32, Verdana 21, Cambria 20.
-- **CA11 (R13).** Tentativa de mudar papel de parede, bloquear tela e painel pela interface falha nas três edições, com a política aplicada.
+- **CA11 (R13).** Tentativa de mudar papel de parede, bloquear tela e painel pela interface falha em todas as edições, com a política aplicada.
 - **CA13 (R16).** A Escolar instalada em VM aplica o filtro de DNS mais restrito e o perfil de laboratório, sem instalar desktop adicional além do usado na Lite ou na Comum. Uma consulta a domínio bloqueado só na Escolar falha nela e passa na Comum.
 - **CA12 (R15).** Resultado do teste de usabilidade registrado com N ≥ 10.
 
 ## 5. Fora de escopo
 
-- Edição "estado da arte" e qualquer quarta edição. COSMIC como padrão, Hyprland e niri: a sugestão da #21 é tratar COSMIC como piloto sem suporte e deixar os compositores tiling de fora, mas o dono não respondeu. As duas edições decididas não os incluem.
+- Edição "estado da arte". A quarta edição, Workstation, está em `estacao/edicao-workstation`. COSMIC como padrão, Hyprland e niri: a sugestão da #21 é tratar COSMIC como piloto sem suporte e deixar os compositores tiling de fora, mas o dono não respondeu. As edições decididas não os incluem.
 - GNOME como desktop, exceto exigência comprovada de um órgão (o app do Intune para Linux exige GNOME).
 - Motor de documentos, associações de arquivo e fidelidade de layout do WordCraft: `aplicativos/beta-apps-artcraft`.
 - Escada de compatibilidade Windows e detecção de `.exe` (Exec Guard): `aplicativos/compatibilidade-windows`. Esta spec só exige que o aviso siga o tema.
@@ -67,5 +67,5 @@ Definir as três edições (piso de hardware, desktop, sessão, tema, layouts e 
 - Quantos layouts oferecer e qual o padrão: sugestão de dois ou três (#38, P2).
 - Aceita Core Fonts como instalação opcional por download, ou só as métricas livres? Depende do parecer jurídico (#38).
 - Como o usuário troca de edição depois de instalado sem reinstalar? (#21, pergunta 7)
-- Matriz de acessibilidade é a mesma nas três edições? (#21, pergunta 6)
+- Matriz de acessibilidade é a mesma em todas as edições? (#21, pergunta 6)
 - Quem mantém o tema comum? Com a equipe mínima, a sugestão é a IA manter e uma pessoa aprovar (#21, pergunta 4).

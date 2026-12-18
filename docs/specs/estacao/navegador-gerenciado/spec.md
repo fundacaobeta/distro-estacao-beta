@@ -37,7 +37,7 @@ Entregar um Chromium com a cara e as travas da Beta, atualizado pelo canal norma
 - **CA6 (R6, R7).** A instalação de extensão fora do catálogo e de PWA fora da lista é bloqueada.
 - **CA7 (R8).** AC interna e AC ICP-Brasil comprovadas em VM. Acesso Kerberos a site de teste concluído. Token de teste reconhecido pelo navegador.
 - **CA8 (R11).** Em VM da edição Escolar, o modo anônimo está bloqueado e um site fora da lista falha. Na Comum, o mesmo site abre.
-- **CA9 (R12, R13).** Nenhuma imagem das três edições contém o pacote do Firefox. Um site legado fora do catálogo de compatibilidade aparece como pendência, e não como exceção de navegador.
+- **CA9 (R12, R13).** Nenhuma imagem das quatro edições contém o pacote do Firefox. Um site legado fora do catálogo de compatibilidade aparece como pendência, e não como exceção de navegador.
 - **CA10 (R14).** Máquina compartilhada entre duas secretarias aplica a interseção em teste.
 - **CA11 (R15, R16).** O arquivo de origem existe e lista a camada de cada chave. Usuário comum não consegue gravar nos arquivos de política.
 - **CA12 (R1, R2).** Teste de comportamento automatizado tenta (a) abrir página de configuração restrita, (b) instalar extensão fora da lista, (c) mudar a página inicial, (d) abrir site fora da lista do perfil legado e (e) acessar site interno com Kerberos. Cada tentativa é bloqueada ou funciona conforme a variante.
