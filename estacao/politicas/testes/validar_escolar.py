@@ -82,7 +82,9 @@ try:
     dif = sorted(k for k in arv["escolar"] if arv["escolar"][k] != arv["escolar-escola"].get(k))
     confere(not dif and set(arv["escolar"]) == set(arv["escolar-escola"]), "Escolar sem --perfil = perfil escola (aluno)")
     ug = arv["escolar"].get("etc/usbguard/rules.d/50-perfil.conf", (b"", 0))[0].decode()
-    confere(ug and not any(l.startswith("allow") and ("08:" in l or "07:" in l) for l in ug.splitlines()), "[escolar aluno] USBGuard sem armazenamento (08) nem impressora USB (07)")
+    alw = [l for l in ug.splitlines() if l.startswith("allow")]
+    confere(ug and not any("07:" in l for l in alw) and [l for l in alw if "08:" in l] == ["allow with-interface equals { 08:*:* }"],
+            "[escolar aluno] USBGuard com armazenamento so como classe 08 pura (so leitura, D23) e sem impressora USB (07)")
     r = instalar(os.path.join(tmp, "ruim"), "--edicao", "escolar", "--perfil", "escola;id")
     confere(r.returncode == 2, "instalar.sh recusa --perfil com caractere invalido")
 finally:

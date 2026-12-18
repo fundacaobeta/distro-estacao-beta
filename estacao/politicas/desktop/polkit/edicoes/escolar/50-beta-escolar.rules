@@ -1,10 +1,10 @@
 // Camada da edicao Escolar (soma-se a 49-beta-travas.rules; nao repete acao dela).
-// Aluno nao cria conexao propria, nao monta disco e nao desliga a maquina do laboratorio.
+// Aluno nao cria conexao propria e nao desliga a maquina do laboratorio. O pendrive removivel monta
+// (so leitura, pela regra udev, D23); disco interno e formatacao seguem negados na 49-beta-travas.rules.
 // Instalado em /etc/polkit-1/rules.d/ somente na edicao Escolar.
 
 var NEGADAS_ESCOLAR = [
   "org.freedesktop.NetworkManager.settings.modify.own",
-  "org.freedesktop.udisks2.",
   "org.freedesktop.login1.power-off",
   "org.freedesktop.login1.reboot",
   "org.freedesktop.login1.hibernate",

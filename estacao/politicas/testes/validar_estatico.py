@@ -247,7 +247,7 @@ ACOES_TI = [
     "org.estacaobeta.rede.configurar", "org.estacaobeta.certificado.instalar-ac",
     "org.freedesktop.udisks2.filesystem-mount-system", "org.freedesktop.udisks2.filesystem-fstab", "org.freedesktop.udisks2.modify-device",
 ]
-ACOES_ESCOLAR = ["org.freedesktop.udisks2.filesystem-mount", "org.freedesktop.login1.power-off", "org.freedesktop.NetworkManager.settings.modify.own"]
+ACOES_ESCOLAR = ["org.freedesktop.login1.power-off", "org.freedesktop.NetworkManager.settings.modify.own"]
 if node:
     harness = os.path.join(RAIZ, "testes/avalia_polkit.js")
     for ed, arqs, acoes in (("comum", ["camada-comum/49-beta-travas.rules"], ACOES_TI),
@@ -266,10 +266,9 @@ if node:
                 continue
             confere(res[a]["ti"] in ("AUTH_SELF_KEEP", "AUTH_SELF", "AUTH_ADMIN", "AUTH_ADMIN_KEEP"), f"polkit [{ed}]: {a} exige autenticacao da TI (resultado: {res[a]['ti']})")
         confere(res["org.exemplo.qualquer"]["aluno"] == "NOT_HANDLED", f"polkit [{ed}]: acao fora da lista nao e tratada")
-        if ed != "escolar":
-            # D23: o pendrive removivel monta (so leitura, pela regra udev); a Beta nao nega o mount comum
-            r2 = subprocess.run([node, harness] + arqs, input=json.dumps(["org.freedesktop.udisks2.filesystem-mount"]), capture_output=True, text=True)
-            confere(json.loads(r2.stdout)["org.freedesktop.udisks2.filesystem-mount"]["aluno"] == "NOT_HANDLED", f"polkit [{ed}]: montar pendrive removivel segue o padrao do udisks (so leitura vem do udev)")
+        # D23: o pendrive removivel monta (so leitura, pela regra udev); a Beta nao nega o mount comum
+        r2 = subprocess.run([node, harness] + arqs, input=json.dumps(["org.freedesktop.udisks2.filesystem-mount"]), capture_output=True, text=True)
+        confere(json.loads(r2.stdout)["org.freedesktop.udisks2.filesystem-mount"]["aluno"] == "NOT_HANDLED", f"polkit [{ed}]: montar pendrive removivel segue o padrao do udisks (so leitura vem do udev)")
 else:
     print("PULOU polkit: sem node, comportamento das regras nao conferido")
 # Sem node, e sempre: nenhuma regra devolve YES nem trata todos como TI
@@ -348,12 +347,11 @@ for ed in ("lite", "comum", "escolar"):
     arqs = arquivos("desktop/usbguard/camada-comum/*.conf") + arquivos(f"desktop/usbguard/edicoes/{ed}/*.conf")
     arqs.sort(key=os.path.basename)
     ug_ed[ed] = [l for p in arqs for l in util(open(p).read())]
-for ed in ("lite", "comum"):
+for ed in ("lite", "comum", "escolar"):
     alw08 = [l for l in ug_ed[ed] if l.startswith("allow") and "08:" in l]
     confere(alw08 == ["allow with-interface equals { 08:*:* }"], f"D23 USBGuard [{ed}]: armazenamento so entra como classe 08 pura (composto ja rejeitado)")
     i08 = next((i for i, l in enumerate(ug_ed[ed]) if l in alw08), -1)
     confere(i08 > max(i for i, l in enumerate(ug_ed[ed]) if l.startswith("reject")), f"D23 USBGuard [{ed}]: o allow de armazenamento vem depois de todo reject")
-confere(not any("08:" in l and l.startswith("allow") for l in ug_ed["escolar"]), "D23 USBGuard [escolar]: segue sem armazenamento (aluno nao monta disco)")
 
 # Simulador minimo do udev: avalia a regra, em ordem, para um disco USB. IMPORT{program} roda de verdade
 # o auxiliar com BETA_USB_DIR e BETA_HOJE de prova.
