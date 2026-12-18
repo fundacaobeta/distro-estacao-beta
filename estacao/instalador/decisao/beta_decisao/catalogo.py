@@ -8,7 +8,9 @@ from .erros import ErroDecisao
 
 RAIZ = Path(__file__).resolve().parents[4]
 CATALOGO_PADRAO = RAIZ / "config" / "nucleo" / "perfis.yaml"
-EDICOES = ("lite", "comum", "escolar")
+EDICOES = ("lite", "comum", "escolar", "workstation")
+# Desktop e imagem de cada edicao que nao tem imagem propria: a Workstation usa a imagem da Comum.
+DESKTOP_WORKSTATION = "comum"
 
 
 class Catalogo:

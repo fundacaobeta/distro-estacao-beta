@@ -39,7 +39,10 @@ def validar_manifesto(m, catalogo):
         erros.append("coerencia: modulos do perfil ausentes de configuracao.modulos")
     if set(c["modulos_sugeridos"]) & set(c["modulos"]):
         erros.append("coerencia: modulo sugerido tambem aparece como aplicado")
-    if c["edicao"] != "escolar" and c["edicao"] != c["edicao_desktop"]:
+    if c["edicao"] == "workstation":
+        if c["edicao_desktop"] != "comum":
+            erros.append("coerencia: a edicao workstation exige edicao_desktop comum")
+    elif c["edicao"] != "escolar" and c["edicao"] != c["edicao_desktop"]:
         erros.append("coerencia: edicao %s exige edicao_desktop igual" % c["edicao"])
     if c["politica"] != {"edicao": c["edicao"], "desktop": c["edicao_desktop"]}:
         erros.append("coerencia: politica diverge da edicao")

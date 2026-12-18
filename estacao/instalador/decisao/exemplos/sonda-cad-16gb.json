@@ -1,0 +1,77 @@
+{
+  "esquema": "beta.sonda/v1",
+  "extras": {
+    "gl_por_hardware": true,
+    "monitores_conectados": null,
+    "perifericos": []
+  },
+  "inventario": {
+    "avisos": [],
+    "coletado_em": "2026-01-15T12:00:00Z",
+    "coletor": {
+      "executou_como_admin": null,
+      "nome": "sintetico",
+      "plataforma": "linux",
+      "versao": "1"
+    },
+    "cpu": {
+      "arquitetura": "x86_64",
+      "cpu_64bits": true,
+      "fabricante": "GenuineIntel",
+      "flags_nivel": {
+        "v1": true,
+        "v2": true,
+        "v3": true,
+        "v4": false
+      },
+      "modelo": "CPU sintetica",
+      "nivel_metodo": "flags",
+      "nivel_x86_64": 3,
+      "nucleos_fisicos": 2,
+      "nucleos_logicos": 4
+    },
+    "discos": [
+      {
+        "barramento": "sata",
+        "tamanho_gb": 256,
+        "tipo": "SSD"
+      }
+    ],
+    "esquema": "beta.inventario/v1",
+    "fabricante": "Sintetico",
+    "firmware": "UEFI",
+    "gpus": [
+      {
+        "driver": "nouveau",
+        "driver_versao": null,
+        "fabricante": "NVIDIA Corporation",
+        "modelo": "GeForce GTX 1650"
+      }
+    ],
+    "id_maquina": "7a94ac55b27280de",
+    "id_origem": "serial",
+    "impressoras": [],
+    "modelo": "Caso de teste",
+    "ram_mb": 15800,
+    "rede": [
+      {
+        "mac": "02:00:00:00:00:01",
+        "tipo": "ethernet"
+      }
+    ],
+    "secure_boot": true,
+    "serial": "EXEMPLO-CAD-0001",
+    "so": {
+      "arquitetura": "x86_64",
+      "build": "6.12",
+      "familia": "linux",
+      "nome": "Sintetico",
+      "versao": "1"
+    },
+    "tpm": {
+      "metodo": "sintetico",
+      "presente": true,
+      "versao": "2.0"
+    }
+  }
+}

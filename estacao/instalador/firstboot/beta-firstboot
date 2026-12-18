@@ -175,7 +175,10 @@ def verificar(raiz):
             raise Recusa("modulo %r nao existe no catalogo da imagem" % mod)
     if not set(p["modulos"]) <= set(c["modulos"]) or set(c["modulos_sugeridos"]) & set(c["modulos"]):
         raise Recusa("modulos incoerentes")
-    if c["edicao"] != "escolar" and c["edicao"] != c["edicao_desktop"]:
+    if c["edicao"] == "workstation":
+        if c["edicao_desktop"] != "comum":
+            raise Recusa("a edicao workstation exige edicao_desktop comum")
+    elif c["edicao"] != "escolar" and c["edicao"] != c["edicao_desktop"]:
         raise Recusa("edicao %s exige edicao_desktop igual" % c["edicao"])
     if c["politica"] != {"edicao": c["edicao"], "desktop": c["edicao_desktop"]}:
         raise Recusa("politica diverge da edicao")
@@ -191,7 +194,7 @@ def verificar(raiz):
 
 
 # ------------------------------------------------------------------ politica
-def aplicar_politica(raiz, edicao):
+def aplicar_politica(raiz, edicao, perfil=None):
     """Roda instalar.sh numa raiz de preparo e sincroniza com o sistema.
 
     Direto em `/` o instalar.sh grava um arquivo em /usr/share/polkit-1/actions, e /usr e somente
@@ -201,7 +204,11 @@ def aplicar_politica(raiz, edicao):
     instalar = os.path.join(raiz, POLITICAS)
     if not os.path.exists(instalar):
         raise OSError("politicas ausentes na imagem: %s" % POLITICAS)
-    cmd = ["bash", instalar, "--edicao", edicao, "--destino"]
+    cmd = ["bash", instalar, "--edicao", edicao]
+    if edicao == "workstation":
+        # a Workstation exige o perfil (excecoes por perfil: namespaces, /srv/dev, teto de USB)
+        cmd += ["--perfil", perfil]
+    cmd += ["--destino"]
     vars_env = os.path.join(raiz, VARS_POLITICA)
     extra = ["--vars", vars_env] if os.path.exists(vars_env) else []
     base_tmp = os.path.join(raiz, "var/tmp")
@@ -303,7 +310,7 @@ def main(argv=None):
     politica = None
     if not a.sem_politica:
         try:
-            politica = aplicar_politica(raiz, c["edicao"])
+            politica = aplicar_politica(raiz, c["edicao"], c["perfil"]["id"])
         except OSError as e:
             print("beta-firstboot: falha ao aplicar a politica: %s" % e, file=sys.stderr)
             return 3

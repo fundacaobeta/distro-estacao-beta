@@ -4,7 +4,8 @@
     "lite_se_ram_nominal_abaixo_gb": 4,
     "cpu_nivel_min_comum": 2,
     "lite_sem_gl_por_hardware": true,
-    "respeitar_preferencia_lite": true
+    "respeitar_preferencia_lite": true,
+    "workstation_ram_nominal_min_gb": 16
   },
   "minimos": {
     "ram_nominal_gb": 2,

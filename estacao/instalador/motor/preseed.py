@@ -82,6 +82,7 @@ def gerar(manifesto_bytes, disco=None, hostname=None, dominio=None, espelho="deb
     L = ["#_preseed_V1",
          "# Preseed da Estacao Beta (Debian 13), GERADO do manifesto beta.instalacao/v1. Nao edite a mao.",
          "# perfil=%s edicao=%s desktop=%s hash_configuracao=%s" % (c["perfil"]["id"], c["edicao"], ed, m["hash_configuracao"]),
+         "# Politica: o beta-firstboot aplica estacao/politicas/instalar.sh --edicao %s%s." % (c["edicao"], (" --perfil " + c["perfil"]["id"]) if c["edicao"] == "workstation" else ""),
          "# Sem segredo neste arquivo: o manifesto nao tem, e a conta da TI so entra com hash crypt(3).",
          "",
          "### Localizacao",

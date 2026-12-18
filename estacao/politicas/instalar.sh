@@ -8,11 +8,11 @@
 #                  [--userns bloquear|permitir] [--perfil ID]
 # Padroes: destino=/ , desktop=ambos, vars=chromium/exemplo.env, base=lida de DESTINO/etc/os-release
 # (Fedora, RHEL e derivados = fedora; o resto = debian). A base escolhe o sysctl de namespace de usuario.
-# --userns bloquear (padrao, D25) instala o sysctl; permitir nao o instala (Flatpak de sistema e o bwrap
-# precisam de namespace de usuario: ver README, secao D25).
+# --userns bloquear (padrao, D25) instala o sysctl. permitir so existe na Workstation com --perfil desenvolvimento (em
+# qualquer outro caso e erro, codigo 2): a Workstation desenvolvimento instala o sysctl proprio, a auditoria e /srv/dev.
 # --perfil so vale nas edicoes Escolar e Workstation.
 # Workstation (spec estacao/edicao-workstation): exige --perfil (por exemplo engenharia-cad). Namespace de usuario, area
-# com execucao (/srv/dev) e auditoria so com --perfil desenvolvimento; --userns permitir com outro perfil e erro. O teto de
+# com execucao (/srv/dev) e auditoria so com --perfil desenvolvimento; --userns permitir fora disso e erro. O teto de
 # prazo da escrita em USB vem de desktop/workstation/usb/prazo-max-por-perfil.conf.
 # --perfil na Escolar (so vale na edicao Escolar, D24 e D33): a Escolar e rotulo de politica mais perfil, sem imagem propria.
 # `escola` (aluno, o padrao: falha fechada) recebe as travas de aluno (navegador com lista de sites, polkit sem
@@ -40,9 +40,14 @@ if [ "$edicao" = workstation ]; then
   # Invariante: so o perfil desenvolvimento abre namespaces de usuario (ADR estacao/workstation-excecoes-as-travas).
   if [ "$perfil" = desenvolvimento ]; then
     [ "$userns_dado" = 1 ] || userns="permitir"
-  elif [ "$userns" = permitir ]; then
-    echo "--userns permitir na Workstation so vale com --perfil desenvolvimento (perfil: $perfil)" >&2; exit 2
   fi
+fi
+case "$userns" in bloquear|permitir) ;; *) echo "--userns: bloquear|permitir" >&2; exit 2;; esac
+# Invariante: --userns permitir so existe na Workstation com o perfil desenvolvimento. Em qualquer outra edicao
+# (lite, comum, escolar) ou perfil e erro, mesmo que o perfil seja dado (ADR estacao/workstation-excecoes-as-travas).
+if [ "$userns" = permitir ]; then
+  [ "$edicao" = workstation ] || { echo "--userns permitir so vale na edicao workstation com --perfil desenvolvimento (edicao: $edicao)" >&2; exit 2; }
+  [ "$perfil" = desenvolvimento ] || { echo "--userns permitir so vale na edicao workstation com --perfil desenvolvimento (perfil: ${perfil:-nenhum})" >&2; exit 2; }
 fi
 case "$perfil" in *[!a-z0-9-]*) echo "perfil invalido: $perfil" >&2; exit 2;; esac
 # Rotulo efetivo das travas: professor e secretaria na Escolar saem como a Comum (D24); o resto, como veio.
@@ -55,7 +60,6 @@ if [ -z "$base" ]; then
   base=debian
   if [ -f "$D/etc/os-release" ] && grep -qiE '^ID(_LIKE)?=.*(fedora|rhel|centos|almalinux|rocky)' "$D/etc/os-release"; then base=fedora; fi
 fi
-case "$userns" in bloquear|permitir) ;; *) echo "--userns: bloquear|permitir" >&2; exit 2;; esac
 case "$base" in debian|fedora) ;; *) echo "base invalida: $base (debian|fedora)" >&2; exit 2;; esac
 # mkdir + install em vez de "install -D": funciona tambem no macOS (BSD) ao testar
 inst() { mkdir -p "$(dirname "$D$3")"; install -m "$1" "$2" "$D$3"; }

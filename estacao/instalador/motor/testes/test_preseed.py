@@ -22,6 +22,20 @@ def manifesto_debian(perfil="administrativo", ram_mb=1900, nivel=2, **kw):
     return (json.dumps(planejar(S.maquina(ram_mb=ram_mb, nivel=nivel), perfil, base="debian", **kw), indent=2, sort_keys=True) + "\n").encode()
 
 
+class TestWorkstation(unittest.TestCase):
+    def test_workstation_usa_o_desktop_da_comum_e_anuncia_o_perfil(self):
+        m = planejar(S.maquina(ram_mb=15800, nivel=3, gpus=(S.GPU_NVIDIA,)), "engenharia-cad", base="debian")
+        self.assertEqual(m["configuracao"]["edicao"], "workstation")
+        txt = P.gerar((json.dumps(m, indent=2, sort_keys=True) + "\n").encode())
+        self.assertIn("edicao=workstation desktop=comum", txt)
+        self.assertIn("instalar.sh --edicao workstation --perfil engenharia-cad", txt)
+        self.assertIn("tasksel/first multiselect standard, kde-desktop", txt)
+        # as chaves continuam todas na lista oficial
+        oficiais = P.chaves_oficiais()
+        for _, chave, _, _ in P.linhas_de_chave(txt):
+            self.assertIn(chave, oficiais)
+
+
 class TestChavesOficiais(unittest.TestCase):
     def setUp(self):
         self.txt = P.gerar(manifesto_debian(), disco="/dev/sda", repo_apt="https://apt.exemplo.invalid/debian trixie main",

@@ -90,7 +90,11 @@ log "raiz de preparo: $DESTINO"
 # 4. Politica da edicao: interface existente, sem reescrever. Aqui ela so e RENDERIZADA na raiz de
 # preparo (confere que a edicao tem politica e mostra o que entra). No sistema instalado quem a aplica
 # e o beta-firstboot, depois de validar o manifesto; por isso a entrega (passo 8) nao copia estes arquivos.
-bash "$RAIZ/estacao/politicas/instalar.sh" --edicao "$EDICAO" --destino "$DESTINO" >/dev/null
+if [ "$EDICAO" = workstation ]; then
+  bash "$RAIZ/estacao/politicas/instalar.sh" --edicao "$EDICAO" --perfil "$PERFIL" --destino "$DESTINO" >/dev/null
+else
+  bash "$RAIZ/estacao/politicas/instalar.sh" --edicao "$EDICAO" --destino "$DESTINO" >/dev/null
+fi
 log "politica da edicao $EDICAO renderizada na raiz de preparo (o beta-firstboot a aplica no sistema)"
 
 # 5. Pacote de configuracao do tenant (gerar_pacote.py) e configuracao composta da maquina (compor.py).

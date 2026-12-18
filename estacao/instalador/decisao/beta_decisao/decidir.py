@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 import yaml
 
 from . import hardware
-from .catalogo import EDICOES
+from .catalogo import DESKTOP_WORKSTATION, EDICOES
 from .erros import ErroDecisao
 
 ESQUEMA = "beta.instalacao/v1"
@@ -89,10 +89,28 @@ def sugerir_edicao_hardware(hw, regras):
     return ("lite" if motivos else "comum"), motivos
 
 
+def workstation_atende(perfil, hw, regras):
+    """True se o hardware leva a Workstation para este perfil: RAM nominal de 16 GB ou mais, a GPU que o
+    perfil exige (dedicada: tem de ser reconhecida como dedicada; integrada: qualquer GPU) e o desktop da Comum."""
+    ram = hw["ram_nominal_gb"]
+    if ram is None or ram < regras["edicao"]["workstation_ram_nominal_min_gb"]:
+        return False
+    if sugerir_edicao_hardware(hw, regras)[0] != "comum":
+        return False
+    gpu = perfil["gpu"]
+    if gpu == "dedicada":
+        return hw["gpu_tipo"] == "dedicada"
+    if gpu == "integrada":
+        return hw["n_gpus"] > 0
+    return True
+
+
 def sugerir_edicao(perfil, hw, regras):
     """Edicao sugerida para um perfil: (edicao, edicao_desktop, edicao_hardware, motivos)."""
     ed_hw, motivos = sugerir_edicao_hardware(hw, regras)
     pref = perfil["edicao_preferida"]
+    if pref == "workstation" and workstation_atende(perfil, hw, regras):
+        return "workstation", DESKTOP_WORKSTATION, ed_hw, motivos
     if pref == "escolar":
         return "escolar", ed_hw, ed_hw, motivos
     if pref == "lite" and regras["edicao"]["respeitar_preferencia_lite"]:
@@ -146,8 +164,14 @@ def avaliar_avisos(perfil_id, perfil, hw, regras, base, tenant, edicao, edicao_h
         av.append(_av("bios_legado", "info", "firmware BIOS legado: sem Secure Boot"))
     if perfil["dados"] in ("sensivel", "sigiloso") and hw["tpm"] in ("ausente", "desconhecido"):
         av.append(_av("tpm_ausente_dados_sensiveis", "aviso", "perfil de dados %s sem TPM detectado: criptografia de disco sem selo de hardware" % perfil["dados"]))
-    if perfil["edicao_preferida"] == "comum" and edicao == "lite":
+    pref = perfil["edicao_preferida"]
+    if pref == "comum" and edicao == "lite":
         av.append(_av("edicao_abaixo_da_preferida", "aviso", "o perfil prefere a edicao comum e o hardware leva a lite"))
+    if pref == "workstation" and edicao != "workstation":
+        av.append(_av("edicao_abaixo_da_preferida", "aviso", "o perfil prefere a edicao workstation e o hardware leva a %s" % edicao))
+    min_ws = regras["edicao"]["workstation_ram_nominal_min_gb"]
+    if (pref == "workstation" or edicao == "workstation") and ram is not None and ram < min_ws:
+        av.append(_av("ram_abaixo_do_minimo_workstation", "aviso", "RAM nominal %d GB abaixo dos %d GB da edicao workstation" % (ram, min_ws)))
     if tenant.get("esfera") and tenant["esfera"] not in perfil["esferas"]:
         av.append(_av("perfil_fora_da_esfera", "bloqueio", "o perfil %s nao existe para a esfera %s" % (perfil_id, tenant["esfera"])))
     ep = tenant.get("endpoint_implantacao")
@@ -190,7 +214,7 @@ def decidir(sonda, catalogo, regras, perfil_id, tenant, via, descoberta="serie",
         if not (justificativa or "").strip():
             raise ErroDecisao("forcar a edicao exige justificativa", "justificativa_ausente")
         edicao = edicao_forcada
-        desktop = ed_hw if edicao == "escolar" else edicao
+        desktop = ed_hw if edicao == "escolar" else (DESKTOP_WORKSTATION if edicao == "workstation" else edicao)
         forca = {"de": edicao_sug, "para": edicao, "justificativa": justificativa.strip()}
 
     sug = [m for m in hardware.modulos_detectados(hw, regras)
@@ -207,7 +231,7 @@ def decidir(sonda, catalogo, regras, perfil_id, tenant, via, descoberta="serie",
         "motivos_edicao_hardware": motivos,
         "base": base,
         "motor": regras["bases"][base]["motor"],
-        "imagem": {"ref": regras["imagem_modelo"].format(base=base, edicao_desktop=desktop)},
+        "imagem": {"ref": regras["imagem_modelo"].format(base=base, edicao_desktop=("workstation" if edicao == "workstation" else desktop))},
         "perfil": {
             "id": perfil_id,
             "familia": perfil["familia"],

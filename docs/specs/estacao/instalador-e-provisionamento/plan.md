@@ -61,6 +61,7 @@ Este plano **define** o contrato de perfil de uso.
 - O manifesto ganhou `hardware.gpu_tipo` (`integrada`, `dedicada` ou `desconhecida`) e `origem.dhcp_opcao`. O perfil de inventário é `beta.inventario.perfil/v1`.
 - O selo detecta adulteração, mas não impede quem tem root de refazê-lo. Só a assinatura impede. Até ela existir, o firstboot recusa manifesto marcado `assinado`.
 - Arquivos em `/usr` (ex.: `org.estacaobeta.policy` do polkit) precisam vir na imagem (`estacao/instalador/firstboot/Containerfile.trecho`). O firstboot lista o que faltar em `usr_pendente_na_imagem`.
+- Workstation (R17): `decidir.workstation_atende` decide pela RAM nominal (regra `workstation_ram_nominal_min_gb`), pela GPU do perfil (`gpu_tipo` do manifesto) e por `sugerir_edicao_hardware == comum`. O manifesto fixa `edicao_desktop: comum` e os validadores (`validar.py`, firstboot) recusam outro valor. O firstboot e `motor/instalar.sh` passam `--perfil` ao `instalar.sh`; o preseed só registra a chamada num comentário, porque quem aplica a política é o firstboot. Achado: o firstboot ainda não passa `--perfil` na Escolar, então `escola-professor` e `escola-secretaria` recebem as travas de aluno por falha fechada; fica como pendência.
 - Em aberto `[humano]`: o boot real (GRUB, composefs, SELinux, que pode exigir `restorecon` nos arquivos entregues), x86-64, AlmaLinux 10 e a ISO do Debian com o preseed (`motor/preseed.py`).
 
 ## 4. Decisões

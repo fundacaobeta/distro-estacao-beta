@@ -14,8 +14,8 @@
       "additionalProperties": false,
       "required": ["edicao", "edicao_desktop", "edicao_sugerida_hardware", "motivos_edicao_hardware", "base", "motor", "imagem", "perfil", "modulos", "modulos_sugeridos", "disco", "tenant", "politica", "catalogo_sha256", "hardware", "avisos"],
       "properties": {
-        "edicao": { "enum": ["lite", "comum", "escolar"] },
-        "edicao_desktop": { "enum": ["lite", "comum"], "description": "Desktop e imagem usados. A Escolar usa o desktop da Lite ou da Comum conforme o hardware." },
+        "edicao": { "enum": ["lite", "comum", "escolar", "workstation"] },
+        "edicao_desktop": { "enum": ["lite", "comum"], "description": "Desktop e imagem usados. A Escolar usa o desktop da Lite ou da Comum conforme o hardware. A Workstation usa sempre o desktop da Comum, com imagem propria (tag workstation)." },
         "edicao_sugerida_hardware": { "enum": ["lite", "comum"] },
         "motivos_edicao_hardware": { "type": "array", "items": { "type": "string" } },
         "base": { "enum": ["fedora-bootc", "alma-atomic", "debian"] },
@@ -58,7 +58,7 @@
             "nucleo_versao": { "type": "string" }
           }
         },
-        "politica": { "type": "object", "additionalProperties": false, "required": ["edicao", "desktop"], "properties": { "edicao": { "enum": ["lite", "comum", "escolar"] }, "desktop": { "enum": ["lite", "comum"] } } },
+        "politica": { "type": "object", "additionalProperties": false, "required": ["edicao", "desktop"], "properties": { "edicao": { "enum": ["lite", "comum", "escolar", "workstation"] }, "desktop": { "enum": ["lite", "comum"] } } },
         "catalogo_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "hardware": {
           "type": "object", "additionalProperties": false,
@@ -103,7 +103,7 @@
           "oneOf": [
             { "type": "null" },
             { "type": "object", "additionalProperties": false, "required": ["de", "para", "justificativa"],
-              "properties": { "de": { "enum": ["lite", "comum", "escolar"] }, "para": { "enum": ["lite", "comum", "escolar"] }, "justificativa": { "type": "string", "minLength": 1 } } }
+              "properties": { "de": { "enum": ["lite", "comum", "escolar", "workstation"] }, "para": { "enum": ["lite", "comum", "escolar", "workstation"] }, "justificativa": { "type": "string", "minLength": 1 } } }
           ]
         }
       }

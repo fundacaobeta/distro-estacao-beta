@@ -496,11 +496,26 @@ try:
                 f = os.path.join(d, rel_)
                 confere(os.path.isfile(f) and stat.S_IMODE(os.stat(f).st_mode) == modo, f"instalar.sh instala {rel_} ({oct(modo)})")
             confere(os.path.isdir(os.path.join(d, "etc/beta/usb-escrita.d")), "instalar.sh cria /etc/beta/usb-escrita.d para as excecoes do tenant")
-    d = os.path.join(tmp2, "permitir"); os.makedirs(os.path.join(d, "etc"))
-    r = subprocess.run(["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", "comum", "--sem-chromium", "--destino", d, "--userns", "permitir"], capture_output=True, text=True)
-    confere(r.returncode == 0 and not os.path.exists(os.path.join(d, "etc/sysctl.d/50-beta-userns.conf")), "instalar.sh --userns permitir nao instala o sysctl de userns")
-    r = subprocess.run(["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", "comum", "--sem-chromium", "--destino", d, "--userns", "talvez"], capture_output=True, text=True)
-    confere(r.returncode != 0, "instalar.sh rejeita --userns invalido")
+    # Invariante (ADR estacao/workstation-excecoes-as-travas): --userns permitir so vale na Workstation com o perfil desenvolvimento.
+    def inst_userns(nome, edicao, perfil, userns="permitir"):
+        d = os.path.join(tmp2, nome); os.makedirs(os.path.join(d, "etc"))
+        cmd = ["bash", os.path.join(RAIZ, "instalar.sh"), "--edicao", edicao, "--sem-chromium", "--destino", d, "--userns", userns]
+        if perfil:
+            cmd += ["--perfil", perfil]
+        return subprocess.run(cmd, capture_output=True, text=True), d
+    for edicao, perfil in (("comum", None), ("comum", "desenvolvimento"), ("lite", None), ("lite", "desenvolvimento"),
+                           ("escolar", "escola"), ("escolar", "desenvolvimento"), ("workstation", "engenharia-cad")):
+        r, d = inst_userns(f"recusa-{edicao}-{perfil}", edicao, perfil)
+        confere(r.returncode == 2 and "--userns permitir so vale" in r.stderr and not os.path.exists(os.path.join(d, "etc/sysctl.d")),
+                f"instalar.sh recusa --userns permitir com edicao={edicao} perfil={perfil or 'nenhum'} (codigo {r.returncode}), sem gravar nada")
+    r, d = inst_userns("ws-dev", "workstation", "desenvolvimento")
+    alvo = os.path.join(d, "etc/sysctl.d/50-beta-userns.conf")
+    confere(r.returncode == 0 and os.path.isfile(alvo) and os.path.isfile(os.path.join(d, "etc/audit/rules.d/50-beta-userns.rules")),
+            "instalar.sh aceita --userns permitir na Workstation com perfil desenvolvimento (sysctl de desenvolvimento e auditoria)")
+    r, d = inst_userns("comum-bloquear", "comum", None, "bloquear")
+    confere(r.returncode == 0, "instalar.sh aceita --userns bloquear na Comum")
+    r, d = inst_userns("talvez", "comum", None, "talvez")
+    confere(r.returncode == 2 and "bloquear|permitir" in r.stderr, "instalar.sh rejeita --userns invalido")
 finally:
     shutil.rmtree(tmp2, ignore_errors=True)
 

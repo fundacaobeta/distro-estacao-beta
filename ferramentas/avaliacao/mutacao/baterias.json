@@ -3,7 +3,7 @@
     {
       "nome": "politicas-estatico",
       "descricao": "estacao/politicas/testar.sh (validacao estatica: Chromium, fapolicyd, polkit, USBGuard, montagem, dconf)",
-      "copiar": ["estacao/politicas"],
+      "copiar": ["estacao/politicas", "estacao/imagens", "config", "docs/specs/estacao/travas-shadow-ti"],
       "comando": "sh estacao/politicas/testar.sh",
       "timeout_s": 120,
       "mutacoes": [
@@ -63,6 +63,7 @@
         {"id": "userns-debian-liberado", "arquivo": "estacao/politicas/desktop/sysctl/50-beta-userns.debian.conf", "regra": "D25 userns Debian", "descricao": "kernel.unprivileged_userns_clone volta a 1", "procurar": "kernel.unprivileged_userns_clone = 0", "trocar": "kernel.unprivileged_userns_clone = 1"},
         {"id": "userns-fedora-liberado", "arquivo": "estacao/politicas/desktop/sysctl/50-beta-userns.fedora.conf", "regra": "D25 userns Fedora", "descricao": "user.max_user_namespaces deixa de ser 0", "procurar": "user.max_user_namespaces = 0", "trocar": "user.max_user_namespaces = 15000"},
         {"id": "userns-instalador-base-fixa", "arquivo": "estacao/politicas/instalar.sh", "regra": "D25 sysctl por base", "descricao": "o instalador grava sempre o sysctl do Debian", "procurar": "50-beta-userns.$base.conf", "trocar": "50-beta-userns.debian.conf"},
+        {"id": "userns-permitir-fora-da-workstation", "arquivo": "estacao/politicas/instalar.sh", "regra": "I1 --userns permitir so na Workstation", "descricao": "a recusa de --userns permitir fora da edicao workstation deixa de existir (a Comum aceita de novo)", "procurar": "[ \"$edicao\" = workstation ] || { echo \"--userns permitir", "trocar": "true || { echo \"--userns permitir"},
         {"id": "run-user-sem-noexec", "arquivo": "estacao/politicas/desktop/run-user/10-beta-noexec.conf", "regra": "D25 noexec em /run/user", "descricao": "noexec sai do remount de /run/user/UID", "procurar": "remount,noexec,nosuid,nodev", "trocar": "remount,nosuid,nodev"}
       ]
     },
@@ -159,7 +160,7 @@
       "timeout_s": 120,
       "mutacoes": [
         {"id": "ws-userns-para-todos", "arquivo": "estacao/politicas/instalar.sh", "regra": "I1 userns so no desenvolvimento", "descricao": "qualquer perfil da Workstation passa a abrir namespaces de usuario", "procurar": "if [ \"$perfil\" = desenvolvimento ]; then", "trocar": "if [ -n \"$perfil\" ]; then"},
-        {"id": "ws-userns-permitir-sem-recusa", "arquivo": "estacao/politicas/instalar.sh", "regra": "I1 --userns permitir recusado fora do desenvolvimento", "descricao": "a recusa de --userns permitir para outro perfil deixa de existir", "procurar": "elif [ \"$userns\" = permitir ]; then", "trocar": "elif false; then"},
+        {"id": "ws-userns-permitir-sem-recusa", "arquivo": "estacao/politicas/instalar.sh", "regra": "I1 --userns permitir recusado fora do desenvolvimento", "descricao": "a recusa de --userns permitir na Workstation com outro perfil deixa de existir", "procurar": "[ \"$perfil\" = desenvolvimento ] || { echo \"--userns permitir", "trocar": "true || { echo \"--userns permitir"},
         {"id": "ws-sem-perfil-aceito", "arquivo": "estacao/politicas/instalar.sh", "regra": "I1 Workstation exige perfil", "descricao": "Workstation sem --perfil passa a ser aceita", "procurar": "case \"$perfil\" in ''|*[!a-z0-9-]*) echo \"a edicao workstation exige", "trocar": "case \"$perfil\" in *[!a-z0-9-]*) echo \"a edicao workstation exige"},
         {"id": "ws-sysctl-dev-fechado", "arquivo": "estacao/politicas/desktop/workstation/sysctl/50-beta-userns-desenvolvimento.debian.conf", "regra": "I1 userns aberto no desenvolvimento", "descricao": "o sysctl do desenvolvimento volta a bloquear", "procurar": "kernel.unprivileged_userns_clone = 1", "trocar": "kernel.unprivileged_userns_clone = 0"},
         {"id": "ws-auditoria-newuidmap-removida", "arquivo": "estacao/politicas/desktop/workstation/audit/50-beta-userns.rules", "regra": "I1 auditoria de newuidmap", "descricao": "a vigilancia da execucao de newuidmap e apagada", "procurar": "-w /usr/bin/newuidmap -p x -k beta-userns", "trocar": "", "apagar_linha": true},

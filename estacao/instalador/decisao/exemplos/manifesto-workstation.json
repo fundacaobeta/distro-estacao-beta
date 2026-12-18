@@ -1,0 +1,90 @@
+{
+  "assinatura": {
+    "estado": "nao-assinado",
+    "prevista": {
+      "algoritmo": "minisign (Ed25519)",
+      "chave": "publica do tenant (ou da Beta), fixada no nucleo.lock do tenant; nunca na midia",
+      "escopo": "bytes canonicos de `configuracao` (JSON com chaves ordenadas, sem espacos) e hash_configuracao",
+      "verificador": "o motor recusa manifesto com assinatura invalida antes de tocar no disco"
+    },
+    "valor": null
+  },
+  "configuracao": {
+    "avisos": [],
+    "base": "fedora-bootc",
+    "catalogo_sha256": "e90ee01e8094fde86575b47f3ac5e9f403dc14685536bcb81979e6df998d27b7",
+    "disco": {
+      "alvo": "auto",
+      "apagar": true,
+      "esquema": "gpt",
+      "sistema_arquivos": "xfs"
+    },
+    "edicao": "workstation",
+    "edicao_desktop": "comum",
+    "edicao_sugerida_hardware": "comum",
+    "hardware": {
+      "cpu_nivel": 3,
+      "disco_tipo": "ssd",
+      "disco_total_gb": 256,
+      "firmware": "UEFI",
+      "gl_por_hardware": true,
+      "gpu_classe": "nvidia",
+      "gpu_tipo": "dedicada",
+      "ram_nominal_gb": 16,
+      "secure_boot": "sim",
+      "tpm": "2.0"
+    },
+    "imagem": {
+      "ref": "registro.exemplo.invalid/estacao-beta/fedora-bootc:workstation"
+    },
+    "modulos": [
+      "assinador",
+      "multimonitor",
+      "plotter"
+    ],
+    "modulos_sugeridos": [],
+    "motivos_edicao_hardware": [],
+    "motor": "bootc",
+    "perfil": {
+      "apps": [
+        "artcraft-cadcraft",
+        "freecad",
+        "librecad",
+        "artcraft-pdfcraft"
+      ],
+      "dados": "comum",
+      "familia": "engenharia",
+      "gpu": "dedicada",
+      "id": "engenharia-cad",
+      "modulos": [
+        "plotter",
+        "multimonitor",
+        "assinador"
+      ],
+      "ram_min_gb": 16,
+      "rede": "padrao",
+      "sessao": "pessoal"
+    },
+    "politica": {
+      "desktop": "comum",
+      "edicao": "workstation"
+    },
+    "tenant": {
+      "canal": "piloto",
+      "endpoint_implantacao": "https://implantacao.betim-exemplo.mg.gov.br",
+      "ibge": "3106705",
+      "nucleo_versao": "1.0.0",
+      "orgao": "prefeitura-betim-exemplo"
+    }
+  },
+  "esquema": "beta.instalacao/v1",
+  "hash_configuracao": "caa4458e753564984588f41f6fa318abb73ee80d7133d425356597c38e3657b0",
+  "origem": {
+    "descoberta": "serie",
+    "edicao_forcada": null,
+    "gerado_em": "2026-01-15T12:00:00Z",
+    "id_maquina": "7a94ac55b27280de",
+    "operador": "precadastro",
+    "via": "precadastro"
+  }
+}

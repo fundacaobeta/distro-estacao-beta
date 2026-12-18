@@ -108,6 +108,32 @@ class TestCaminhoFeliz(Base):
         self.assertFalse(list(Path(self.raiz, "var/tmp").glob("beta-firstboot.*")), "sobrou raiz de preparo")
         self.assertFalse(list(Path(self.raiz).rglob("*.beta-novo")))
 
+    def test_workstation_repassa_perfil_ao_instalar_sh(self):
+        # perfil engenharia-cad: Workstation sem namespaces de usuario; desenvolvimento: com namespaces, auditoria e /srv/dev
+        sys.path.insert(0, str(RAIZ / "estacao" / "instalador" / "decisao" / "testes"))
+        import sinteticos as S
+        from _comum import planejar
+        casos = (("engenharia-cad", S.maquina(ram_mb=15800, nivel=3, gpus=(S.GPU_NVIDIA,)), False),
+                 ("desenvolvimento", S.maquina(ram_mb=15800, nivel=3, gpus=(S.GPU_INTEL,)), True))
+        for perfil, sonda, dev in casos:
+            with self.subTest(perfil):
+                m = planejar(sonda, perfil, base="fedora-bootc")
+                self.assertEqual(m["configuracao"]["edicao"], "workstation")
+                raiz = montar_raiz(m)
+                self.addCleanup(shutil.rmtree, raiz, True)
+                r = rodar(raiz)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual(Path(raiz, "etc/estacao-beta/perfil").read_text().strip(), perfil)
+                self.assertEqual(Path(raiz, "etc/audit/rules.d/50-beta-userns.rules").exists(), dev)
+                self.assertEqual(Path(raiz, "etc/systemd/system/srv-dev.mount").exists(), dev)
+                self.assertEqual(json.loads(Path(raiz, fb.PERFIL).read_text())["edicao"], "workstation")
+
+    def test_workstation_com_desktop_lite_e_recusada(self):
+        self.m["configuracao"]["edicao"] = "workstation"
+        self.m["configuracao"]["politica"] = {"edicao": "workstation", "desktop": self.m["configuracao"]["edicao_desktop"]}
+        regravar(self.raiz, self.m, refazer_hash=True, refazer_selo=True)
+        self.recusado(rodar(self.raiz), "workstation exige edicao_desktop comum")
+
     def test_roda_uma_vez(self):
         self.assertEqual(rodar(self.raiz).returncode, 0)
         Path(self.raiz, "etc/chromium/policies/managed/50-edicao.json").write_text("{}")  # mudanca local

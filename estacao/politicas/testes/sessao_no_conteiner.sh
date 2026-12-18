@@ -28,7 +28,7 @@ como() { su -l "$1" -c "$2" 2>/dev/null; }   # sessao curta
 
 preparar() {
   [ "$(systemctl is-system-running 2>/dev/null)" != offline ] || { echo "systemd nao e o PID 1"; exit 2; }
-  bash "$POL/instalar.sh" --edicao escolar --perfil escola --sem-chromium --userns permitir --destino / >/dev/null || { echo "instalar.sh falhou"; exit 2; }
+  bash "$POL/instalar.sh" --edicao escolar --perfil escola --sem-chromium --destino / >/dev/null || { echo "instalar.sh falhou"; exit 2; }
   systemd-sysusers
   for u in aluno convidado; do id "$u" >/dev/null 2>&1 || useradd -m -s /bin/bash "$u"; usermod -aG beta-aluno "$u"; done
   id professor >/dev/null 2>&1 || useradd -m -s /bin/bash professor
