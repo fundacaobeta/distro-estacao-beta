@@ -1,0 +1,6 @@
+# Rede de gestão do tenant. O tenant substitui este arquivo (repositório do tenant, gestao/configuracao-como-codigo).
+# Padrão fecha o SSH para qualquer origem que não seja o próprio servidor.
+define REDE_GESTAO_V4 = { 127.0.0.0/8 }
+define REDE_GESTAO_V6 = { ::1 }
+# Nós do cluster Swarm (portes M e G). Vazio no porte P (um nó só).
+define REDE_CLUSTER_V4 = { 127.0.0.0/8 }

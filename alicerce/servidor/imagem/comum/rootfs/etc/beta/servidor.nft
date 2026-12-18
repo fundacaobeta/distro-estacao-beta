@@ -1,0 +1,30 @@
+# Firewall do host da edição servidor. A tabela é só da Beta: o Docker mantém as dele (iptables-nft),
+# e este arquivo nunca usa "flush ruleset". Recarregar = apagar e recriar só a tabela beta_servidor.
+include "/etc/beta/rede-gestao.nft"
+
+table inet beta_servidor
+delete table inet beta_servidor
+
+table inet beta_servidor {
+    set gestao4 { type ipv4_addr; flags interval; elements = $REDE_GESTAO_V4 }
+    set gestao6 { type ipv6_addr; flags interval; elements = $REDE_GESTAO_V6 }
+    set cluster4 { type ipv4_addr; flags interval; elements = $REDE_CLUSTER_V4 }
+
+    chain entrada {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iifname "lo" accept
+        icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } limit rate 20/second accept
+        icmpv6 type { echo-request, destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+        # SSH só pela rede de gestão. Nenhuma outra porta do host fica aberta.
+        tcp dport 22 ip saddr @gestao4 ct state new accept
+        tcp dport 22 ip6 saddr @gestao6 ct state new accept
+        # Swarm entre nós (M e G). Com o conjunto padrão (só loopback) não abre nada para a rede.
+        tcp dport 2377 ip saddr @cluster4 accept
+        tcp dport 7946 ip saddr @cluster4 accept
+        udp dport 7946 ip saddr @cluster4 accept
+        udp dport 4789 ip saddr @cluster4 accept
+        log prefix "beta-servidor-negado " limit rate 5/minute counter drop
+    }
+}

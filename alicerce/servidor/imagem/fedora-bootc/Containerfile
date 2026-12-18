@@ -1,0 +1,42 @@
+# Estação Beta, edição servidor, base Fedora bootc 43. Sem desktop. Imagem bootc de verdade (atualização atômica e rollback).
+# Contexto de build: o diretório imagem/ (use: -f fedora-bootc/Containerfile .)
+# A base final do servidor segue o laboratório de estacao/base-da-distro (ainda Proposto). Esta e a Debian têm a mesma
+# camada comum (comum/rootfs) e o mesmo verificador (verificar-servidor).
+ARG BASE=quay.io/fedora/fedora-bootc:43@sha256:836e4f50ba2840c7bd01639ebcddc3f85b9e1c32388d83442065a216b133aff7
+FROM ${BASE} AS servidor
+ARG WAZUH_REPO=https://packages.wazuh.com/production/5.x/yum/
+ARG WAZUH_CHAVE=0DCFCA5547B19D2A6099506096B3EE5F29111145
+
+# Docker Engine do Fedora (moby-engine, Apache-2.0): o Dokploy precisa de Docker Swarm, que o Podman não tem.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        moby-engine docker-compose openssh-server sudo nftables iptables-nft \
+        chrony restic fail2ban-server audit \
+        policycoreutils-python-utils libpwquality gnupg2 curl \
+    && dnf clean all
+
+RUN curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH -o /tmp/wazuh.key \
+    && mkdir -p -m 700 /tmp/gh && GNUPGHOME=/tmp/gh gpg --show-keys --with-colons /tmp/wazuh.key | awk -F: '$1=="fpr"{print $10; exit}' | grep -qx "${WAZUH_CHAVE}" \
+    && rpm --import /tmp/wazuh.key && rm /tmp/wazuh.key \
+    && printf '[wazuh]\nname=Wazuh 5\nbaseurl=%s\ngpgcheck=1\ngpgkey=https://packages.wazuh.com/key/GPG-KEY-WAZUH\nenabled=1\n' "${WAZUH_REPO}" > /etc/yum.repos.d/wazuh.repo \
+    && dnf install -y --setopt=install_weak_deps=False wazuh-agent \
+    && dnf clean all
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then dnf install -y --setopt=install_weak_deps=False ${PACOTE_EXTRA} && dnf clean all; fi
+
+COPY comum/rootfs/ /
+COPY fedora-bootc/wazuh-agent.service /usr/lib/systemd/system/wazuh-agent.service
+# Em bootc /home é um link para /var/home, que só existe no sistema em execução: o diretório da conta nasce no primeiro boot (tmpfiles).
+RUN systemd-sysusers && printf 'd /var/home/beta-admin 0700 beta-admin beta-admin - -\n' > /usr/lib/tmpfiles.d/beta-servidor-home.conf \
+    && systemd-tmpfiles --create /usr/lib/tmpfiles.d/beta-servidor.conf \
+    && chmod 0755 /etc/ssh/authorized_keys.d && chmod 0440 /etc/sudoers.d/10-beta-gestao \
+    && rm -f /etc/audit/rules.d/audit.rules \
+    && if [ "$(uname -m)" = x86_64 ]; then cp /usr/share/beta/audit-x86_64.rules /etc/audit/rules.d/15-beta-x86_64.rules; fi \
+    && /usr/libexec/beta/endurecer-cis \
+    && systemctl enable sysctl-reapply-network.service \
+    && systemctl enable beta-nftables.service sshd.service auditd.service docker.service chronyd.service fail2ban.service \
+        beta-backup.timer \
+    && mkdir -p /etc/systemd/system/multi-user.target.wants \
+    && ln -s /usr/lib/systemd/system/wazuh-agent.service /etc/systemd/system/multi-user.target.wants/wazuh-agent.service \
+    && systemctl set-default multi-user.target
+RUN /usr/libexec/beta/verificar-servidor && bootc container lint

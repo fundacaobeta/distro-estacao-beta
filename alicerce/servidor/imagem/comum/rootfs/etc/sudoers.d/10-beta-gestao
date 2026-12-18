@@ -1,0 +1,4 @@
+# Quem entra pela chave SSH vira root pelo sudo, e o sudo registra tudo (auditd e journal).
+# Senha de usuário não existe (conta travada), então a reautenticação é a própria chave SSH.
+Defaults use_pty, logfile="/var/log/sudo.log"
+%beta-gestao ALL=(ALL:ALL) NOPASSWD: ALL

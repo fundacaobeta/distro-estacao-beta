@@ -1,0 +1,8 @@
+#!/bin/sh
+# Backup restic. RESTIC_REPOSITORY e RESTIC_PASSWORD_FILE vêm de /etc/beta/restic.env (escrito pelo provisionamento).
+# Os volumes dos apps e o dump do Postgres do Dokploy entram pelo módulo backup do OpenTofu, não aqui.
+set -eu
+restic cat config >/dev/null 2>&1 || restic init
+grep -v '^[[:space:]]*#' /etc/beta/backup-caminhos | grep -v '^[[:space:]]*$' | while read -r c; do [ -e "$c" ] && echo "$c"; done \
+  | restic backup --files-from - --tag beta-servidor --one-file-system
+restic forget --tag beta-servidor --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

@@ -1,0 +1,71 @@
+# Estação Beta, edição servidor, base Debian 13 (trixie). Sem desktop.
+# Contexto de build: o diretório imagem/ (use: -f debian/Containerfile .)
+#
+# Esta NÃO é uma imagem bootc: bootc em Debian é experimental em 2026 (estacao/base-e-build, seção 5). É um rootfs OCI
+# com systemd, que serve para provar a composição do servidor e como insumo de live-build ou mkosi. Não traz kernel nem
+# carregador de boot. A variante com atualização atômica é fedora-bootc/Containerfile (servidores/imagem-do-servidor).
+ARG BASE=debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+FROM ${BASE} AS servidor
+ENV DEBIAN_FRONTEND=noninteractive
+ARG WAZUH_REPO=https://packages.wazuh.com/production/5.x/apt/
+ARG WAZUH_CHAVE=0DCFCA5547B19D2A6099506096B3EE5F29111145
+
+# Docker do próprio Debian (docker.io 26.1, Apache-2.0), sem repositório externo de Docker.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        systemd systemd-sysv dbus dbus-user-session libpam-systemd ca-certificates \
+        openssh-server sudo iproute2 procps kmod apparmor apparmor-utils libpam-pwquality \
+        docker.io docker-cli docker-compose iptables nftables \
+        chrony restic fail2ban python3-systemd auditd \
+        unattended-upgrades \
+        curl gnupg \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Agente Wazuh 5. A impressão digital da chave é conferida antes de confiar no repositório.
+RUN curl -fsS https://packages.wazuh.com/key/GPG-KEY-WAZUH -o /tmp/wazuh.key \
+    && gpg --show-keys --with-colons /tmp/wazuh.key | awk -F: '$1=="fpr"{print $10; exit}' | grep -qx "${WAZUH_CHAVE}" \
+    && gpg --dearmor < /tmp/wazuh.key > /usr/share/keyrings/wazuh.gpg && rm /tmp/wazuh.key \
+    && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] ${WAZUH_REPO} stable main" > /etc/apt/sources.list.d/wazuh.list \
+    && apt-get update && apt-get install -y --no-install-recommends wazuh-agent \
+    && apt-get purge -y curl gnupg && apt-get autoremove -y --purge \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ARG PACOTE_EXTRA=""
+RUN if [ -n "${PACOTE_EXTRA}" ]; then apt-get update && apt-get install -y --no-install-recommends ${PACOTE_EXTRA} \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*; fi
+
+COPY comum/rootfs/ /
+# Atualização automática só do repositório de segurança do Debian, sem reinício automático.
+# (Numa imagem bootc isto é substituído por bootc upgrade; aqui é o equivalente do rootfs OCI.)
+RUN printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades \
+    && systemd-sysusers && printf 'd /home/beta-admin 0700 beta-admin beta-admin - -\n' > /usr/lib/tmpfiles.d/beta-servidor-home.conf \
+    && systemd-tmpfiles --create /usr/lib/tmpfiles.d/beta-servidor.conf /usr/lib/tmpfiles.d/beta-servidor-home.conf \
+    && chmod 0755 /etc/ssh/authorized_keys.d && chmod 0440 /etc/sudoers.d/10-beta-gestao \
+    && rm -f /etc/audit/rules.d/audit.rules \
+    && if [ "$(uname -m)" = x86_64 ]; then cp /usr/share/beta/audit-x86_64.rules /etc/audit/rules.d/15-beta-x86_64.rules; fi \
+    && /usr/libexec/beta/endurecer-cis \
+    && systemctl enable sysctl-reapply-network.service \
+    && systemctl enable beta-nftables.service ssh.service auditd.service docker.service chrony.service fail2ban.service \
+        beta-backup.timer wazuh-agent.service apt-daily.timer apt-daily-upgrade.timer \
+    && systemctl set-default multi-user.target \
+    && systemctl mask apt-news.service esm-cache.service 2>/dev/null || true
+RUN /usr/libexec/beta/verificar-servidor
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
+
+# Alvo opcional: o mesmo sistema mais o OpenSCAP e o conteúdo SSG que traz o Debian 13 (o pacote ssg-debian do Debian 13
+# só traz Debian 11 e 12). O conteúdo vem da versão oficial, conferida por SHA-512.
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS ssg
+ARG SSG_VERSAO=0.1.83
+ARG SSG_SHA512=3e21457ece7c922204e30c4f03306b7c6d9db1dd1f616335927f3b366e217f80c7ef96ca143c6683883c7837fa9f9ce96983840c7fc229ad943614468739c5b1
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates unzip \
+    && curl -fsSL -o /ssg.zip "https://github.com/ComplianceAsCode/content/releases/download/v${SSG_VERSAO}/scap-security-guide-${SSG_VERSAO}.zip" \
+    && echo "${SSG_SHA512}  /ssg.zip" | sha512sum -c - \
+    && unzip -j /ssg.zip "scap-security-guide-${SSG_VERSAO}/ssg-debian13-ds.xml" -d /ssg
+
+FROM servidor AS varredura
+RUN apt-get update && apt-get install -y --no-install-recommends openscap-scanner \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* \
+    && /usr/libexec/beta/endurecer-cis
+# O Debian 13 não instala o dicionário CPE padrão do OpenSCAP; o conteúdo SSG traz o próprio. Um dicionário vazio basta para o oscap abrir.
+RUN mkdir -p /usr/share/openscap/cpe && printf '<?xml version="1.0"?>\n<cpe-list xmlns="http://cpe.mitre.org/dictionary/2.0"/>\n' > /usr/share/openscap/cpe/openscap-cpe-dict.xml
+COPY --from=ssg /ssg/ssg-debian13-ds.xml /usr/share/xml/scap/ssg/content/ssg-debian13-ds.xml

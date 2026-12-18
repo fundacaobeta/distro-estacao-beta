@@ -1,0 +1,92 @@
+#!/bin/sh
+# Verificador da imagem do servidor da Beta. POSIX sh, só leitura.
+#   verificar-servidor          estático: arquivos, pacotes, unidades habilitadas, configuração efetiva do sshd
+#   verificar-servidor --vivo   também confere o sistema em execução (systemd de pé): nftables, sshd, auditd, Docker/Swarm
+# Sai com 1 se algo falhar. Roda no último RUN do Containerfile (estático) e dentro do contêiner com systemd (--vivo).
+set -u
+VIVO=0; [ "${1:-}" = "--vivo" ] && VIVO=1
+f=0
+ok()   { echo "ok   $1"; }
+erro() { echo "ERRO $1"; f=$((f+1)); }
+tem()  { [ -e "$1" ] && ok "existe $1" || erro "falta $1"; }
+cmd()  { command -v "$1" >/dev/null 2>&1 && ok "comando $1" || erro "falta o comando $1"; }
+unidade() { # unidade <nome1> [nome2]: habilitada sob algum dos nomes (nomes variam entre Debian e Fedora)
+  for u in "$@"; do
+    if systemctl is-enabled "$u" >/dev/null 2>&1; then ok "habilitada $u"; return 0; fi
+  done
+  erro "nenhuma habilitada: $*"
+}
+ativa() {
+  for u in "$@"; do
+    if systemctl is-active --quiet "$u" 2>/dev/null; then ok "ativa $u"; return 0; fi
+  done
+  erro "nenhuma ativa: $*"
+}
+
+# Arquivos da camada comum
+for a in /etc/beta/servidor.nft /etc/beta/rede-gestao.nft /etc/ssh/sshd_config.d/10-beta-servidor.conf \
+         /etc/audit/rules.d/10-beta-servidor.rules /etc/audit/rules.d/99-finalizar.rules /etc/sysctl.d/60-beta-servidor.conf \
+         /etc/docker/daemon.json /etc/fail2ban/jail.d/10-beta-servidor.local /etc/sudoers.d/10-beta-gestao \
+         /etc/systemd/system/beta-nftables.service /etc/systemd/system/sysctl-reapply-network.service /usr/libexec/beta/backup-restic; do tem "$a"; done
+
+# Programas
+for c in dockerd docker nft restic fail2ban-client auditctl chronyc sshd; do cmd "$c"; done
+[ -x /var/ossec/bin/wazuh-control ] && ok "agente Wazuh instalado" || erro "agente Wazuh ausente"
+cmd sshd >/dev/null
+
+# Sem área de trabalho
+if [ -e /usr/bin/Xorg ] || [ -e /usr/sbin/lightdm ] || [ -e /usr/bin/startxfce4 ]; then erro "há componente de desktop"; else ok "sem desktop"; fi
+[ "$(systemctl get-default 2>/dev/null)" = multi-user.target ] && ok "alvo padrão multi-user" || erro "alvo padrão não é multi-user"
+
+# Unidades habilitadas
+unidade beta-nftables.service
+unidade ssh.service sshd.service
+unidade auditd.service
+unidade docker.service
+unidade chrony.service chronyd.service
+unidade fail2ban.service
+unidade beta-backup.timer
+
+# SSH: configuração efetiva (sshd -T lê os arquivos e não precisa de socket)
+mkdir -p /run/sshd 2>/dev/null
+efe=$(sshd -T 2>/dev/null) || efe=""
+if [ -z "$efe" ]; then # sem chaves de host (imagem recém-construída): usa uma descartável só para ler a configuração
+  hk=/tmp/beta-verificar-hk.$$; ssh-keygen -q -t ed25519 -N "" -f "$hk" >/dev/null 2>&1
+  efe=$(sshd -T -h "$hk" 2>/dev/null) || efe=""; rm -f "$hk" "$hk.pub"
+fi
+chk() { echo "$efe" | grep -qix "$1" && ok "sshd $1" || erro "sshd efetivo sem '$1'"; }
+chk "passwordauthentication no"; chk "kbdinteractiveauthentication no"; chk "pubkeyauthentication yes"
+chk "permitrootlogin no"; chk "authenticationmethods publickey"; chk "permitemptypasswords no"
+chk "allowgroups beta-gestao"; chk "x11forwarding no"; chk "maxauthtries 3"
+
+# nftables: a sintaxe do arquivo (-c não altera o kernel; pode faltar permissão em build, então só avisa)
+if nft -c -f /etc/beta/servidor.nft >/dev/null 2>&1; then ok "nft -c servidor.nft"
+else echo "aviso: nft -c não pôde rodar aqui (sem CAP_NET_ADMIN?)"; fi
+grep -q 'tcp dport 22 ip saddr @gestao4' /etc/beta/servidor.nft && ok "regra SSH só da rede de gestão" || erro "regra SSH da gestão ausente"
+grep -Eq 'tcp dport 22 accept' /etc/beta/servidor.nft && erro "SSH aberto para todos" || ok "SSH não está aberto para todos"
+grep -q 'policy drop' /etc/beta/servidor.nft && ok "política de entrada drop" || erro "entrada sem policy drop"
+
+# Conta de gestão sem senha
+getent group beta-gestao >/dev/null && ok "grupo beta-gestao" || erro "falta o grupo beta-gestao"
+if getent shadow beta-admin | grep -Eq '^beta-admin:[*!]'; then ok "beta-admin sem senha"; else erro "beta-admin com senha ou ausente"; fi
+
+if [ "$VIVO" = 1 ]; then
+  echo "== sistema em execução"
+  ativa beta-nftables.service
+  nft list table inet beta_servidor >/dev/null 2>&1 && ok "tabela inet beta_servidor carregada" || erro "tabela beta_servidor não carregada"
+  nft list table inet beta_servidor 2>/dev/null | grep -q 'policy drop' && ok "entrada com policy drop no kernel" || erro "policy drop não carregada"
+  ativa ssh.service sshd.service
+  ss -ltn 2>/dev/null | grep -q ':22 ' && ok "sshd escutando na 22" || erro "nada escutando na 22"
+  ativa chrony.service chronyd.service
+  ativa fail2ban.service
+  ativa docker.service
+  docker info --format '{{.Swarm.LocalNodeState}}' 2>/dev/null | grep -qx 'active' && ok "Swarm ativo" || echo "aviso: Swarm ainda não iniciado (docker swarm init é do provisionamento)"
+  if systemd-detect-virt -c >/dev/null 2>&1; then
+    # O subsistema de auditoria do kernel só aceita comandos do namespace de PID inicial: dentro de contêiner o auditd não roda.
+    echo "aviso: contêiner detectado, auditd não confere aqui (veja varrer-auditd.sh, que prova as regras no kernel)"
+  else
+    ativa auditd.service
+    auditctl -s >/dev/null 2>&1 && ok "auditctl fala com o kernel" || erro "auditctl não fala com o kernel"
+  fi
+fi
+[ "$f" -eq 0 ] && echo "verificar-servidor: ok" || { echo "verificar-servidor: $f falha(s)"; exit 1; }

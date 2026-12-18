@@ -1,0 +1,3 @@
+# Chamadas de sistema que só existem em x86_64 (em arm64 o kernel recusa o nome). Criado no build conforme a arquitetura.
+-a always,exit -F arch=b64 -S unlink,rename -F auid>=1000 -F auid!=-1 -k delete
+-a always,exit -F arch=b64 -S chmod,chown,lchown -F auid>=1000 -F auid!=-1 -k perm_mod

@@ -1,0 +1,19 @@
+[Unit]
+Description=Firewall do host da edição servidor da Beta (tabela inet beta_servidor)
+Documentation=file:///usr/share/doc/beta-servidor/LEIA-ME
+DefaultDependencies=no
+Before=network-pre.target sysinit.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+ConditionPathExists=/etc/beta/servidor.nft
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/sbin/nft -c -f /etc/beta/servidor.nft
+ExecStart=/usr/sbin/nft -f /etc/beta/servidor.nft
+ExecReload=/usr/sbin/nft -f /etc/beta/servidor.nft
+ExecStop=/usr/sbin/nft delete table inet beta_servidor
+
+[Install]
+WantedBy=sysinit.target

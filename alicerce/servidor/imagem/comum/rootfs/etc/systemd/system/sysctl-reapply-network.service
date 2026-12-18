@@ -1,0 +1,12 @@
+[Unit]
+Description=Reaplica o endurecimento de sysctl depois que as interfaces de rede sobem
+After=networking.service systemd-networkd.service NetworkManager.service
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/sysctl --system
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

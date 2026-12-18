@@ -1,0 +1,22 @@
+#!/bin/sh
+# Ajustes de build que o perfil CIS Nível 1 Servidor pede e que não cabem como arquivo solto. Idempotente. Roda no Containerfile.
+set -eu
+# umask 027 para sessões de login e de shell
+for f in /etc/profile /etc/bash.bashrc /etc/bashrc; do
+  [ -f "$f" ] && ! grep -q '^umask 027' "$f" && printf '\n# Beta: servidor (CIS)\numask 027\n' >> "$f"
+done
+# su só para o grupo sugroup (vazio: ninguém usa su; a administração é por sudo com chave SSH)
+getent group sugroup >/dev/null || groupadd --system sugroup
+if [ -f /etc/pam.d/su ] && ! grep -Eq '^auth[[:space:]]+required[[:space:]]+pam_wheel.so.*group=sugroup' /etc/pam.d/su; then
+  sed -i '/pam_wheel.so/d' /etc/pam.d/su
+  sed -i '0,/^auth/s//auth       required   pam_wheel.so use_uid group=sugroup\nauth/' /etc/pam.d/su
+fi
+# permissões de /var/log e dos arquivos de inicialização das contas interativas
+find -P /var/log -type f -perm /u+xs,g+xws,o+xwrt -exec chmod u-xs,g-wxs,o= {} + 2>/dev/null || true
+for h in /root /home/*; do
+  [ -d "$h" ] && find "$h" -maxdepth 1 -type f -name '.*' -exec chmod u-s,g-wxs,o= {} + 2>/dev/null || true
+done
+# /dev/shm com nodev, nosuid e noexec também no fstab (o drop-in do systemd cobre a montagem; o perfil CIS procura a linha no fstab)
+grep -Eq '^[^#]*[[:space:]]/dev/shm[[:space:]]' /etc/fstab 2>/dev/null || printf 'tmpfs /dev/shm tmpfs defaults,nodev,nosuid,noexec 0 0\n' >> /etc/fstab
+# logs que serviços criam em 0644 passam a 0640 em toda inicialização (permissions_local_var_log)
+printf 'z /var/log/unattended-upgrades/*.log 0640 root adm -\n' > /usr/lib/tmpfiles.d/beta-servidor-logs.conf

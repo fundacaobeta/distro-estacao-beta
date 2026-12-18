@@ -1,0 +1,12 @@
+# OpenSCAP OpenSCAP command line tool (oscap) 1.4.2, conteúdo SSG Generated: 2026-11-27T13:45:01
+# imagem beta-servidor/debian-varredura:base, executado em 2026-12-17T19:50:54Z, modo -maquina
+perfil: xccdf_org.ssgproject.content_profile_cis_level1_server
+nota (score padrão do OpenSCAP): 93.65 de 100.000000
+resultados: fail=5, notapplicable=254, notselected=376, pass=167
+aprovadas entre as avaliadas (pass/(pass+fail)): 97.1%
+reprovadas (5):
+  medium   grub2_enable_apparmor
+  medium   mount_option_dev_shm_nodev
+  medium   mount_option_dev_shm_noexec
+  medium   mount_option_dev_shm_nosuid
+  medium   permissions_local_var_log

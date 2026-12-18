@@ -1,0 +1,109 @@
+# prova debian 2026-12-17T20:01:10Z imagem=beta-servidor/debian:base
+systemd: degraded
+  falhou: ● audit-rules.service loaded failed failed Load Audit Rules
+== verificador no sistema em execução
+ok   existe /etc/beta/servidor.nft
+ok   existe /etc/beta/rede-gestao.nft
+ok   existe /etc/ssh/sshd_config.d/10-beta-servidor.conf
+ok   existe /etc/audit/rules.d/10-beta-servidor.rules
+ok   existe /etc/audit/rules.d/99-finalizar.rules
+ok   existe /etc/sysctl.d/60-beta-servidor.conf
+ok   existe /etc/docker/daemon.json
+ok   existe /etc/fail2ban/jail.d/10-beta-servidor.local
+ok   existe /etc/sudoers.d/10-beta-gestao
+ok   existe /etc/systemd/system/beta-nftables.service
+ok   existe /etc/systemd/system/sysctl-reapply-network.service
+ok   existe /usr/libexec/beta/backup-restic
+ok   comando dockerd
+ok   comando docker
+ok   comando nft
+ok   comando restic
+ok   comando fail2ban-client
+ok   comando auditctl
+ok   comando chronyc
+ok   comando sshd
+ok   agente Wazuh instalado
+ok   sem desktop
+ok   alvo padrão multi-user
+ok   habilitada beta-nftables.service
+ok   habilitada ssh.service
+ok   habilitada auditd.service
+ok   habilitada docker.service
+ok   habilitada chrony.service
+ok   habilitada fail2ban.service
+ok   habilitada beta-backup.timer
+ok   sshd passwordauthentication no
+ok   sshd kbdinteractiveauthentication no
+ok   sshd pubkeyauthentication yes
+ok   sshd permitrootlogin no
+ok   sshd authenticationmethods publickey
+ok   sshd permitemptypasswords no
+ok   sshd allowgroups beta-gestao
+ok   sshd x11forwarding no
+ok   sshd maxauthtries 3
+ok   nft -c servidor.nft
+ok   regra SSH só da rede de gestão
+ok   SSH não está aberto para todos
+ok   política de entrada drop
+ok   grupo beta-gestao
+ok   beta-admin sem senha
+== sistema em execução
+ok   ativa beta-nftables.service
+ok   tabela inet beta_servidor carregada
+ok   entrada com policy drop no kernel
+ok   ativa ssh.service
+ok   sshd escutando na 22
+ok   ativa chrony.service
+ok   ativa fail2ban.service
+ok   ativa docker.service
+ok   Swarm ativo
+aviso: contêiner detectado, auditd não confere aqui (veja varrer-auditd.sh, que prova as regras no kernel)
+verificar-servidor: ok
+== SSH e rede de gestão
+cliente da gestão 172.27.0.3, cliente de fora 172.27.0.4
+ok   firewall recarregado com a rede de gestão = 172.27.0.3
+ok   chave pela rede de gestão entra e usa sudo (beta-admin root )
+ok   root recusado mesmo com chave (root@172.27.0.2: Permission denied (publickey).)
+ok   senha recusada, só chave (beta-admin@172.27.0.2: Permission denied (publickey).)
+ok   chave desconhecida recusada (beta-admin@172.27.0.2: Permission denied (publickey).)
+  Status for the jail: sshd
+  |- Filter
+  |  |- Currently failed:	1
+  |  |- Total failed:	4
+  |  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+  `- Actions
+     |- Currently banned:	1
+     |- Total banned:	1
+     `- Banned IP list:	172.27.0.3
+ok   fail2ban baniu 172.27.0.3 depois das falhas seguidas (ban local, no nftables)
+ok   chave válida, mas de fora da rede de gestão: bloqueada pelo firewall (ssh: connect to host 172.27.0.2 port 22: Connection timed out)
+  		type filter hook input priority filter; policy drop;
+  		tcp dport 22 ip saddr @gestao4 ct state new accept
+  		tcp dport 22 ip6 saddr @gestao6 ct state new accept
+  		log prefix "beta-servidor-negado " limit rate 5/minute burst 5 packets counter packets 5 bytes 300 drop
+== Docker e Swarm
+docker 26.1.5+dfsg1 cgroup=2 driver=overlay2
+ok   Swarm ativo como manager
+serviço beta-servidor-teste réplicas 1/1
+ok   serviço Swarm 1/1 em rede overlay
+ok   tabela da Beta intacta depois do Docker criar as dele
+== auditd
+auditd não roda em contêiner (o kernel recusa auditoria fora do namespace de PID inicial). Veja varrer-auditd.sh.
+  /usr/sbin/augenrules: No change
+  Error sending status request (Operation not permitted)
+  There was an error while processing parameters
+  regras de auditoria nos arquivos: 33
+== RAM do sistema parado (systemd, dockerd, containerd, sshd, fail2ban, chrony, Swarm de 1 nó e o serviço registry:2)
+  amostra: 165.7MiB / 4GiB (docker stats, usado menos cache)
+  amostra: 166.5MiB / 4GiB (docker stats, usado menos cache)
+  amostra: 166.9MiB / 4GiB (docker stats, usado menos cache)
+  PSS dockerd: 89 MiB
+  PSS containerd: 39 MiB
+  PSS sshd: 3 MiB
+  PSS chronyd: 1 MiB
+  PSS fail2ban-server: 18 MiB
+pgrep: pattern that searches for process name longer than 15 characters will result in zero matches
+Try `pgrep -f' option to match against the complete command line.
+  PSS systemd: 8 MiB
+== resultado: 0 falha(s)
+contêineres parados

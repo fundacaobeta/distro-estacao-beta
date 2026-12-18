@@ -1,0 +1,53 @@
+# composição P debian 2026-12-18T14:38:46Z imagem=beta-servidor/debian:base (e345f821)
+ok   Docker 26.1.5+dfsg1, Swarm active
+== origem local da imagem do Dokploy (registry:2 em 127.0.0.1:5000 dentro do servidor)
+digest do Dokploy núcleo no registry de origem: sha256:9fcbcd77a4e8bd6beb02883d869153fda7c15248c877344fc06a7ec0cae98301
+== OpenTofu: módulos aplicacao e dns-filtro
+ok   tofu init
+ok   tofu apply
+Apply complete! Resources: 2 added, 0 changed, 2 destroyed.
+registry = "localhost:5001"
+== o que subiu
+serviço beta-servidor-teste 1/1 registry:2
+serviço dokploy 1/1 localhost:5000/beta/dokploy-nucleo@sha256:9fcbcd77a4e8bd6beb02883d869153fda7c15248c877344fc06a7ec0cae98301
+serviço dokploy-postgres 1/1 postgres:16
+contêiner beta-servidor-blocky Up 29 seconds (health: starting)
+contêiner beta-servidor-unbound Up 29 seconds
+contêiner beta-servidor-teste.1.kcgdjdkhtd571zcy2z9utkyra Up 33 seconds
+contêiner dokploy-postgres.1.sorbwzcbnjre19zx55rdche82 Up 33 seconds
+contêiner dokploy.1.vxjpz1hlxezah2lm921nnk0ee Up 33 seconds (healthy)
+contêiner dokploy-traefik Up 38 seconds
+contêiner beta-servidor-apps-registry Up 42 seconds
+contêiner beta-servidor-origem Up 37 seconds
+ok   serviço dokploy 1/1
+ok   serviço dokploy-postgres 1/1
+ok   Traefik no ar
+ok   registry do módulo no ar
+  (Dokploy: a API responde dentro do Swarm; o painel não publica porta, por desenho)
+ok   painel do Dokploy responde HTTP 200 (settings.health)
+== DNS: Blocky na frente do Unbound (consulta UDP em 127.0.0.1:5353 do servidor)
+  bloqueado.beta.lab rcode=0 respostas=1 ip=0.0.0.0
+  permitido.beta.lab rcode=0 respostas=1 ip=192.0.2.10
+ok   domínio bloqueado responde 0.0.0.0
+ok   domínio permitido resolve pelo Unbound
+== RAM do papel P parado (aguardando 90 s de repouso)
+  amostra: 380.4MiB / 4GiB (docker stats do servidor inteiro, usado menos cache)
+  amostra: 382MiB / 4GiB (docker stats do servidor inteiro, usado menos cache)
+  amostra: 381MiB / 4GiB (docker stats do servidor inteiro, usado menos cache)
+beta-servidor-apps-registry 4.691MiB / 7.748GiB
+beta-servidor-blocky 6.68MiB / 256MiB
+beta-servidor-origem 7.301MiB / 7.748GiB
+beta-servidor-teste.1.kcgdjdkhtd571zcy2z9utkyra 4.344MiB / 7.748GiB
+beta-servidor-unbound 8.805MiB / 256MiB
+dokploy-postgres.1.sorbwzcbnjre19zx55rdche82 31.89MiB / 7.748GiB
+dokploy-traefik 23.85MiB / 7.748GiB
+dokploy.1.vxjpz1hlxezah2lm921nnk0ee 114.7MiB / 7.748GiB
+  host: dockerd 104 MiB (PSS)
+  host: containerd 40 MiB (PSS)
+  host: sshd 3 MiB (PSS)
+  host: chronyd 1 MiB (PSS)
+  host: fail2ban-server 18 MiB (PSS)
+pgrep: pattern that searches for process name longer than 15 characters will result in zero matches
+Try `pgrep -f' option to match against the complete command line.
+== resultado: 0 falha(s)
+servidor parado: beta-servidor-p2-debian-e345f821

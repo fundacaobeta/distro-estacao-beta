@@ -1,0 +1,23 @@
+[Unit]
+Description=Wazuh agent
+Documentation=https://documentation.wazuh.com
+# O pacote RPM só grava a unidade quando o systemd está de pé na instalação, o que não vale num build de imagem.
+# Esta unidade segue a que o pacote DEB do agente 5.0 instala.
+Wants=network-online.target
+After=network.target network-online.target
+
+[Service]
+Type=forking
+LimitNOFILE=65536
+TimeoutSec=45
+TimeoutStartSec=180
+PIDFile=/var/ossec/var/run/wazuh-agentd.pid
+ExecStartPre=/usr/bin/env /var/ossec/bin/wazuh-control stop
+ExecStart=/usr/bin/env /var/ossec/bin/wazuh-control start
+ExecStop=/usr/bin/env /var/ossec/bin/wazuh-control stop
+ExecStopPost=/usr/bin/env /var/ossec/bin/wazuh-control stop
+ExecReload=/usr/bin/env /var/ossec/bin/wazuh-control reload
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Imutável até o próximo boot (CIS). Mudar regra exige reiniciar, o que casa com o modelo imutável.
+-e 2

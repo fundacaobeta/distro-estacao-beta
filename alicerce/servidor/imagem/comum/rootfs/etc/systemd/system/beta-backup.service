@@ -1,0 +1,13 @@
+[Unit]
+Description=Backup do servidor com restic (caminhos em /etc/beta/backup-caminhos)
+ConditionPathExists=/etc/beta/restic.env
+ConditionPathExists=/etc/beta/backup-caminhos
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/beta/restic.env
+ExecStart=/usr/libexec/beta/backup-restic
+Nice=10
+IOSchedulingClass=idle
