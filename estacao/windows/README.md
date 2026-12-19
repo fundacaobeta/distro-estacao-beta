@@ -54,6 +54,8 @@ Chave de produto: nenhum arquivo leva chave. Mídia de volume ativa por KMS ou p
 
 ## Como instalar uma máquina isolada (7 ou XP)
 
+No Windows 10 (`autounattend-win10.xml`), `JUSTIFICATIVA_ID` e `DATA_SAIDA` também são obrigatórios e o próprio arquivo de resposta grava os dois em `HKLM\SOFTWARE\EstacaoBeta\Isolado`.
+
 Renderize `unattend-win7.xml` (grave como `Autounattend.xml`) ou `winnt-xp.sif`. Além das variáveis acima, **são obrigatórios** `JUSTIFICATIVA_ID` e `DATA_SAIDA` (AAAA-MM-DD, no futuro) e a senha local única (`SENHA_ADMIN_LOCAL`, gerada por máquina e guardada no cofre da TI). O `aplicar-isolado.cmd` grava os dois valores em `HKLM\SOFTWARE\EstacaoBeta\Isolado`. Defina `BETA_ADMIN_IP` para o único IP que pode alcançar a porta 445. Ligue `/srp` (Diretivas de Restrição de Software) só depois de testar em VM: o SRP não tem modo auditoria.
 
 ## GPO como código

@@ -10,7 +10,7 @@ Uso:
   fora do repositorio, nunca na linha de comando (a linha de comando aparece em ps/historico).
 - Falha se sobrar variavel sem valor, se o valor for vazio ou se a SAIDA ficar dentro de
   um repositorio git.
-- Modelos de nivel isolado (win7, xp) exigem JUSTIFICATIVA_ID e DATA_SAIDA (AAAA-MM-DD,
+- Modelos de nivel isolado (win7, xp) e o do Windows 10 exigem JUSTIFICATIVA_ID e DATA_SAIDA (AAAA-MM-DD,
   no futuro). Sem isso a midia nao e gerada.
 """
 import argparse

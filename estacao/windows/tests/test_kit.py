@@ -185,6 +185,24 @@ class TestRenderizar(unittest.TestCase):
         with self.assertRaises(renderizar.ErroRender):
             renderizar.renderiza(le("respostas", "unattend-win7.xml"), sem, hoje=hoje, xml=True)
 
+    # CA2 estacao/kit-windows (R3, T24): o Windows 10 tambem exige justificativa e data de saida
+    def test_win10_exige_justificativa_e_data(self):
+        modelo = le("respostas", "autounattend-win10.xml")
+        self.assertIn("@@DATA_SAIDA@@", modelo)
+        self.assertIn("@@JUSTIFICATIVA_ID@@", modelo)
+        base = dict(self.VALORES, NOME_IMAGEM="Windows 10 Pro",
+                    JUSTIFICATIVA_ID="W10-001", DATA_SAIDA="2027-06-30")
+        hoje = datetime.date(2026, 12, 15)
+        txt = renderizar.renderiza(modelo, base, hoje=hoje, xml=True)
+        ET.fromstring(txt.encode("utf-8"))
+        self.assertIn("W10-001", txt)
+        for faltando in ("JUSTIFICATIVA_ID", "DATA_SAIDA"):
+            sem = {k: v for k, v in base.items() if k != faltando}
+            with self.assertRaises(renderizar.ErroRender):
+                renderizar.renderiza(modelo, sem, hoje=hoje, xml=True)
+        with self.assertRaises(renderizar.ErroRender):
+            renderizar.renderiza(modelo, dict(base, DATA_SAIDA="2026-12-15"), hoje=hoje, xml=True)
+
     # CA6 estacao/kit-windows
     def test_recusa_saida_dentro_de_repo_git(self):
         saida = caminho("respostas", "saida-teste.xml")

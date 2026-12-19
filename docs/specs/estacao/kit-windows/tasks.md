@@ -34,4 +34,4 @@
 - [ ] T21 Montar a lista de máquinas isoladas no repositório do tenant (justificativa e data de saída), com a validação de data obrigatória, em conjunto com `gestao/configuracao-como-codigo`. Resultado: CI reprova máquina isolada sem `ate`.
 - [ ] T22 Ligar `make test-estacao` ao CI nas alterações de `estacao/windows/` e rodar `BETA_WIN_PWSH=1` num job com rede. Resultado: job verde no pull request.
 - [ ] T23 Escrever a GPO do Defender (R21) no kit, para AD e Samba/UCS. Resultado: CA14. [humano] licença de Windows de teste para a conferência final.
-- [ ] T24 Estender ao modelo do Windows 10 (`autounattend-win10.xml`, `renderizar.py` e testes) a exigência de `JUSTIFICATIVA_ID` e `DATA_SAIDA` no futuro, como já vale para o 7 e o XP (R3). Resultado: CA2 verde para o Windows 10.
+- [x] T24 Estender ao modelo do Windows 10 (`autounattend-win10.xml`, `renderizar.py` e testes) a exigência de `JUSTIFICATIVA_ID` e `DATA_SAIDA` no futuro, como já vale para o 7 e o XP (R3). Resultado: CA2 verde para o Windows 10.

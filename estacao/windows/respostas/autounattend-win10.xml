@@ -12,6 +12,9 @@
                        "net offlinejoin provision" (Samba 4.15 ou mais novo). Vale so
                        para este computador e nao leva senha de administrador.
     @@FUSO_HORARIO@@   fuso do Windows (Brasilia: E. South America Standard Time)
+    @@JUSTIFICATIVA_ID@@ identificador do registro de justificativa no repositorio do tenant
+    @@DATA_SAIDA@@     data de saida prevista (AAAA-MM-DD), no futuro (prazo de saida do Windows 10,
+                       ADR estacao/prazo-de-saida-do-windows-10). Sem os dois, o renderizar.py recusa.
 
   Fontes (Microsoft Learn):
     https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/how-configuration-passes-work
@@ -22,8 +25,9 @@
   O Windows 10 22H2 saiu de suporte em outubro de 2025 (Chrome Enterprise lista a data
   de descontinuacao da Microsoft: https://support.google.com/chrome/a/answer/7100626).
   Por isso o Windows 10 e para maquina sem TPM 2.0 ou com menos de 4 GB, com prazo de
-  saida registrado. Atualizacoes de seguranca depois dessa data dependem de ESU pago
-  (conflita com o custo zero de licenca) ou de edicao LTSC. Decisao do dono pendente.
+  saida registrado. Sem ESU pago (conflita com o custo zero de licenca): ADR
+  estacao/prazo-de-saida-do-windows-10. O prazo e a justificativa vao para
+  HKLM\SOFTWARE\EstacaoBeta\Isolado, lido pelo inventario.
 
   Disco: layout UEFI/GPT que APAGA o disco 0. Confira antes de usar em maquina com dados.
   Chave de produto: nao fica aqui. Midia de volume ativa por KMS ou ativacao pelo AD;
@@ -133,6 +137,11 @@
           <Order>1</Order>
           <Path>schtasks /Create /F /TN "EstacaoBeta\PosInstalacao" /SC ONSTART /RU SYSTEM /RL HIGHEST /TR "powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File C:\EstacaoBeta\scripts\Instalar-BetaPosInstalacao.ps1 -ConfigDir C:\EstacaoBeta\config -RemoverTarefaAoConcluir"</Path>
           <Description>Registra o pos-instalacao da Estacao Beta</Description>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>cmd /c reg add "HKLM\SOFTWARE\EstacaoBeta\Isolado" /v JustificativaId /t REG_SZ /d "@@JUSTIFICATIVA_ID@@" /f &amp;&amp; reg add "HKLM\SOFTWARE\EstacaoBeta\Isolado" /v DataSaida /t REG_SZ /d "@@DATA_SAIDA@@" /f</Path>
+          <Description>Registra justificativa e data de saida do Windows 10</Description>
         </RunSynchronousCommand>
       </RunSynchronous>
     </component>
