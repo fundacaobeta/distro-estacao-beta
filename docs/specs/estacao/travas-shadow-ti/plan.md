@@ -11,7 +11,7 @@ execução:    noexec em /home, /tmp, /var/tmp + fapolicyd (allowlist)
 instalação:  Flatpak de sistema só do remote fixo da Beta; repositório aprovado assinado, com SBOM
 dispositivos: USBGuard (bloquear por padrão)
 rede:        nftables local; saída 53/853 só dos resolvedores do órgão; DoH desligado no navegador
-detecção:    eventos de cada trava -> BETA Agente até a T3 (agente Wazuh só se a T3 retirar o osquery, `gestao/limite-de-dois-agentes-residentes`); inventário único (osquery ou syscollector)
+detecção:    eventos de cada trava -> coletor neutro: BETA Agente na Comum (journal e `audit.log`) até a T3, Wazuh no servidor e na estação só onde o perfil de risco pedir, sem passar de 2 residentes (`gestao/limite-de-dois-agentes-residentes`); inventário único (osquery ou syscollector)
 exceção:     política com prazo no repositório do tenant, evento próprio
 ```
 
@@ -28,8 +28,8 @@ Cada camada gera evento ao negar. O evento é entregue ao coletor de `seguranca/
 | Flatpak (remote fixo) | Entrega de apps aprovados | LGPL-2.1+ | Remote da Beta, assinado |
 | USBGuard | Controle de USB | GPL-2.0+ | Regras em ordem; primeira que casa decide |
 | nftables | Firewall local | GPL-2.0 | Saída 53/853 restrita |
-| Wazuh agent (na Comum só se a T3 retirar o osquery) | Eventos de segurança | GPL-2.0 (agente) | Cerca de 26 MB de PSS <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> na #60 |
-| auditd | Eventos de sistema | GPL-2.0+ | Complementa o Wazuh |
+| Wazuh (servidor; agente na estação só onde o perfil de risco pedir, dentro do limite de 2 residentes) | Eventos de segurança | GPL-2.0 (agente) | Cerca de 26 MB de PSS <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].wazuh_pss_kib)/1024=26 --> na #60 |
+| auditd | Eventos de sistema | GPL-2.0+ | Fonte do `audit.log`, lido pelo BETA Agente ou pelo Wazuh |
 | osquery | Inventário e conferência | Apache-2.0/GPL-2.0 | Cerca de 20 MB. Osquery e Wazuh somam cerca de 46 MB (referência da #60; a Comum até a T3 tem osquery e BETA Agente) <!-- evidencia: lab/resultados/rodada-1/agentes.jsonl media([*].osquery_pss_kib)/1024+media([*].wazuh_pss_kib)/1024=46~1 --> |
 | LUKS (cryptsetup) | Cifra de disco | GPL-2.0+ | Base do controle em máquina sem Secure Boot |
 | Secure Boot (shim/MOK ou cadeia própria) | Integridade de boot | Conforme o fornecedor | Cadeia própria só nas máquinas vendidas pela Beta |
@@ -82,7 +82,7 @@ Escolhas locais:
 - **Bateria de contornos (CA2):** Flatpak de usuário, AppImage, binário em `/home` e `/tmp`, script, `pip`, `npm`, troca de resolvedor, boot por pendrive, USB não aprovado, `sudo`. Para cada um: bloqueou? gerou evento? Rodada em cada finalista de `estacao/base-e-build` e na imagem final.
 - **Efeito do `noexec`:** instalar e executar Wine, ambiente Python e app Electron com `noexec` ligado, registrar as quebras.
 - **DNS e navegador:** DoH no Chromium, DoT em 853 e VPN por nome.
-- **Eventos:** coletor de teste confere tipo, máquina e horário.
+- **Eventos:** o coletor de teste (neutro: recebe do BETA Agente na Comum e do Wazuh onde houver) confere tipo, máquina e horário.
 - **Exceções:** CI com exceção sem `ate` e com `ate` vencida.
 - **Privacidade:** amostragem de eventos sem URL, conteúdo ou tela.
 - **Boot:** pendrive não assinado em máquina com Secure Boot e em máquina antiga com senha de firmware.

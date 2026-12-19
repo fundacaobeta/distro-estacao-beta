@@ -18,7 +18,7 @@
 - [ ] T11 Remover `sudo` do usuário comum e implementar elevação por ação (polkit) com registro. Resultado: elevação de teste aparece no evento.
 - [ ] T12 Implementar o USBGuard com bloqueio por padrão e exceção por classe e grupo, com `ate`. Resultado: USB não aprovado bloqueado (o armazenamento entra só leitura, T26) e mesa digitalizadora liberada por exceção com prazo.
 - [ ] T13 Implementar o firewall nftables com saída 53/853 só dos resolvedores e DoH conhecido bloqueado. Resultado: troca de resolvedor falha e gera evento.
-- [ ] T14 Enviar os eventos das travas ao agente Wazuh. Resultado: evento de cada trava no coletor de teste.
+- [ ] T14 Enviar os eventos das travas ao coletor neutro (BETA Agente na Comum, lendo journal e `audit.log`; Wazuh no servidor e onde o perfil de risco pedir). Resultado: evento de cada trava no coletor de teste.
 - [ ] T15 Definir a fonte única de inventário de software aprovado com `gestao/beta-control-uem`. Resultado: decisão registrada.
 
 ## Fase 2: exceções, edições e privacidade
