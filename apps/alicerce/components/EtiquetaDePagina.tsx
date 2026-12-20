@@ -40,14 +40,14 @@ export function EtiquetaDePagina({ rota }: { rota: string }) {
           <strong>Nível de prova: {ROTULO_NIVEL[p.nivel]}.</strong>
           <span className="text-fd-muted-foreground">
             Dado do ROADMAP de {dados.roadmap.data || 'data indisponível'}. Nada aqui foi provado em máquina real.{' '}
-            <Link className="underline underline-offset-4" href="/docs/estado">Entenda os níveis</Link>.
+            <Link className="underline underline-offset-4" href="/tecnico/estado">Entenda os níveis</Link>.
           </span>
         </p>
       ) : null}
       {p.tipo === 'estudo' ? (
         <p className="text-fd-muted-foreground">
           Texto copiado do repositório, sem edição. Ele pode estar defasado em relação ao ROADMAP; para o estado de cada item vale o{' '}
-          <Link className="underline underline-offset-4" href="/docs/estado">estado do projeto</Link>.
+          <Link className="underline underline-offset-4" href="/tecnico/estado">estado do projeto</Link>.
         </p>
       ) : null}
       <p className="text-fd-muted-foreground mt-1 flex flex-wrap items-center gap-1.5">

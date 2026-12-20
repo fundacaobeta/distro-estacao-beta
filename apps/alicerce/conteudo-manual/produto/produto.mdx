@@ -1,0 +1,55 @@
+---
+title: "O produto"
+description: "O que é o BETA Alicerce, para quem serve e por que existe."
+---
+
+## O que é
+
+A **Estação Beta** é o sistema do computador de mesa do servidor público: uma distro Linux da Fundação Beta. O **BETA Alicerce** é o que fica em volta dela, no servidor e na gestão da prefeitura:
+
+- **identidade**: um cadastro de pessoas e um login que vale no computador e nos sistemas;
+- **gestão**: inventário e saúde das máquinas, e configuração descrita em código;
+- **servidores e serviços**: aplicações, e-mail e arquivos, cofre de senhas e DNS com filtro;
+- **segurança**: detecção de ataques, antivírus nos pontos de passagem e software que chega assinado.
+
+Cada peça é opcional por prefeitura e se liga ao que o órgão já usa. Uma prefeitura que mantém Microsoft 365 ou Google, por exemplo, pode ficar só com as peças que quiser.
+
+<Lastro adrs={['produto/nome-do-ecossistema', 'produto/desenvolver-o-minimo', 'servidores/workspace-na-versao-1']} />
+
+## Por que existe
+
+Cada órgão chega com uma identidade diferente: Active Directory (o cadastro de usuários da Microsoft), OpenLDAP, Entra ID, Google Workspace, sistemas com login próprio ou nada. Prefeituras sem equipe de segurança são alvo de ransomware (sequestro de dados) e de fraude bancária. O Alicerce junta, com software aberto, o que uma prefeitura precisa para organizar isso, em vez de cada uma montar o seu.
+
+<Lastro specs={['identidade/servidor-de-identidade', 'seguranca/deteccao-e-resposta']} />
+
+## Para quem é
+
+<CardGrid cols={2}>
+  <LinkCard href="/como-funciona" title="Gestor e secretário de administração" icon="Landmark">Entender o que o produto faz, em que estágio está e o que ele não promete.</LinkCard>
+  <LinkCard href="/pecas" title="TI de prefeitura" icon="Server">Ver as peças, os portes P, M e G e o que dá para testar hoje.</LinkCard>
+  <LinkCard href="/pecas" title="Escola" icon="School">O filtro de DNS tem um perfil mais restrito para a edição Escolar da Estação.</LinkCard>
+  <LinkCard href="/tecnico" title="Integrador" icon="Plug">Contratos do tenant e da telemetria, e módulos OpenTofu, na documentação técnica.</LinkCard>
+</CardGrid>
+
+A **comunidade** participa lendo, testando e propondo mudanças: veja [Participar](/participar).
+
+## Princípios
+
+1. **Custo zero de licença.** Só entram componentes de licença livre. Licença proprietária, "enterprise" ou paga fica de fora. O Dokploy, por exemplo, é usado só no núcleo Apache-2.0. Só se aceitam taxas obrigatórias de plataforma, como a taxa anual da Apple.
+2. **Desenvolver o mínimo e integrar o existente.** O código próprio só aparece onde nenhum projeto aberto cobre a necessidade.
+3. **Toda configuração é código.** O que cada prefeitura usa fica num repositório, revisado e assinado.
+4. **A prefeitura é dona dos dados.** A Fundação Beta recebe só contagens agregadas por prefeitura, sem dado de pessoa.
+
+<Lastro adrs={['produto/custo-zero-de-licenca', 'servidores/edicoes-servidor-keycloak-dokploy', 'gestao/tudo-como-codigo', 'gestao/telemetria-agregada-para-a-fundacao']} />
+
+## Quem faz
+
+A equipe é uma IA, uma ou duas pessoas e a comunidade. Por isso o projeto prefere integrar o que existe a escrever do zero. **Betim é o ambiente de homologação** do produto, não um cliente.
+
+<Lastro adrs={['produto/equipe-ia-e-comunidade', 'produto/produto-nacional-betim-homologacao']} />
+
+## O que o produto não é
+
+<Callout type="aviso" title="Leia antes de qualquer decisão">
+O BETA Alicerce está na versão {/* SYNC:VERSAO */}, como protótipo testado em contêiner. Ele ainda não é um produto pronto para contratar. Este site não promete prazo, preço, economia nem conformidade jurídica, e não indica parceria nem apoio de nenhum órgão. Nenhum resultado do repositório vem de máquina real. Veja [Estado e roteiro](/estado).
+</Callout>

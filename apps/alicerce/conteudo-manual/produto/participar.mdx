@@ -1,0 +1,39 @@
+---
+title: "Participar"
+description: "Como ajudar: testar, ler, propor e contribuir com o Alicerce."
+---
+
+O repositório é público: [fundacaobeta/distro-estacao-beta](https://github.com/fundacaobeta/distro-estacao-beta). A equipe é pequena, e a comunidade é parte dela.
+
+## Formas de ajudar
+
+<CardGrid cols={2}>
+  <LinkCard href="/testar" title="Testar" icon="FlaskConical">Rodar os laboratórios e contar o que funcionou e o que não.</LinkCard>
+  <LinkCard href="/tecnico" title="Ler e revisar" icon="BookOpen">Conferir specs e decisões. Uma decisão proposta precisa de gente que a questione.</LinkCard>
+  <LinkCard href="/estado" title="Levar a uma máquina real" icon="Cpu">O primeiro resultado em máquina real ainda não existe. Quem tem uma máquina x86-64 e tempo ajuda de verdade.</LinkCard>
+  <LinkCard href="/tecnico/contribuir" title="Contribuir com código" icon="GitPullRequest">Do spec ao pull request, com commits assinados.</LinkCard>
+</CardGrid>
+
+## Como funciona a contribuição
+
+1. Leia as decisões do assunto que você vai mexer.
+2. Mudança de feature, estrutura ou contrato começa por uma **spec**, com requisitos, plano e tarefas.
+3. Uma decisão nova primeiro vira comentário na issue de discussão e só depois uma decisão registrada. Uma decisão aceita não muda por conta própria.
+4. Abra o pull request a partir de uma branch própria, com commits assinados, e mostre a evidência (saída dos testes) e o que ficou de fora.
+5. Quem revisa é uma pessoa. O merge e a publicação externa dependem da aprovação do dono do produto.
+
+O guia completo está em [Como contribuir](/tecnico/contribuir), no `CONTRIBUTING.md` e no `AGENTS.md` do repositório.
+
+## Regras que valem para qualquer contribuição
+
+- **Custo zero de licença.** Confira a licença do componente na fonte. Licença proprietária, "enterprise" ou paga fica de fora.
+- **Sem segredos no repositório.** Senhas de laboratório são geradas na hora.
+- **Arquivos grandes não entram.** Corpus, imagens e dados brutos entram por manifesto, com endereço e sha256.
+
+## Falha de segurança
+
+Não abra issue pública. Siga o [SECURITY.md](https://github.com/fundacaobeta/distro-estacao-beta/blob/main/SECURITY.md).
+
+<Callout type="info" title="Sobre este site">
+O código do site está em `apps/alicerce`. A licença dele ainda depende da decisão do dono do repositório.
+</Callout>

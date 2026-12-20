@@ -1,14 +1,45 @@
 import Link from 'next/link';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { ArrowRight, ClipboardList, Gauge, KeyRound, Server, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ArrowRight, FlaskConical, GitPullRequest, KeyRound, MonitorCheck, Server, ShieldCheck, FileCode2, type LucideIcon } from 'lucide-react';
 import { baseOptions } from '@/lib/layout.shared';
 import { dados } from '@/lib/dados';
+import { VERSAO } from '@/lib/versao';
+import { FaixaEstagio } from '@/components/FaixaEstagio';
+import { IlustracaoEstagios, IlustracaoInicio } from '@/components/Ilustracoes';
 
-const pecas: { id: string; titulo: string; texto: string; Icon: LucideIcon; href: string }[] = [
-  { id: 'identidade', titulo: 'Identidade', Icon: KeyRound, href: '/docs/identidade', texto: 'Um cadastro único de servidores e contas, com login único (SSO) nos sistemas. Samba AD e Keycloak.' },
-  { id: 'gestao', titulo: 'Gestão', Icon: ClipboardList, href: '/docs/gestao', texto: 'BETA Agente, painel Fleet Free, telemetria sem dado pessoal e configuração como código por prefeitura.' },
-  { id: 'servidores', titulo: 'Servidores', Icon: Server, href: '/docs/servidores', texto: 'Dokploy, e-mail e arquivos (Workspace), cofre de senhas (Vaultwarden) e DNS com filtro (Blocky), em portes P, M e G.' },
-  { id: 'seguranca', titulo: 'Segurança', Icon: ShieldCheck, href: '/docs/seguranca', texto: 'Detecção com Wazuh 5, antivírus nos pontos de passagem, cadeia de software assinada e modelo de ameaças.' }
+const valores: { titulo: string; texto: string; Icon: LucideIcon; href: string }[] = [
+  {
+    titulo: 'Um cadastro, um login',
+    texto: 'O desenho prevê uma identidade única por prefeitura, com Samba AD e Keycloak, para entrar no computador e nos sistemas com a mesma conta.',
+    Icon: KeyRound,
+    href: '/como-funciona#entrar-no-computador-e-nos-sistemas'
+  },
+  {
+    titulo: 'Máquinas à vista, sem vigiar pessoas',
+    texto: 'O BETA Agente e o painel Fleet Free mostram inventário e saúde das máquinas. O contrato de telemetria recusa URL, título, e-mail e usuário.',
+    Icon: MonitorCheck,
+    href: '/como-funciona#acompanhar-as-máquinas'
+  },
+  {
+    titulo: 'Configuração que se audita',
+    texto: 'Cada prefeitura descreve tudo em um repositório Git. A estação só aplica pacote assinado e volta atrás se algo falhar.',
+    Icon: FileCode2,
+    href: '/como-funciona#configuração-como-código'
+  },
+  {
+    titulo: 'Servidores e defesa sob medida',
+    texto: 'Dokploy, e-mail e arquivos, cofre de senhas, DNS com filtro, detecção e antivírus, em portes P, M e G. Cada peça é opcional.',
+    Icon: Server,
+    href: '/pecas'
+  }
+];
+
+const publicos = [
+  ['Gestor e secretário de administração', 'Entender o que o produto é, em que estágio está e o que ele não promete.', '/produto'],
+  ['TI de prefeitura', 'Ver as peças, os portes e o que dá para testar hoje no laboratório.', '/pecas'],
+  ['Escola e setores', 'O filtro de DNS tem um perfil mais restrito para a edição Escolar da Estação.', '/pecas'],
+  ['Integrador', 'Achar os contratos (tenant, telemetria) e os módulos OpenTofu na documentação técnica.', '/tecnico'],
+  ['Comunidade', 'Rodar os laboratórios, ler as decisões e abrir issue ou pull request.', '/participar']
 ];
 
 const botao = 'inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-semibold transition-colors';
@@ -18,88 +49,103 @@ export default function HomePage() {
   const total = dados.roadmap.specs.length;
   return (
     <HomeLayout {...baseOptions()}>
+      <FaixaEstagio />
       <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
-        <section className="border-fd-border border-b">
-          <div className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-            <p className="text-fd-primary mb-4 text-sm font-semibold">Projeto da Fundação Beta · código aberto · custo zero de licença</p>
-            <h1 className="font-heading mb-5 max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-              O servidor e a gestão que ficam ao redor da Estação Beta.
-            </h1>
-            <p className="text-fd-muted-foreground mb-8 max-w-2xl text-lg leading-8">
-              O BETA Alicerce reúne identidade, gestão, servidores e segurança para a TI de uma prefeitura. Cada peça é opcional e se liga ao que o órgão já tem.
-              Este site mostra o que está escrito, o que foi testado e o que ainda falta provar.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/docs/inicio" className={`${botao} bg-fd-primary text-fd-primary-foreground hover:opacity-90`}>
-                Entender o Alicerce
-                <ArrowRight className="ml-2 size-4" aria-hidden />
-              </Link>
-              <Link href="/docs/estado" className={`${botao} border-fd-border hover:bg-fd-accent border`}>
-                <Gauge className="mr-2 size-4" aria-hidden />
-                Ver o estado do projeto
-              </Link>
+        <section className="border-fd-border from-fd-primary/10 border-b bg-gradient-to-b to-transparent">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>
+              <p className="text-fd-primary mb-4 text-sm font-semibold">Projeto da Fundação Beta · código aberto · custo zero de licença</p>
+              <h1 className="font-heading mb-5 text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+                Identidade, gestão e servidores da prefeitura, com software livre.
+              </h1>
+              <p className="text-fd-muted-foreground mb-8 max-w-xl text-lg leading-8">
+                O BETA Alicerce é o conjunto de servidor e gestão que acompanha a Estação Beta, a distro Linux da Fundação Beta para o setor público.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/testar" className={`${botao} bg-fd-primary text-fd-primary-foreground hover:opacity-90`}>
+                  <FlaskConical className="mr-2 size-4" aria-hidden />
+                  Testar
+                </Link>
+                <Link href="/participar" className={`${botao} border-fd-border hover:bg-fd-accent border`}>
+                  <GitPullRequest className="mr-2 size-4" aria-hidden />
+                  Participar
+                </Link>
+                <Link href="/produto" className={`${botao} text-fd-primary hover:bg-fd-accent`}>
+                  Entender o produto
+                  <ArrowRight className="ml-2 size-4" aria-hidden />
+                </Link>
+              </div>
             </div>
+            <IlustracaoInicio />
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-14" aria-labelledby="h-pecas">
-          <h2 id="h-pecas" className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">As quatro frentes</h2>
-          <p className="text-fd-muted-foreground mb-6 max-w-3xl leading-7">
-            Cada frente tem specs (o que e por quê), planos, tarefas e decisões registradas no repositório. O site copia esses textos sem reescrevê-los.
+        <section className="mx-auto max-w-6xl px-6 py-16" aria-labelledby="h-valor">
+          <h2 id="h-valor" className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">O que ele resolve</h2>
+          <p className="text-fd-muted-foreground mb-8 max-w-3xl leading-7">
+            Contas espalhadas, máquinas sem inventário, servidores improvisados e pouca visibilidade de segurança. O Alicerce junta peças abertas para isso e se liga ao que o órgão já tem.
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {pecas.map(({ id, titulo, texto, Icon, href }) => {
-              const n = dados.dominios.find((d) => d.id === id)?.specs ?? 0;
-              return (
-                <li key={id} className="border-fd-border bg-fd-card rounded-xl border p-5">
-                  <span className="bg-fd-primary/10 text-fd-primary mb-3 flex size-10 items-center justify-center rounded-lg">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <h3 className="font-heading mb-1 text-lg font-semibold">
-                    <Link className="hover:underline" href={href}>{titulo}</Link>
-                  </h3>
-                  <p className="text-sm leading-6">{texto}</p>
-                  <p className="text-fd-muted-foreground mt-2 text-xs">{n} specs</p>
-                </li>
-              );
-            })}
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {valores.map(({ titulo, texto, Icon, href }) => (
+              <li key={titulo} className="border-fd-border bg-fd-card hover:border-fd-primary rounded-2xl border p-6 transition-colors">
+                <span className="bg-fd-primary/10 text-fd-primary mb-4 flex size-11 items-center justify-center rounded-xl">
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <h3 className="font-heading mb-2 text-lg leading-snug font-semibold">
+                  <Link className="hover:underline" href={href}>{titulo}</Link>
+                </h3>
+                <p className="text-fd-muted-foreground text-sm leading-6">{texto}</p>
+              </li>
+            ))}
           </ul>
         </section>
 
-        <section className="bg-fd-card border-fd-border border-y" aria-labelledby="h-estado">
-          <div className="mx-auto max-w-6xl px-6 py-14">
-            <h2 id="h-estado" className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">Estado, sem enfeite</h2>
+        <section className="bg-fd-card border-fd-border border-y" aria-labelledby="h-estagio">
+          <div className="mx-auto max-w-6xl px-6 py-16">
+            <h2 id="h-estagio" className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">Em que estágio está</h2>
             <p className="max-w-3xl leading-7">
-              Das {total} specs do Alicerce, <strong>{c.conteiner} estão provadas em contêiner</strong> (Docker Desktop em Mac, arm64), <strong>{c.documento} só em documento</strong> e{' '}
-              <strong>{c.bloqueado} bloqueadas</strong>. <strong>{c['maquina-real']} foram provadas em máquina real.</strong> Nenhum resultado do repositório vem de máquina física.
+              Versão {VERSAO}. Das {total} specs do Alicerce, <strong>{c.conteiner} têm protótipo provado em contêiner</strong>, <strong>{c.documento} existem só como documento</strong> e{' '}
+              <strong>{c.bloqueado} estão bloqueadas</strong>. <strong>{c['maquina-real']} foram provadas em máquina real.</strong>
             </p>
-            <p className="text-fd-muted-foreground mt-3 max-w-3xl text-sm leading-6">
-              Fonte: ROADMAP do repositório{dados.roadmap.data ? `, de ${dados.roadmap.data}` : ''}. Contêiner mostra que o código roda e passa nos testes; não mostra desempenho em
-              hardware x86 nem comportamento em Windows.{' '}
-              <Link className="text-fd-primary underline underline-offset-4" href="/docs/estado">Ver spec por spec</Link>.
+            <IlustracaoEstagios />
+            <p className="text-fd-muted-foreground max-w-3xl text-sm leading-6">
+              Contêiner mostra que o código roda e passa nos testes do laboratório. Não mostra desempenho em hardware x86 nem uso por servidores públicos. Dado do ROADMAP
+              {dados.roadmap.data ? ` de ${dados.roadmap.data}` : ''}.{' '}
+              <Link className="text-fd-primary underline underline-offset-4" href="/estado">Estado e roteiro</Link>.
             </p>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-6 py-14" aria-labelledby="h-quem">
-          <h2 id="h-quem" className="font-heading mb-6 text-2xl font-semibold tracking-tight md:text-3xl">Para quem é</h2>
-          <ul className="grid gap-4 md:grid-cols-3">
-            {[
-              ['Gestor de TI e secretário de administração', 'Entender o que o Alicerce entrega, o que já foi testado e o que falta antes de qualquer piloto.', '/docs/inicio'],
-              ['Integrador', 'Ver contratos, módulos e decisões: esquema do tenant, telemetria, módulos OpenTofu, imagem do servidor.', '/docs/gestao'],
-              ['Comunidade', 'Ler as specs e as decisões, rodar os laboratórios e abrir issue ou pull request.', '/docs/contribuir']
-            ].map(([t, d, h]) => (
-              <li key={t} className="border-fd-border bg-fd-card rounded-xl border p-5">
+        <section className="mx-auto max-w-6xl px-6 py-16" aria-labelledby="h-quem">
+          <h2 id="h-quem" className="font-heading mb-8 text-2xl font-semibold tracking-tight md:text-3xl">Para quem é</h2>
+          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {publicos.map(([t, d, h]) => (
+              <li key={t} className="border-fd-border bg-fd-card rounded-2xl border p-6">
                 <h3 className="font-heading mb-1 text-base font-semibold">{t}</h3>
                 <p className="text-fd-muted-foreground text-sm leading-6">{d}</p>
                 <p className="mt-3 text-sm"><Link className="text-fd-primary underline underline-offset-4" href={h}>Começar por aqui</Link></p>
               </li>
             ))}
           </ul>
-          <p className="mt-8 max-w-3xl text-sm leading-6">
-            <strong>O que este site não é.</strong> Não é um produto pronto para contratar, não promete prazo, preço, economia nem conformidade jurídica, e não indica parceria nem apoio de órgão.
-            Betim é o ambiente de homologação do projeto, não um cliente.
-          </p>
+        </section>
+
+        <section className="border-fd-border border-t" aria-labelledby="h-cta">
+          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-14 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-2xl">
+              <h2 id="h-cta" className="font-heading mb-2 flex items-center gap-2 text-2xl font-semibold tracking-tight">
+                <ShieldCheck className="text-fd-primary size-6" aria-hidden />
+                O que este projeto não é
+              </h2>
+              <p className="text-fd-muted-foreground text-sm leading-6">
+                Não é um produto pronto para contratar. Não promete prazo, preço, economia nem conformidade jurídica, e não indica parceria nem apoio de órgão. Betim é o ambiente de
+                homologação, não um cliente.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Link href="/testar" className={`${botao} bg-fd-primary text-fd-primary-foreground hover:opacity-90`}>Testar</Link>
+              <Link href="/participar" className={`${botao} border-fd-border hover:bg-fd-accent border`}>Participar</Link>
+            </div>
+          </div>
         </section>
       </main>
     </HomeLayout>

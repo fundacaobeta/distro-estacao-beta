@@ -8,7 +8,8 @@ import { sincroniza } from '../scripts/sync-content.mjs';
 
 const APP = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const REPO = resolve(APP, '..', '..');
-const CONTEUDO = join(APP, 'content', 'docs');
+const CONTEUDO = join(APP, 'content', 'tecnico');
+const PRODUTO = join(APP, 'content', 'produto');
 const DOMINIOS = ['identidade', 'gestao', 'servidores', 'seguranca'];
 
 const arquivos = (dir, ok) => {
@@ -21,6 +22,7 @@ const arquivos = (dir, ok) => {
   return out;
 };
 const paginas = () => arquivos(CONTEUDO, (p) => /\.(md|mdx)$/.test(p));
+const paginasProduto = () => arquivos(PRODUTO, (p) => /\.mdx$/.test(p));
 const lerTudo = (lista) => lista.map((p) => [relative(APP, p), readFileSync(p, 'utf8')]);
 
 let dados;
@@ -85,8 +87,8 @@ describe('sync', () => {
   });
 
   it('não deixa marcador de sincronização sem preencher', () => {
-    for (const [rel, texto] of lerTudo(paginas())) {
-      assert.doesNotMatch(texto, /SYNC:[A-Z]+/, rel);
+    for (const [rel, texto] of lerTudo([...paginas(), ...paginasProduto()])) {
+      assert.doesNotMatch(texto, /SYNC:[A-Z_]+/, rel);
     }
   });
 });
@@ -96,15 +98,16 @@ describe('links internos', () => {
     const r = new Set(['/', '/privacidade']);
     for (const p of paginas()) {
       const rel = relative(CONTEUDO, p).replace(/\.(md|mdx)$/, '').split('\\').join('/');
-      r.add(rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`);
+      r.add(rel === 'index' ? '/tecnico' : rel.endsWith('/index') ? `/tecnico/${rel.slice(0, -6)}` : `/tecnico/${rel}`);
     }
+    for (const p of paginasProduto()) r.add(`/${relative(PRODUTO, p).replace(/\.mdx$/, '')}`);
     return r;
   };
 
   it('todo link interno das páginas aponta para uma página existente', () => {
     const existentes = rotas();
     const quebrados = [];
-    for (const [rel, texto] of lerTudo(paginas())) {
+    for (const [rel, texto] of lerTudo([...paginas(), ...paginasProduto()])) {
       const alvos = [...texto.matchAll(/\]\((\/[^)\s#]*)(?:#[^)]*)?\)/g)].map((m) => m[1]).concat([...texto.matchAll(/href="(\/[^"#]*)/g)].map((m) => m[1]));
       for (const a of alvos) {
         const limpo = a.length > 1 ? a.replace(/\/$/, '') : a;
@@ -131,7 +134,7 @@ describe('links internos', () => {
       const t = readFileSync(f, 'utf8');
       for (const m of t.matchAll(/(?:href|url)[=:]\s*[{]?['"](\/[^'"#?]*)/g)) {
         const a = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1];
-        if (['/docs/decisoes'].includes(a) || existentes.has(a)) continue;
+        if (['/tecnico/decisoes'].includes(a) || existentes.has(a)) continue;
         quebrados.push(`${relative(APP, f)} -> ${m[1]}`);
       }
     }
@@ -140,7 +143,7 @@ describe('links internos', () => {
 });
 
 describe('texto do site', () => {
-  const lista = () => lerTudo(paginas());
+  const lista = () => lerTudo([...paginas(), ...paginasProduto()]);
 
   it('não tem caminho absoluto de máquina', () => {
     for (const [rel, texto] of lista()) {
@@ -168,7 +171,7 @@ describe('texto do site', () => {
   });
 
   it('as páginas escritas à mão não prometem prazo, preço ou conformidade nem trazem status de trabalho', () => {
-    const manual = lerTudo(arquivos(join(APP, 'conteudo-manual'), (p) => /\.mdx$/.test(p)));
+    const manual = [...lerTudo(arquivos(join(APP, 'conteudo-manual'), (p) => /\.mdx$/.test(p))), ...['app/page.tsx', 'components/FaixaEstagio.tsx', 'components/SiteFooter.tsx'].map((f) => [f, readFileSync(join(APP, f), 'utf8')])];
     const proibido = /R\$\s?\d|em preparação|em breve|será revisad|conferência pendente|versão de trabalho|garante conformidade|conforme a LGPD|economia de|economiza|Betim (é|como) (o )?cliente|em parceria com|apoio d[oa] (governo|ministério|prefeitura)/i;
     for (const [rel, texto] of manual) assert.doesNotMatch(texto, proibido, rel);
   });
@@ -177,5 +180,84 @@ describe('texto do site', () => {
     const t = readFileSync(join(CONTEUDO, 'inicio/baixar.mdx'), 'utf8');
     assert.doesNotMatch(t, /\.(iso|img|qcow2|raw\.xz)\b|releases\/download/i);
     assert.match(t, /minisign/);
+  });
+});
+
+describe('estrutura de produto', () => {
+  const menu = JSON.parse(readFileSync(join(APP, 'lib/menu.json'), 'utf8'));
+  const produto = () => lerTudo(paginasProduto());
+
+  it('o menu principal não contém ADR nem spec e não aponta para a documentação técnica', () => {
+    assert.ok(menu.length >= 8);
+    for (const m of menu) {
+      assert.doesNotMatch(`${m.texto} ${m.curto} ${m.url}`, /\b(ADRs?|specs?|decis[õo]es)\b/i, m.texto);
+      assert.doesNotMatch(m.url, /^\/tecnico/);
+    }
+    const nomes = menu.map((m) => m.texto).join('|');
+    for (const esperado of ['O produto', 'Como funciona', 'Testar', 'Estado e roteiro', 'Perguntas', 'Participar']) assert.match(nomes, new RegExp(esperado));
+  });
+
+  it('todo item do menu tem página, e /tecnico existe fora do menu, no rodapé', () => {
+    for (const m of menu) assert.ok(existsSync(join(PRODUTO, `${m.url.slice(1)}.mdx`)), m.url);
+    assert.ok(existsSync(join(CONTEUDO, 'index.mdx')));
+    assert.ok(existsSync(join(APP, 'app/tecnico/[[...slug]]/page.tsx')));
+    assert.match(readFileSync(join(APP, 'components/SiteFooter.tsx'), 'utf8'), /href="\/tecnico"/);
+    assert.match(readFileSync(join(CONTEUDO, 'index.mdx'), 'utf8'), /Documentação técnica/);
+    assert.match(readFileSync(join(PRODUTO, 'estado.mdx'), 'utf8'), /\(\/tecnico/);
+  });
+
+  it('o código do menu não lista specs nem ADRs', () => {
+    const t = readFileSync(join(APP, 'lib/layout.shared.tsx'), 'utf8');
+    assert.doesNotMatch(t, /\/tecnico|\/docs/);
+  });
+
+  it('todo id de Lastro (spec, decisão e estudo) existe nos dados', () => {
+    const faltam = [];
+    for (const [rel, t] of produto()) {
+      for (const m of t.matchAll(/specs=\{\[([^\]]*)\]\}/g)) for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) if (!dados.specs.some((x) => x.id === id)) faltam.push(`${rel}: spec ${id}`);
+      for (const m of t.matchAll(/adrs=\{\[([^\]]*)\]\}/g)) for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) if (!dados.adrs.some((x) => `${x.dominio}/${x.slug}` === id)) faltam.push(`${rel}: adr ${id}`);
+      for (const m of t.matchAll(/estudos=\{\[([^\]]*)\]\}/g)) for (const id of [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])) if (!dados.estudos.some((x) => x.fonte === id)) faltam.push(`${rel}: estudo ${id}`);
+    }
+    assert.deepEqual(faltam, []);
+  });
+
+  it('âncoras para páginas de produto apontam para um título existente', () => {
+    const slug = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+    const ancoras = new Map();
+    for (const [rel, t] of produto()) ancoras.set(`/${rel.split('/').pop().replace('.mdx', '')}`, new Set([...t.matchAll(/^#{2,3} (.+)$/gm)].map((m) => slug(m[1]))));
+    const fontes = [...produto(), ...lerTudo([join(APP, 'app/page.tsx')])];
+    const quebradas = [];
+    for (const [rel, t] of fontes) {
+      for (const m of t.matchAll(/(\/[a-z-]+)#([a-zà-ú0-9-]+)/g)) {
+        if (ancoras.has(m[1]) && !ancoras.get(m[1]).has(m[2])) quebradas.push(`${rel}: ${m[0]}`);
+      }
+    }
+    assert.deepEqual(quebradas, []);
+  });
+
+  it('versão e novidades: a versão vem do VERSION ou do padrão e aparece no estado e no rodapé', () => {
+    const v = JSON.parse(readFileSync(join(APP, 'lib/versao.json'), 'utf8'));
+    const raiz = existsSync(join(REPO, 'VERSION')) ? readFileSync(join(REPO, 'VERSION'), 'utf8').trim() : '0.1.0';
+    assert.equal(v.versao, raiz);
+    assert.equal(dados.versao, raiz);
+    assert.match(readFileSync(join(PRODUTO, 'estado.mdx'), 'utf8'), new RegExp(`Versão ${raiz.replace(/\./g, '\\.')}`));
+    assert.match(readFileSync(join(APP, 'components/SiteFooter.tsx'), 'utf8'), /VERSAO/);
+    assert.equal(v.novidades, existsSync(join(REPO, `docs/RELEASE-${raiz}.md`)));
+  });
+
+  it('nenhuma página de produto oferece download nem caminho absoluto, e todas têm título e descrição', () => {
+    for (const [rel, t] of produto()) {
+      assert.doesNotMatch(t, /\.(iso|img|qcow2|raw\.xz)\b|releases\/download/i, rel);
+      assert.doesNotMatch(t, /\/Users\/|\/Volumes\//, rel);
+      assert.match(t, /^---\ntitle: ".+"\ndescription: ".+"\n---/, rel);
+    }
+  });
+
+  it('a home mostra a faixa de estágio honesta e os dois chamados', () => {
+    const home = readFileSync(join(APP, 'app/page.tsx'), 'utf8');
+    const faixa = readFileSync(join(APP, 'components/FaixaEstagio.tsx'), 'utf8');
+    assert.match(faixa, /testado em contêiner, ainda sem máquina real/);
+    assert.match(home, /href="\/testar"/);
+    assert.match(home, /href="\/participar"/);
   });
 });

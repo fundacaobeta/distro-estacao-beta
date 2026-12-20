@@ -1,6 +1,6 @@
 # Site do BETA Alicerce
 
-Site de documentação do BETA Alicerce (identidade, gestão, servidores e segurança ao redor da Estação Beta). Next 16, Fumadocs e OpenNext para Cloudflare. Spec: [produto/site-do-alicerce](../../docs/specs/produto/site-do-alicerce/spec.md). Decisão: [produto/dois-sites-estacao-e-alicerce](../../docs/adr/produto/dois-sites-estacao-e-alicerce.md).
+Site de produto do BETA Alicerce (identidade, gestão, servidores e segurança ao redor da Estação Beta), com documentação técnica em `/tecnico`. Next 16, Fumadocs e OpenNext para Cloudflare. Spec: [produto/site-do-alicerce](../../docs/specs/produto/site-do-alicerce/spec.md). Decisão: [produto/dois-sites-estacao-e-alicerce](../../docs/adr/produto/dois-sites-estacao-e-alicerce.md).
 
 O site não coleta dados, não usa cookies e não carrega nada de terceiros.
 
@@ -11,7 +11,7 @@ Requer Node 22 ou mais novo e Yarn 4 (`packageManager` em `package.json`).
 ```sh
 cd apps/alicerce
 yarn install        # o postinstall já roda o sync
-yarn dev            # sync + next dev
+yarn dev            # sync + next dev (porta 3000; use -p 3111 para a do Alicerce em testes locais)
 yarn build          # sync + next build
 yarn start          # serve o build
 yarn typecheck      # sync + tsc --noEmit
@@ -20,15 +20,17 @@ yarn test           # node --test, sem rede
 sh testar.sh        # o que o `make test-apps` roda (sem rede; pula tipos e lint se faltar node_modules)
 ```
 
+## Estrutura do site
+
+O site é um site de produto. O menu principal tem: O produto, Como funciona, Peças e portes, Segurança e privacidade, Testar, Estado e roteiro, Perguntas e Participar (`lib/menu.json`). Specs, decisões (ADRs) e estudos ficam na **documentação técnica**, em `/tecnico`, com índice por assunto, busca e rótulo de nível de prova ou de status. O acesso a ela é um link discreto no rodapé e na página Estado.
+
 ## De onde vem o conteúdo
 
-Nada em `content/docs/` e `lib/alicerce-data.json` é escrito à mão: `scripts/sync-content.mjs` recria os dois a cada execução (ambos ficam fora do git). Fontes, sempre relativas à raiz do repositório:
+- **Produto (à mão).** `conteudo-manual/produto/*.mdx`, escrito a partir dos fatos de specs, ADRs e estudos. Cada seção cita o lastro com o componente `Lastro`, que lê o nível de prova do ROADMAP. Dados vivos entram por marcadores `{/* SYNC:... */}` (versão, data do ROADMAP, contagens, níveis, portes, novidades). A home é `app/page.tsx`.
+- **Técnico (gerado).** `scripts/sync-content.mjs` recria `content/tecnico/` (specs, planos, tarefas, ADRs, estudos) e `lib/alicerce-data.json` a cada execução. Fontes, sempre relativas à raiz do repositório: `docs/specs/{identidade,gestao,servidores,seguranca}/**`, `docs/adr/` dos mesmos domínios e algumas de `produto`, `docs/specs/ROADMAP.md`, e READMEs, ESTUDOs e RESULTADOS de `alicerce/**`, `config/`, `lab/deteccao`, `lab/dns` e `lab/antivirus`. Páginas técnicas escritas à mão ficam em `conteudo-manual/tecnico/`.
+- **Versão.** O sync lê `../../VERSION`; se não existir, usa a constante `VERSAO_PADRAO` (0.1.0) e grava `lib/versao.json`. As novidades vêm de `docs/RELEASE-<versão>.md`, se existir (só o primeiro bloco); sem o arquivo, a seção some.
 
-- `docs/specs/{identidade,gestao,servidores,seguranca}/**` e `docs/adr/` dos mesmos domínios, mais algumas ADRs de `produto`;
-- `docs/specs/ROADMAP.md` (nível de prova e data de cada spec);
-- READMEs, ESTUDOs e RESULTADOS de `alicerce/**`, `config/`, `lab/deteccao`, `lab/dns` e `lab/antivirus` (lista curada em `ESTUDOS`, no script).
-
-Páginas escritas à mão ficam em `conteudo-manual/` (início, glossário, arquitetura, baixar, abertura de cada frente, estado e contribuir). Os marcadores `{/* SYNC:... */}` recebem listas geradas.
+Tudo em `content/` e `lib/alicerce-data.json`, `lib/versao.json` fica fora do git.
 
 ## Publicar no Cloudflare (só documentação)
 
@@ -41,4 +43,4 @@ Nada disto foi executado, e o repositório não guarda conta nem domínio.
 
 ## Origem
 
-O layout, os componentes de UI e a estrutura de sync foram adaptados do site do docs-license (`apps/site` daquele repositório). Não foram copiados o que é daquele produto (pedidos, banco D1, e-mail, pitch, gerador, pacotes `@acordo/*`), a licença nem os textos jurídicos. **A licença do código deste app ainda depende da decisão do dono do repositório.**
+O layout, os componentes de UI e a estrutura de sync foram adaptados do site do docs-license (`apps/site` daquele repositório). Não foram copiados o que é daquele produto (pedidos, banco D1, e-mail, pitch, gerador, os pacotes internos daquele repositório), a licença nem os textos jurídicos. **A licença do código deste app ainda depende da decisão do dono do repositório.**

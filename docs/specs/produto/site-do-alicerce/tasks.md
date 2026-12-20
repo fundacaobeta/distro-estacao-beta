@@ -8,6 +8,13 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T3 Escrever os testes e o `testar.sh`. Resultado: `sh apps/alicerce/testar.sh` passa sem rede.
 - [x] T4 Escrever o README do app com desenvolvimento, build, teste e publicação (só documentação).
 
+## Fase 1b — Redesenho como site de produto
+- [x] T13 Estrutura de produto: menu, home, páginas O produto, Como funciona, Peças e portes, Segurança e privacidade, Testar, Estado e roteiro, Perguntas e Participar. Resultado: build passa e as rotas devolvem 200.
+- [x] T14 Mover specs, ADRs e estudos para `/tecnico`, com índice por assunto, busca e rótulos.
+- [x] T15 Ilustrações SVG, componentes de lastro e tema claro e escuro.
+- [x] T16 Versão e novidades lidas de `VERSION` e `docs/RELEASE-<versão>.md`, com ausência tratada.
+- [x] T17 Testes novos: menu sem "ADR" nem "spec", `/tecnico` existe, ids de lastro, âncoras, versão, ausência de download.
+
 ## Fase 2 — Publicação
 - [ ] T5 [humano] Escolher o domínio e a conta de hospedagem (nome de marca e verificação de domínio, ver `produto/nome-do-ecossistema`).
 - [ ] T6 [humano] Aprovar a primeira publicação externa e executar o deploy com credencial própria.

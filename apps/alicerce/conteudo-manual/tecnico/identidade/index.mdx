@@ -1,0 +1,36 @@
+---
+title: Identidade
+description: Diretório de pessoas e máquinas, Keycloak e login único (SSO).
+icon: KeyRound
+---
+
+## O que é
+
+Identidade é o cadastro de quem pode entrar em quê. O Alicerce separa duas funções:
+
+- **Diretório:** a lista de contas, grupos e máquinas. A primeira opção registrada é o **UCS (Nubus), na edição gratuita**, e o plano B é montar um **Samba AD** com o Keycloak por OpenTofu. Quem já tem AD, LDAP, Entra ou Google mantém o que tem ([decisão `identidade/identidade-multiprovedor-keycloak`](/tecnico/decisoes/identidade/identidade-multiprovedor-keycloak)).
+- **Keycloak:** o intermediário de login único (SSO). Os aplicativos falam OIDC ou SAML com ele, e ele fala com o diretório.
+
+Na estação, o login usa SSSD com o diretório e guarda um cache para o computador funcionar sem rede. O login com conta Entra ou Google é suportado, com o Keycloak no meio.
+
+## Nível de prova
+
+<Callout type="aviso" title="Só contêiner, e só o plano B">
+A prova existente usa **Samba AD e Keycloak** em contêiner (arm64): login na estação com SSSD, login offline e revogação. **A prova de conceito do UCS não consta** no ROADMAP, então a escolha pelo UCS continua dependendo dela ([decisão `identidade/servidor-de-dominio-ucs`](/tecnico/decisoes/identidade/servidor-de-dominio-ucs), sujeita à prova de conceito). Nada foi provado em máquina real.
+</Callout>
+
+## Governança mínima de contas
+
+A decisão [`identidade/governanca-de-identidade-minima-com-rh`](/tecnico/decisoes/identidade/governanca-de-identidade-minima-com-rh) compara a folha de pagamento com o diretório e abre um pull request para desativar contas de quem saiu. A decisão final de aceitar é de uma pessoa do órgão.
+
+## Specs
+
+{/* SYNC:SPECS */}
+
+## Estudos e provas
+
+{/* SYNC:ESTUDOS */}
+
+## Decisões
+
+{/* SYNC:ADRS */}

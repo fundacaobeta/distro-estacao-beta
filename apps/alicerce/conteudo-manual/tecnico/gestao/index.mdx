@@ -1,0 +1,40 @@
+---
+title: Gestão
+description: BETA Agente, Fleet Free, telemetria agregada, configuração como código e portes P, M e G.
+icon: ClipboardList
+---
+
+## O que é
+
+Gestão é saber o que existe, como está e se segue a política, sem coletar dado pessoal.
+
+- **BETA Agente:** programa em Rust, um binário por sistema (Linux, Windows e macOS), que coleta inventário, saúde e conformidade. Guarda eventos numa fila local e os envia ao painel da prefeitura por conexão autenticada nos dois lados (mTLS). Não executa comando remoto arbitrário: só uma lista fechada e assinada ([spec `gestao/agente-beta`](/tecnico/gestao/agente-beta)).
+- **BETA Control com Fleet Free:** o painel padrão é o Fleet Free **compilado pela Beta a partir do fonte, sem o código comercial** (`ee/`). O login dos operadores é SAML 2.0 com o Keycloak ([decisão `gestao/fleet-free-compilado-pela-beta`](/tecnico/decisoes/gestao/fleet-free-compilado-pela-beta), Aceito (delegado)).
+- **Telemetria agregada:** a Fundação **não recebe dado individual**. Recebe só contagens por tenant, como a versão do núcleo e o número de máquinas por edição ([decisão `gestao/telemetria-agregada-para-a-fundacao`](/tecnico/decisoes/gestao/telemetria-agregada-para-a-fundacao), Aceito (delegado)). O contrato `beta.telemetria/v1` proíbe por esquema nome, e-mail, usuário, URL completa e conteúdo.
+- **Configuração como código:** tudo o que define uma prefeitura (políticas, catálogo, travas, segredos cifrados) vive em um repositório do tenant. Uma mudança entra por pull request, é validada, vira pacote assinado e só então chega às máquinas ([decisão `gestao/tudo-como-codigo`](/tecnico/decisoes/gestao/tudo-como-codigo)).
+
+## Tenants P, M e G
+
+O tamanho da prefeitura define quantos nós e quais réplicas. Os textos abaixo vêm do plano `servidores/servicos-de-base`:
+
+{/* SYNC:PORTES */}
+
+O repositório tem três tenants fictícios de exemplo, um por porte, em `config/tenants/` (`exemplo-p`, `exemplo-m` e `exemplo-g`), mais o `exemplo-betim`, de homologação. Eles não têm dado pessoal nem segredo, e a validação roda em testes sem rede.
+
+## Nível de prova
+
+<Callout type="aviso" title="Contêiner arm64, nada em máquina real">
+O agente mediu cerca de 2,5 MB de memória (PSS) em repouso em contêiner arm64, sem x86 real, sem Windows real e sem máquina de 2 GB; a meta de projeto só vale depois dessas medições. A prova de conceito do Fleet Free mostrou o painel, o login SAML e a consulta ao vivo em Debian 13 arm64 em contêiner, e um teste de volta coletiva com 5.000 agentes em Docker no Mac. Ver [estado do projeto](/tecnico/estado).
+</Callout>
+
+## Specs
+
+{/* SYNC:SPECS */}
+
+## Estudos e provas
+
+{/* SYNC:ESTUDOS */}
+
+## Decisões
+
+{/* SYNC:ADRS */}

@@ -1,0 +1,71 @@
+---
+title: "Testar"
+description: "Como experimentar o Alicerce hoje, passo a passo, e o que ainda não existe para testar."
+---
+
+Hoje se testa o Alicerce **no laboratório do repositório**, não numa instalação. Não há imagem para baixar, instalador, painel de demonstração na internet nem máquina virtual pronta.
+
+<Callout type="aviso" title="Antes de começar">
+Os laboratórios foram feitos e medidos num Mac com Docker Desktop (arm64). Em outras máquinas eles não foram provados. Os scripts usam o repositório público e contêineres descartáveis, e as senhas de laboratório são geradas na hora. Nada aqui serve para produção.
+</Callout>
+
+## O que dá para testar hoje
+
+<Passos itens={[
+  { titulo: 'Baixe o código', texto: 'Clone o repositório público do GitHub. Não há pacote nem imagem a baixar.', icone: 'GitBranch' },
+  { titulo: 'Rode os testes curtos', texto: 'Cada pasta tem um testar.sh que roda sem rede e sem Docker.', icone: 'ListChecks' },
+  { titulo: 'Suba um laboratório', texto: 'Com Docker, cada peça tem um roteiro que sobe a prova em contêiner.', icone: 'Container' },
+  { titulo: 'Conte o que viu', texto: 'Abra uma issue com o resultado, ou com o que não funcionou.', icone: 'MessageSquare' }
+]} />
+
+### 1. Baixar o código
+
+<Comandos>{`git clone https://github.com/fundacaobeta/distro-estacao-beta.git
+cd distro-estacao-beta`}</Comandos>
+
+### 2. Testes curtos, sem rede e sem Docker
+
+Os testes da área do Alicerce e da configuração rodam por:
+
+<Comandos>{`make test-alicerce
+make test-config`}</Comandos>
+
+Ou peça a peça. Algumas exigem Python com as dependências de `config/ferramentas/requirements.txt` (PyYAML, jsonschema), e o BETA Agente exige o Rust (`cargo`):
+
+<Comandos>{`sh alicerce/identidade/laboratorio-ad/testar.sh
+sh alicerce/control/poc/testar.sh
+sh alicerce/servidor/poc/testar.sh
+sh alicerce/workspace/poc/testar.sh
+sh alicerce/senhas/testar.sh
+sh alicerce/agente/testar.sh
+sh lab/deteccao/testar.sh`}</Comandos>
+
+### 3. Laboratórios com Docker
+
+Cada laboratório tem um roteiro no próprio README. Dois exemplos:
+
+<Comandos titulo="Workspace: e-mail, arquivos e vídeo (cerca de 7 GB de imagens e 2,5 GB de RAM)">{`BETA_COM_DOCKER=1 sh alicerce/workspace/poc/testar.sh`}</Comandos>
+
+<Comandos titulo="Identidade: Samba AD, estação Debian e Keycloak">{`cd alicerce/identidade/laboratorio-ad
+sh scripts/01-subir-dc.sh && sh scripts/02-criar-diretorio.sh && sh scripts/03-subir-estacao.sh`}</Comandos>
+
+O roteiro completo, com o ingresso da estação no domínio, está no README de cada pasta. Confira o espaço em disco antes: algumas imagens passam de vários gigabytes.
+
+<Lastro estudos={['alicerce/identidade/laboratorio-ad/README.md', 'alicerce/workspace/poc/README.md', 'alicerce/servidor/poc/README.md', 'alicerce/control/poc/README.md']} />
+
+## Pendrive de teste e máquina virtual
+
+O **pendrive de teste** é da **Estação Beta**, não do Alicerce. Ele dá boot em candidatas de distro numa máquina x86-64 sem tocar nos discos dela e grava resultados num formato comparável. Ele não leva as peças do Alicerce. A bancada x86 existe para produzir o primeiro resultado em máquina real, e esse resultado ainda não existe.
+
+Para o servidor, a imagem foi construída e verificada **em contêiner**. Não há boot dela em máquina virtual nem em hardware, e nenhuma VM pronta para baixar. As imagens ainda não têm publicação assinada: a chave de assinatura (minisign) não existe. Veja [Baixar](/tecnico/inicio/baixar) para saber como a verificação vai funcionar.
+
+## O que ainda não existe
+
+- Imagem ou instalador do servidor para baixar.
+- Painel de demonstração acessível pela internet.
+- Teste em máquina real, em x86-64, em Windows ou em máquina de 2 GB.
+- Pacote do tenant assinado de ponta a ponta no pipeline de release.
+
+## Contar o resultado
+
+Abra uma [issue no GitHub](https://github.com/fundacaobeta/distro-estacao-beta/issues) com o comando que rodou, a saída e a máquina usada. Falhas de segurança seguem o [SECURITY.md](https://github.com/fundacaobeta/distro-estacao-beta/blob/main/SECURITY.md) e não vão em issue pública.

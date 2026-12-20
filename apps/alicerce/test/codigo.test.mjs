@@ -14,7 +14,7 @@ function varre(dir) {
     if (IGNORA.has(e.name)) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) out.push(...varre(p));
-    else if (/\.(tsx?|mjs|css|json|jsonc|svg|md|mdx|sh|yml|yaml)$/.test(e.name) && e.name !== 'yarn.lock' && e.name !== 'alicerce-data.json') out.push(p);
+    else if (/\.(tsx?|mjs|css|json|jsonc|svg|md|mdx|sh|yml|yaml)$/.test(e.name) && e.name !== 'yarn.lock' && e.name !== 'alicerce-data.json' && e.name !== 'versao.json') out.push(p);
   }
   return out;
 }
@@ -56,7 +56,7 @@ describe('código do app', () => {
 
   it('o .gitignore cobre o que não deve ser versionado', () => {
     const g = readFileSync(join(APP, '.gitignore'), 'utf8');
-    for (const item of ['node_modules/', '.next/', '.open-next/', '.wrangler/', '.source/', 'content/docs/', '*.tsbuildinfo', '.dev.vars', '.env']) {
+    for (const item of ['node_modules/', '.next/', '.open-next/', '.wrangler/', '.source/', 'content/tecnico/', 'content/produto/', '*.tsbuildinfo', '.dev.vars', '.env']) {
       assert.ok(g.split('\n').includes(item), `falta ${item}`);
     }
   });

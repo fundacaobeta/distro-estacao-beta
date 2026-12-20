@@ -1,0 +1,40 @@
+---
+title: Servidores
+description: Dokploy, Workspace, Vaultwarden, DNS com Blocky, imagem do servidor e portes P, M e G.
+icon: Server
+---
+
+## O que é
+
+A edição servidor é uma imagem única, sem área de trabalho, com Docker e Swarm prontos, firewall que só aceita SSH da rede de gestão, SSH só por chave, auditoria e backup. O **papel** de cada servidor (identidade, aplicação, Workspace, DNS, detecção, gestão) não muda a imagem: vem da configuração do tenant ([spec `servidores/imagem-do-servidor`](/tecnico/servidores/imagem-do-servidor)).
+
+- **Dokploy (núcleo):** hospeda aplicações em contêiner. A Beta usa só o núcleo de licença Apache-2.0, **compilado sem as pastas `/proprietary`**, e coloca o login do painel atrás de oauth2-proxy com Keycloak ([decisão `servidores/dokploy-nucleo-compilado-pela-beta`](/tecnico/decisoes/servidores/dokploy-nucleo-compilado-pela-beta), Aceito (delegado)).
+- **BETA Workspace:** e-mail (Stalwart), arquivos (Nextcloud), vídeo (Jitsi) e chat. Entra na versão 1.0, mas é opcional: quem usa Microsoft 365 ou Google mantém o seu ([decisão `servidores/workspace-na-versao-1`](/tecnico/decisoes/servidores/workspace-na-versao-1)).
+- **Vaultwarden:** servidor do cofre de senhas, com os clientes oficiais do Bitwarden. A extensão vai em todas as edições da Estação, e o aplicativo desktop só na Comum ([decisão `servidores/gerenciador-de-senhas-vaultwarden`](/tecnico/decisoes/servidores/gerenciador-de-senhas-vaultwarden)).
+- **DNS com Blocky:** filtro de nomes com listas e regras por grupo que vêm do repositório do tenant ([decisão `servidores/dns-filtro-blocky`](/tecnico/decisoes/servidores/dns-filtro-blocky)).
+
+## Portes P, M e G
+
+{/* SYNC:PORTES */}
+
+Na imagem do servidor, o porte P roda os papéis contratados em um nó (a detecção fica no consórcio). Nos portes M e G os papéis ficam em máquinas separadas. A tabela de dimensionamento vem das medições dos laboratórios, com a origem de cada número ([spec `servidores/imagem-do-servidor`](/tecnico/servidores/imagem-do-servidor), R9).
+
+## Nível de prova
+
+<Callout type="aviso" title="Contêiner arm64, sem carga real">
+Os números dos estudos vêm de contêiner com systemd em Docker no Mac, sem carga real de órgão. O Dokploy foi provado na versão v0.31.12 dentro de `docker:28-dind`. A imagem do servidor foi construída em Debian 13 e Fedora bootc, com a composição P sem falhas e uma varredura OpenSCAP em contêiner que **não equivale** à de uma máquina completa. Nada foi provado em máquina real. Ver [estado do projeto](/tecnico/estado).
+</Callout>
+
+O `alicerce/dns/README.md` do repositório diz que a pasta do DNS ainda não tem código próprio; o que existe é o módulo OpenTofu `dns-filtro` e o laboratório `lab/dns/`.
+
+## Specs
+
+{/* SYNC:SPECS */}
+
+## Estudos e provas
+
+{/* SYNC:ESTUDOS */}
+
+## Decisões
+
+{/* SYNC:ADRS */}

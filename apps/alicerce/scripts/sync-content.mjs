@@ -1,6 +1,8 @@
-// Gera content/docs/** (Markdown, MDX e meta.json) e lib/alicerce-data.json a partir do próprio repositório.
-// Fonte única: docs/specs, docs/adr, ROADMAP, READMEs e ESTUDOs, config/ e lab/. Nada do que sai daqui é escrito à mão.
-// Páginas escritas à mão ficam em conteudo-manual/ e são copiadas antes; marcadores {/* SYNC:... */} recebem listas geradas.
+// Gera content/tecnico/** (documentação técnica: Markdown, MDX e meta.json), content/produto/** (páginas de produto, copiadas
+// de conteudo-manual/produto), lib/alicerce-data.json e lib/versao.json a partir do próprio repositório.
+// Fonte única da parte técnica: docs/specs, docs/adr, ROADMAP, READMEs e ESTUDOs, config/ e lab/. Nada disso é escrito à mão.
+// As páginas de produto são escritas à mão em conteudo-manual/ e só recebem dados vivos por marcadores {/* SYNC:... */}
+// (níveis de prova, contagens, versão, novidades da versão).
 // Usa só a biblioteca padrão do Node. Caminhos sempre relativos à raiz do repositório (a raiz é achada pelo local deste arquivo).
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -9,9 +11,13 @@ import { fileURLToPath } from 'node:url';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(APP, '..', '..');
-const SAIDA = join(APP, 'content', 'docs');
+const SAIDA = join(APP, 'content', 'tecnico');
 const DADOS = join(APP, 'lib', 'alicerce-data.json');
+const SAIDA_PRODUTO = join(APP, 'content', 'produto');
+const VERSAO_JSON = join(APP, 'lib', 'versao.json');
 const MANUAL = join(APP, 'conteudo-manual');
+/** Versão usada quando o arquivo VERSION da raiz do repositório ainda não existe. */
+export const VERSAO_PADRAO = '0.1.0';
 export const GITHUB = 'https://github.com/fundacaobeta/distro-estacao-beta';
 
 const DOMINIOS = [
@@ -230,7 +236,7 @@ function lerAdr(dominio, arquivo) {
           ? 'substituido'
           : 'outro';
   const slug = arquivo.replace(/\.md$/, '');
-  return { rel, dominio, slug, titulo: textoPuro(titulo), corpo, status, classe, data: campo('Data') ?? '', rota: `/docs/decisoes/${dominio}/${slug}` };
+  return { rel, dominio, slug, titulo: textoPuro(titulo), corpo, status, classe, data: campo('Data') ?? '', rota: `/tecnico/decisoes/${dominio}/${slug}` };
 }
 
 function lerSpecs() {
@@ -239,7 +245,7 @@ function lerSpecs() {
     for (const f of subpastas(`docs/specs/${d}`)) {
       const base = `docs/specs/${d}/${f}`;
       if (!existe(`${base}/spec.md`)) continue;
-      const spec = { dominio: d, feature: f, id: `${d}/${f}`, base, rota: `/docs/${d}/${f}`, arquivos: {} };
+      const spec = { dominio: d, feature: f, id: `${d}/${f}`, base, rota: `/tecnico/${d}/${f}`, arquivos: {} };
       for (const [arq, sufixo] of [['spec.md', ''], ['plan.md', '/plano'], ['tasks.md', '/tarefas']]) {
         if (existe(`${base}/${arq}`)) {
           registra(`${base}/${arq}`, `${spec.rota}${sufixo}`);
@@ -292,13 +298,24 @@ function lerRoadmap() {
 
 function limpaSaida() {
   rmSync(SAIDA, { recursive: true, force: true });
+  rmSync(SAIDA_PRODUTO, { recursive: true, force: true });
   mkdirSync(SAIDA, { recursive: true });
+  mkdirSync(SAIDA_PRODUTO, { recursive: true });
   mkdirSync(dirname(DADOS), { recursive: true });
 }
 
 function copiaManual() {
-  if (!existsSync(MANUAL)) return;
-  cpSync(MANUAL, SAIDA, { recursive: true });
+  if (existsSync(join(MANUAL, 'tecnico'))) cpSync(join(MANUAL, 'tecnico'), SAIDA, { recursive: true });
+  if (existsSync(join(MANUAL, 'produto'))) cpSync(join(MANUAL, 'produto'), SAIDA_PRODUTO, { recursive: true });
+}
+
+/** Versão do produto: o arquivo VERSION da raiz, se existir e for válido; senão a constante. */
+function lerVersao() {
+  if (existe('VERSION')) {
+    const v = ler('VERSION').trim();
+    if (/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v)) return v;
+  }
+  return VERSAO_PADRAO;
 }
 
 function listaMdx(arquivos) {
@@ -341,12 +358,12 @@ export function sincroniza() {
     let slug = slugDe(rel);
     while (usados.has(`${dominio}/${slug}`)) slug += '-2';
     usados.add(`${dominio}/${slug}`);
-    const rota = `/docs/${dominio}/estudos/${slug}`;
+    const rota = `/tecnico/${dominio}/estudos/${slug}`;
     registra(rel, rota);
     estudos.push({ dominio, rel, titulo, slug, rota });
   }
-  registra('docs/specs/ROADMAP.md', '/docs/estado');
-  registra('CONTRIBUTING.md', '/docs/contribuir');
+  registra('docs/specs/ROADMAP.md', '/tecnico/estado');
+  registra('CONTRIBUTING.md', '/tecnico/contribuir');
 
   const paginas = {}; // rota -> metadados para o rodapé e as etiquetas
 
@@ -455,27 +472,80 @@ export function sincroniza() {
   const listaEstudos = (d) => estudos.filter((e) => e.dominio === d).map((e) => `- [${mdxSeguro(e.titulo)}](${e.rota})`).join('\n');
   const listaAdrs = (d) => adrs.filter((a) => a.dominio === d).map((a) => `- [${mdxSeguro(a.titulo)}](${a.rota}). ${a.classe === 'proposto' ? '**Proposta**: ' : ''}${mdxSeguro(a.status)}.`).join('\n');
 
-  const marcadores = (texto, dominio) =>
-    texto
-      .replace('{/* SYNC:SPECS */}', dominio ? listaSpecs(dominio) : '')
-      .replace('{/* SYNC:ESTUDOS */}', dominio ? listaEstudos(dominio) : '')
-      .replace('{/* SYNC:ADRS */}', dominio ? listaAdrs(dominio) : '')
-      .replace('{/* SYNC:ESTADO */}', blocosEstado)
-      .replace('{/* SYNC:RESUMO */}', resumoBloco)
-      .replace('{/* SYNC:PORTES */}', blocoPortes)
-      .replace('{/* SYNC:NIVEIS */}', Object.entries(NIVEIS).filter(([n]) => n !== 'outro').map(([n, r]) => `- **${r}**: ${{ documento: 'só spec, plano e tarefas, sem código nem medição.', conteiner: 'há código ou medição que rodou em contêiner (Docker Desktop em Mac, arm64) ou em testes locais sem rede. Não prova hardware x86 nem Windows.', 'maquina-real': 'rodou em máquina física, com hardware e sistema reais. Hoje nenhuma spec está neste nível.', bloqueado: 'o avanço depende de algo externo, que o ROADMAP explica.' }[n]}`).join('\n'));
+  // versão e novidades da versão
+  const versao = lerVersao();
+  const relNovidades = `docs/RELEASE-${versao}.md`;
+  let novidades = '';
+  if (existe(relNovidades)) {
+    const { corpo } = separaTitulo(ler(relNovidades));
+    const linhasNov = preparaMarkdown(corpo, relNovidades, { mdx: true }).split('\n');
+    // Só o primeiro bloco (parágrafo e lista de pontos): o texto completo fica em docs/RELEASE-<versão>.md.
+    const corte = [];
+    let viuLista = false;
+    for (const l of linhasNov) {
+      const ehItem = /^\s*[-*] /.test(l);
+      if (viuLista && l.trim() && !ehItem) break;
+      if (/^#{1,6} /.test(l) && corte.some((x) => x.trim())) break;
+      if (ehItem) viuLista = true;
+      corte.push(/^#{2,5} /.test(l) ? l.replace(/^(#{2,5}) /, (_, h) => `${h}# `) : l);
+    }
+    novidades = `## Novidades da ${versao}\n\n${corte.join('\n').trim()}\n`;
+  }
+  writeFileSync(VERSAO_JSON, `${JSON.stringify({ versao, novidades: Boolean(novidades) }, null, 2)}\n`);
 
-  for (const arq of listaMdx(SAIDA)) {
-    const relSaida = relative(SAIDA, arq).split('\\').join('/');
-    const dominio = IDS_DOMINIO.find((d) => relSaida === `${d}/index.mdx`);
-    const antes = readFileSync(arq, 'utf8');
-    const depois = marcadores(antes, dominio);
-    if (depois !== antes) writeFileSync(arq, depois);
+  // resumo por frente (para a página Estado de produto): contagem por nível, sem tabela de specs
+  const resumoFrentes = DOMINIOS.map((d) => {
+    const l = roadmapSpecs.filter((r) => r.dominio === d.id);
+    const c = (n) => l.filter((r) => r.nivel === n).length;
+    const partes = [`${c('conteiner')} provadas em contêiner`, `${c('documento')} só em documento`];
+    if (c('bloqueado')) partes.push(`${c('bloqueado')} bloqueadas`);
+    partes.push(`${c('maquina-real')} em máquina real`);
+    return `- **${d.titulo}**: ${l.length} specs, ${partes.join(', ')}.`;
+  }).join('\n');
+
+  const textoNiveis = Object.entries(NIVEIS)
+    .filter(([n]) => n !== 'outro')
+    .map(([n, r]) => `- **${r}**: ${{ documento: 'só spec, plano e tarefas, sem código nem medição.', conteiner: 'há código ou medição que rodou em contêiner (Docker Desktop em Mac, arm64) ou em testes locais sem rede. Não prova hardware x86 nem Windows.', 'maquina-real': 'rodou em máquina física, com hardware e sistema reais. Hoje nenhuma spec está neste nível.', bloqueado: 'o avanço depende de algo externo, que o ROADMAP explica.' }[n]}`)
+    .join('\n');
+
+  const simples = {
+    VERSAO: versao,
+    DATA_ROADMAP: roadmap.data || 'data indisponível nesta cópia',
+    N_SPECS: String(roadmapSpecs.length),
+    N_CONTEINER: String(contagem.conteiner),
+    N_DOCUMENTO: String(contagem.documento),
+    N_BLOQUEADO: String(contagem.bloqueado),
+    N_MAQUINA_REAL: String(contagem['maquina-real']),
+    N_ADRS: String(adrs.length),
+    N_PROPOSTAS: String(adrs.filter((a) => a.classe === 'proposto').length),
+    N_ESTUDOS: String(estudos.length)
+  };
+  const blocos = { ESTADO: blocosEstado, RESUMO: resumoBloco, PORTES: blocoPortes, NIVEIS: textoNiveis, FRENTES: resumoFrentes, NOVIDADES: novidades };
+
+  const marcadores = (texto, dominio) =>
+    texto.replace(/\{\/\* SYNC:([A-Z_]+) \*\/\}/g, (todo, nome) => {
+      if (nome === 'SPECS') return dominio ? listaSpecs(dominio) : '';
+      if (nome === 'ESTUDOS') return dominio ? listaEstudos(dominio) : '';
+      if (nome === 'ADRS') return dominio ? listaAdrs(dominio) : '';
+      if (nome in simples) return simples[nome];
+      if (nome in blocos) return blocos[nome];
+      return todo;
+    });
+
+  for (const raiz of [SAIDA, SAIDA_PRODUTO]) {
+    for (const arq of listaMdx(raiz)) {
+      const relSaida = relative(raiz, arq).split('\\').join('/');
+      const dominio = raiz === SAIDA ? IDS_DOMINIO.find((d) => relSaida === `${d}/index.mdx`) : undefined;
+      const antes = readFileSync(arq, 'utf8');
+      const depois = marcadores(antes, dominio);
+      if (depois !== antes) writeFileSync(arq, depois);
+    }
   }
 
   // rodapé de dados
   const dados = {
-    versao: 1,
+    esquema: 1,
+    versao,
     github: GITHUB,
     roadmap: { fonte: 'docs/specs/ROADMAP.md', data: roadmap.data, resumo: roadmap.resumo, specs: roadmapSpecs, contagem },
     niveis: NIVEIS,

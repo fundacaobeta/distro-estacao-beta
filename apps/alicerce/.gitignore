@@ -18,5 +18,8 @@ node_modules/
 *.tsbuildinfo
 
 # Gerados por scripts/sync-content.mjs (recriados a cada execução)
+content/tecnico/
+content/produto/
 content/docs/
 lib/alicerce-data.json
+lib/versao.json

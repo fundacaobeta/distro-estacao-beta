@@ -1,0 +1,50 @@
+[
+  {
+    "texto": "O produto",
+    "url": "/produto",
+    "icone": "Package",
+    "curto": "O produto"
+  },
+  {
+    "texto": "Como funciona",
+    "url": "/como-funciona",
+    "icone": "Workflow",
+    "curto": "Como funciona"
+  },
+  {
+    "texto": "Peças e portes",
+    "url": "/pecas",
+    "icone": "Blocks",
+    "curto": "Peças"
+  },
+  {
+    "texto": "Segurança e privacidade",
+    "url": "/seguranca",
+    "icone": "ShieldCheck",
+    "curto": "Segurança"
+  },
+  {
+    "texto": "Testar",
+    "url": "/testar",
+    "icone": "FlaskConical",
+    "curto": "Testar"
+  },
+  {
+    "texto": "Estado e roteiro",
+    "url": "/estado",
+    "icone": "Gauge",
+    "curto": "Estado"
+  },
+  {
+    "texto": "Perguntas",
+    "url": "/perguntas",
+    "icone": "CircleHelp",
+    "curto": "Perguntas"
+  },
+  {
+    "texto": "Participar",
+    "url": "/participar",
+    "icone": "HandHeart",
+    "curto": "Participar"
+  }
+]

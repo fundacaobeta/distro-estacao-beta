@@ -1,0 +1,55 @@
+---
+title: "Segurança e privacidade"
+description: "O que o desenho protege, em termos de efeito para quem usa, e o que ainda não foi provado."
+---
+
+Esta página descreve o que cada defesa faz para o usuário e para a TI. Todas as afirmações são **do desenho** e foram provadas, no máximo, em contêiner. Nenhuma foi provada em máquina real, e não houve revisão de segurança independente.
+
+<IlustracaoDefesas />
+
+## Acesso e contas
+
+- **Conta revogada perde o acesso.** Ao voltar a rede, uma conta desativada perde o acesso no primeiro contato com o servidor. O intervalo em que ela ainda entra sem rede fica documentado.
+- **Sem administrador local por padrão.** O `sudo` é só para os grupos de TI e suporte. Cada máquina tem uma conta de emergência com senha única, guardada no cofre da prefeitura.
+- **Painéis atrás de login.** O painel do Dokploy não publica porta própria e só o grupo de TI entra.
+
+<Lastro specs={['identidade/identidade-na-estacao', 'servidores/servidor-de-aplicacao']} />
+
+## Configuração e software
+
+- **Só pacote assinado.** A estação recusa pacote adulterado, pacote de outro órgão e assinatura expirada.
+- **Software de procedência conhecida.** Pacotes e imagens são assinados (minisign e cosign), e o pipeline de verificação não usa o scanner Trivy, que foi vetor de um ataque a CI em março de 2026.
+
+<Lastro specs={['gestao/configuracao-como-codigo', 'seguranca/cadeia-de-software-segura']} adrs={['seguranca/grype-e-checkov-sem-trivy', 'seguranca/cosign-com-chave-propria-para-imagens-oci']} />
+
+## Detecção e antivírus
+
+- **Ataque de senha por SSH.** No laboratório, de 1 a 2 falhas não bloqueiam e 8 falhas bloqueiam o endereço em 47,7 a 91,0 segundos depois da última. O bloqueio sobrevive ao reinício do agente e expira no prazo.
+- **Lista fechada de respostas.** A resposta automática só pode ser uma ação local e reversível, de uma lista fechada.
+- **Antivírus onde os arquivos passam.** Servidor de arquivos, e-mail e pendrive. O ClamAV ocupa cerca de 1 GB de RAM parado, por isso não fica residente na estação de 2 GB. No Windows, o Defender vem configurado por GPO.
+
+<Lastro specs={['seguranca/deteccao-e-resposta', 'seguranca/defesa-contra-malware']} adrs={['seguranca/wazuh-5-agpl', 'seguranca/antivirus-nos-pontos-de-passagem']} />
+
+## Rede e senhas
+
+- **DNS com filtro.** Bloqueia malware e phishing por grupo e não pode quebrar o login por Kerberos. O objetivo é que DoH, DoT ou DNS externo não contornem o filtro. O registro de consultas é dado pessoal e tem retenção própria.
+- **Cofre de senhas.** Cada prefeitura tem o seu. **Não há recuperação da senha mestra**: quem esquece a senha perde o acesso aos itens pessoais. Por isso a organização exige pelo menos dois administradores.
+
+<Lastro specs={['servidores/dns-e-filtragem', 'servidores/gerenciador-de-senhas']} adrs={['servidores/dns-filtro-blocky']} />
+
+## Privacidade dos dados
+
+- **O agente não coleta dado de pessoa.** O contrato de telemetria recusa URL, título, e-mail e usuário. Por padrão não se coleta URL navegada, conteúdo de arquivo ou de e-mail, tela nem teclas.
+- **A prefeitura é a controladora.** A Fundação Beta recebe só contagens agregadas, como a versão do núcleo e o número de máquinas por edição.
+- **Identifica a máquina, não a pessoa.** O inventário e o relato do agente de configuração apontam máquina e secretaria.
+- **Aviso de transparência.** A política prevê um aviso em português claro ao servidor público sobre o que é coletado, para quê, por quanto tempo e quem acessa.
+
+<Callout type="aviso" title="O que ainda depende de pessoas">
+A política de dados é só documento. Os prazos de retenção (90 dias pesquisáveis e 12 meses em arquivo cifrado) são **proposta**, e a base legal depende do encarregado e do jurídico de cada prefeitura. O aviso de transparência ainda não existe como texto final. Este site não afirma conformidade com a LGPD.
+</Callout>
+
+<Lastro specs={['gestao/agente-beta', 'gestao/inventario-auditoria-lgpd']} adrs={['gestao/telemetria-agregada-para-a-fundacao', 'gestao/telemetria-regras-de-dados']} />
+
+## Privacidade deste site
+
+O site não coleta dados, não usa cookies e não carrega nada de terceiros. Veja a [página de privacidade](/privacidade).

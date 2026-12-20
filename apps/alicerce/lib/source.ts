@@ -1,14 +1,14 @@
 import { createElement } from 'react';
 import { loader } from 'fumadocs-core/source';
 import { icons } from 'lucide-react';
-import { docs } from '../.source/server';
+import { docs, produto } from '../.source/server';
 
-export const source = loader({
-  baseUrl: '/docs',
-  source: docs.toFumadocsSource(),
-  icon(icon) {
-    if (icon && icon in icons) {
-      return createElement(icons[icon as keyof typeof icons]);
-    }
-  }
-});
+const icon = (nome?: string) => {
+  if (nome && nome in icons) return createElement(icons[nome as keyof typeof icons]);
+};
+
+/** Documentação técnica (specs, planos, ADRs, estudos), em /tecnico. */
+export const source = loader({ baseUrl: '/tecnico', source: docs.toFumadocsSource(), icon });
+
+/** Páginas de produto, escritas à mão em conteudo-manual/produto, na raiz do site. */
+export const paginasProduto = loader({ baseUrl: '/', source: produto.toFumadocsSource(), icon });

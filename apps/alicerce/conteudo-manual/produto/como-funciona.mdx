@@ -1,0 +1,84 @@
+---
+title: "Como funciona"
+description: "As ideias por dentro do Alicerce, em linguagem simples."
+---
+
+Esta página descreve o **desenho** do produto. Em cada seção, o quadro "Lastro e estágio" diz onde a afirmação está escrita e até onde ela foi provada.
+
+<IlustracaoInicio />
+
+## Uma prefeitura, um tenant
+
+Cada prefeitura (ou órgão) é um **tenant**: tem o próprio repositório de configuração, o próprio servidor de identidade e os próprios dados. Nenhuma instância enxerga dados de outra. A Fundação Beta tem um painel agregado só de leitura, que mostra contagens como a versão do núcleo e o número de máquinas por edição.
+
+<Lastro specs={['gestao/beta-control-uem', 'identidade/servidor-de-identidade']} />
+
+## Entrar no computador e nos sistemas
+
+Há dois logins diferentes. O **login da máquina** vem do diretório da prefeitura. O **login dos sistemas** (e-mail, painel, cofre de senhas) vem do **Keycloak**, um intermediário de login único (SSO, entrar uma vez e acessar vários sistemas). O Keycloak fala com o diretório que o órgão já tem, ou com um que o Alicerce entrega.
+
+<Passos itens={[
+  { titulo: 'A pessoa liga a estação', texto: 'Ela entra com a conta do órgão. Se a rede cair, o login continua por um cache local, por um prazo definido em cada prefeitura.', icone: 'MonitorCheck' },
+  { titulo: 'O diretório confere', texto: 'A estação pergunta ao diretório da prefeitura. Conta desativada perde o acesso no primeiro contato com o servidor.', icone: 'KeyRound' },
+  { titulo: 'Os grupos viram papéis', texto: 'Os grupos da conta definem quem usa sudo, qual perfil de desktop e quais permissões vale.', icone: 'Users' },
+  { titulo: 'Um login nos sistemas', texto: 'O Keycloak entrega o login aos sistemas web, sem que eles conheçam o diretório de origem.', icone: 'LogIn' }
+]} />
+
+O que foi provado: um servidor Samba AD (a versão livre do Active Directory) e o Keycloak, em contêiner, com estação Debian, login sem rede e revogação de conta. O candidato preferido a diretório, o UCS, ainda não foi testado. Entra ID e Google estão no desenho, não nas provas.
+
+<Lastro specs={['identidade/servidor-de-identidade', 'identidade/identidade-na-estacao']} adrs={['identidade/identidade-multiprovedor-keycloak', 'identidade/servidor-de-dominio-ucs']} />
+
+## Acompanhar as máquinas
+
+Um programa pequeno, o **BETA Agente** (escrito em Rust, um binário por sistema), roda na estação. Ele coleta inventário, saúde e conformidade, guarda eventos numa fila local e os envia ao painel da prefeitura, o **BETA Control**, por conexão autenticada nos dois lados (mTLS). Sem rede, ele acumula e reenvia depois. O painel é o **Fleet Free**, que a Beta compila sem o código pago.
+
+<Passos itens={[
+  { titulo: 'Estação com o agente', texto: 'Inventário, saúde e conformidade. O contrato recusa campos como URL, título, e-mail e usuário.', icone: 'Cpu' },
+  { titulo: 'BETA Control', texto: 'O painel da prefeitura mostra a frota, a deriva de configuração e o que está desatualizado.', icone: 'LayoutDashboard' },
+  { titulo: 'Fundação Beta', texto: 'Recebe só contagens agregadas por prefeitura. Não recebe dado de pessoa nem de máquina.', icone: 'Cloud' }
+]} />
+
+Regras do desenho: no máximo dois agentes residentes por estação Linux e, numa estação de 2 GB, até 100 MB de RAM somados (limite imposto pelo systemd). O agente não executa comando remoto arbitrário. Uma extensão de navegador pode mostrar à TI quais serviços web estão em uso fora do catálogo aprovado, coletando só o domínio, o método de login e contadores. Esse escopo de coleta é **proposta**, ainda sem confirmação.
+
+O que foi provado: o agente em contêiner arm64 e no macOS, com 37 testes sem falha, e o painel com agentes simulados, até 5.000 na medição de reinício. Não foi provado em x86-64 real, em Windows real nem em máquina de 2 GB.
+
+<Lastro specs={['gestao/agente-beta', 'gestao/beta-control-uem', 'gestao/extensao-navegador', 'gestao/inventario-auditoria-lgpd']} adrs={['gestao/fleet-free-compilado-pela-beta', 'gestao/extensao-navegador-escopo-de-coleta']} />
+
+## Configuração como código
+
+A prefeitura descreve tudo (políticas, filtros, serviços) num repositório Git. Uma mudança entra por pull request, passa por validação automática e vira um **pacote assinado**. A estação não lê o Git: ela busca o pacote, confere a assinatura, aplica e volta ao pacote anterior se a saúde falhar.
+
+<Passos itens={[
+  { titulo: 'Proposta', texto: 'Uma pessoa técnica abre um pull request. Órgão sem TI usa um formulário que só abre o pull request.', icone: 'GitPullRequest' },
+  { titulo: 'Validação', texto: 'O esquema e as travas são conferidos antes de qualquer máquina. Erro volta com mensagem em português.', icone: 'ListChecks' },
+  { titulo: 'Pacote assinado', texto: 'O pacote leva a assinatura da prefeitura, autorizada pela chave da Fundação. É promovido entre canais dev, piloto e estável.', icone: 'PackageCheck' },
+  { titulo: 'A estação aplica', texto: 'Confere a assinatura, simula, aplica, verifica a saúde e relata o que aplicou. Dá para voltar a versões anteriores.', icone: 'RotateCcw' }
+]} />
+
+O que foi provado: validação, composição e geração do pacote rodam offline no Mac, e os módulos OpenTofu passaram em testes e em aplicação de laboratório. A assinatura do pipeline depende de uma chave que ainda não existe.
+
+<Lastro specs={['gestao/configuracao-como-codigo']} adrs={['gestao/assinatura-minisign-e-segredos-age', 'gestao/opentofu-em-vez-de-terraform']} estudos={['config/README.md', 'alicerce/infra/ESTUDO.md']} />
+
+## Servidores e serviços
+
+O servidor roda em **portes**: P, M e G, conforme o tamanho da prefeitura.
+
+<IlustracaoPortes />
+
+{/* SYNC:PORTES */}
+
+Os serviços são opcionais e independentes:
+
+- **Aplicações** com o Dokploy (só o núcleo Apache-2.0), atrás de um proxy com login pelo Keycloak. Só o grupo de TI abre o painel.
+- **Serviços de base**: arquivos com SMB, impressão, DHCP, implantação por rede, espelho de pacotes e backup 3-2-1 com restauração testada.
+- **BETA Workspace**: e-mail (Stalwart), arquivos e agenda (Nextcloud) e vídeo (Jitsi), com login único e sem editor de documentos no navegador.
+- **Cofre de senhas** com Vaultwarden, uma instância por prefeitura, e a extensão do Bitwarden nas estações.
+- **DNS com filtro** com o Blocky por grupo, sem quebrar o login por Kerberos.
+
+O que foi provado: cada serviço subiu em contêiner arm64, com medições de memória. Em hardware real, nenhum.
+
+<Lastro specs={['servidores/servidor-de-aplicacao', 'servidores/servicos-de-base', 'servidores/imagem-do-servidor', 'servidores/beta-workspace', 'servidores/gerenciador-de-senhas', 'servidores/dns-e-filtragem']} />
+
+## Segurança
+
+Detecção com Wazuh 5, antivírus onde os arquivos passam, DNS com filtro e software assinado. O efeito para quem usa está em [Segurança e privacidade](/seguranca).

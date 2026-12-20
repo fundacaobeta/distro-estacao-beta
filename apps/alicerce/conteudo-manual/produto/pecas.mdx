@@ -1,0 +1,80 @@
+---
+title: "Peças e portes"
+description: "O que cada peça do Alicerce faz, em que estágio está e como o servidor se dimensiona."
+---
+
+O Alicerce é um conjunto de peças. Cada uma é **opcional por prefeitura** e se liga ao que o órgão já tem. O Alicerce não tem edições de desktop: elas são da Estação Beta. No servidor, a escolha é por **papel** (identidade, aplicação, Workspace, DNS, detecção, gestão) e por **porte** (P, M ou G).
+
+Cada cartão mostra o nível de prova da spec correspondente, lido do ROADMAP. O estágio mais alto atingido hoje é "provado em contêiner".
+
+## Identidade e gestão
+
+<GradePecas>
+  <Peca titulo="Identidade" icone="KeyRound" specs={['identidade/servidor-de-identidade', 'identidade/identidade-na-estacao']}>
+    Diretório de pessoas e máquinas mais Keycloak para login único. Funciona com o diretório que o órgão já tem ou com um entregue pelo projeto (Samba AD provado em contêiner; UCS ainda sem prova).
+  </Peca>
+  <Peca titulo="BETA Agente" icone="Cpu" specs={['gestao/agente-beta']}>
+    Programa pequeno em Rust que coleta inventário, saúde e conformidade, sem dado pessoal, e envia ao painel da prefeitura.
+  </Peca>
+  <Peca titulo="BETA Control" icone="LayoutDashboard" specs={['gestao/beta-control-uem']}>
+    Painel de gestão das máquinas, baseado no Fleet Free compilado pela Beta sem código pago. O OpenUEM fica como alternativa documentada.
+  </Peca>
+  <Peca titulo="Configuração como código" icone="FileCode2" specs={['gestao/configuracao-como-codigo']}>
+    Um repositório por prefeitura, validado, com pacote assinado, canais de promoção e volta ao pacote anterior.
+  </Peca>
+  <Peca titulo="Extensão de navegador" icone="Puzzle" specs={['gestao/extensao-navegador']}>
+    Mostra à TI os serviços web em uso fora do catálogo aprovado. O escopo de coleta é proposta, e a extensão não tem rede própria: fala só com o BETA Agente.
+  </Peca>
+  <Peca titulo="Inventário, auditoria e privacidade" icone="ClipboardCheck" specs={['gestao/inventario-auditoria-lgpd']}>
+    Política de dados e lista de eventos auditados. Hoje é só documento: retenção e base legal dependem do encarregado e do jurídico da prefeitura.
+  </Peca>
+</GradePecas>
+
+## Servidores e serviços
+
+<GradePecas>
+  <Peca titulo="Servidor de aplicação" icone="Server" specs={['servidores/servidor-de-aplicacao']}>
+    Dokploy só com o núcleo Apache-2.0 para hospedar aplicações em contêiner, atrás de login pelo Keycloak, com backup e atualização com retorno.
+  </Peca>
+  <Peca titulo="Serviços de base" icone="HardDrive" specs={['servidores/servicos-de-base']}>
+    Arquivos, impressão, DHCP, implantação por rede, espelho de pacotes e backup 3-2-1, descritos como código.
+  </Peca>
+  <Peca titulo="Imagem do servidor" icone="Package" specs={['servidores/imagem-do-servidor']}>
+    Sistema-base sem área de trabalho, com Docker e Swarm, firewall, SSH só por chave e auditoria. O papel vem da configuração da prefeitura.
+  </Peca>
+  <Peca titulo="BETA Workspace" icone="Mail" specs={['servidores/beta-workspace']}>
+    E-mail, arquivos, agenda, chat e vídeo, cada um ligável sozinho, com login único. A prefeitura pode manter Microsoft 365 ou Google.
+  </Peca>
+  <Peca titulo="Cofre de senhas" icone="Lock" specs={['servidores/gerenciador-de-senhas']}>
+    Vaultwarden, uma instância por prefeitura, com a extensão do Bitwarden forçada no navegador das estações.
+  </Peca>
+  <Peca titulo="DNS com filtro" icone="Globe" specs={['servidores/dns-e-filtragem']}>
+    Blocky filtra por grupo e o diretório cuida das zonas internas. Edições mais restritas, como a Escolar, recebem listas mais fechadas.
+  </Peca>
+</GradePecas>
+
+## Segurança
+
+<GradePecas>
+  <Peca titulo="Detecção e resposta" icone="Radar" specs={['seguranca/deteccao-e-resposta']}>
+    Wazuh 5 e, opcionalmente, CrowdSec. O bloqueio automático acontece só onde é local e reversível.
+  </Peca>
+  <Peca titulo="Defesa contra malware" icone="ShieldAlert" specs={['seguranca/defesa-contra-malware']}>
+    ClamAV nos pontos de passagem (arquivos, e-mail, pendrive), com espelho de assinaturas. No Windows, Microsoft Defender configurado por GPO.
+  </Peca>
+  <Peca titulo="Cadeia de software segura" icone="BadgeCheck" specs={['seguranca/cadeia-de-software-segura']}>
+    Verificação, assinatura e proveniência dos pacotes e imagens que o projeto publica.
+  </Peca>
+</GradePecas>
+
+## Portes do servidor
+
+<IlustracaoPortes />
+
+{/* SYNC:PORTES */}
+
+Os portes vêm do plano dos serviços de base e servem para dimensionar o desenho. Nenhum foi medido em hardware real.
+
+<Lastro specs={['servidores/servicos-de-base']} adrs={['servidores/hipervisor-neutro']} />
+
+Para o detalhe de cada peça, veja a [documentação técnica](/tecnico).

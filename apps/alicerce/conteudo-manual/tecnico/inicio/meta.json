@@ -1,0 +1,5 @@
+{
+  "title": "Apoio",
+  "icon": "Compass",
+  "pages": ["index", "pecas", "arquitetura", "baixar", "glossario"]
+}

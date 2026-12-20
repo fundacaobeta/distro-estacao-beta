@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+    { media: '(prefers-color-scheme: light)', color: '#fafaff' },
     { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' }
   ]
 };
@@ -29,7 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
         <RootProvider
           search={{ enabled: true }}
-          theme={{ defaultTheme: 'light', enableSystem: false }}
+          theme={{ defaultTheme: 'system', enableSystem: true }}
           i18n={{
             locale: 'pt',
             translations: {

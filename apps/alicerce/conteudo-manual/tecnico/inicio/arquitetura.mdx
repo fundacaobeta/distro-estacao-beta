@@ -1,0 +1,33 @@
+---
+title: Arquitetura
+description: Diagrama das peças do Alicerce e de como elas se ligam às estações.
+icon: Network
+---
+
+<DiagramaArquitetura />
+
+## Lendo o diagrama
+
+- **Estações** conversam com as quatro frentes: pedem login à identidade, enviam dados à gestão, usam serviços dos servidores e são vigiadas pela segurança.
+- O **repositório do tenant** é a fonte da configuração. Uma alteração entra por pull request, passa por validação automática, vira um pacote assinado e só então chega às máquinas.
+- A **Fundação Beta** fica fora do caminho dos dados individuais.
+
+## Contratos entre as partes
+
+Cada contrato é definido uma única vez, na spec do domínio dono, e as demais só o citam:
+
+| Contrato | Dono |
+|---|---|
+| Identidade | [identidade/servidor-de-identidade](/tecnico/identidade/servidor-de-identidade) |
+| Repositório do tenant (`beta.tenant/v1`) | [gestao/configuracao-como-codigo](/tecnico/gestao/configuracao-como-codigo) |
+| Telemetria (`beta.telemetria/v1`) | [gestao/agente-beta](/tecnico/gestao/agente-beta) |
+
+## Nível de prova
+
+O diagrama mostra o **desenho**. O que rodou de verdade, e onde, está em [estado do projeto](/tecnico/estado). Em todos os casos o máximo atingido é contêiner em arm64: nada foi provado em máquina real.
+
+## Alternativa em texto
+
+1. As estações (Estação Beta e Windows em convivência) ficam no topo.
+2. Quatro grupos ligados a elas: identidade (diretório e Keycloak), gestão (BETA Control e telemetria), servidores (Dokploy, Workspace, Vaultwarden e DNS) e segurança (Wazuh, ClamAV e cadeia de software).
+3. Embaixo, o repositório do tenant, que configura todos os grupos, e a Fundação Beta, que recebe só contagens agregadas.
