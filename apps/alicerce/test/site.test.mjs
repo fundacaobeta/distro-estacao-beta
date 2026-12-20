@@ -1,0 +1,181 @@
+// Testes do conteúdo gerado. Rodam sem rede e sem o Next: só o sync e a leitura de arquivos.
+import { before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sincroniza } from '../scripts/sync-content.mjs';
+
+const APP = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const REPO = resolve(APP, '..', '..');
+const CONTEUDO = join(APP, 'content', 'docs');
+const DOMINIOS = ['identidade', 'gestao', 'servidores', 'seguranca'];
+
+const arquivos = (dir, ok) => {
+  const out = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...arquivos(p, ok));
+    else if (ok(p)) out.push(p);
+  }
+  return out;
+};
+const paginas = () => arquivos(CONTEUDO, (p) => /\.(md|mdx)$/.test(p));
+const lerTudo = (lista) => lista.map((p) => [relative(APP, p), readFileSync(p, 'utf8')]);
+
+let dados;
+before(() => {
+  dados = sincroniza();
+});
+
+describe('sync', () => {
+  it('gera as páginas de início e de cada frente', () => {
+    for (const rel of ['index.mdx', 'inicio/index.mdx', 'inicio/arquitetura.mdx', 'inicio/baixar.mdx', 'estado/index.mdx', 'contribuir/index.mdx', 'decisoes/index.mdx', ...DOMINIOS.map((d) => `${d}/index.mdx`)]) {
+      assert.ok(existsSync(join(CONTEUDO, rel)), `falta ${rel}`);
+    }
+  });
+
+  it('gera spec, plano e tarefas para cada spec dos quatro domínios', () => {
+    let esperadas = 0;
+    for (const d of DOMINIOS) {
+      for (const f of readdirSync(join(REPO, 'docs/specs', d), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+        esperadas += 1;
+        for (const nome of ['index.md', 'plano.md', 'tarefas.md']) {
+          assert.ok(existsSync(join(CONTEUDO, d, f.name, nome)), `falta ${d}/${f.name}/${nome}`);
+        }
+      }
+    }
+    assert.equal(dados.specs.length, esperadas);
+    assert.ok(esperadas >= 16);
+  });
+
+  it('gera uma página para cada ADR dos quatro domínios, com status', () => {
+    for (const d of DOMINIOS) {
+      const fontes = readdirSync(join(REPO, 'docs/adr', d)).filter((a) => a.endsWith('.md') && a !== 'README.md');
+      const geradas = dados.adrs.filter((a) => a.dominio === d);
+      assert.equal(geradas.length, fontes.length, `ADRs de ${d}`);
+      for (const a of geradas) {
+        assert.ok(a.status && a.status !== 'Sem status', `ADR sem status: ${a.slug}`);
+        assert.ok(existsSync(join(CONTEUDO, 'decisoes', d, `${a.slug}.md`)));
+      }
+    }
+  });
+
+  it('rotula toda ADR proposta como proposta no título', () => {
+    const propostas = dados.adrs.filter((a) => a.classe === 'proposto');
+    assert.ok(propostas.length >= 1, 'o teste espera ao menos uma proposta no repositório');
+    for (const a of propostas) {
+      const md = readFileSync(join(CONTEUDO, 'decisoes', a.dominio, `${a.slug}.md`), 'utf8');
+      assert.match(md.split('\n')[1], /\(proposta\)/, a.slug);
+    }
+  });
+
+  it('dá um nível de prova a toda spec e nenhuma está provada em máquina real', () => {
+    for (const s of dados.specs) {
+      assert.ok(['documento', 'conteiner', 'bloqueado'].includes(s.nivel), `${s.id}: nível ${s.nivel}`);
+    }
+    assert.equal(dados.roadmap.contagem['maquina-real'], 0);
+    assert.ok(dados.roadmap.data, 'o ROADMAP precisa de data');
+  });
+
+  it('é determinístico: rodar duas vezes dá o mesmo resultado', () => {
+    const antes = JSON.stringify(lerTudo(paginas()));
+    sincroniza();
+    assert.equal(JSON.stringify(lerTudo(paginas())), antes);
+  });
+
+  it('não deixa marcador de sincronização sem preencher', () => {
+    for (const [rel, texto] of lerTudo(paginas())) {
+      assert.doesNotMatch(texto, /SYNC:[A-Z]+/, rel);
+    }
+  });
+});
+
+describe('links internos', () => {
+  const rotas = () => {
+    const r = new Set(['/', '/privacidade']);
+    for (const p of paginas()) {
+      const rel = relative(CONTEUDO, p).replace(/\.(md|mdx)$/, '').split('\\').join('/');
+      r.add(rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`);
+    }
+    return r;
+  };
+
+  it('todo link interno das páginas aponta para uma página existente', () => {
+    const existentes = rotas();
+    const quebrados = [];
+    for (const [rel, texto] of lerTudo(paginas())) {
+      const alvos = [...texto.matchAll(/\]\((\/[^)\s#]*)(?:#[^)]*)?\)/g)].map((m) => m[1]).concat([...texto.matchAll(/href="(\/[^"#]*)/g)].map((m) => m[1]));
+      for (const a of alvos) {
+        const limpo = a.length > 1 ? a.replace(/\/$/, '') : a;
+        if (!existentes.has(limpo)) quebrados.push(`${rel} -> ${a}`);
+      }
+    }
+    assert.deepEqual(quebrados, []);
+  });
+
+  it('nenhum link relativo sobrou nas páginas copiadas do repositório', () => {
+    const sobras = [];
+    for (const [rel, texto] of lerTudo(paginas())) {
+      const semCodigo = texto.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+      for (const m of semCodigo.matchAll(/\]\((?!https?:|\/|#|mailto:)([^)]+)\)/g)) sobras.push(`${rel} -> ${m[1]}`);
+    }
+    assert.deepEqual(sobras, []);
+  });
+
+  it('links do código do app (href literal) apontam para páginas existentes', () => {
+    const existentes = rotas();
+    const quebrados = [];
+    const fontes = [...arquivos(join(APP, 'app'), (p) => /\.tsx?$/.test(p)), ...arquivos(join(APP, 'components'), (p) => /\.tsx?$/.test(p)), ...arquivos(join(APP, 'lib'), (p) => /\.tsx$/.test(p))];
+    for (const f of fontes) {
+      const t = readFileSync(f, 'utf8');
+      for (const m of t.matchAll(/(?:href|url)[=:]\s*[{]?['"](\/[^'"#?]*)/g)) {
+        const a = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1];
+        if (['/docs/decisoes'].includes(a) || existentes.has(a)) continue;
+        quebrados.push(`${relative(APP, f)} -> ${m[1]}`);
+      }
+    }
+    assert.deepEqual(quebrados, []);
+  });
+});
+
+describe('texto do site', () => {
+  const lista = () => lerTudo(paginas());
+
+  it('não tem caminho absoluto de máquina', () => {
+    for (const [rel, texto] of lista()) {
+      assert.doesNotMatch(texto, /\/Users\/|\/Volumes\/|\/private\/var\/|[A-Z]:\\Users\\|\/home\/(?!usuario|user|beta|ubuntu|debian)\w+\//, rel);
+    }
+  });
+
+  it('não tem URL de rastreador nem de recurso de terceiros em tempo de execução', () => {
+    const proibidos = /google-analytics|googletagmanager|doubleclick|facebook\.net|hotjar|plausible\.io|matomo|segment\.(io|com)|mixpanel|clarity\.ms|fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com|cdnjs/i;
+    for (const [rel, texto] of lista()) {
+      assert.doesNotMatch(texto.replace(/```[\s\S]*?```/g, ''), proibidos, rel);
+    }
+  });
+
+  it('não afirma prova em máquina real', () => {
+    const afirmacao = /(testad[oa]s?|provad[oa]s?|validad[oa]s?|homologad[oa]s?|medid[oa]s?|rodou|roda|rodando)\s+(em|numa?|no)\s+(máquina|hardware|equipamento)s?\s+(real|reais|físic[oa]s?)|prova em máquina real|validad[oa] em campo/i;
+    const negacao = /\b(nenhum[a]?|não|nada|sem|0|ainda|hoje|nem|nunca|depende|exige|quando|se|até)\b/i;
+    const suspeitas = [];
+    for (const [rel, texto] of lista()) {
+      for (const linha of texto.split('\n')) {
+        if (afirmacao.test(linha) && !negacao.test(linha)) suspeitas.push(`${rel}: ${linha.slice(0, 160)}`);
+      }
+    }
+    assert.deepEqual(suspeitas, []);
+  });
+
+  it('as páginas escritas à mão não prometem prazo, preço ou conformidade nem trazem status de trabalho', () => {
+    const manual = lerTudo(arquivos(join(APP, 'conteudo-manual'), (p) => /\.mdx$/.test(p)));
+    const proibido = /R\$\s?\d|em preparação|em breve|será revisad|conferência pendente|versão de trabalho|garante conformidade|conforme a LGPD|economia de|economiza|Betim (é|como) (o )?cliente|em parceria com|apoio d[oa] (governo|ministério|prefeitura)/i;
+    for (const [rel, texto] of manual) assert.doesNotMatch(texto, proibido, rel);
+  });
+
+  it('a página Baixar não publica link de imagem nem de pendrive', () => {
+    const t = readFileSync(join(CONTEUDO, 'inicio/baixar.mdx'), 'utf8');
+    assert.doesNotMatch(t, /\.(iso|img|qcow2|raw\.xz)\b|releases\/download/i);
+    assert.match(t, /minisign/);
+  });
+});

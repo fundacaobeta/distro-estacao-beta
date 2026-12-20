@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "beta-alicerce-site",
+  // Preencha pela variável de ambiente CLOUDFLARE_ACCOUNT_ID ao publicar. Não grave o identificador aqui.
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-06-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Rota só entra depois de o dono definir o domínio [humano]. Exemplo: alicerce.exemplo.invalid
+  // "routes": [{ "pattern": "alicerce.exemplo.invalid", "custom_domain": true }],
+  "observability": { "enabled": false }
+}

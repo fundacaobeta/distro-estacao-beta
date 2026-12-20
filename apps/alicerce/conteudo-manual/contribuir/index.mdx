@@ -1,0 +1,35 @@
+---
+title: Como contribuir
+description: Fluxo para propor mudanças no BETA Alicerce, de spec a pull request.
+icon: GitPullRequest
+---
+
+O repositório é público: [fundacaobeta/distro-estacao-beta](https://github.com/fundacaobeta/distro-estacao-beta). As regras completas estão no [CONTRIBUTING.md](https://github.com/fundacaobeta/distro-estacao-beta/blob/main/CONTRIBUTING.md) e no `AGENTS.md`, que é a fonte canônica. O resumo:
+
+## Antes de começar
+
+1. Leia as ADRs do domínio que você vai mexer, em [decisões](/docs/decisoes).
+2. Uma mudança de feature, estrutura ou contrato começa por **spec** em `docs/specs/<domínio>/<feature>/`, com `spec.md` (o que e por quê), `plan.md` (como) e `tasks.md` (passos). Uma spec por feature e um plano por spec.
+3. Uma decisão nova primeiro vira comentário "Decisão do dono" na issue de discussão e depois ADR. Não mude uma ADR *Aceita* por conta própria.
+4. Um contrato entre módulos muda no mesmo pull request que os consumidores.
+
+## Código e testes
+
+- Cada área tem um `testar.sh` curto, sem rede. `make test-<área>` roda o da área, e `make test` roda todos.
+- Corpus, imagens e dados brutos não entram no repositório: entram por manifesto (URL e sha256).
+- Custo zero de licença: confira a licença de cada componente na fonte. Licença proprietária, "enterprise" ou paga fica de fora.
+- Não registre segredos. Senhas de laboratório são geradas na hora.
+
+## Pull request
+
+- Abra a partir de uma branch própria, com commits **assinados** por quem fez o trabalho.
+- Explique o que mudou, a evidência (saída dos testes) e o que ficou de fora.
+- Quem revisa é uma pessoa. O merge e a publicação externa dependem da aprovação do dono.
+
+## Falhas de segurança
+
+Não abra issue pública. Siga o [SECURITY.md](https://github.com/fundacaobeta/distro-estacao-beta/blob/main/SECURITY.md).
+
+## Como rodar este site
+
+O site é o app `apps/alicerce` do repositório. Veja o `README.md` dele para `yarn dev`, `yarn build` e `yarn test`.

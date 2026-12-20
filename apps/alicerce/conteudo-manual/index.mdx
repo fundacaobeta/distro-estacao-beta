@@ -1,0 +1,28 @@
+---
+title: BETA Alicerce
+description: Identidade, gestão, servidores e segurança ao redor da Estação Beta. O que existe, o que foi testado e o que falta.
+icon: House
+---
+
+O **BETA Alicerce** é o conjunto de serviços de servidor e de gestão que acompanha a **Estação Beta**, a distro Linux da Fundação Beta para o setor público. A Estação é o computador do servidor público. O Alicerce é o que fica por trás: quem entra (identidade), como as máquinas são acompanhadas (gestão), onde rodam os sistemas e serviços (servidores) e como o conjunto se defende (segurança).
+
+Cada peça é opcional por prefeitura e se liga ao que o órgão já usa. O projeto segue a regra de **custo zero de licença** e de **desenvolver o mínimo, integrando o que já existe**.
+
+<Callout type="aviso" title="Leia o estado antes de qualquer decisão">
+Nenhum resultado do repositório vem de máquina real. O que está provado rodou em contêiner (Docker Desktop em Mac, arm64) ou em testes locais sem rede. Cada página de spec mostra o nível de prova, e a página [Estado do projeto](/docs/estado) lista todos, com a data do ROADMAP.
+</Callout>
+
+<CardGrid cols={2}>
+  <LinkCard href="/docs/inicio" title="Começar" icon="Compass" eyebrow="Início">O que é o Alicerce, as peças, como se ligam à Estação e como baixar.</LinkCard>
+  <LinkCard href="/docs/inicio/arquitetura" title="Arquitetura" icon="Network" eyebrow="Visão geral">Um diagrama com as peças e as ligações.</LinkCard>
+  <LinkCard href="/docs/identidade" title="Identidade" icon="KeyRound" eyebrow="Frente">Samba AD, Keycloak e login único.</LinkCard>
+  <LinkCard href="/docs/gestao" title="Gestão" icon="ClipboardList" eyebrow="Frente">BETA Agente, Fleet Free, telemetria e configuração como código.</LinkCard>
+  <LinkCard href="/docs/servidores" title="Servidores" icon="Server" eyebrow="Frente">Dokploy, Workspace, Vaultwarden, DNS Blocky e portes P, M e G.</LinkCard>
+  <LinkCard href="/docs/seguranca" title="Segurança" icon="ShieldCheck" eyebrow="Frente">Wazuh 5, antivírus, cadeia de software e ameaças.</LinkCard>
+  <LinkCard href="/docs/estado" title="Estado do projeto" icon="Gauge" eyebrow="Transparência">Cada spec com seu nível de prova.</LinkCard>
+  <LinkCard href="/docs/decisoes" title="Decisões" icon="Scale" eyebrow="Registro">As ADRs, com status.</LinkCard>
+</CardGrid>
+
+## De onde vem o texto
+
+As páginas de spec, plano, tarefas, decisão e estudo são **copiadas do repositório** por um script, sem reescrita. Cada uma mostra o arquivo de origem. As páginas de apresentação (esta, início, estado e contribuir) são escritas à mão e citam o ROADMAP para tudo o que é estado.

@@ -1,0 +1,39 @@
+---
+title: Segurança
+description: Detecção com Wazuh 5, antivírus, cadeia de software assinada e modelo de ameaças.
+icon: ShieldCheck
+---
+
+## O que é
+
+- **Detecção e resposta:** o Wazuh 5.x vigia servidores e, conforme a edição, estações. O Wazuh 5 mudou o motor para AGPL-3.0, e a Beta publica qualquer modificação própria como contribuição ou fork público ([decisão `seguranca/wazuh-5-agpl`](/docs/decisoes/seguranca/wazuh-5-agpl)). O CrowdSec complementa.
+- **Antivírus nos pontos de passagem:** ClamAV no servidor de arquivos, no e-mail e na varredura de pendrive. As estações não rodam o `clamd` residente por padrão. No Windows vale o Microsoft Defender que já vem no sistema, configurado por GPO ([decisão `seguranca/antivirus-nos-pontos-de-passagem`](/docs/decisoes/seguranca/antivirus-nos-pontos-de-passagem), Aceito (delegado)).
+- **Cadeia de software:** o que entra na imagem é verificado, assinado e rastreável. Pacotes e manifestos usam minisign. Imagens OCI usam cosign com chave própria, sem Rekor público ([decisão `seguranca/cosign-com-chave-propria-para-imagens-oci`](/docs/decisoes/seguranca/cosign-com-chave-propria-para-imagens-oci)). A varredura usa Grype e Checkov, sem Trivy ([decisão `seguranca/grype-e-checkov-sem-trivy`](/docs/decisoes/seguranca/grype-e-checkov-sem-trivy)).
+- **Rede:** NAC e 802.1X ficam para uma onda posterior à versão 1.0 ([decisão `seguranca/nac-802-1x-apos-a-versao-1`](/docs/decisoes/seguranca/nac-802-1x-apos-a-versao-1)).
+
+## Modelo de ameaças
+
+O modelo de ameaças não é um documento à parte: ele está distribuído nas specs. O que cada uma cobre:
+
+- [Detecção e resposta](/docs/seguranca/deteccao-e-resposta): o que se observa, quem recebe o alerta e como se responde a um incidente.
+- [Defesa contra malware](/docs/seguranca/defesa-contra-malware): onde o arquivo é verificado e o que fica de fora.
+- [Cadeia de software segura](/docs/seguranca/cadeia-de-software-segura): como evitar pacote adulterado, dependência vulnerável e imagem sem origem.
+- [Telemetria sem dado pessoal](/docs/gestao/agente-beta): o esquema do agente recusa campos que identifiquem pessoas.
+
+## Nível de prova
+
+<Callout type="aviso" title="Contêiner arm64, sem incidente real">
+O Wazuh e o CrowdSec foram exercitados em Debian 13 arm64 em contêiner, e o ClamAV também. Não houve máquina real, nem tráfego real de uma prefeitura, nem revisão de segurança independente. O resultado mostra que as peças sobem e detectam os casos de teste, e não que protegem um órgão. Ver [estado do projeto](/docs/estado).
+</Callout>
+
+## Specs
+
+{/* SYNC:SPECS */}
+
+## Estudos e provas
+
+{/* SYNC:ESTUDOS */}
+
+## Decisões
+
+{/* SYNC:ADRS */}

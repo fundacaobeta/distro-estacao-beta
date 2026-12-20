@@ -1,0 +1,39 @@
+---
+title: O que é o BETA Alicerce
+description: O ecossistema de servidor e gestão ao redor da Estação Beta, em linguagem simples.
+icon: Compass
+---
+
+## Em uma frase
+
+A **Estação Beta** é o sistema do computador de mesa (uma distro Linux). O **BETA Alicerce** é o ecossistema em volta dela: identidade, gestão, rede, serviços, segurança e operação. O nome foi escolhido pelo dono do produto em 15/12/2026 ([decisão `produto/nome-do-ecossistema`](/docs/decisoes/produto/nome-do-ecossistema)).
+
+## Para que serve
+
+Uma prefeitura com dezenas de secretarias costuma ter contas espalhadas, máquinas sem inventário, sistemas em servidores improvisados e pouca visibilidade de segurança. O Alicerce propõe, com software aberto e sem pagar licença, um conjunto que:
+
+- cria **um cadastro de pessoas** com login único nos sistemas;
+- **acompanha as máquinas** (inventário, saúde, conformidade) sem coletar dado pessoal;
+- hospeda **sistemas e serviços** (aplicações, e-mail, arquivos, cofre de senhas, DNS com filtro);
+- **detecta e registra problemas** de segurança;
+- guarda **toda configuração como código**, revisável e assinada.
+
+<Callout type="aviso" title="O que isso não quer dizer">
+O texto acima descreve o desenho das specs. Não é uma promessa de prazo, de preço, de economia nem de conformidade jurídica, e nada disso foi provado em máquina real. Para saber o que já rodou em contêiner e o que é só documento, use o [estado do projeto](/docs/estado).
+</Callout>
+
+## Para quem é este site
+
+- **Gestor de TI e secretário de administração:** entender o escopo, os riscos e os níveis de prova antes de pensar em piloto.
+- **Integrador:** achar os contratos (esquema do tenant, telemetria, módulos OpenTofu) e as decisões que os fundamentam.
+- **Comunidade:** ler as specs, rodar os laboratórios e [contribuir](/docs/contribuir).
+
+## Quem faz
+
+A equipe é uma IA, uma ou duas pessoas e a comunidade ([`produto/equipe-ia-e-comunidade`](/docs/decisoes/produto/equipe-ia-e-comunidade)). Por isso o projeto prefere integrar o que existe a escrever do zero ([`produto/desenvolver-o-minimo`](/docs/decisoes/produto/desenvolver-o-minimo)). **Betim é o ambiente de homologação** do produto, não um cliente ([`produto/produto-nacional-betim-homologacao`](/docs/decisoes/produto/produto-nacional-betim-homologacao)).
+
+## Como ler o site
+
+1. Veja as [peças](/docs/inicio/pecas) e a [arquitetura](/docs/inicio/arquitetura).
+2. Entre na frente que interessa: [identidade](/docs/identidade), [gestão](/docs/gestao), [servidores](/docs/servidores) ou [segurança](/docs/seguranca).
+3. Confira o nível de prova em [estado do projeto](/docs/estado).
