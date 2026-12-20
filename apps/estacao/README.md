@@ -1,19 +1,18 @@
 # Site da Estação Beta (`apps/estacao`)
 
-Site público da Estação Beta para gestor municipal, TI de prefeitura, escola e comunidade. Next 16 com Fumadocs, publicável no Cloudflare. Spec: [produto/site-da-estacao](../../docs/specs/produto/site-da-estacao/spec.md). Decisão: `produto/dois-sites-estacao-e-alicerce`.
+Site de produto da Estação Beta para gestor municipal, TI de prefeitura, escola, integrador e comunidade. Páginas de produto escritas à mão (início, produto, como funciona, edições, segurança e privacidade, testar, estado e roteiro, perguntas, participar) e, à parte, a documentação técnica em `/tecnico`. Next 16 com Fumadocs, publicável no Cloudflare. Spec: [produto/site-da-estacao](../../docs/specs/produto/site-da-estacao/spec.md). Decisão: `produto/dois-sites-estacao-e-alicerce`.
 
 É um app independente: tem o seu `package.json`, `yarn.lock` e `.yarnrc.yml`, e não há workspace na raiz do repositório.
 
 ## De onde vem o conteúdo
-Tudo vem do próprio repositório, por `scripts/sync-content.mjs` (só Node, sem rede):
+- **Produto (à mão):** `conteudo-manual/produto/*.mdx`. O texto é escrito a partir dos fatos de specs, ADRs e estudos, e diz o estágio de cada coisa. Dados vivos entram por marcadores `@@VERSAO@@`, `@@NOVIDADES@@`, `@@NENHUM_REAL@@`, `@@DATA_ROADMAP@@`, `@@STATUS:<adr>@@`, `@@NIVEL:<spec>@@` e por componentes que leem `lib/dados.json` (`<Selo spec="...">`, `<PainelNiveis />`, `<CartoesEdicoes />`). O menu principal vem de `lib/menu.json`.
+- **Documentação técnica (gerada):** `scripts/sync-content.mjs` (só Node, sem rede) lê `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, `docs/specs/ROADMAP.md` e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`, e grava `content/docs/**` (rota `/tecnico`).
+- **Versão:** `lib/versao.json`, gerado de `VERSION` na raiz do repositório (ou `0.1.0` se não existir). "Novidades" vem de `docs/RELEASE-<versão>.md`, se existir.
+- Gerados e ignorados pelo git: `content/docs/`, `content/produto/`, `lib/dados.json`, `lib/versao.json`. O nível de prova de cada spec vem do ROADMAP, com a data do commit dele.
+- Os guias de quem testa saem sem nome de pessoa e sem o modelo da máquina de referência (`REGRAS_GUIA` e `NOMES_GERAIS`, no sync, que falha se uma regra deixar de casar). As ADRs de modelo comercial não entram.
+- As quatro edições estão em `conteudo-manual/edicoes.json`, e o status de cada decisão sai sempre da ADR. As páginas técnicas de seção ficam em `conteudo-manual/*.mdx`.
 
-- `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, `docs/specs/ROADMAP.md` e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`.
-- O sync grava `content/docs/**` e `lib/dados.json` (ignorados pelo git, recriados a cada execução). O nível de prova de cada spec vem do ROADMAP, com a data do commit dele.
-- Os guias de quem testa saem sem nome de pessoa e sem o modelo da máquina de referência. As regras ficam em `REGRAS_GUIA` e em `NOMES_GERAIS`, no sync, e o sync falha se uma regra deixar de casar.
-- As ADRs de modelo comercial não entram.
-- Páginas à mão (poucas) ficam em `conteudo-manual/`. Elas só recebem marcadores `@@...@@` que o sync preenche (lista em [plan.md](../../docs/specs/produto/site-da-estacao/plan.md)). As quatro edições estão em `conteudo-manual/edicoes.json`, e o status de cada decisão sai sempre da ADR.
-
-Para mudar o texto de uma spec, ADR ou README, mude o arquivo de origem. Nunca edite `content/docs/`.
+Para mudar o texto de uma spec, ADR ou README, mude o arquivo de origem. Nunca edite `content/`.
 
 ## Como rodar
 Requer Node 20 ou mais novo e yarn 4 (`corepack enable`).
@@ -21,7 +20,7 @@ Requer Node 20 ou mais novo e yarn 4 (`corepack enable`).
 ```sh
 cd apps/estacao
 yarn install        # o postinstall já roda o sync
-yarn dev            # sync + next dev (http://localhost:3000)
+yarn dev            # sync + next dev (http://localhost:3000; use -p para outra porta)
 yarn build          # sync + next build
 yarn start          # serve o build
 yarn typecheck      # sync + tsc
@@ -33,7 +32,7 @@ sh testar.sh        # tudo acima sem rede (usa node_modules se existir)
 `sh testar.sh` roda o sync e os testes sem precisar do Next. Com `node_modules`, roda também o `tsc` e o `eslint`; `BETA_COM_BUILD=1` acrescenta o `next build`. Sem `node_modules`, avisa "pulado". A última linha tem o formato `RESUMO ok=N falhou=N pulado=N`, que o `ci/testar.sh` conta.
 
 ## O que os testes garantem
-Links internos sem quebra (conteúdo e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), e dados coerentes com o ROADMAP.
+O menu principal sem ADR nem spec e `/tecnico` existente, versão e novidades, selos só de specs do ROADMAP, links internos sem quebra (produto, técnico e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), e dados coerentes com o ROADMAP.
 
 ## Variáveis de ambiente
 Veja `.env.example`.

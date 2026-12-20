@@ -1,47 +1,27 @@
 ---
-title: "O que é a Estação Beta"
-description: "A distro Linux da Fundação Beta para o setor público: o que é, por que existe e para quem serve."
+title: "Documentação técnica"
+description: "Especificações, decisões e estudos do repositório, por assunto, com o nível de prova e o status de cada decisão."
 ---
 
-A **Estação Beta** é uma distribuição Linux aberta da Fundação Beta para computadores do setor público brasileiro. Ela faz parte do ecossistema **BETA Alicerce**, que reúne os servidores de identidade, gestão e serviços. A Estação é o que roda nas mesas e nos laboratórios.
+Esta é a base técnica por trás do site. Se você procura o que a Estação é e como testá-la, comece por [O produto](/produto) e [Estado e roteiro](/estado). Aqui ficam o material de apoio para quem precisa conferir ou contribuir: as especificações (o que cada parte deve fazer), as decisões registradas, os estudos e os guias.
 
-<Callout type="governance" title="Estado do projeto">
-O projeto está em construção. @@ESTADO_CONTAGEM@@ (*Contêiner* é um ambiente isolado em um computador de desenvolvimento.) @@NENHUM_REAL@@ O detalhe de cada parte está em [Estado do projeto](/docs/estado-do-projeto), com a data do ROADMAP: @@DATA_ROADMAP@@.
+<Callout type="governance" title="Como ler o estágio">
+Cada especificação mostra o **nível de prova** do ROADMAP de @@DATA_ROADMAP@@. @@ESTADO_CONTAGEM@@ @@NENHUM_REAL@@ Cada decisão mostra o seu **status**: *Aceito* é decisão do dono, *Aceito (delegado)* foi tomada pelo coordenador por delegação e pode ser revista, e *Proposto* depende de confirmação ou de medição. Hoje, @@ADRS_PROPOSTAS@@ das @@ADRS_TOTAL@@ decisões estão como proposta.
 </Callout>
 
-## Por que existe
+## Índice por assunto
 
-- Prefeituras e escolas têm máquinas antigas, muitas ainda em Windows, e dependem de licenças por máquina. A Estação parte de **custo zero de licença**: só entram componentes livres, e só se aceitam taxas obrigatórias de plataforma.
-- A TI de uma prefeitura precisa de controle: o usuário comum **não instala programas por conta própria**, e toda configuração é guardada como código, revisável e repetível.
-- O navegador e o escritório vêm definidos e gerenciados, para que a máquina se comporte da mesma forma em todo o parque.
+@@INDICE_TECNICO@@
 
-## Para quem serve
+Para procurar por palavra, use a busca no alto da página. Ela cobre as páginas de produto e a documentação técnica.
 
-<CardGrid cols={2}>
-  <LinkCard href="/docs/edicoes" title="Gestor municipal" icon="Landmark" eyebrow="Decidir">
-    Quais edições existem, o que cada uma exige de hardware e em que estágio de prova está.
-  </LinkCard>
-  <LinkCard href="/docs/instalador" title="TI de prefeitura" icon="Wrench" eyebrow="Instalar e manter">
-    Instalador por perfil de uso, travas de segurança, kit para máquinas Windows e pendrive de teste.
-  </LinkCard>
-  <LinkCard href="/docs/edicoes" title="Escola" icon="School" eyebrow="Laboratórios">
-    A edição Escolar, com filtro mais restrito para alunos e sessões descartáveis.
-  </LinkCard>
-  <LinkCard href="/docs/contribuir" title="Comunidade" icon="Users" eyebrow="Participar">
-    Specs, decisões e código são abertos. Veja como contribuir e como reportar falhas de segurança.
-  </LinkCard>
-</CardGrid>
+## Outras páginas
 
-## O que existe hoje
+- [Estado do projeto](/tecnico/estado-do-projeto): a tabela completa do ROADMAP, com a evidência de cada item.
+- [Decisões](/tecnico/decisoes): todas as decisões registradas, agrupadas pelo status.
+- [Baixar](/tecnico/baixar): por que ainda não há imagem publicada e como a verificação funcionará.
+- [Como contribuir](/tecnico/contribuir): o caminho de uma mudança, do texto ao pull request.
 
-- **Betim é o ambiente de homologação.** A Prefeitura de Betim é onde o produto será testado. Ela não é cliente, e este site não afirma parceria nem apoio de nenhum órgão.
-- **Quem faz o trabalho:** uma IA, uma ou duas pessoas e a comunidade.
-- **Cada afirmação tem o seu nível de prova.** Quando uma página diz que algo funciona, ela diz também onde isso foi provado: só no papel, em contêiner ou em máquina real.
+## Versão
 
-## Por onde começar
-
-1. [Edições](/docs/edicoes): Lite, Comum, Escolar e Workstation.
-2. [O que vem instalado](/docs/instalado): navegador, escritório e a regra de não instalar sem a TI.
-3. [Segurança e travas](/docs/seguranca).
-4. [Pendrive de teste](/docs/pendrive): como experimentar em uma máquina sem alterar o disco.
-5. [Baixar](/docs/baixar): o que existe e o que ainda não está publicado.
+Versão @@VERSAO@@ do site e do produto.

@@ -1,0 +1,56 @@
+---
+title: "Segurança e privacidade"
+description: "O que a Estação protege, em termos de efeito para quem usa, e o que ainda não foi provado."
+---
+
+A segurança da Estação tem um objetivo prático: impedir o que se chama de **shadow TI**, que são programas, extensões e configurações instalados fora do conhecimento da TI. As travas valem para o usuário comum. A TI mantém um acesso administrativo próprio.
+
+<DiagramaTravas />
+
+## O que muda para quem usa
+
+| Situação | O que acontece |
+|---|---|
+| Tentar instalar um programa (pacote, Flatpak, AppImage) | Não funciona. A instalação vem só do catálogo da TI. |
+| Baixar um programa e rodar a partir da pasta pessoal ou de `/tmp` | Não executa. Essas pastas não aceitam execução. |
+| Espetar um pendrive para ler um documento | Funciona, em **somente leitura**. |
+| Gravar num pendrive | Só por pedido à TI, com prazo e registro. Teclado, mouse e token funcionam sempre. |
+| Adicionar uma extensão ou aplicativo web ao navegador | Só os da lista aprovada. |
+| Usar um servidor de DNS seguro próprio no navegador | Bloqueado, para o filtro de DNS da TI funcionar. |
+| Aluno na edição Escolar | A pasta pessoal do aluno vive na memória e some ao sair. O disco não guarda nada dele. |
+
+Pendrive de leitura, DNS e sessão de aluno são decisões registradas. Quando a decisão foi delegada pelo dono ao coordenador do projeto, ela aparece como *Aceito (delegado)* na [documentação técnica](/tecnico/decisoes) e o dono pode revê-la.
+
+## Certificados e assinatura
+
+A confiança na cadeia de certificados da ICP-Brasil é separada por finalidade: as raízes valem para autenticação de cliente e assinatura, e não para qualquer site na internet. O certificado de raiz para sites fica restrito ao navegador, com a lista de domínios do órgão. A Fundação **não redistribui** drivers proprietários de token: publica um guia, e a TI do órgão instala o driver.
+
+<Selo spec="aplicativos/certificados-e-assinatura" /> Testado com token **simulado**. Não houve teste com token físico.
+
+## O que cada medição provou
+
+<Selo spec="estacao/travas-shadow-ti" /> As travas e a bateria de tentativas de contorno rodaram em contêiner Debian 13.
+
+<Callout type="governance" title="O que ainda não foi provado">
+Secure Boot, USBGuard (o bloqueio de dispositivos USB) e o comportamento do controle de privilégios com uma sessão gráfica real **não** foram provados. @@NENHUM_REAL@@ Até a primeira prova em máquina real, trate as travas como projeto com teste em contêiner, e não como garantia.
+</Callout>
+
+## Detecção e antivírus
+
+Existem estudos de detecção (Wazuh e CrowdSec) e de antivírus nos pontos de passagem (ClamAV), rodados em Debian 13 arm64 em contêiner. Não há produto instalado na estação por causa deles.
+
+<Selo spec="seguranca/deteccao-e-resposta" /> <Selo spec="seguranca/defesa-contra-malware" />
+
+## Privacidade [#telemetria]
+
+**Deste site.** Ele não coleta dados pessoais, não grava cookies e não carrega serviços de terceiros. Veja a [página de privacidade](/privacidade).
+
+**Das máquinas.** O projeto decidiu que as máquinas gerenciadas enviam telemetria ao painel de gestão do próprio órgão, e que a Fundação vê só contagens agregadas, sem dado individual. As regras de retenção e de acesso estão como **proposta**: o órgão seria o controlador dos dados, e a Fundação, operadora. A retenção e a base legal dependem do encarregado de dados e do jurídico de cada órgão, e este site não afirma conformidade com a LGPD.
+
+<Selo spec="gestao/inventario-auditoria-lgpd" />
+
+**Do pendrive de teste.** Os arquivos de resultado não levam nome de máquina, usuário, e-mail, MAC nem número de série. Levam o modelo da CPU, a RAM e o nível de instruções, que são necessários para comparar.
+
+## Falha de segurança
+
+Para relatar uma vulnerabilidade, não abra issue pública. Use o canal privado do GitHub, como descrito em [Participar](/participar).

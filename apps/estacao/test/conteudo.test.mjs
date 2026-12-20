@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { APP, RAIZ, gerarTemporario, ler, listar } from './helpers.mjs';
 
 const todosGerados = () => {
-  const { saida, dados } = gerarTemporario();
-  return [...listar(saida, (f) => /\.(mdx?|json)$/.test(f)), dados];
+  const { saida, dados, produto } = gerarTemporario();
+  return [...listar(saida, (f) => /\.(mdx?|json)$/.test(f)), ...listar(produto), dados];
 };
 const escritosAMao = () => [
   ...listar(join(APP, 'conteudo-manual')),
@@ -73,7 +73,7 @@ test('texto do leitor sem status de trabalho, preço, prazo nem parceria afirmad
 });
 
 test('Betim aparece como ambiente de homologação, não como cliente', () => {
-  const t = ler(join(APP, 'conteudo-manual', 'index.mdx'));
+  const t = ler(join(APP, 'conteudo-manual', 'produto', 'produto.mdx'));
   assert.match(t, /Betim é o ambiente de homologação/);
   for (const p of escritosAMao()) assert.ok(!/cliente d[ae] Betim|Betim,? (nosso )?cliente/i.test(ler(p)), p);
 });
@@ -86,7 +86,7 @@ test('não há link de download de imagem nem de pendrive', () => {
 });
 
 test('a privacidade diz o que o site realmente faz', () => {
-  const t = ler(join(APP, 'app', 'privacidade', 'page.tsx'));
+  const t = ler(join(APP, 'app', '(site)', 'privacidade', 'page.tsx'));
   assert.match(t, /não coleta dados pessoais/);
   assert.match(t, /Não grava cookies/);
 });

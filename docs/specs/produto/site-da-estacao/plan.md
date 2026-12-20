@@ -2,18 +2,18 @@
 
 ## 1. Arquitetura
 ```
-docs/specs, docs/adr, ROADMAP, READMEs, ESTUDOs, guias        conteudo-manual/*.mdx, edicoes.json
-                  │                                                    │
-                  └────────────── scripts/sync-content.mjs ────────────┘
-                                   │ (sem rede, só Node)
-              ┌────────────────────┴───────────────────┐
-     content/docs/**  (.md gerado, .mdx das seções)   lib/dados.json (edições, specs com nível, ADRs com status)
-              │                                          │
-        fumadocs-mdx (.source) ──> Next 16 (app/) <──────┘
-                                      │
-                         next build ──┴── opennextjs-cloudflare (só documentado, sem deploy)
+conteudo-manual/produto/*.mdx (à mão)       docs/specs, docs/adr, ROADMAP, READMEs, ESTUDOs, guias, VERSION, docs/RELEASE-*.md
+conteudo-manual/*.mdx, edicoes.json                         │
+        └──────────────── scripts/sync-content.mjs ─────────┘
+                          │ (sem rede, só Node)
+   ┌──────────────────────┼──────────────────────────┐
+content/produto/**   content/docs/** (técnico)   lib/dados.json, lib/versao.json
+   │                      │                            │
+   └── fumadocs-mdx (.source: coleções produto e docs) ─┴─> Next 16 (app/) ── opennextjs-cloudflare (só documentado)
 ```
-Cada página gerada é Markdown comum (`.md`), sem JSX, para que o texto das specs não precise de escape de MDX. As páginas de seção e as páginas à mão usam `.mdx` para ter `Callout` e `LinkCard`.
+Rotas: `/`, `/produto`, `/como-funciona`, `/edicoes`, `/seguranca`, `/testar`, `/estado`, `/faq` e `/participar` (grupo `app/(site)`, layout de página inicial com o menu de produto); `/privacidade`; `/tecnico/**` (layout de documentação com barra lateral, fora do menu). A busca (`/api/search`) indexa as duas coleções.
+
+Páginas geradas da documentação técnica são Markdown comum; as de produto são MDX, com os componentes `Selo` e `PainelNiveis` (estágio lido de `lib/dados.json`), `CartoesEdicoes`, `Passos`, `LinhaDoTempo`, `Pergunta` e seis ilustrações SVG próprias (`components/Ilustracoes.tsx`), que usam só as cores do tema.
 
 ## 2. Componentes escolhidos e licenças
 | Componente | Papel | Licença | Observação |
@@ -30,12 +30,16 @@ As licenças acima vêm do que o modelo já usa e não foram reconferidas nos pa
 - **Entrada.** `docs/specs/ROADMAP.md`: linhas de tabela com três colunas (spec com link, dependências e estado) sob `## Onda N: ...`, a seção `## Estado` (legenda) e a linha `Resumo (...)`. O nível sai do início do estado: `só documento`, `protótipo provado em contêiner`, `provado em máquina real`, `bloqueado` ou `desenho...`. Estado não reconhecido vira "não classificado" e o teste falha.
 - **ADR.** Primeira linha `# Título`, linhas `- **Data:**` e `- **Status:**`. O status vira uma das classes `aceito`, `aceito-delegado`, `proposto`, `substituido`, `rejeitado`.
 - **Seções.** `SECOES` no sync lista, por seção, as specs, as ADRs relacionadas e os documentos do repositório. O sync falha se uma spec ou um arquivo configurado não existir.
-- **Marcadores nas páginas à mão.** `@@MEMBROS@@`, `@@EDICOES_TABELA@@`, `@@ESTADO_TABELA@@`, `@@ESTADO_LEGENDA@@`, `@@ESTADO_RESUMO@@`, `@@ESTADO_CONTAGEM@@`, `@@DATA_ROADMAP@@`, `@@NENHUM_REAL@@`, `@@ADRS_TABELA@@`, `@@STATUS:<dominio/adr>@@` e `@@NIVEL:<dominio/spec>@@`. Marcador desconhecido derruba o sync.
+- **Marcadores nas páginas à mão.** `@@VERSAO@@`, `@@NOVIDADES@@`, `@@INDICE_TECNICO@@`, `@@MEMBROS@@`, `@@EDICOES_TABELA@@`, `@@ESTADO_TABELA@@`, `@@ESTADO_LEGENDA@@`, `@@ESTADO_RESUMO@@`, `@@ESTADO_CONTAGEM@@`, `@@DATA_ROADMAP@@`, `@@NENHUM_REAL@@`, `@@ADRS_TABELA@@`, `@@STATUS:<dominio/adr>@@` e `@@NIVEL:<dominio/spec>@@`. Marcador desconhecido derruba o sync.
 - **Edições.** `conteudo-manual/edicoes.json` cadastra nome, público, piso e imagem de cada edição e as ADRs que a definem. O status vem sempre da ADR.
-- **Saída.** `content/docs/**` e `lib/dados.json` (`geradoDe`, `niveis`, `nenhumResultadoDeMaquinaReal`, `edicoes`, `specs`, `adrs`, `documentos`, `paginas`).
+- **Versão.** `VERSION` na raiz (criado pelo release) com `X.Y.Z`; sem ele vale `VERSAO_PADRAO` (`0.1.0`). Vai para `lib/versao.json`. `@@NOVIDADES@@` traz o primeiro bloco de `docs/RELEASE-<versão>.md` (primeiro parágrafo e itens) com link para o texto completo.
+- **Menu.** `lib/menu.json` é a única fonte do menu principal; o teste verifica que ele não cita ADR nem spec nem aponta para `/tecnico`.
+- **Saída.** `content/docs/**`, `content/produto/**`, `lib/versao.json` e `lib/dados.json` (`versao`, `roadmap`, `geradoDe`, `niveis`, `nenhumResultadoDeMaquinaReal`, `edicoes`, `specs`, `adrs`, `documentos`, `paginas`).
 - **Data.** A data do ROADMAP é a do último commit que o alterou (`git log`). Sem git, o site diz que a data não está disponível.
 
 ## 4. Decisões
+- **Produto à mão, técnico gerado.** O texto de produto não sai de specs por cópia: é escrito e checado contra elas, e os testes impedem marcador solto, selo de spec inexistente e frase de prova em máquina real. A documentação técnica continua gerada.
+- **Menu de produto, técnico à parte.** A documentação técnica sai do menu para o site não parecer um despejo de ADRs.
 - **Markdown simples para o conteúdo gerado.** Evita quebra do MDX com `{`, `<` e tabelas das specs. O sync ainda escapa `<` fora de código.
 - **Remoção de nomes no sync, não na fonte.** Os guias de origem seguem como estão no repositório e o site publica a versão genérica. Cada regra tem de casar, senão o sync falha. Uma limpeza dos próprios guias é sugestão para o coordenador, não parte desta spec.
 - **Sem fonte web.** Fontes do sistema, para não carregar nada de terceiros. As fontes livres da Estação (`estacao/pacotes/fontes/`) são para documentos do usuário e não entram no site.
@@ -56,4 +60,5 @@ As licenças acima vêm do que o modelo já usa e não foram reconferidas nos pa
 - `test/links.test.mjs`: links internos do conteúdo e do código do app.
 - `test/conteudo.test.mjs`: caminhos absolutos, rastreadores, cookies, nomes, frases proibidas, parceria, preço, link de download.
 - `test/dados.test.mjs`: JSON de dados contra o ROADMAP.
+- `test/produto.test.mjs`: menu sem ADR nem spec, `/tecnico` existente, páginas de produto completas, selos válidos, versão e novidades, acessibilidade no CSS.
 - `yarn build`, `yarn typecheck`, `yarn lint` e uma checagem com `curl` em `yarn start`.

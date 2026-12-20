@@ -4,20 +4,20 @@
 O repositório é público e o conteúdo da Estação está só em specs, ADRs e READMEs. Gestor municipal, TI de prefeitura, escola e comunidade precisam de uma porta de entrada em português claro, que diga o que existe e o que ainda não foi provado. O dono decidiu ter dois sites, um da Estação e um do BETA Alicerce, com o modelo de site do repositório `docs-license` (`produto/dois-sites-estacao-e-alicerce`, Aceito). Esta spec cobre só o site da Estação, em `apps/estacao/`. O site do Alicerce tem spec própria.
 
 ## 2. Objetivo
-Entregar um app independente (Next, Fumadocs, publicável no Cloudflare) cujo conteúdo é gerado do próprio repositório, que mostra o nível de prova de cada parte tirado do ROADMAP, que não coleta dados e que não publica nenhuma imagem.
+Entregar um site de **produto** (Next, Fumadocs, publicável no Cloudflare) que explique a Estação a gestor, TI de prefeitura, escola, integrador e comunidade: o que é, para quem, como funciona, como testar, em que estágio está e como participar. Specs, ADRs e estudos ficam numa seção separada, a documentação técnica (`/tecnico`), gerada do repositório. O site mostra o nível de prova de cada parte tirado do ROADMAP, a versão do produto, não coleta dados e não publica nenhuma imagem.
 
 ## 3. Requisitos
 
 ### Conteúdo
-- **R1. Fonte única.** O conteúdo vem do repositório, gerado por `apps/estacao/scripts/sync-content.mjs`: `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, o ROADMAP e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`. A pasta gerada (`content/docs/`) e o JSON de dados (`lib/dados.json`) não são versionados e são recriados a cada execução.
-- **R2. Páginas à mão, poucas.** Só ficam em `apps/estacao/conteudo-manual/`: início (o que é, por que, para quem), a introdução de cada seção, estado do projeto, baixar, como contribuir, decisões e o cadastro das quatro edições. Elas só recebem marcadores (`@@...@@`) que o sync preenche com dados do repositório.
-- **R3. Seções.** Início; edições; o que vem instalado; segurança e travas; instalador por perfil de uso; convivência com Windows (kit); pendrive de teste e bancada x86; hardware e obsolescência; estado do projeto; decisões; baixar; contribuir.
+- **R1. Fonte única da documentação técnica.** A seção `/tecnico` vem do repositório, gerada por `apps/estacao/scripts/sync-content.mjs`: `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, o ROADMAP e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`. A pasta gerada (`content/docs/`), as páginas de produto preenchidas (`content/produto/`) e os JSON (`lib/dados.json`, `lib/versao.json`) não são versionados e são recriados a cada execução.
+- **R2. Conteúdo de produto escrito à mão.** As páginas de produto ficam em `apps/estacao/conteudo-manual/produto/` (MDX), escritas a partir dos fatos do repositório. Cada afirmação sobre o que o produto faz tem lastro em spec, ADR ou estudo, e o texto diz o estágio (só documento, desenho, provado em contêiner, bloqueado, provado em máquina real). Dados vivos (níveis de prova, contagens, status de ADR, edições, versão, novidades) entram por marcadores `@@...@@` e por componentes que leem `lib/dados.json`.
+- **R3. Estrutura.** Menu principal: Início, O produto, Como funciona, Edições, Segurança e privacidade, Testar, Estado e roteiro, Perguntas frequentes e Participar. O menu **não** lista specs nem ADRs. A documentação técnica (`/tecnico`) tem índice por assunto, busca e o rótulo de status, e é alcançada por link discreto no rodapé e na página Estado. A home tem título, subtítulo, quatro blocos de valor, um diagrama, chamadas para Testar e Participar e a faixa de estágio.
 - **R4. Edições.** A página de edições lista Lite, Comum, Escolar e Workstation. Para a Workstation, mostra que a existência da edição é *Aceito* e que o desenho técnico é *Proposto*, com os status lidos das ADRs `estacao/quarta-edicao-workstation` e `estacao/edicao-workstation`.
 - **R5. Nível de prova.** Toda página de spec traz o nível de prova do ROADMAP (só documento, desenho com teste estático, provado em contêiner, provado em máquina real ou bloqueado), com a data do commit do ROADMAP. Enquanto nenhum item do ROADMAP estiver em "provado em máquina real", o site diz que nenhum resultado do repositório vem de máquina real, e a frase some sozinha se isso mudar. O site não afirma teste, validação ou funcionamento em máquina real.
 - **R6. ADRs com status.** Cada ADR dos domínios do site vira uma página com o status. ADR *Proposto* leva o rótulo de proposta e aparece em grupo próprio no índice. As ADRs de modelo comercial ficam fora, para o site não prometer preço nem economia.
 - **R7. Guias públicos sem nome de pessoa.** Os dois guias de quem testa (`lab/pendrive/` e `lab/bancada-x86/`) saem como guias genéricos: sem nome de pessoa e sem o modelo nem o número da issue de uma máquina específica. As trocas ficam em regras do sync, e o sync falha se uma regra deixar de casar com a fonte.
 - **R8. Links.** Links relativos do repositório viram links entre páginas do site; os que apontam para outros arquivos viram links para o GitHub (`https://github.com/fundacaobeta/distro-estacao-beta`); os que não têm destino são removidos e registrados como aviso.
-- **R9. Baixar.** A página Baixar não oferece link de imagem nem de pendrive. Ela diz que as imagens ainda não têm publicação assinada (chave minisign pendente) e descreve como se verifica um arquivo quando existir (assinatura e SHA-256).
+- **R9. Baixar.** A página Testar e a página técnica Baixar não oferecem link de imagem nem de pendrive. Elas dizem que as imagens ainda não têm publicação assinada (chave minisign pendente) e descreve como se verifica um arquivo quando existir (assinatura e SHA-256).
 - **R10. Texto do leitor.** Português claro, siglas explicadas na primeira vez, sem status de trabalho ("em preparação"), sem promessa de prazo, preço, economia ou conformidade jurídica. Betim é o ambiente de homologação, e não é cliente. O site não afirma parceria nem apoio de órgão.
 
 ### App
@@ -25,22 +25,23 @@ Entregar um app independente (Next, Fumadocs, publicável no Cloudflare) cujo co
 - **R12. Fora do modelo.** Não entram pedidos, banco, e-mail, rotas de API além da busca, pitch, gerador, pacotes `@acordo/*`, licença nem textos jurídicos do modelo, nem o domínio e o id de conta da Cloudflare do modelo.
 - **R13. Privacidade.** Sem rastreamento, sem cookies, sem fontes nem JavaScript de terceiros. O site tem uma página de privacidade curta e verdadeira.
 - **R14. Acessibilidade.** Contraste AA, foco visível, navegação por teclado, link de pular para o conteúdo, `lang="pt-BR"`, sem animação obrigatória e `prefers-reduced-motion` respeitado.
-- **R15. Identidade.** Base sóbria da Fundação Beta com destaque em azul, fontes do sistema (nenhuma fonte é carregada de servidor externo) e ícone SVG próprio.
+- **R15. Identidade.** Base sóbria da Fundação Beta com destaque em azul, tema claro e escuro, cartões, ícones lucide, ilustrações SVG próprias, fontes do sistema (nenhuma fonte é carregada de servidor externo) e nenhuma imagem de terceiros.
+- **R19. Versão.** O rodapé e a página Estado mostram a versão, lida de `lib/versao.json`, que o sync gera do arquivo `VERSION` da raiz (ou da constante `0.1.0` se ele não existir). "Novidades" é lido de `docs/RELEASE-<versão>.md`; sem o arquivo, o site diz que não há notas.
 - **R16. Configuração sem segredo.** `wrangler.jsonc` usa marcador `exemplo.invalid` e a variável `CLOUDFLARE_ACCOUNT_ID`. Enquanto o domínio não existir, o site pede aos buscadores que não indexem (`NEXT_PUBLIC_AMBIENTE=dev`).
 
 ### Qualidade
-- **R17. Testes.** `yarn test` verifica: o sync gera o esperado; nenhum link interno quebrado (conteúdo gerado, páginas à mão e código do app); nenhum caminho absoluto; nenhuma URL de rastreador ou de fonte externa; nenhuma frase que afirme prova em máquina real; nenhum nome de pessoa; ADR proposta rotulada; Workstation com os dois status; dados do JSON coerentes com o ROADMAP.
+- **R17. Testes.** `yarn test` verifica: o sync gera o esperado; nenhum link interno quebrado (conteúdo gerado, páginas à mão e código do app); nenhum caminho absoluto; nenhuma URL de rastreador ou de fonte externa; nenhuma frase que afirme prova em máquina real; nenhum nome de pessoa; ADR proposta rotulada; Workstation com os dois status; dados do JSON coerentes com o ROADMAP; o menu principal não contém "ADR" nem "spec" e `/tecnico` existe; os selos das páginas de produto citam só specs do ROADMAP; versão e novidades.
 - **R18. `testar.sh`.** `apps/estacao/testar.sh` roda sem rede. Sem `node_modules`, roda só o sync e os testes que não dependem do Next e avisa "pulado". Com `node_modules`, roda também `tsc` e `eslint`.
 
 ## 4. Critérios de aceite
 - **CA1 (R1, R2).** `node scripts/sync-content.mjs` recria `content/docs/` e `lib/dados.json` sem passos manuais, e uma segunda execução produz os mesmos arquivos.
-- **CA2 (R3, R4).** A página de edições mostra as quatro edições, e a Workstation aparece com *Aceito* para a existência e *Proposto* para o desenho.
+- **CA2 (R3, R4).** A página de edições (produto) mostra as quatro edições, e a Workstation aparece com *Aceito* para a existência e *Proposto* para o desenho.
 - **CA3 (R5).** Cada spec do site mostra o nível de prova e a data do ROADMAP, e `yarn test` falha se uma página afirmar prova em máquina real fora de negação.
 - **CA4 (R6).** Toda ADR de `estacao`, `aplicativos`, `hardware`, `laboratorio` e `produto` (menos as de modelo comercial) tem página, e as Propostas têm o rótulo.
 - **CA5 (R7).** Nenhum arquivo gerado contém nome de pessoa, modelo de máquina específico nem número de issue de máquina específica nos guias.
 - **CA6 (R8, R17).** O teste de links não encontra link interno quebrado.
 - **CA7 (R9).** A página Baixar não tem link para `.iso`, `.img` nem `.qcow2`.
-- **CA8 (R11, R12, R16).** `yarn build`, `yarn typecheck` e `yarn lint` passam; a home, uma página de docs e `/privacidade` respondem 200 em `yarn start`.
+- **CA8 (R11, R12, R16).** `yarn build`, `yarn typecheck` e `yarn lint` passam; a home, `/produto`, `/testar`, `/estado`, `/tecnico` e `/privacidade` respondem 200 em `yarn start`.
 - **CA9 (R13, R14).** Nenhuma URL de rastreador ou de terceiros no HTML nem no código; foco visível e link de pular presentes.
 - **CA10 (R18).** `sh apps/estacao/testar.sh` sai com 0 e imprime a linha `RESUMO ok=N falhou=0 pulado=N`.
 

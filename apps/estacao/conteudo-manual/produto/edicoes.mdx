@@ -1,0 +1,43 @@
+---
+title: "Edições"
+description: "Lite, Comum, Escolar e Workstation: para quem é cada uma e o que pede da máquina."
+---
+
+A Estação tem **quatro edições para as mesas**. Todas são de 64 bits; não há edição de 32 bits. Usos como portaria, administrativo, arte, saúde ou quiosque **não são edições**: são perfis escolhidos na instalação. As edições servidor pertencem ao BETA Alicerce.
+
+<CartoesEdicoes />
+
+<DiagramaEdicoes />
+
+## Como escolher
+
+- **Máquina antiga, 2 a 4 GB de RAM:** Lite.
+- **Uso diário, 4 GB ou mais:** Comum.
+- **Escola ou laboratório:** Escolar, sobre a Comum ou a Lite conforme a máquina.
+- **CAD, geoprocessamento, audiovisual ou desenvolvimento:** Workstation, que pede 16 GB e placa gráfica com aceleração 3D.
+
+## A Escolar, em detalhe
+
+A Escolar não é uma imagem à parte. É uma **política mais um perfil** sobre a Comum ou a Lite: filtro de DNS mais restrito para alunos e o home do aluno guardado só na memória. A cada sessão ele nasce limpo, e ao sair é apagado. Num reinício ou queda de energia, o disco nunca recebeu nada. Professor, secretaria e TI ficam fora desse grupo e têm home persistente.
+
+<Selo spec="setores/perfil-escola" /> A especificação do perfil de escola está só em documento. A sessão descartável tem script e teste em contêiner com systemd, e as medições da fase 0 do perfil ainda não foram feitas.
+
+## A Workstation, em detalhe
+
+A existência da Workstation é **decisão do dono do produto**. O desenho técnico (imagem própria, piso de 16 GB, GPU, pacotes) é **proposta** e depende de medição em máquina física. Se a medição reprovar o desenho, a edição continua existindo e o desenho muda.
+
+<Selo spec="estacao/edicao-workstation" /> Uma imagem Debian arm64 foi construída e verificada em contêiner, sem boot nem desktop.
+
+## Ambiente gráfico e visual
+
+O ambiente gráfico de cada edição ainda será decidido por medição. Numa medição em contêiner, o Plasma usou 462 MiB e o Xfce 160 MiB, o que sugere Xfce ou LXQt na Lite e Plasma na Comum, **a confirmar em máquina real**. O visual inspirado no Zorin, sem derivar dele, é [proposta](/tecnico/decisoes/estacao/visual-inspirado-no-zorin).
+
+## O que vem em todas
+
+- **Chromium gerenciado** como navegador único nas edições Lite, Comum e Escolar. O Firefox não é usado. Extensões e aplicativos web só os da lista aprovada.
+- **Escritório ArtCraft**: WordCraft, GridCraft, DeckCraft e PdfCraft. **O ArtCraft ainda não tinha aplicativo estável em 15/12/2026, e não há pacote nem catálogo próprio na Estação.** A decisão está tomada, a entrega ainda não. <Selo spec="aplicativos/beta-apps-artcraft" />
+- **Fontes livres compatíveis** com as da Microsoft mais usadas em documentos de prefeitura, para a paginação não mudar ao abrir um arquivo. Nenhuma fonte da Microsoft vai na imagem.
+
+## Hardware antigo
+
+A classificação de cada máquina (Pleno, Estendido ou Fim de vida) sai de regra sobre o inventário de hardware, e não da idade. Máquina com 4 GB e HDD recebe oferta de SSD antes de ser dada como fim de vida, e o ganho do SSD é medido antes de ser prometido. <Selo spec="hardware/hardware-e-obsolescencia" /> O inventário não rodou em máquinas de Betim. Veja a [especificação de hardware](/tecnico/hardware).

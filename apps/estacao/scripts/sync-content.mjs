@@ -16,6 +16,11 @@ const RAMO = 'main';
 
 // ---------------------------------------------------------------- configuração
 
+/** Páginas de produto escritas à mão (conteudo-manual/produto/<nome>.mdx), na ordem do menu. */
+export const PRODUTO = ['produto', 'como-funciona', 'edicoes', 'seguranca', 'testar', 'estado', 'faq', 'participar'];
+/** Versão usada quando o arquivo VERSION da raiz do repositório ainda não existe. */
+export const VERSAO_PADRAO = '0.1.0';
+
 const DOMINIOS_ADR = ['estacao', 'aplicativos', 'hardware', 'laboratorio', 'produto'];
 // ADRs de modelo comercial ficam fora: o site não promete preço nem economia.
 const ADRS_FORA = new Set(['produto/modelo-comercial-aberto-20-por-cento']);
@@ -271,7 +276,7 @@ export function lerAdrs(raiz) {
         : /^Aceito/i.test(statusLinha) ? 'aceito'
         : /^Substituíd/i.test(statusLinha) ? 'substituido'
         : /^Rejeitad/i.test(statusLinha) ? 'rejeitado' : 'outro';
-      adrs.push({ id, dominio: dom, nome, titulo, data, status: statusLinha, classe, fonte: `docs/adr/${dom}/${arq}`, pagina: `/docs/decisoes/${dom}/${nome}`, texto });
+      adrs.push({ id, dominio: dom, nome, titulo, data, status: statusLinha, classe, fonte: `docs/adr/${dom}/${arq}`, pagina: `/tecnico/decisoes/${dom}/${nome}`, texto });
     }
   }
   return adrs;
@@ -403,7 +408,46 @@ function linhaTabela(...cols) {
   return `| ${c.join(' | ')} |`;
 }
 
-export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual') } = {}) {
+/** Versão do produto: arquivo VERSION da raiz do repositório, ou VERSAO_PADRAO se ele não existir. */
+export function lerVersao(raiz) {
+  const p = join(raiz, 'VERSION');
+  if (!existsSync(p)) return { versao: VERSAO_PADRAO, doArquivo: false };
+  const v = lerTexto(p).trim();
+  if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v)) throw new Error(`sync: VERSION inválido: ${JSON.stringify(v)}`);
+  return { versao: v, doArquivo: true };
+}
+
+/**
+ * Notas da versão (docs/RELEASE-<versao>.md), reduzidas a títulos, parágrafos e listas, para caber numa seção curta.
+ * Sem o arquivo, devolve null e o site diz isso sem alarde.
+ */
+export function lerNovidades(raiz, versao, ctxBase) {
+  const fonte = `docs/RELEASE-${versao}.md`;
+  const p = join(raiz, fonte);
+  if (!existsSync(p)) return null;
+  const { resto } = tirarH1(lerTexto(p));
+  const corpo = converter(resto, { ...ctxBase, fonte, pagina: '/estado' });
+  // Só o primeiro bloco do documento (antes do segundo título): o primeiro parágrafo e os itens de lista.
+  // O resto das notas é técnico e fica no arquivo, com link.
+  const saida = [];
+  let fence = false;
+  let vistoTitulo = false;
+  let paragrafos = 0;
+  let emParagrafo = false;
+  for (const l of corpo.split('\n')) {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; }
+    if (fence) continue;
+    if (/^#{1,6}\s/.test(l)) { if (vistoTitulo || saida.length) break; vistoTitulo = true; continue; }
+    if (/^\s*$/.test(l)) { emParagrafo = false; if (saida.length && saida.at(-1) !== '') saida.push(''); continue; }
+    if (/^\s*[-*] /.test(l)) { saida.push(l); continue; }
+    if (!emParagrafo) { paragrafos++; emParagrafo = true; }
+    if (paragrafos === 1) saida.push(l);
+  }
+  const texto = escMdx(saida.join('\n').replace(/\n{3,}/g, '\n\n').trim());
+  return { fonte, texto };
+}
+
+export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual'), saidaProduto = join(dirname(saida), 'produto'), versaoJson = join(dirname(dados), 'versao.json') } = {}) {
   const avisos = [];
   const aviso = (m) => avisos.push(m);
   const roadmap = lerRoadmap(raiz);
@@ -421,23 +465,25 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     if (!roadmap.specs[id]) throw new Error(`sync: spec ${id} (seção ${s.slug}) não está no ROADMAP`);
     if (!existsSync(join(raiz, 'docs/specs', id, 'spec.md'))) throw new Error(`sync: falta docs/specs/${id}/spec.md`);
     const nome = id.split('/')[1];
-    const url = `/docs/${s.slug}/${nome}`;
+    const url = `/tecnico/${s.slug}/${nome}`;
     mapa.set(`docs/specs/${id}/spec.md`, url);
     mapa.set(`docs/specs/${id}`, url);
     addRef(id, url);
     specsSite.push({ secao: s.slug, id, nome, url });
   }
   for (const a of adrs) { mapa.set(a.fonte, a.pagina); addRef(a.id, a.pagina); }
-  mapa.set('docs/specs/ROADMAP.md', '/docs/estado-do-projeto');
+  mapa.set('docs/specs/ROADMAP.md', '/tecnico/estado-do-projeto');
   for (const s of SECOES) for (const d of s.docs) {
     if (!existsSync(join(raiz, d.fonte))) throw new Error(`sync: falta ${d.fonte}`);
-    mapa.set(d.fonte, `/docs/${s.slug}/${d.slug}`);
+    mapa.set(d.fonte, `/tecnico/${s.slug}/${d.slug}`);
   }
   // ambiguidade spec/ADR com o mesmo id: não vira link automático (ex.: estacao/edicao-workstation)
   const ambiguos = new Set([...refs].filter(([, v]) => v.length > 1).map(([k]) => k));
 
   rmSync(saida, { recursive: true, force: true });
   mkdirSync(saida, { recursive: true });
+  rmSync(saidaProduto, { recursive: true, force: true });
+  mkdirSync(saidaProduto, { recursive: true });
 
   const paginas = []; // {url, titulo}
   const dadosSpecs = [];
@@ -465,7 +511,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   for (const s of SECOES) for (const d of s.docs) {
     const bruto = lerTexto(join(raiz, d.fonte));
     const { titulo, resto } = tirarH1(bruto);
-    const url = `/docs/${s.slug}/${d.slug}`;
+    const url = `/tecnico/${s.slug}/${d.slug}`;
     const ctx = { raiz, fonte: d.fonte, mapa, refs, aviso, pagina: url, guia: d.guia };
     const corpo = converter(resto, ctx);
     const tituloFinal = anonimizar(d.titulo ?? (titulo ?? d.slug).replace(/`/g, ''));
@@ -512,6 +558,13 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
 
   // ----- marcadores e páginas manuais
   const tokens = montarTokens({ edicoes, dadosSpecs, dadosAdrs, roadmap, dataRoadmap, nenhumReal, adrPorId });
+  const { versao, doArquivo } = lerVersao(raiz);
+  const novidades = lerNovidades(raiz, versao, { raiz, mapa, refs, aviso });
+  tokens.VERSAO = versao;
+  tokens.NOVIDADES = novidades
+    ? `${novidades.texto}\n\nTexto completo: [${novidades.fonte}](${urlGithub(raiz, novidades.fonte)}).`
+    : `Esta versão não tem notas de lançamento no repositório.`;
+  tokens.INDICE_TECNICO = indiceTecnico(SECOES, dadosSpecs, dadosAdrs, dadosDocs);
 
   function aplicar(texto, extra = {}) {
     let r = texto;
@@ -574,7 +627,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     else corpo = frontmatter(s.titulo, s.resumo) + `${s.resumo}\n\n${nenhumRealTexto(nenhumReal)}${membros(s)}`;
     escreve(join(saida, s.slug, man ? 'index.mdx' : 'index.md'), corpo);
     escreve(join(saida, s.slug, 'meta.json'), JSON.stringify({ title: s.titulo, icon: s.icon, pages: ['index', ...s.specs.map((i) => i.split('/')[1]), '...'] }, null, 2) + '\n');
-    paginas.push({ url: `/docs/${s.slug}`, titulo: s.titulo });
+    paginas.push({ url: `/tecnico/${s.slug}`, titulo: s.titulo });
   }
 
   // índice das decisões
@@ -601,7 +654,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     const doms = [...new Set(dadosAdrs.map((a) => a.dominio))];
     for (const d of doms) escreve(join(saida, 'decisoes', d, 'meta.json'), JSON.stringify({ title: titulosDom[d] ?? d }, null, 2) + '\n');
     escreve(join(saida, 'decisoes', 'meta.json'), JSON.stringify({ title: 'Decisões', icon: 'Scale', pages: ['index', ...doms] }, null, 2) + '\n');
-    paginas.push({ url: '/docs/decisoes', titulo: 'Decisões' });
+    paginas.push({ url: '/tecnico/decisoes', titulo: 'Decisões' });
   }
 
   // demais páginas manuais da raiz
@@ -611,7 +664,15 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     if (!man) throw new Error(`sync: falta conteudo-manual/${nome}.mdx`);
     const destino = nome === 'index' ? 'index.mdx' : `${nome}.mdx`;
     escreve(join(saida, destino), aplicar(man));
-    paginas.push({ url: nome === 'index' ? '/docs' : `/docs/${nome}`, titulo: nome });
+    paginas.push({ url: nome === 'index' ? '/tecnico' : `/tecnico/${nome}`, titulo: nome });
+  }
+
+  // páginas de produto (conteudo-manual/produto): texto à mão, dados vivos por marcador
+  for (const nome of PRODUTO) {
+    const p = join(manual, 'produto', `${nome}.mdx`);
+    if (!existsSync(p)) throw new Error(`sync: falta conteudo-manual/produto/${nome}.mdx`);
+    escreve(join(saidaProduto, `${nome}.mdx`), aplicar(lerTexto(p)));
+    paginas.push({ url: `/${nome}`, titulo: nome });
   }
 
   escreve(join(saida, 'meta.json'), JSON.stringify({ pages: MANUAIS_RAIZ.map((n) => (n === 'index' ? 'index' : n)) }, null, 2) + '\n');
@@ -619,18 +680,34 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   // ----- JSON de dados
   const niveis = Object.fromEntries(Object.keys(NIVEIS).map((k) => [k, Object.values(roadmap.specs).filter((s) => s.nivel === k).length]));
   const json = {
+    versao,
     geradoDe: { roadmap: 'docs/specs/ROADMAP.md', dataRoadmap },
     resumoRoadmap: roadmap.resumo,
     niveis,
     nenhumResultadoDeMaquinaReal: nenhumReal,
     edicoes,
+    roadmap: Object.values(roadmap.specs).map((r) => ({ id: r.id, onda: r.onda, nivel: r.nivel })),
     specs: dadosSpecs,
     adrs: dadosAdrs,
     documentos: dadosDocs,
     paginas: paginas.map((p) => p.url).sort()
   };
   escreve(dados, JSON.stringify(json, null, 2) + '\n');
-  return { avisos, json };
+  escreve(versaoJson, JSON.stringify({ versao, doArquivoVersion: doArquivo, novidades: novidades ? { fonte: novidades.fonte } : null }, null, 2) + '\n');
+  return { avisos, json, versao };
+}
+
+/** Índice da documentação técnica por assunto (a ordem e os rótulos vêm de SECOES). */
+function indiceTecnico(secoes, specs, adrs, docs) {
+  const linhas = ['| Assunto | O que reúne | Specs | Documentos |', '|---|---|---|---|'];
+  for (const s of secoes) {
+    const ns = specs.filter((x) => x.secao === s.slug).length;
+    const nd = docs.filter((x) => x.secao === s.slug).length;
+    linhas.push(linhaTabela(`[${s.titulo}](/tecnico/${s.slug})`, s.resumo, String(ns), String(nd)));
+  }
+  const propostas = adrs.filter((a) => a.classe === 'proposto').length;
+  linhas.push('', `Decisões: [${adrs.length} ADRs](/tecnico/decisoes), das quais ${propostas} estão como proposta.`);
+  return linhas.join('\n');
 }
 
 function nenhumRealTexto(nenhumReal) {

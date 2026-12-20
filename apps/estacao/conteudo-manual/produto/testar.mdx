@@ -1,0 +1,72 @@
+---
+title: "Testar"
+description: "Como experimentar a Estação hoje, passo a passo, e o que ainda não existe."
+---
+
+<Callout type="governance" title="Sem rodeio">
+**Não há imagem nem pendrive para baixar.** As imagens ainda não têm publicação assinada, e publicar fora do repositório depende do dono do projeto. Hoje não existe instalação da Estação num disco real. @@NENHUM_REAL@@ Este é o motivo de a bancada de testes existir: produzir a primeira prova.
+</Callout>
+
+## O que dá para fazer hoje
+
+### 1. Pendrive de teste, para quem coordena ou recebe um pendrive
+
+O pendrive dá boot numa máquina x86-64 com UEFI e roda as distribuições candidatas **na memória**. Os discos da máquina não são alterados.
+
+<DiagramaPendrive />
+
+<Passos>
+  <Passo titulo="Confira a máquina">
+    64 bits, UEFI e **pelo menos 4 GB de RAM**, porque a candidata fica na memória. Se puder, use um cabo de rede de laboratório, separado da rede de produção.
+  </Passo>
+  <Passo titulo="Dê boot pelo pendrive">
+    Com a máquina desligada, espete o pendrive, ligue e aperte a tecla do menu de boot (F12, F9, Esc ou F11, conforme a marca). Escolha a entrada UEFI do pendrive.
+  </Passo>
+  <Passo titulo="Escolha uma candidata e rode a opção 2">
+    A opção 2 faz o inventário e confere que **nenhum disco da máquina ficou gravável nem montado**. Se algo aparecer como falha, pare e avise.
+  </Passo>
+  <Passo titulo="Devolva os resultados">
+    Copie a pasta de resultados do próprio pendrive e envie a quem coordena o teste. Confira antes se há algum dado pessoal.
+  </Passo>
+</Passos>
+
+Atenção: Fedora e Alma pedem Secure Boot desligado, e mudar o Secure Boot pode pedir a chave de recuperação do BitLocker no Windows que já estiver na máquina. O guia completo explica os dois casos: [guia de teste com o pendrive](/tecnico/pendrive/guia-de-teste-com-pendrive).
+
+<Selo spec="laboratorio/pendrives-de-teste" /> O pendrive foi provado em contêiner. **Nenhum boot em máquina real** foi feito.
+
+### 2. Laboratório do repositório, para quem programa
+
+O repositório tem testes por área, sem rede, que rodam num computador comum. Eles verificam o instalador, as políticas, o kit Windows, o agente e outras partes.
+
+<Passos>
+  <Passo titulo="Clone o repositório">
+    O endereço está em [Participar](/participar).
+  </Passo>
+  <Passo titulo="Rode os testes de uma área">
+    Na raiz do repositório, `make test-<área>` roda os testes de uma área, e `make test` roda todas. Algumas etapas pesadas só rodam com Docker e uma variável de ambiente, como descrito no README de cada área.
+  </Passo>
+  <Passo titulo="Leia os resultados">
+    Os estudos de cada área registram o que foi medido e o que não foi verificado. Veja o [estado do projeto](/estado).
+  </Passo>
+</Passos>
+
+<Selo spec="laboratorio/laboratorio-e-benchmarks" /> As medições foram feitas em contêiner arm64 num Mac. Elas comparam candidatos e não substituem a máquina real.
+
+### 3. Máquina virtual
+
+**Não existe hoje uma imagem pronta para máquina virtual.** O que existe é o módulo da bancada x86 que constrói as imagens e dá boot em QEMU com KVM, medindo RAM em 2 e 4 GB, atualização e volta ao estado anterior. Ele pede uma máquina com KVM, 8 GB de RAM e 20 GB livres, e leva de 60 a 120 minutos por base. É um caminho de desenvolvimento, não um produto.
+
+<Selo spec="laboratorio/bancada-x86" /> Nada rodou em x86-64 real.
+
+## O que ainda não existe
+
+- Imagem ou pendrive publicados e assinados (a chave de assinatura está pendente).
+- Instalação em disco real e boot em máquina real.
+- Pacote do escritório ArtCraft na Estação.
+- Instalação do kit num Windows real.
+
+Como se verificará um arquivo quando ele existir: veja [Baixar, na documentação técnica](/tecnico/baixar).
+
+## Se você testar
+
+Devolva o resultado, mesmo quando falhar. Um boot que não funciona, com o modelo da máquina e a mensagem na tela, é um achado útil. Veja [Participar](/participar).

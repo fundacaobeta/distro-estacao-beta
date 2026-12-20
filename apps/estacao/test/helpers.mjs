@@ -15,7 +15,7 @@ export function gerarTemporario() {
   const saida = join(base, 'docs');
   const dados = join(base, 'dados.json');
   const r = gerar({ raiz: RAIZ, saida, dados });
-  cache = { base, saida, dados, ...r };
+  cache = { base, saida, dados, produto: join(base, 'produto'), versaoJson: join(base, 'versao.json'), ...r };
   return cache;
 }
 
@@ -34,15 +34,25 @@ export function ler(p) {
   return readFileSync(p, 'utf8');
 }
 
-/** URL pública de cada página gerada: content/docs/a/b.md -> /docs/a/b; a/index.md -> /docs/a */
+/** URL pública de cada página gerada: content/docs/a/b.md -> /tecnico/a/b; a/index.md -> /tecnico/a */
 export function urlsDePaginas(saida) {
   const urls = new Set();
   for (const p of listar(saida, (f) => /\.mdx?$/.test(f))) {
     const rel = relative(saida, p).replace(/\.mdx?$/, '').split('\\').join('/');
-    const u = rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`;
+    const u = rel === 'index' ? '/tecnico' : rel.endsWith('/index') ? `/tecnico/${rel.slice(0, -6)}` : `/tecnico/${rel}`;
     urls.add(u);
   }
   return urls;
 }
 
 export const ROTAS_DO_APP = new Set(['/', '/privacidade']);
+
+/** URLs das páginas de produto geradas (content/produto/x.mdx -> /x). */
+export function urlsDeProduto(produto) {
+  return new Set(listar(produto, (f) => /\.mdx?$/.test(f)).map((p) => `/${relative(produto, p).replace(/\.mdx?$/, '').split('\\').join('/')}`));
+}
+
+/** Todas as rotas válidas: técnicas, de produto e as fixas do app. */
+export function rotasValidas(saida, produto) {
+  return new Set([...urlsDePaginas(saida), ...urlsDeProduto(produto), ...ROTAS_DO_APP]);
+}

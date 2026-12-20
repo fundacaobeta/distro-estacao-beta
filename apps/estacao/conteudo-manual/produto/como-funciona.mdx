@@ -1,0 +1,57 @@
+---
+title: "Como funciona"
+description: "Da máquina ao usuário, em linguagem simples: instalação, perfis, travas, atualização e configuração."
+---
+
+Esta página explica as peças e a ordem em que elas trabalham. Cada bloco diz em que estágio está. Quando o estágio é "provado em contêiner", o código ou a medição rodou num ambiente isolado de desenvolvimento, e não numa máquina física.
+
+<DiagramaVisaoGeral />
+
+## 1. A TI define, como código
+
+A configuração do órgão (perfis, políticas, navegador, regras de segurança) fica num repositório próprio, validado por um esquema. As máquinas recebem um **pacote assinado** gerado desse repositório. O núcleo da Fundação fixa travas que as camadas de baixo, como secretaria ou máquina, só podem reforçar, nunca afrouxar.
+
+<Selo spec="gestao/configuracao-como-codigo" /> Decisão: [tudo como código](https://github.com/fundacaobeta/distro-estacao-beta/blob/main/docs/adr/gestao/tudo-como-codigo.md).
+
+## 2. A máquina é instalada pelo uso
+
+<DiagramaInstalacao />
+
+O instalador lê o hardware e sugere a edição. Depois pergunta o **uso** da máquina, escolhendo num catálogo de perfis (atendimento ao cidadão, escola, engenharia, quiosque e muitos outros). Um perfil é um conjunto de pacotes, políticas e configurações. A prefeitura pode criar perfis próprios sem afrouxar as travas.
+
+Há duas formas de dizer o uso: por pré-cadastro (número de série associado a um perfil, sem perguntar nada) ou por pergunta à TI, protegida por PIN. As duas devem produzir a mesma configuração.
+
+No primeiro boot, a máquina confere de novo o que o instalador registrou e grava o perfil no inventário.
+
+<Selo spec="estacao/instalador-e-provisionamento" /> O que ainda não existe: **nenhuma instalação em disco real**. Veja [o instalador na documentação técnica](/tecnico/instalador/instalador).
+
+## 3. O sistema é uma imagem
+
+A preferência do projeto é uma **imagem imutável**, gerada por integração contínua: o sistema base vem pronto, é atualizado por inteiro e volta ao estado anterior se a atualização der problema. Isso reduz chamados e máquinas diferentes entre si.
+
+- A preferência é decisão delegada pelo dono do produto ([imagem imutável](/tecnico/decisoes/estacao/imutavel-preferido)).
+- **A base da distro ainda não foi escolhida.** Três candidatas foram construídas e comparadas em contêiner: Debian 13, Fedora bootc 43 e AlmaLinux 10 ([proposta](/tecnico/decisoes/estacao/base-da-distro)). A escolha depende de medir o parque real e de testar em máquina física.
+
+<Selo spec="estacao/base-e-build" />
+
+## 4. O usuário trabalha dentro do catálogo
+
+Na máquina instalada, o usuário comum usa o navegador e o escritório definidos pela TI. O que está fora do catálogo precisa de pedido à TI. A página [Segurança e privacidade](/seguranca) mostra as travas e o que cada uma muda para quem usa.
+
+<DiagramaTravas />
+
+## 5. A gestão acompanha o parque
+
+Um agente leve em cada máquina envia informações de inventário e estado ao painel de gestão do órgão. As regras sobre de quem são os dados, por quanto tempo ficam e quem os vê ainda são **proposta**: a decisão aceita cobre só o escopo da telemetria. Veja o que o site diz sobre isso em [Segurança e privacidade](/seguranca#telemetria).
+
+<Selo spec="gestao/agente-beta" /> O agente foi medido em arm64. Não há medição em x86-64 nem em máquina de 2 GB.
+
+## 6. Quem continua em Windows
+
+Nem todas as máquinas saem do Windows de uma vez. O **kit Windows** traz arquivos de instalação desatendida e políticas de grupo como código, para manter essas máquinas sob a mesma gestão. O Windows 11 e o 10 têm o nível completo, com prazo de saída por máquina para o 10. O Windows 7 e o XP ficam **isolados** da rede, sem o agente, com justificativa e data de saída.
+
+<Selo spec="estacao/kit-windows" /> Nada foi instalado num Windows real: os testes são análise estática e funções puras em PowerShell. Veja o [kit na documentação técnica](/tecnico/windows/kit-windows).
+
+<Callout type="info" title="Para ler mais fundo">
+Cada bloco acima tem especificação, decisões e estudos na [documentação técnica](/tecnico).
+</Callout>

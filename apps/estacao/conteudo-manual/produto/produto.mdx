@@ -1,0 +1,62 @@
+---
+title: "O produto"
+description: "O que é a Estação Beta, para quem existe e que problema quer resolver."
+---
+
+A **Estação Beta** é uma distribuição Linux aberta da Fundação Beta para os computadores do setor público brasileiro. Ela faz parte do ecossistema **BETA Alicerce**, que reúne a gestão, a identidade e os serviços em volta do sistema operacional. A Estação é a parte que roda nas mesas, nas salas de aula e nos laboratórios.
+
+<Callout type="governance" title="Estágio">
+Versão @@VERSAO@@. O que este site descreve está escrito e, em boa parte, provado em contêiner (um ambiente isolado num computador de desenvolvimento). @@NENHUM_REAL@@ Cada afirmação traz o seu estágio. A página [Estado e roteiro](/estado) mostra o conjunto.
+</Callout>
+
+## Por que existe
+
+Prefeituras e escolas têm muitas máquinas, de idades muito diferentes, e a maioria roda Windows com licença por máquina. A Estação parte de quatro decisões do projeto:
+
+- **Custo zero de licença.** Nenhum componente pode exigir licença, assinatura ou edição paga quando existe caminho livre. Só se aceitam taxas obrigatórias de plataforma, registradas uma a uma.
+- **Controle da TI.** O usuário comum não tem privilégio administrativo e não instala nem executa programas fora do catálogo aprovado pela TI.
+- **Tudo como código.** Imagem, perfis, políticas, navegador e regras de segurança são definidos em arquivos versionados, revisáveis e repetíveis. Cada órgão tem o seu repositório de configuração.
+- **Desenvolver o mínimo.** A Fundação integra projetos livres maduros e escreve código só onde há lacuna real. O produto é distribuição, configuração, integração, documentação e operação.
+
+## Para quem serve
+
+<CardGrid cols={2}>
+  <LinkCard href="/edicoes" title="Gestor municipal" icon="Landmark" eyebrow="Decidir">
+    Quais edições existem, o que cada uma pede de hardware e em que estágio de prova está cada parte.
+  </LinkCard>
+  <LinkCard href="/como-funciona" title="TI de prefeitura" icon="Wrench" eyebrow="Instalar e manter">
+    Instalação por perfil de uso, travas de segurança, configuração como código e convivência com máquinas Windows.
+  </LinkCard>
+  <LinkCard href="/edicoes" title="Escola" icon="School" eyebrow="Laboratórios">
+    A edição Escolar, com filtro de DNS mais restrito para alunos e sessão de aluno que não guarda nada no disco.
+  </LinkCard>
+  <LinkCard href="/participar" title="Integrador e comunidade" icon="Users" eyebrow="Participar">
+    Specs, decisões e código são públicos. Dá para testar, revisar e contribuir.
+  </LinkCard>
+</CardGrid>
+
+## O que a Estação entrega
+
+- **Uma distro com quatro edições** para as mesas: Lite, Comum, Escolar e Workstation. Veja [Edições](/edicoes).
+- **Navegador e escritório definidos.** O navegador é o Chromium, gerenciado por políticas. O escritório é só o ArtCraft. Nenhuma outra suíte entra na distro.
+- **Instalador por perfil de uso.** Ele sugere a edição pelo hardware e pergunta o uso da máquina.
+- **Kit Windows de convivência.** Instalação desatendida e políticas de grupo para as máquinas que continuam em Windows.
+- **Pendrive de teste.** Permite experimentar numa máquina real sem alterar o disco. Veja [Testar](/testar).
+
+## O que a Estação não é
+
+- **Não é um produto pronto.** Hoje é um protótipo provado em contêiner. A [primeira prova em máquina real](/testar) ainda depende de uma pessoa com a máquina e do pendrive.
+- **Não redistribui o Windows.** O kit só configura. Mídia e chaves são da prefeitura e nunca entram no repositório.
+- **Não traz o LibreOffice.** Ele serve só como régua de comparação no laboratório.
+- **Não usa Windows remoto nem máquina virtual Windows** como parte da solução.
+- **Não promete prazo, valores nem conformidade jurídica**, e este site também não.
+
+## Betim, a equipe e a comunidade
+
+- **Betim é o ambiente de homologação.** A Prefeitura de Betim tem muitas máquinas de hardware variado e é o primeiro parque onde o produto será testado, em ondas. Ela não é cliente, e este site não afirma parceria nem apoio de nenhum órgão. O produto é nacional: nenhuma função essencial pode depender de um serviço exclusivo de Betim.
+- **Quem faz:** uma IA, uma ou duas pessoas e a comunidade. O trabalho repetitivo (build, testes, documentação) é feito por agente de IA em integração contínua. Aprovação, laboratório físico, jurídico e relação com órgãos ficam com pessoas.
+- **Aberto:** o código e os documentos estão no [GitHub](https://github.com/fundacaobeta/distro-estacao-beta).
+
+## De onde vêm estas afirmações
+
+Cada afirmação deste site tem lastro numa especificação, numa decisão registrada ou num estudo do repositório. Quem quiser conferir encontra tudo na [documentação técnica](/tecnico).

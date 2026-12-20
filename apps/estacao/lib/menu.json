@@ -1,0 +1,12 @@
+{
+  "itens": [
+    { "texto": "O produto", "url": "/produto" },
+    { "texto": "Como funciona", "url": "/como-funciona" },
+    { "texto": "Edições", "url": "/edicoes" },
+    { "texto": "Segurança e privacidade", "url": "/seguranca" },
+    { "texto": "Testar", "url": "/testar" },
+    { "texto": "Estado e roteiro", "url": "/estado" },
+    { "texto": "Perguntas", "url": "/faq" },
+    { "texto": "Participar", "url": "/participar" }
+  ]
+}

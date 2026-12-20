@@ -20,3 +20,5 @@ next-env.d.ts
 # Gerados por scripts/sync-content.mjs
 content/docs/
 lib/dados.json
+lib/versao.json
+content/produto/

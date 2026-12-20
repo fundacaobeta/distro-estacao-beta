@@ -12,7 +12,14 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 ## Fase 2: testes
 - [x] T6 `yarn test` com testes de sync, links, conteúdo e dados. Resultado: R17, CA3, CA4, CA6, CA7, CA9.
 - [x] T7 `apps/estacao/testar.sh` sem rede, com o marcador `RESUMO ok= falhou= pulado=`. Resultado: R18, CA10.
-- [x] T8 `yarn build`, `yarn typecheck` e `yarn lint` passam, e a home, uma página de docs e `/privacidade` respondem 200 em `yarn start`. Resultado: CA8.
+- [x] T8 `yarn build`, `yarn typecheck` e `yarn lint` passam, e a home, as páginas de produto, `/tecnico` e `/privacidade` respondem 200 em `yarn start`. Resultado: CA8.
+
+## Fase 2b: redesenho como site de produto
+- [x] T16 Mover a documentação técnica para `/tecnico` e tirar specs e ADRs do menu. Resultado: R3, teste do menu.
+- [x] T17 Escrever as oito páginas de produto, a home, as ilustrações SVG e os componentes de selo, passos, linha do tempo e perguntas. Resultado: R2, R3, R15.
+- [x] T18 Versão e novidades (`lib/versao.json`, `VERSION`, `docs/RELEASE-<versão>.md`). Resultado: R19.
+- [x] T19 Testes novos (`test/produto.test.mjs`) e links de produto no teste de links. Resultado: R17.
+- [ ] T20 `[humano]` Revisar o texto das páginas de produto (afirmações, estágio e tom) antes de publicar. Resultado: texto aprovado, ou ajustes pedidos.
 
 ## Fase 3: publicação (depende de pessoa)
 - [ ] T9 `[humano]` Revisar a página de privacidade (encarregado ou jurídico). Resultado: texto aprovado, ou ajustes pedidos.

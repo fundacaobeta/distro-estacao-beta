@@ -20,6 +20,7 @@ export default async function Page(props: PageProps) {
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <div id="conteudo" tabIndex={-1}>
+        <p className="text-fd-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wider">Documentação técnica</p>
         <DocsTitle>{page.data.title}</DocsTitle>
         <DocsDescription>{page.data.description}</DocsDescription>
       </div>
@@ -40,7 +41,7 @@ export async function generateMetadata(props: PageProps) {
 
   if (!page) notFound();
 
-  const url = `/docs${params.slug?.length ? `/${params.slug.join('/')}` : ''}`;
+  const url = `/tecnico${params.slug?.length ? `/${params.slug.join('/')}` : ''}`;
   return {
     title: page.data.title,
     description: page.data.description,

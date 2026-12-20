@@ -1,0 +1,12 @@
+import defaultMdxComponents from 'fumadocs-ui/mdx';
+import { Callout } from '@/components/Callout';
+import { CardGrid, LinkCard } from '@/components/LinkCard';
+import { Selo, PainelNiveis } from '@/components/Selo';
+import { CartoesEdicoes, LinhaDoTempo, Passo, Passos, Pergunta } from '@/components/Produto';
+import { DiagramaDegraus, DiagramaEdicoes, DiagramaInstalacao, DiagramaPendrive, DiagramaTravas, DiagramaVisaoGeral } from '@/components/Ilustracoes';
+
+export const componentesMdx = {
+  ...defaultMdxComponents,
+  Callout, CardGrid, LinkCard, Selo, PainelNiveis, CartoesEdicoes, LinhaDoTempo, Passo, Passos, Pergunta,
+  DiagramaDegraus, DiagramaEdicoes, DiagramaInstalacao, DiagramaPendrive, DiagramaTravas, DiagramaVisaoGeral
+};

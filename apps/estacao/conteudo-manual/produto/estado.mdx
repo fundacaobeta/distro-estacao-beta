@@ -1,0 +1,67 @@
+---
+title: "Estado e roteiro"
+description: "Versão @@VERSAO@@: o que funciona, o que falta e a ordem do caminho."
+---
+
+<Callout type="governance" title="Versão @@VERSAO@@">
+Protótipo testado em contêiner, ainda sem máquina real. @@NENHUM_REAL@@ O estado vem do ROADMAP do repositório, na versão de @@DATA_ROADMAP@@.
+</Callout>
+
+<DiagramaDegraus />
+
+## Os degraus de prova
+
+- **Só documento:** existe a especificação, o plano e as tarefas, sem código nem medição.
+- **Provado em contêiner:** o código ou a medição rodou em contêiner (Docker, arm64) ou em testes locais sem rede, no computador de desenvolvimento. Isso não prova x86 nem Windows.
+- **Provado em máquina real:** rodou numa máquina física, com hardware e sistema reais. **Hoje nenhuma parte chegou aqui.**
+- **Bloqueado:** depende de algo externo.
+
+<PainelNiveis />
+
+## O que funciona hoje, em contêiner
+
+<CardGrid cols={2}>
+  <LinkCard href="/como-funciona" title="Instalador por perfil" icon="HardDriveDownload" eyebrow="Provado em contêiner">
+    Decide pelo hardware e pelo uso, gera um manifesto e executa. Nenhuma instalação em disco real.
+  </LinkCard>
+  <LinkCard href="/seguranca" title="Travas e políticas" icon="ShieldCheck" eyebrow="Provado em contêiner">
+    Bateria de contornos, políticas de navegador, rede, eventos e certificados em Debian 13. Secure Boot e USBGuard não foram provados.
+  </LinkCard>
+  <LinkCard href="/edicoes" title="Imagens de três bases" icon="Layers" eyebrow="Provado em contêiner">
+    Debian 13, Fedora bootc e AlmaLinux 10 construídas e verificadas em arm64. Boot e atualização em hardware não foram provados.
+  </LinkCard>
+  <LinkCard href="/testar" title="Pendrive e bancada x86" icon="Usb" eyebrow="Provado em contêiner">
+    Construção e teste de boot em QEMU. Nenhum boot em máquina real.
+  </LinkCard>
+</CardGrid>
+
+## O que falta
+
+- **A primeira prova em máquina real.** Depende de uma pessoa com a máquina, do pendrive e do guia de teste.
+- **Escolher a base da distro** (decisão ainda em proposta) e **o ambiente gráfico** de cada edição, por medição.
+- **O escritório ArtCraft na Estação.** Bloqueado: o aplicativo não tinha versão estável em 15/12/2026, e não há pacote nem catálogo próprio.
+- **Publicar imagens assinadas.** A chave de assinatura está pendente, e a publicação depende do dono.
+- **Perfil de escola e perfil de saúde** estão só em documento.
+- **O desenho técnico da Workstation** ainda é proposta.
+
+## O caminho, na ordem
+
+<LinhaDoTempo
+  etapas={[
+    { situacao: 'feito', titulo: 'Especificar e provar em contêiner', texto: 'A maior parte das especificações tem protótipo provado em contêiner.' },
+    { situacao: 'aqui', titulo: 'Primeira prova em máquina real', texto: <>A bancada x86 e o pendrive existem para isso. Veja <a href="/testar">Testar</a>.</> },
+    { situacao: 'depois', titulo: 'Homologação Alpha', texto: 'De 20 a 50 máquinas representativas, sorteadas por perfil de hardware. Betim é o ambiente de homologação.' },
+    { situacao: 'depois', titulo: 'Homologação Beta', texto: 'De 200 a 500 máquinas em Betim.' },
+    { situacao: 'depois', titulo: 'Versão 1.0, replicável', texto: 'Com o kit para um segundo município, que é condição para a 1.0. Este roteiro não tem datas.' }
+  ]}
+/>
+
+As ondas da homologação vêm da decisão do dono do produto. Cada onda só começa quando a anterior tem medição ou entrega verificável.
+
+## Novidades da @@VERSAO@@
+
+@@NOVIDADES@@
+
+## Documentação técnica
+
+O estado detalhado de cada parte, com a tabela completa do ROADMAP, está na [documentação técnica](/tecnico/estado-do-projeto). Ela reúne especificações, decisões e estudos, com busca e o rótulo de status de cada decisão.

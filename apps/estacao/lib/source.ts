@@ -4,7 +4,7 @@ import { icons } from 'lucide-react';
 import { docs } from '../.source/server';
 
 export const source = loader({
-  baseUrl: '/docs',
+  baseUrl: '/tecnico',
   source: docs.toFumadocsSource(),
   icon(icon) {
     if (icon && icon in icons) {
