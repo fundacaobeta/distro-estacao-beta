@@ -44,6 +44,7 @@ A ordem considera a equipe mínima ([produto/equipe-ia-e-comunidade](../adr/prod
 | [servidores/imagem-do-servidor](servidores/imagem-do-servidor/spec.md) | estacao/base-e-build, servidores/servidor-de-aplicacao, servidores/dns-e-filtragem | protótipo provado em contêiner. Evidência: `alicerce/servidor/imagem/ESTUDO.md` (composição P com 0 falhas, SCAP classificado) |
 | [produto/site-da-estacao](produto/site-da-estacao/spec.md) | estacao/edicoes-e-ambiente-grafico, laboratorio/pendrives-de-teste | protótipo provado em contêiner. Evidência: `apps/estacao/` (build, 22 testes e respostas HTTP 200 locais) |
 | [produto/site-do-alicerce](produto/site-do-alicerce/spec.md) | servidores/servidor-de-aplicacao, identidade/servidor-de-identidade | protótipo provado em contêiner. Evidência: `apps/alicerce/` (build, 22 testes e respostas HTTP 200 locais) |
+| [produto/release-0-1-0](produto/release-0-1-0/spec.md) | todas as specs de domínio | só documento. Evidência: `docs/RELEASE-0.1.0.md`, `CHANGELOG.md` e `ci/release/preparar.sh` (a tag e a publicação dependem do dono) |
 | [servidores/dns-e-filtragem](servidores/dns-e-filtragem/spec.md) | servidor-de-identidade (zonas do diretório) | protótipo provado em contêiner. Evidência: `lab/dns/` (dimensionamento) e `alicerce/infra/modulos/dns-filtro/`. `alicerce/dns/README.md` diz que ainda não há código |
 | [seguranca/cadeia-de-software-segura](seguranca/cadeia-de-software-segura/spec.md) | base-e-build | protótipo provado em contêiner. Evidência: `ci/cadeia/` (ferramentas em contêineres com digest fixado), `config/assinatura/` |
 | [seguranca/deteccao-e-resposta](seguranca/deteccao-e-resposta/spec.md) | beta-control-uem, inventario-auditoria-lgpd | protótipo provado em contêiner. Evidência: `lab/deteccao/ESTUDO.md` (Wazuh e CrowdSec em Debian 13 arm64) |
@@ -73,7 +74,7 @@ A coluna Estado diz o que existe de verdade, com o caminho da evidência. Os val
 - **provado em máquina real:** rodou em máquina física, com hardware e sistema reais.
 - **bloqueado:** o avanço depende de algo externo, que a coluna explica.
 
-Resumo (38 specs): 31 protótipo provado em contêiner, 1 em desenho com teste estático (Workstation), 5 só documento, 1 bloqueado e 0 provado em máquina real. Nenhum resultado do repositório vem de máquina real, e a bancada x86 ([laboratorio/bancada-x86](laboratorio/bancada-x86/spec.md)) existe para produzir o primeiro.
+Resumo (39 specs): 31 protótipo provado em contêiner, 1 em desenho com teste estático (Workstation), 6 só documento, 1 bloqueado e 0 provado em máquina real. Nenhum resultado do repositório vem de máquina real, e a bancada x86 ([laboratorio/bancada-x86](laboratorio/bancada-x86/spec.md)) existe para produzir o primeiro.
 
 ## Origem
 As discussões que geraram estas specs estão nas issues #1 a #81 de `fundacaobeta/distro-estacao-beta`. O épico é a #13.
