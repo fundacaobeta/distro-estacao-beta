@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "estacao-beta-site",
+  // A conta vem da variável de ambiente CLOUDFLARE_ACCOUNT_ID. Não grave o id aqui.
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-06-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Marcador. Troque pelo domínio definido pelo dono antes de publicar (tarefa [humano] da spec).
+  "routes": [
+    {
+      "pattern": "estacao.exemplo.invalid",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}

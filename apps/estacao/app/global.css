@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@source '../node_modules/fumadocs-ui/dist/**/*.js';
+
+/*
+ * Identidade da Estação Beta: base sóbria da Fundação Beta com destaque em azul.
+ * Fontes do sistema: nada é carregado de servidores externos.
+ */
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-estacao: #0b5cad;
+  --color-estacao-claro: #6cb4ff;
+}
+
+/* Aliases shadcn-style -> tokens fd-* do Fumadocs (usados nas classes dos componentes). */
+@theme inline {
+  --color-background: var(--color-fd-background);
+  --color-foreground: var(--color-fd-foreground);
+  --color-card: var(--color-fd-card);
+  --color-card-foreground: var(--color-fd-card-foreground);
+  --color-border: var(--color-fd-border);
+  --color-primary: var(--color-fd-primary);
+  --color-primary-foreground: var(--color-fd-primary-foreground);
+  --color-secondary: var(--color-fd-secondary);
+  --color-secondary-foreground: var(--color-fd-secondary-foreground);
+  --color-muted: var(--color-fd-muted);
+  --color-muted-foreground: var(--color-fd-muted-foreground);
+  --color-accent: var(--color-fd-accent);
+  --color-accent-foreground: var(--color-fd-accent-foreground);
+}
+
+/* Tema claro (contraste AA: azul 6,4:1 sobre o fundo, texto secundário 7:1) */
+:root {
+  --color-fd-background: hsl(0, 0%, 98%);
+  --color-fd-foreground: #1d1d1f;
+  --color-fd-card: hsl(210, 20%, 96%);
+  --color-fd-card-foreground: #1d1d1f;
+  --color-fd-primary: #0b5cad;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #0b5cad;
+  --color-fd-muted-foreground: #4b4b50;
+  --color-fd-border: rgba(0, 0, 0, 0.18);
+}
+
+.dark {
+  --color-fd-background: #0b0d10;
+  --color-fd-foreground: #e8eaed;
+  --color-fd-muted: #15181d;
+  --color-fd-muted-foreground: #a6adb7;
+  --color-fd-popover: #171a1f;
+  --color-fd-popover-foreground: #e8eaed;
+  --color-fd-card: #111419;
+  --color-fd-card-foreground: #f5f6f8;
+  --color-fd-border: rgba(255, 255, 255, 0.14);
+  --color-fd-primary: #6cb4ff;
+  --color-fd-primary-foreground: #0b0d10;
+  --color-fd-secondary: #1b1f26;
+  --color-fd-secondary-foreground: #e8eaed;
+  --color-fd-accent: rgba(255, 255, 255, 0.07);
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-ring: #6cb4ff;
+}
+
+#nd-sidebar [href] > svg:first-child,
+#nd-sidebar button > svg:first-child,
+#nd-sidebar-mobile [href] > svg:first-child,
+#nd-sidebar-mobile button > svg:first-child {
+  color: var(--color-fd-primary);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* Tabelas largas rolam na horizontal em vez de estourar a página */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Acessibilidade: foco visível e link de pular */
+:focus-visible {
+  outline: 3px solid var(--color-fd-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-fd-primary);
+  color: var(--color-fd-primary-foreground);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+#conteudo:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
