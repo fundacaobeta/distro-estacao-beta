@@ -30,6 +30,7 @@ jobs:
           make test-ferramentas
           make test-estacao
           make test-lab
+          make test-apps
       - name: Avaliações de qualidade (decisões das ADRs e testes pulados contra a base)
         # A mutação (R4) leva cerca de 1,5 min e roda só no job semanal.
         run: make avaliar PY=python PULAR=mutacao

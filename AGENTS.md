@@ -39,6 +39,7 @@ Todo o núcleo vive neste repositório ([produto/monorepo](docs/adr/produto/mono
 | `lab/` | Laboratório reprodutível (office, desktop, agentes, wine, corpus por manifesto, resultados) | `laboratorio/laboratorio-e-benchmarks` |
 | `pesquisa/` | Pesquisas com dados públicos (compras) | `hardware/hardware-e-obsolescencia` |
 | `modelos/` | Modelos de documentos (termo de referência de compras) | `hardware/hardware-e-obsolescencia` |
+| `apps/` | Sites públicos da Estação (`apps/estacao`) e do BETA Alicerce (`apps/alicerce`), com conteúdo gerado do próprio repositório | `produto/site-da-estacao`, `produto/site-do-alicerce` |
 | `ci/` | Scripts portáveis chamados pelo CI de qualquer forja | `gestao/configuracao-como-codigo` |
 
 **Regras do monorepo:**

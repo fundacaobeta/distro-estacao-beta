@@ -61,3 +61,19 @@ updates:
     groups:
       imagens-base:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /apps/estacao
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /apps/alicerce
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns: ["*"]
