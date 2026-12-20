@@ -1,0 +1,3 @@
+{"rodada":"workstation-1","data_utc":"2026-12-18T00:00:00Z","base":"debian-comum","plataforma":"linux/arm64","build":"ok","bootc":false,"tempo_build_s":815,"tamanho_bytes":2958886309,"camadas":5,"pacotes":986}
+{"rodada":"workstation-1","data_utc":"2026-12-18T00:00:00Z","base":"debian-workstation","plataforma":"linux/arm64","build":"ok","bootc":false,"tempo_build_s":365,"tamanho_bytes":8709887926,"camadas":9,"pacotes":1548,"bytes_camadas_workstation":4397928448,"ram_parado_bytes":5816320}
+{"rodada":"workstation-1","data_utc":"2026-12-18T00:00:00Z","base":"fedora-bootc-workstation","plataforma":"linux/arm64","build":"falha","tempo_build_s":1000,"erro":"interrompido na instalacao dos pacotes (dnf) por disco livre abaixo de 20 GB; nao e defeito do Containerfile"}

@@ -9,8 +9,8 @@
 ## Fase 1: imagem
 
 - [x] T4 `Containerfile.workstation` nas três bases, com `construir.sh` e teste estático. Resultado: `sh estacao/imagens/testar.sh` verde.
-- [ ] T5 Construir a imagem Debian arm64 e medir tamanho e RAM em repouso. Resultado: linha em `estacao/imagens/resultados/` e CA1. Não feito: disco livre abaixo de 15 GB durante a rodada.
-- [ ] T6 Construir Fedora e Alma (arm64 e x86-64-v2) e rodar `verificar-workstation` com `BETA_WS_AUSENTES_CONHECIDOS`. Resultado: log do build.
+- [x] T5 Construir a imagem Debian arm64 e medir tamanho e RAM em repouso. Resultado: `estacao/imagens/resultados/workstation-1.jsonl` e a seção de 18/12/2026 em `estacao/imagens/workstation/ESTUDO.md` (8,71 GB, camada Workstation 4,40 GB, `verificar` nos dois níveis ok). A RAM de 5,8 MB é de contêiner parado, sem desktop; CA9 segue na T14.
+- [ ] T6 Construir Fedora e Alma (arm64 e x86-64-v2) e rodar `verificar-workstation` com `BETA_WS_AUSENTES_CONHECIDOS`. Resultado: log do build. Parcial em 18/12/2026: o build Fedora foi interrompido na instalação dos pacotes (disco livre abaixo de 20 GB) e não gerou imagem; Alma não tentada.
 - [ ] T7 [humano] Decidir de onde vêm FreeCAD (Fedora) e os seis aplicativos que faltam na Alma, se a base for uma delas. Resultado: ADR de base atualizada.
 
 ## Fase 2: políticas

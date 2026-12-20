@@ -58,6 +58,9 @@ RUN set -eu; arq=$(dpkg --print-architecture); \
     rm -f /tmp/codium.deb; apt-get purge -y curl; apt-get autoremove -y; \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Sem marketplace: remove extensionsGallery (Open VSX) do product.json. Extensoes so pelo catalogo da TI (T9 da spec).
+RUN python3 -c "import json;p='/usr/share/codium/resources/app/product.json';d=json.load(open(p));d.pop('extensionsGallery',None);json.dump(d,open(p,'w'),indent=2)"
+
 COPY workstation/rootfs/ /
 # O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.
 RUN /usr/libexec/beta/verificar-camada-comum && /usr/libexec/beta/verificar-workstation

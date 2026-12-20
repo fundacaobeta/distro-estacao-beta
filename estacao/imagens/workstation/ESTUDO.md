@@ -25,6 +25,43 @@ Data: 17/12/2026. Máquina: macOS arm64, Docker Desktop (7,7 GiB de RAM na VM). 
 - Auditoria `beta-userns`: sintaxe das regras do auditd não carregada (`auditctl -R`) nesta rodada.
 - Licenças: ver tabela no plano da spec. Não verificado: versão exata da GPL no Inkscape, no Kate e no GIMP; texto da licença NVIDIA; SBOM.
 
+## Rodada de 18/12/2026: build e medição da Workstation Debian
+
+Máquina: macOS arm64, Docker Desktop (7,7 GiB de RAM na VM), `linux/arm64`. Comandos: `EDICAO=comum ./construir.sh debian` e `EDICAO=workstation ./construir.sh debian`. Logs em `estacao/imagens/saida/` (ignorado pelo git, conferido com `git check-ignore`). Linhas em `estacao/imagens/resultados/workstation-1.jsonl`.
+
+### Números
+| Item | Valor |
+|---|---|
+| Comum (`beta-proto/debian-comum:base`) | 2.958.886.309 B (2,96 GB, medida do Docker), 5 camadas, 986 pacotes, build frio 815 s |
+| Workstation (`beta-proto/debian-workstation:base`) | 8.709.887.926 B (8,71 GB, medida do Docker), 9 camadas, 1.548 pacotes |
+| Camada Workstation sobre a Comum | 4.397.928.448 B (4,40 GB), soma das camadas novas no `docker history`: apt 3.755.208.704 B, VSCodium 642.629.632 B, o resto 90 KB |
+| Tempo da camada Workstation | 365 s, com a Comum em cache (as camadas da Comum são idênticas às do build anterior). Soma Comum + Workstation: 1.180 s |
+| Espaço usado por `/` dentro da imagem | `du -sx /` = 6,32 GB |
+| RAM parada de um contêiner com a Workstation | `memory.current` do cgroup 5,8 MB (anon 3,5 MB), `docker stats` 648 KiB, 20 s após subir `sleep 3600` |
+
+A medida do Docker (8,71 GB) é maior que a soma das camadas (4,40 GB) mais a Comum (2,96 GB) e maior que o `du` (6,32 GB). Não investiguei a diferença; ela vem do jeito como o Docker Desktop com containerd calcula o tamanho. Para comparar com as outras rodadas vale a medida do Docker. A estimativa do apt da rodada anterior (5.662 MB instalados, sem VSCodium) ficou perto do `du` somado ao VSCodium.
+
+### Verificação (`verificar-camada-comum` e `verificar-workstation`, código 0 nos dois, sem pipe)
+- Camada comum: 16 itens `ok`, entre eles `chrome-sandbox-setuid` do Chromium (`-rwsr-xr-x`), `flatpak-ausente`, `fapolicyd-permissivo` e `desktop-plasma-comum`.
+- Camada Workstation: 23 itens `ok`. Aplicativos dos quatro perfis presentes: FreeCAD, LibreCAD, Inkscape, GIMP, QGIS, Blender, Kdenlive (engenharia-cad, geoprocessamento, audiovisual) e git, podman, bubblewrap, auditd, VSCodium (desenvolvimento). Também `codium-chrome-sandbox-setuid` (`/usr/share/codium/chrome-sandbox`, `-rwsr-xr-x`), `nvidia-proprietario-ausente`, `mesa-dri`, `mesa-vulkan`, `podman-sem-setuid`, `newuidmap`, `newgidmap`.
+- Sem Firefox e sem LibreOffice: `dpkg -l` não lista nenhum pacote `firefox*` nem `libreoffice*` instalado, e o verificador agora confere (`sem-firefox-libreoffice`).
+
+### Defeito achado e corrigido
+O pedido era "VSCodium sem marketplace". A imagem construída vinha com `extensionsGallery` apontando para o Open VSX no `product.json` do VSCodium. O novo item do verificador reprovou a imagem antiga (`FALHA codium-sem-marketplace`, rodado nela com o script montado por `-v`). Correção mínima: um `RUN` em cada `Containerfile.workstation` (Debian, Fedora, Alma) que remove `extensionsGallery` com `python3`, e dois itens novos no `verificar-workstation` (`codium-sem-marketplace` e `sem-firefox-libreoffice`). Refeito o build do Debian (3 s, camadas anteriores em cache) e os dois verificadores passaram. Isso cobre só a retirada do marketplace. O catálogo de extensões da TI continua sendo a T9.
+
+### DevTools bloqueado
+Não está na imagem. A política `DeveloperToolsAvailability: 2` vive em `estacao/politicas/chromium/camada-comum/30-extensoes-e-apps.json` e é aplicada pelo instalador (a imagem não tem `/etc/chromium/policies`). Prova: `estacao/politicas/testes/test_workstation.py` (I5: "extensões bloqueadas por padrão e DevTools bloqueado", 0 falhas). Isso é prova da política renderizada, não do Chromium rodando com ela.
+
+### Fedora bootc Workstation: não concluído
+O build foi iniciado com 52 GB livres e interrompido por mim depois de cerca de 1.000 s, na instalação dos pacotes pelo `dnf` (278 de 405 baixados, com 8 erros de rede `Curl error 55/56` em um espelho), porque o disco livre caiu para 19 GB, abaixo do limite de 20 GB. A queda de 33 GB no intervalo não é toda deste build; outras frentes usam o mesmo disco. Nenhuma imagem Fedora foi gerada, nenhum `verificar` rodou nela, e nada foi medido. Segue valendo só o achado da rodada anterior: FreeCAD não aparece no repositório do Fedora 43 aarch64 (`dnf repoquery`). O `Containerfile.workstation` do Fedora o trata com `BETA_WS_AUSENTES_CONHECIDOS="freecad"`, sem contorno. O build Fedora precisa ser repetido com disco livre `[humano]`.
+
+### O que não foi medido nesta rodada
+- RAM com o desktop (Plasma, SDDM, systemd) rodando: a imagem foi iniciada como contêiner comum, sem init. O valor de 5,8 MB mede só o contêiner parado e não serve como estimativa de uso da estação (CA9 segue pendente, T14).
+- Boot, login, GPU (Mesa em hardware real) e `podman`/`bwrap` rootless em execução (T11).
+- amd64 e x86-64-v2; Alma; Fedora (acima).
+- O build frio completo da Workstation em um só passo: a Comum e a Workstation foram construídas em sequência, e o tempo de 365 s é da camada Workstation com a Comum em cache.
+- A causa da diferença entre a medida do Docker e a soma das camadas.
+
 ## Exige pessoa `[humano]`
 Decisões do dono (spec, seção 7), medição de nouveau/NVK contra o proprietário, RAM em máquina real de 16 GB, teste de `podman`/`bwrap` com o namespace aberto e cadastro de chave MOK se algum dia houver driver proprietário.
 

@@ -55,6 +55,9 @@ RUN set -eu; arq=$(uname -m); \
 # Electron (VSCodium) com user namespaces fechados precisa do helper setuid, como o Chromium acima.
 RUN chmod 4755 /usr/share/codium/chrome-sandbox
 
+# Sem marketplace: remove extensionsGallery (Open VSX) do product.json. Extensoes so pelo catalogo da TI (T9 da spec).
+RUN python3 -c "import json;p='/usr/share/codium/resources/app/product.json';d=json.load(open(p));d.pop('extensionsGallery',None);json.dump(d,open(p,'w'),indent=2)"
+
 COPY workstation/rootfs/ /
 # O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.
 RUN BETA_WS_AUSENTES_CONHECIDOS="freecad librecad inkscape gimp qgis blender" /usr/libexec/beta/verificar-camada-comum \

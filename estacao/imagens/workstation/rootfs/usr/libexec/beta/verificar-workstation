@@ -42,6 +42,13 @@ if tem codium; then
   cs=$(ls /usr/share/codium/chrome-sandbox 2>/dev/null | head -1)
   [ -n "$cs" ] && [ -u "$cs" ] && ok codium-chrome-sandbox-setuid || nok codium-chrome-sandbox-setuid
 fi
+# VSCodium sem marketplace: product.json sem extensionsGallery
+if tem codium; then
+  grep -q extensionsGallery /usr/share/codium/resources/app/product.json 2>/dev/null && nok codium-sem-marketplace || ok codium-sem-marketplace
+fi
+# Sem Firefox nem LibreOffice (escritorio e so ArtCraft; ADR aplicativos/escritorio-somente-artcraft)
+sem=1; for x in firefox firefox-esr libreoffice soffice; do tem $x && sem=0; done
+[ $sem = 1 ] && ok sem-firefox-libreoffice || nok sem-firefox-libreoffice
 # Podman nao pode ser setuid root nem ter socket de sistema habilitado para o usuario comum
 p=$(command -v podman 2>/dev/null)
 [ -n "$p" ] && [ ! -u "$p" ] && ok podman-sem-setuid || nok podman-sem-setuid
