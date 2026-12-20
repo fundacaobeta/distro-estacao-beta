@@ -74,7 +74,7 @@ else echo "  nao rodou: sem zstd"; fi
 
 echo "== 6. beta-edicao (no boot)"
 ed() { # id_arquivo cmdline -> "edicao perfil"
-  printf '%s\n' "$1" > "$T/id"; printf '%s\n' "$2" > "$T/cmd"; rm -rf "$T/run"
+  printf '%s\n' "$1" > "$T/id"; printf '%s\n' "$2" > "$T/cmd"; rm -rf "${T:?}/run"
   BETA_PENDRIVE_ID_ARQ="$T/id" BETA_PENDRIVE_CMDLINE="$T/cmd" BETA_PENDRIVE_RUN="$T/run" sh "$P/beta-edicao" 2>/dev/null
   echo "$(cat "$T/run/edicao" 2>/dev/null) $(cat "$T/run/perfil" 2>/dev/null)"; }
 caso() { r=$(ed "$1" "$2"); [ "$r" = "$3" ] && ok "beta-edicao: '$2' sobre '$1' -> $3" || falha "beta-edicao: '$2' sobre '$1' deu '$r', esperado '$3'"; }

@@ -18,11 +18,11 @@ echo "# composição P $base $(date -u +%FT%TZ) imagem=$IMAGEM ($ID)"
 docker network inspect "$REDE" >/dev/null 2>&1 || docker network create "$REDE" >/dev/null
 docker volume inspect "$VOL" >/dev/null 2>&1 || docker volume create "$VOL" >/dev/null
 docker volume inspect "$VOL-containerd" >/dev/null 2>&1 || docker volume create "$VOL-containerd" >/dev/null
-if docker ps -a --format '{{.Names}}' | grep -qx "$S"; then docker start "$S" >/dev/null; else
+if grep -qx "$S" <<<"$(docker ps -a --format '{{.Names}}')"; then docker start "$S" >/dev/null; else
   docker run -d --name "$S" --hostname "$S" --privileged --cgroupns=host --memory "$MEM" --tmpfs /run --tmpfs /run/lock \
     -v "$VOL":/var/lib/docker -v "$VOL-containerd":/var/lib/containerd --network "$REDE" "$IMAGEM" >/dev/null
 fi
-i=0; until dx systemctl is-system-running 2>/dev/null | grep -Eq 'running|degraded'; do i=$((i+1)); [ $i -lt 60 ] || break; sleep 2; done
+i=0; until grep -Eq 'running|degraded' <<<"$(dx systemctl is-system-running 2>/dev/null)"; do i=$((i+1)); [ $i -lt 60 ] || break; sleep 2; done
 dx sh -c 'mkdir -p /etc/systemd/system/docker.service.d; printf "[Service]\nExecStart=\nExecStart=/usr/sbin/dockerd -H fd:// -H tcp://127.0.0.1:2375 --containerd=/run/containerd/containerd.sock\n" > /etc/systemd/system/docker.service.d/99-prova-tcp.conf; systemctl daemon-reload; systemctl restart docker'
 i=0; until dx docker info >/dev/null 2>&1; do i=$((i+1)); [ $i -lt 30 ] || break; sleep 2; done
 IP=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$REDE\").IPAddress}}" "$S")
@@ -31,7 +31,7 @@ ok "Docker $(dx docker info --format '{{.ServerVersion}}'), Swarm $(dx docker in
 
 echo "== origem local da imagem do Dokploy (registry:2 em 127.0.0.1:5000 dentro do servidor)"
 dx docker image inspect registry:2 >/dev/null 2>&1 || dx docker pull -q registry:2 >/dev/null
-dx docker ps -a --format '{{.Names}}' | grep -qx beta-servidor-origem || dx docker run -d --name beta-servidor-origem -p 127.0.0.1:5000:5000 registry:2 >/dev/null
+grep -qx beta-servidor-origem <<<"$(dx docker ps -a --format '{{.Names}}')" || dx docker run -d --name beta-servidor-origem -p 127.0.0.1:5000:5000 registry:2 >/dev/null
 dx docker start beta-servidor-origem >/dev/null 2>&1
 dx docker image inspect "$DOK" >/dev/null 2>&1 || docker save "$DOK" | dxi docker load >/dev/null
 dx docker tag "$DOK" localhost:5000/beta/dokploy-nucleo:v0.31.12
@@ -49,13 +49,12 @@ tofu apply -auto-approve -input=false >"$ESTADO/apply.log" 2>&1 && ok "tofu appl
 grep -E "^(Apply complete|painel|registry|dns)" "$ESTADO/apply.log"
 
 echo "== o que subiu"
-i=0; until dx docker service ls --format '{{.Name}} {{.Replicas}}' | grep -E '^dokploy 1/1' >/dev/null && dx docker service ls --format '{{.Name}} {{.Replicas}}' | grep -E '^dokploy-postgres 1/1' >/dev/null; do i=$((i+1)); [ $i -lt 40 ] || break; sleep 4; done
+i=0; until grep -qE '^dokploy 1/1' <<<"$(dx docker service ls --format '{{.Name}} {{.Replicas}}')" && grep -qE '^dokploy-postgres 1/1' <<<"$(dx docker service ls --format '{{.Name}} {{.Replicas}}')"; do i=$((i+1)); [ $i -lt 40 ] || break; sleep 4; done
 dx docker service ls --format '  serviço {{.Name}} {{.Replicas}} {{.Image}}'
 dx docker ps --format '  contêiner {{.Names}} {{.Status}}'
-for s in dokploy dokploy-postgres; do dx docker service ls --format '{{.Name}} {{.Replicas}}' | grep -qx "$s 1/1" && ok "serviço $s 1/1" || erro "serviço $s fora do ar"; done
-for c in dokploy-traefik beta-servidor-dns beta-servidor-dns-unbound; do :; done
-dx docker ps --format '{{.Names}}' | grep -q traefik && ok "Traefik no ar" || erro "Traefik fora do ar"
-dx docker ps --format '{{.Names}}' | grep -qi 'registry' && ok "registry do módulo no ar" || erro "registry do módulo fora do ar"
+for s in dokploy dokploy-postgres; do grep -qx "$s 1/1" <<<"$(dx docker service ls --format '{{.Name}} {{.Replicas}}')" && ok "serviço $s 1/1" || erro "serviço $s fora do ar"; done
+grep -q traefik <<<"$(dx docker ps --format '{{.Names}}')" && ok "Traefik no ar" || erro "Traefik fora do ar"
+grep -qi 'registry' <<<"$(dx docker ps --format '{{.Names}}')" && ok "registry do módulo no ar" || erro "registry do módulo fora do ar"
 i=0; until dx sh -c 'wget -qO- --timeout=3 http://127.0.0.1:5001/v2/ >/dev/null 2>&1 || curl -fs http://127.0.0.1:5001/v2/ >/dev/null 2>&1'; do i=$((i+1)); [ $i -lt 5 ] || break; sleep 2; done
 echo "  (Dokploy: a API responde dentro do Swarm; o painel não publica porta, por desenho)"
 dxd() { dx docker exec "$(dx docker ps --filter name=dokploy.1 --format '{{.Names}}' | head -1)" "$@"; }
@@ -79,12 +78,12 @@ PY
 cat "$ESTADO/dns.py" | dxi sh -c 'cat > /tmp/dns.py'
 sleep 5
 res=$(dx python3 /tmp/dns.py bloqueado.beta.lab permitido.beta.lab 2>&1); echo "$res" | sed 's/^/  /'
-echo "$res" | grep -q '^bloqueado.beta.lab .*ip=0.0.0.0' && ok "domínio bloqueado responde 0.0.0.0" || erro "bloqueio não confirmado"
-echo "$res" | grep -q '^permitido.beta.lab .*ip=192.0.2.10' && ok "domínio permitido resolve pelo Unbound" || erro "resolução não confirmada"
+grep -q '^bloqueado.beta.lab .*ip=0.0.0.0' <<<"$res" && ok "domínio bloqueado responde 0.0.0.0" || erro "bloqueio não confirmado"
+grep -q '^permitido.beta.lab .*ip=192.0.2.10' <<<"$res" && ok "domínio permitido resolve pelo Unbound" || erro "resolução não confirmada"
 
 echo "== RAM do papel P parado (aguardando 90 s de repouso)"
 sleep 90
-for n in 1 2 3; do
+for _ in 1 2 3; do
   echo "  amostra: $(docker stats --no-stream --format '{{.MemUsage}} (docker stats do servidor inteiro, usado menos cache)' "$S")"
   sleep 10
 done

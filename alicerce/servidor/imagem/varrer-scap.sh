@@ -9,9 +9,9 @@ rot=${1:-base}; PERFIL=${PERFIL:-cis_level1_server}; SAIDA=${SAIDA:-/tmp/beta-se
 IMG=beta-servidor/debian-varredura:$rot
 ID=$(docker image inspect -f '{{.Id}}' "$IMG" | sed 's/^sha256://' | cut -c1-8); C=beta-servidor-varredura-$rot-$ID
 mkdir -p "$SAIDA" "$aqui/resultados"
-docker ps -a --format '{{.Names}}' | grep -qx "$C" || docker run -d --name "$C" --privileged --cgroupns=host --tmpfs /run --tmpfs /run/lock --memory 2g "$IMG" >/dev/null
+grep -qx "$C" <<<"$(docker ps -a --format '{{.Names}}')" || docker run -d --name "$C" --privileged --cgroupns=host --tmpfs /run --tmpfs /run/lock --memory 2g "$IMG" >/dev/null
 docker start "$C" >/dev/null 2>&1
-i=0; until docker exec "$C" systemctl is-system-running 2>/dev/null | grep -Eq 'running|degraded'; do i=$((i+1)); [ $i -lt 45 ] || break; sleep 2; done
+i=0; until grep -Eq 'running|degraded' <<<"$(docker exec "$C" systemctl is-system-running 2>/dev/null)"; do i=$((i+1)); [ $i -lt 45 ] || break; sleep 2; done
 DS=/usr/share/xml/scap/ssg/content/ssg-debian13-ds.xml
 # O conteúdo SSG trata o sistema como "contêiner" se existir /.dockerenv e marca como notapplicable as regras de máquina.
 # MAQUINA=1 renomeia esse marcador durante a varredura (e o devolve no fim) para avaliar essas regras também.

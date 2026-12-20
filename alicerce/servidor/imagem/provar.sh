@@ -23,11 +23,11 @@ echo "# prova $base $(date -u +%FT%TZ) imagem=$IMAGEM"
 docker network inspect "$REDE" >/dev/null 2>&1 || docker network create "$REDE" >/dev/null
 docker volume inspect "$VOL" >/dev/null 2>&1 || docker volume create "$VOL" >/dev/null
 docker volume inspect "$VOL-containerd" >/dev/null 2>&1 || docker volume create "$VOL-containerd" >/dev/null
-if docker ps -a --format '{{.Names}}' | grep -qx "$S"; then docker start "$S" >/dev/null; else
+if grep -qx "$S" <<<"$(docker ps -a --format '{{.Names}}')"; then docker start "$S" >/dev/null; else
   docker run -d --name "$S" --hostname "$S" --privileged --cgroupns=host --memory "$MEM" --tmpfs /run --tmpfs /run/lock \
     -v "$VOL":/var/lib/docker -v "$VOL-containerd":/var/lib/containerd --network "$REDE" "$IMAGEM" >/dev/null
 fi
-i=0; until dx systemctl is-system-running 2>/dev/null | grep -Eq 'running|degraded'; do i=$((i+1)); [ $i -lt 60 ] || break; sleep 2; done
+i=0; until grep -Eq 'running|degraded' <<<"$(dx systemctl is-system-running 2>/dev/null)"; do i=$((i+1)); [ $i -lt 60 ] || break; sleep 2; done
 echo "systemd: $(dx systemctl is-system-running 2>&1)"
 dx systemctl --failed --no-legend 2>&1 | sed 's/^/  falhou: /'
 
@@ -37,7 +37,7 @@ dx /usr/libexec/beta/verificar-servidor --vivo || f=$((f+1))
 echo "== SSH e rede de gestão"
 dx fail2ban-client unban --all >/dev/null 2>&1 || true   # a prova pode ser repetida no mesmo contêiner
 for c in beta-servidor-cliente-gestao beta-servidor-cliente-fora; do
-  docker ps -a --format '{{.Names}}' | grep -qx "$c" || docker run --rm -d --name "$c" --network "$REDE" --entrypoint sleep "$CLIENTE" 3000 >/dev/null
+  grep -qx "$c" <<<"$(docker ps -a --format '{{.Names}}')" || docker run --rm -d --name "$c" --network "$REDE" --entrypoint sleep "$CLIENTE" 3000 >/dev/null
 done
 IPG=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$REDE\").IPAddress}}" beta-servidor-cliente-gestao)
 IPF=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$REDE\").IPAddress}}" beta-servidor-cliente-fora)
@@ -54,18 +54,18 @@ G=beta-servidor-cliente-gestao; X=beta-servidor-cliente-fora; D=$(docker inspect
 r=$(docker exec $G ssh $SSHO -i /tmp/k beta-admin@$D 'id -un; sudo -n id -un' 2>&1 | tr '\n' ' ')
 [ "$r" = "beta-admin root " ] && ok "chave pela rede de gestão entra e usa sudo ($r)" || erro "login pela gestão: $r"
 r=$(docker exec $G ssh $SSHO -i /tmp/k root@$D true 2>&1 | tail -1)
-echo "$r" | grep -q 'Permission denied' && ok "root recusado mesmo com chave ($r)" || erro "root não foi recusado: $r"
+grep -q 'Permission denied' <<<"$r" && ok "root recusado mesmo com chave ($r)" || erro "root não foi recusado: $r"
 r=$(docker exec $G ssh $SSHO -o PreferredAuthentications=password -o PubkeyAuthentication=no beta-admin@$D true 2>&1 | tail -1)
-echo "$r" | grep -q 'Permission denied (publickey)' && ok "senha recusada, só chave ($r)" || erro "senha não foi recusada: $r"
+grep -q 'Permission denied (publickey)' <<<"$r" && ok "senha recusada, só chave ($r)" || erro "senha não foi recusada: $r"
 docker exec $G sh -c 'rm -f /tmp/k2; ssh-keygen -q -t ed25519 -N "" -f /tmp/k2'
 r=$(docker exec $G ssh $SSHO -i /tmp/k2 beta-admin@$D true 2>&1 | tail -1)
-echo "$r" | grep -Eq 'Permission denied|refused|closed' && ok "chave desconhecida recusada ($r)" || erro "chave desconhecida aceita: $r"
+grep -Eq 'Permission denied|refused|closed' <<<"$r" && ok "chave desconhecida recusada ($r)" || erro "chave desconhecida aceita: $r"
 sleep 4
 dx fail2ban-client status sshd 2>&1 | sed 's/^/  /'
-dx fail2ban-client status sshd 2>&1 | grep -q "$IPG" && ok "fail2ban baniu $IPG depois das falhas seguidas (ban local, no nftables)" || erro "fail2ban não baniu $IPG"
+grep -q "$IPG" <<<"$(dx fail2ban-client status sshd 2>&1)" && ok "fail2ban baniu $IPG depois das falhas seguidas (ban local, no nftables)" || erro "fail2ban não baniu $IPG"
 dx fail2ban-client unban --all >/dev/null 2>&1 || true
 r=$(docker exec $X ssh $SSHO -i /tmp/k beta-admin@$D true 2>&1 | tail -1)
-echo "$r" | grep -qi 'timed out\|refused' && ok "chave válida, mas de fora da rede de gestão: bloqueada pelo firewall ($r)" || erro "cliente de fora não foi bloqueado: $r"
+grep -qi 'timed out\|refused' <<<"$r" && ok "chave válida, mas de fora da rede de gestão: bloqueada pelo firewall ($r)" || erro "cliente de fora não foi bloqueado: $r"
 dx nft list table inet beta_servidor | grep -E 'dport 22|policy drop|counter' | sed 's/^/  /'
 
 echo "== Docker e Swarm"
@@ -74,9 +74,9 @@ dx docker swarm init --advertise-addr "$D" >/dev/null 2>&1 || true
 [ "$(dx docker info --format '{{.Swarm.LocalNodeState}} {{.Swarm.ControlAvailable}}')" = "active true" ] && ok "Swarm ativo como manager" || erro "Swarm não ativo"
 dx docker network inspect beta-servidor-ov >/dev/null 2>&1 || dx docker network create -d overlay beta-servidor-ov >/dev/null
 dx docker service inspect beta-servidor-teste >/dev/null 2>&1 || dx docker service create --name beta-servidor-teste --network beta-servidor-ov registry:2 >/dev/null
-i=0; until dx docker service ls --format '{{.Replicas}}' | grep -qx '1/1'; do i=$((i+1)); [ $i -lt 40 ] || break; sleep 3; done
+i=0; until grep -qx '1/1' <<<"$(dx docker service ls --format '{{.Replicas}}')"; do i=$((i+1)); [ $i -lt 40 ] || break; sleep 3; done
 dx docker service ls --format 'serviço {{.Name}} réplicas {{.Replicas}}'
-dx docker service ls --format '{{.Replicas}}' | grep -qx '1/1' && ok "serviço Swarm 1/1 em rede overlay" || erro "serviço Swarm não ficou 1/1"
+grep -qx '1/1' <<<"$(dx docker service ls --format '{{.Replicas}}')" && ok "serviço Swarm 1/1 em rede overlay" || erro "serviço Swarm não ficou 1/1"
 dx nft list table inet beta_servidor >/dev/null && ok "tabela da Beta intacta depois do Docker criar as dele" || erro "tabela da Beta sumiu"
 
 echo "== auditd"
@@ -86,7 +86,7 @@ dx sh -c 'cat /etc/audit/rules.d/*.rules | grep -c "^-[aw]"' | sed 's/^/  regras
 
 echo "== RAM do sistema parado (systemd, dockerd, containerd, sshd, fail2ban, chrony, Swarm de 1 nó e o serviço registry:2)"
 sleep 30
-for n in 1 2 3; do
+for _ in 1 2 3; do
   echo "  amostra: $(docker stats --no-stream --format '{{.MemUsage}} (docker stats, usado menos cache)' "$S")"
   sleep 8
 done
