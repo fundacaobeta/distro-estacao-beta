@@ -1,0 +1,25 @@
+---
+title: "Baixar"
+description: "Estado da publicação das imagens e como a verificação funcionará quando existir."
+---
+
+## Ainda não há imagem publicada
+
+Este site **não oferece link de download** de imagem da Estação nem de pendrive de teste. As imagens ainda não têm publicação assinada: a chave de assinatura (minisign) está pendente, e a publicação externa depende de aprovação do dono do repositório. Nível de prova das imagens: **@@NIVEL:estacao/base-e-build@@**. @@NENHUM_REAL@@
+
+## Como se verifica quando existir
+
+O repositório define o método, e ele valerá para qualquer arquivo publicado:
+
+1. O arquivo é publicado junto com a soma de verificação **SHA-256** e com a assinatura **minisign** (uma ferramenta livre de assinatura de arquivos).
+2. Antes de gravar ou instalar, confira a assinatura com a **chave pública** divulgada pela Fundação Beta e depois confira o SHA-256 do arquivo.
+3. Se a assinatura ou a soma não baterem, **não use o arquivo**.
+
+Imagens de laboratório sem assinatura, quando existirem, servem só para teste e são entregues por quem coordena o teste. Veja os [guias do pendrive](/docs/pendrive).
+
+## O que dá para fazer hoje
+
+- Ler as [especificações e decisões](/docs/decisoes).
+- Acompanhar o [estado do projeto](/docs/estado-do-projeto).
+- Construir as imagens a partir do código-fonte, seguindo a documentação em [Instalador](/docs/instalador) e [Edições](/docs/edicoes). Isso é um caminho de desenvolvimento, não um produto pronto.
+- Repositório: [fundacaobeta/distro-estacao-beta](https://github.com/fundacaobeta/distro-estacao-beta).

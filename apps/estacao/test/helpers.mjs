@@ -1,0 +1,48 @@
+import { mkdtempSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gerar } from '../scripts/sync-content.mjs';
+
+export const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const RAIZ = resolve(APP, '..', '..');
+
+/** Roda o sync numa pasta temporária (não mexe em content/docs, que o next pode estar lendo). */
+let cache;
+export function gerarTemporario() {
+  if (cache) return cache;
+  const base = mkdtempSync(join(tmpdir(), 'beta-site-estacao-'));
+  const saida = join(base, 'docs');
+  const dados = join(base, 'dados.json');
+  const r = gerar({ raiz: RAIZ, saida, dados });
+  cache = { base, saida, dados, ...r };
+  return cache;
+}
+
+export function listar(dir, filtro = () => true) {
+  const out = [];
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (n === 'node_modules' || n === '.next' || n === '.open-next' || n === '.source' || n === '.wrangler') continue;
+    if (statSync(p).isDirectory()) out.push(...listar(p, filtro));
+    else if (filtro(p)) out.push(p);
+  }
+  return out;
+}
+
+export function ler(p) {
+  return readFileSync(p, 'utf8');
+}
+
+/** URL pública de cada página gerada: content/docs/a/b.md -> /docs/a/b; a/index.md -> /docs/a */
+export function urlsDePaginas(saida) {
+  const urls = new Set();
+  for (const p of listar(saida, (f) => /\.mdx?$/.test(f))) {
+    const rel = relative(saida, p).replace(/\.mdx?$/, '').split('\\').join('/');
+    const u = rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`;
+    urls.add(u);
+  }
+  return urls;
+}
+
+export const ROTAS_DO_APP = new Set(['/', '/privacidade']);

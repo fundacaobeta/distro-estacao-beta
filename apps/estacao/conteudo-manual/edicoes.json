@@ -1,0 +1,37 @@
+[
+  {
+    "nome": "Lite",
+    "publico": "Máquinas antigas, com 2 a 4 GB de RAM e processador antigo.",
+    "piso": "64 bits, a partir de 2 GB de RAM",
+    "imagem": "Imagem própria",
+    "spec": "estacao/edicoes-e-ambiente-grafico",
+    "adrs": [{ "id": "estacao/edicoes-lite-comum-escolar", "papel": "Edição" }]
+  },
+  {
+    "nome": "Comum",
+    "publico": "Uso diário em máquinas com 4 GB de RAM ou mais.",
+    "piso": "64 bits, a partir de 4 GB de RAM",
+    "imagem": "Imagem própria",
+    "spec": "estacao/edicoes-e-ambiente-grafico",
+    "adrs": [{ "id": "estacao/edicoes-lite-comum-escolar", "papel": "Edição" }]
+  },
+  {
+    "nome": "Escolar",
+    "publico": "Escolas e laboratórios: filtro de DNS mais restrito para alunos e perfil de laboratório.",
+    "piso": "O da edição sobre a qual roda (Comum ou Lite)",
+    "imagem": "Sem imagem própria: política e perfil sobre a Comum ou a Lite",
+    "spec": "estacao/edicoes-e-ambiente-grafico",
+    "adrs": [{ "id": "estacao/edicoes-lite-comum-escolar", "papel": "Edição" }]
+  },
+  {
+    "nome": "Workstation",
+    "publico": "Engenharia (CAD), geoprocessamento, audiovisual e desenvolvimento.",
+    "piso": "16 GB de RAM e GPU com aceleração 3D (valor do desenho técnico)",
+    "imagem": "Imagem própria sobre o desktop da Comum (desenho)",
+    "spec": "estacao/edicao-workstation",
+    "adrs": [
+      { "id": "estacao/quarta-edicao-workstation", "papel": "A edição existe" },
+      { "id": "estacao/edicao-workstation", "papel": "Desenho técnico" }
+    ]
+  }
+]
