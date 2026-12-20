@@ -1,0 +1,113 @@
+# Estação Beta e BETA Alicerce: notas da versão 0.1.0
+
+## Resumo para quem não é da área técnica
+A Estação Beta é uma distro Linux (sistema operacional gratuito) para computadores do setor público. O BETA Alicerce é o conjunto de servidores e ferramentas que gerencia esses computadores. A versão 0.1.0 é o **primeiro protótipo** dos dois, reunido num único repositório.
+
+- **O que existe:** código, configurações, testes e documentação de quase todas as peças. Imagens da distro (três bases, edições Lite e Comum) foram construídas e verificadas em contêiner. Um pendrive de teste para máquinas x86 foi montado pelo CI do GitHub e deu boot numa máquina virtual (QEMU).
+- **O que não existe:** nada foi provado em computador de verdade. Não há instalação em disco real, nem teste em máquina de prefeitura, nem boot em hardware físico, nem teste em Windows real.
+- **O que não é:** não é um produto pronto para uso em produção, e não há imagem nem pendrive assinado para baixar. Nenhuma imagem foi publicada.
+- **Para quem serve:** para quem avalia o desenho, reproduz os testes ou ajuda a levar o projeto à primeira máquina real.
+
+Esta versão ainda não foi etiquetada nem publicada. A tag assinada, o GitHub Release, a chave de assinatura, a publicação das imagens e a dos sites dependem de pessoa e estão em [produto/release-0-1-0](specs/produto/release-0-1-0/tasks.md).
+
+## Como ler as evidências
+Cada item abaixo diz em que nível está, com quatro níveis separados:
+- **Implementado:** o código ou o documento existe no repositório.
+- **Testado:** um teste automático ou uma medição rodou, com o resultado registrado. O ambiente de cada teste está dito.
+- **Publicado:** o artefato está disponível a terceiros. Nesta versão, nada está.
+- **Validado em campo:** rodou em máquina, rede ou órgão reais. Nesta versão, nada está.
+
+Os testes rodaram em três ambientes: contêiner Docker no Mac do dono (arm64, sem rede nos testes de unidade), CI do GitHub (x86-64, incluindo QEMU com UEFI) e scripts locais no Mac. Nenhum deles é máquina real do público-alvo. O estado por especificação está no [ROADMAP](specs/ROADMAP.md).
+
+## O que a 0.1.0 inclui, por área
+
+### Estação (a distro)
+- **Imagens** (`estacao/imagens/`): construção de imagens em Debian 13, Fedora bootc 43 e AlmaLinux 10 bootc. A edição Lite foi medida nas três bases e a Comum no Debian (a Escolar tem política e configuração, sem imagem própria medida). A imagem Debian não é bootc (é uma imagem de contêiner para comparação). Evidência: [estacao/imagens/RESULTADOS.md](../estacao/imagens/RESULTADOS.md), em contêiner arm64. A edição Workstation (para engenharia, GIS e design) tem desenho e políticas; a imagem Debian arm64 foi construída e verificada em contêiner (8,71 GB), sem boot e sem desktop. O desenho técnico da Workstation é *Proposto*. Fedora e Alma da Workstation não foram construídas. Ver [ESTUDO da Workstation](../estacao/imagens/workstation/ESTUDO.md).
+- **Políticas** (`estacao/politicas/`): travas contra instalação sem a TI, regras de rede, auditoria, navegador Chromium gerenciado, certificados (ICP-Brasil, Kerberos, token simulado). Testadas em contêiner Debian 13 (por exemplo, 13 de 13 contornos de rede bloqueados na edição Comum). Nos testes de execução e elevação, 9 de 23 contornos passaram e estão registrados como lacuna ([PLACAR](PLACAR.md)).
+- **Instalador por perfil de uso** (`estacao/instalador/`): motor de decisão e primeiro boot, testados em contêiner. Nenhuma instalação em disco real.
+- **Kit Windows** (`estacao/windows/`): instalação e GPO para as máquinas Windows que convivem com a Estação. Só análise estática e funções puras em PowerShell. Nenhuma instalação em Windows.
+- **Pacotes próprios** (`estacao/pacotes/`): fontes métricas e tema.
+
+### BETA Alicerce (servidores e gestão)
+Todas as peças abaixo são provas de conceito em contêiner (Docker no Mac, arm64). A 0.1.0 não tem instalação de servidor em máquina real.
+- **Agente Beta** (`alicerce/agente/`, Rust, versão 0.1.0): coleta e envia telemetria no contrato `beta.telemetria/v1`. Testes em arm64. Nada em x86-64, Windows real nem máquina de 2 GB. Resultados em [RESULTADOS.md](../alicerce/agente/RESULTADOS.md).
+- **Extensão de navegador** (`alicerce/extensao-navegador/`, 0.1.0): testada no Chromium 156 headless em Debian 13.
+- **Gestão de dispositivos** (`alicerce/control/poc/`): Fleet Free e OpenUEM comparados em Docker. É estudo, e não há produto próprio ainda. Ver [ESTUDO](../alicerce/control/poc/ESTUDO.md).
+- **Identidade** (`alicerce/identidade/`): laboratório com Samba AD e Keycloak, SSSD, login offline e revogação. Ver [ESTUDO](../alicerce/identidade/laboratorio-ad/ESTUDO.md). A prova de conceito do UCS não consta.
+- **Servidor de aplicações, imagem do servidor, infraestrutura como código** (`alicerce/servidor/`, `alicerce/infra/`): Dokploy em contêiner, composição de imagem de servidor com verificação SCAP, módulos OpenTofu testados com `tofu test` e `apply` em laboratório.
+- **Gerenciador de senhas e workspace** (`alicerce/senhas/`, `alicerce/workspace/`): Vaultwarden com SSO, Stalwart, Nextcloud e Jitsi em contêiner.
+- **DNS e filtragem** (`alicerce/dns/`): só dimensionamento em `lab/dns/` e módulo de infraestrutura. O [README da pasta](../alicerce/dns/README.md) diz que ainda não há código próprio.
+
+### Configuração como código (`config/`)
+Contrato do tenant (a configuração de uma prefeitura), núcleo Beta com padrões e travas, quatro tenants de exemplo, composição, validação, geração de pacote e assinatura. Testado offline no Mac por `config/testar.sh`. O núcleo está na versão 1.0.0 do seu contrato, que é independente da versão do repositório (ver [produto/versao-0-1-0-e-versionamento](adr/produto/versao-0-1-0-e-versionamento.md)).
+
+### Laboratório, pendrive e bancada (`lab/`)
+- **Rodada 1** (`lab/resultados/rodada-1/`): medições de RAM por ambiente gráfico, fidelidade do ArtCraft contra a régua LibreOffice, agentes (osquery e Wazuh), em contêiner arm64. Exemplo: 67% dos DOCX com o mesmo número de páginas da régua com fontes métricas ([PLACAR](PLACAR.md)).
+- **Pendrive de teste** (`lab/pendrive/`): gravador, menu GRUB, seis candidatas (três bases, duas edições). O CI do GitHub construiu as candidatas e rodou boot UEFI no QEMU, com Secure Boot no Debian (execução do workflow `pendrive` de 17/12/2026, concluída com sucesso). A imagem de 8 GB sai sem assinatura, em modo laboratório, como rascunho.
+- **Bancada x86** (`lab/bancada-x86/`): módulos de inventário e medição para rodar numa máquina real. Provada em contêiner; nenhuma máquina real a executou ainda.
+- **Outros laboratórios:** detecção (Wazuh e CrowdSec), antivírus (ClamAV), compatibilidade com Windows (Wine) e DNS.
+
+### Qualidade, segurança e cadeia de software
+- **Avaliações** (`ferramentas/avaliacao/`, `make avaliar`): mutação, perguntas de referência (golden set, 93,75% em 18/12/2026), consistência e outras, sem rede. Placar em [PLACAR.md](PLACAR.md).
+- **Cadeia de software** (`ci/cadeia/`): varredura de segredos, CVE, Dockerfile, shell e workflows, com ferramentas em contêineres de digest fixado e uma linha de base de achados.
+- **Ferramentas** (`ferramentas/`): inventário de hardware e validador de documentos. **Pesquisa e modelos:** `pesquisa/compras/` (dados públicos) e `modelos/compras/`.
+
+### Documentação e sites
+Specs e ADRs por domínio, ROADMAP e índice de decisões. Os dois sites públicos (`apps/estacao/` e `apps/alicerce/`) têm build e testes locais, mas **não estão publicados**.
+
+## O que funciona, e com qual evidência
+
+| Item | Implementado | Testado | Publicado | Validado em campo |
+|---|---|---|---|---|
+| Imagens Lite (3 bases) e Comum (Debian) | sim | contêiner arm64 | não | não |
+| Imagem Workstation (Debian) | sim | construída e verificada em contêiner, sem boot | não | não |
+| Pendrive x86 (seis candidatas) | sim | boot UEFI em QEMU no CI do GitHub | rascunho sem assinatura, não público | não |
+| Políticas, travas e navegador | sim | contêiner Debian 13 | não | não |
+| Instalador por perfil | sim | contêiner | não | não |
+| Kit Windows | sim | análise estática e funções puras | não | não |
+| Agente Beta e extensão | sim | arm64 e Chromium headless | não | não |
+| Identidade, servidor, senhas, workspace, gestão | sim, como prova de conceito | contêiner | não | não |
+| Configuração como código e assinatura | sim | offline no Mac (`make test-config`) | não | não |
+| Bancada x86 | sim | contêiner | não | não |
+| Avaliações de qualidade | sim | `make avaliar` | não | não |
+| Sites da Estação e do Alicerce | sim | build, testes e HTTP 200 locais | não | não |
+
+Os comandos de verificação da 0.1.0 estão em [produto/release-0-1-0](specs/produto/release-0-1-0/spec.md). O conjunto de testes do repositório prova que o código faz o que o teste afirma. Não prova benefício operacional.
+
+## O que não está incluído
+- Boot, instalação ou atualização em máquina real, em x86 ou arm. A bancada x86 existe para produzir a primeira prova.
+- Imagens ou pendrives assinados e publicados. Não há chave minisign.
+- O ArtCraft como aplicativo de escritório: o ArtCraft não tinha app estável em 15/12/2026 e não há pacote nem catálogo próprio ([aplicativos/beta-apps-artcraft](specs/aplicativos/beta-apps-artcraft/spec.md)). O LibreOffice só serve de régua de laboratório.
+- Perfis de escola e de saúde: só documento, sem medições da Fase 0.
+- Operação gerenciada (modelo de negócio): só documento, com a pergunta Q6 aberta.
+- Inventário, auditoria e LGPD: só documento. Retenção e base legal dependem do encarregado e do jurídico.
+- Código próprio de DNS e filtragem.
+- Sites no ar, domínio, conta Cloudflare e licença do código dos sites.
+- Fedora e Alma da Workstation.
+
+## Limites conhecidos
+- **Nenhum resultado vem de máquina real.** A contagem do [ROADMAP](specs/ROADMAP.md) é: 0 specs provadas em máquina real.
+- **O CI da `main` está vermelho no último estado conhecido.** Nas execuções do workflow `ci` listadas em 20/12/2026, o gate da cadeia reprova por achados novos do ShellCheck (SC2337, em `alicerce/servidor/imagem/`). Os workflows `codeql` e `sast` passaram. A 0.1.0 só sai com o gate verde ([produto/release-0-1-0](specs/produto/release-0-1-0/spec.md), R1).
+- **Scorecard:** a linha de base em `ci/cadeia/scorecard-linha-de-base.json` (16/12/2026) deu 4,0 de 10, com proteção de branch, revisão de código e arquivo de licença ausentes. Ela é anterior a várias correções e precisa ser medida de novo.
+- **Arquitetura:** a maior parte das medições é arm64 emulado ou nativo no Mac. x86 só aparece no CI.
+- **Contornos de execução e elevação:** 9 de 23 passaram e estão registrados como lacuna.
+- **Qualidade medida:** os números de ArtCraft e de RAM vêm de contêiner com Xvfb, sem hardware de usuário. A bateria de mutação `config-travas` não mediu nada na última geração do placar.
+- **Idioma e pessoas:** o repositório é em português. A equipe é uma IA, uma ou duas pessoas e a comunidade, então revisão humana é escassa.
+
+## Decisões do dono ainda pendentes
+ADRs com status *Proposto* (índice em [adr/README.md](adr/README.md)):
+- [Componentes críticos só com licença OSI ou FSF](adr/produto/politica-de-licencas-osi-fsf.md)
+- [Base da distro](adr/estacao/base-da-distro.md)
+- [Workstation: desenho técnico](adr/estacao/edicao-workstation.md), [exceções às travas](adr/estacao/workstation-excecoes-as-travas.md) e [driver NVIDIA](adr/estacao/workstation-driver-nvidia.md)
+- [Visual inspirado no Zorin](adr/estacao/visual-inspirado-no-zorin.md)
+- [Telemetria: regras de dados](adr/gestao/telemetria-regras-de-dados.md)
+- [Pendrive: manifesto `beta.pendrive/v2`](adr/laboratorio/pendrive-manifesto-v2.md)
+
+Outras decisões e ações que dependem de pessoa:
+- Licença do repositório e do código dos sites (não há arquivo de licença na raiz).
+- Chave de assinatura minisign e a cerimônia de geração.
+- Domínio e conta da Cloudflare para os sites; revisão da página de privacidade pelo encarregado ou jurídico.
+- Renomear o repositório no GitHub, hoje mais estreito que o conteúdo.
+- Primeira máquina real (bancada x86) e piloto em Betim, o ambiente de homologação.
+- Pergunta Q6 da operação gerenciada.
+- Publicar a tag `v0.1.0`, o GitHub Release e as imagens, depois de revisão.

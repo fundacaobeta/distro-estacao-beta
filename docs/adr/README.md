@@ -20,6 +20,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Nome da distro e do ecossistema: Estação Beta e BETA Alicerce](produto/nome-do-ecossistema.md) | Aceito |
 | [Componentes críticos só com licença OSI ou FSF](produto/politica-de-licencas-osi-fsf.md) | Proposto |
 | [Produto nacional com Betim como ambiente de homologação](produto/produto-nacional-betim-homologacao.md) | Aceito |
+| [Versão 0.1.0 e esquema de versionamento](produto/versao-0-1-0-e-versionamento.md) | Aceito (delegado) |
 | [Dois sites públicos em `apps/`: um da Estação e um do BETA Alicerce](produto/dois-sites-estacao-e-alicerce.md) | Aceito |
 
 ## estacao
