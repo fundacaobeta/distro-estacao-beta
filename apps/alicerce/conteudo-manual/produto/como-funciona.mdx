@@ -15,6 +15,8 @@ Cada prefeitura (ou órgão) é um **tenant**: tem o próprio repositório de co
 
 ## Entrar no computador e nos sistemas
 
+<Imagem nome="identidade" alt="Ilustração: uma chave única abre a estação e os sistemas da prefeitura" width={1200} height={675} className="my-6" />
+
 Há dois logins diferentes. O **login da máquina** vem do diretório da prefeitura. O **login dos sistemas** (e-mail, painel, cofre de senhas) vem do **Keycloak**, um intermediário de login único (SSO, entrar uma vez e acessar vários sistemas). O Keycloak fala com o diretório que o órgão já tem, ou com um que o Alicerce entrega.
 
 <Passos itens={[
@@ -29,6 +31,8 @@ O que foi provado: um servidor Samba AD (a versão livre do Active Directory) e 
 <Lastro specs={['identidade/servidor-de-identidade', 'identidade/identidade-na-estacao']} adrs={['identidade/identidade-multiprovedor-keycloak', 'identidade/servidor-de-dominio-ucs']} />
 
 ## Acompanhar as máquinas
+
+<Imagem nome="gestao" alt="Ilustração: painel com a lista de máquinas e o estado de cada uma" width={1200} height={675} className="my-6" />
 
 Um programa pequeno, o **BETA Agente** (escrito em Rust, um binário por sistema), roda na estação. Ele coleta inventário, saúde e conformidade, guarda eventos numa fila local e os envia ao painel da prefeitura, o **BETA Control**, por conexão autenticada nos dois lados (mTLS). Sem rede, ele acumula e reenvia depois. O painel é o **Fleet Free**, que a Beta compila sem o código pago.
 
@@ -46,6 +50,8 @@ O que foi provado: o agente em contêiner arm64 e no macOS, com 37 testes sem fa
 
 ## Configuração como código
 
+<Imagem nome="configuracao-como-codigo" alt="Ilustração: repositório de configuração que gera um pacote assinado para as estações" width={1200} height={675} className="my-6" />
+
 A prefeitura descreve tudo (políticas, filtros, serviços) num repositório Git. Uma mudança entra por pull request, passa por validação automática e vira um **pacote assinado**. A estação não lê o Git: ela busca o pacote, confere a assinatura, aplica e volta ao pacote anterior se a saúde falhar.
 
 <Passos itens={[
@@ -60,6 +66,8 @@ O que foi provado: validação, composição e geração do pacote rodam offline
 <Lastro specs={['gestao/configuracao-como-codigo']} adrs={['gestao/assinatura-minisign-e-segredos-age', 'gestao/opentofu-em-vez-de-terraform']} estudos={['config/README.md', 'alicerce/infra/ESTUDO.md']} />
 
 ## Servidores e serviços
+
+<Imagem nome="servidores" alt="Ilustração: servidores de base da prefeitura em três portes" width={1200} height={675} className="my-6" />
 
 O servidor roda em **portes**: P, M e G, conforme o tamanho da prefeitura.
 

@@ -134,7 +134,7 @@ describe('links internos', () => {
       const t = readFileSync(f, 'utf8');
       for (const m of t.matchAll(/(?:href|url)[=:]\s*[{]?['"](\/[^'"#?]*)/g)) {
         const a = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1];
-        if ([].includes(a) || existentes.has(a)) continue;
+        if (a.startsWith('/img/') || existentes.has(a)) continue;
         quebrados.push(`${relative(APP, f)} -> ${m[1]}`);
       }
     }
@@ -269,5 +269,49 @@ describe('estrutura de produto', () => {
     assert.match(faixa, /testado em contêiner, ainda sem máquina real/);
     assert.match(home, /href="\/testar"/);
     assert.match(home, /href="\/participar"/);
+  });
+});
+
+describe('imagens', () => {
+  const fontes = () => [...arquivos(join(APP, 'app'), (p) => /\.tsx$/.test(p)), ...arquivos(join(APP, 'components'), (p) => /\.tsx$/.test(p))];
+
+  it('o componente Imagem tem fallback da marca e usa a imagem só se ela existir', () => {
+    const t = readFileSync(join(APP, 'components/Imagem.tsx'), 'utf8');
+    assert.match(t, /temImagem\(`\$\{nome\}\.webp`\)/);
+    assert.match(t, /data-fallback="imagem"/);
+    assert.match(t, /role="img"/);
+    assert.match(t, /aria-label=\{alt\}/);
+  });
+
+  it('nenhum <img> do código fica sem alt', () => {
+    const sem = [];
+    for (const f of fontes()) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/<img\b[^>]*>/gs)) if (!/\balt=/.test(m[0]) && !/\{\.\.\.props\}/.test(m[0])) sem.push(relative(APP, f));
+    }
+    assert.deepEqual(sem, []);
+  });
+
+  it('toda Imagem usada tem nome do brief, alt descritivo e dimensões', () => {
+    const nomes = new Set(['hero-alicerce', 'identidade', 'gestao', 'servidores', 'workspace', 'deteccao', 'configuracao-como-codigo']);
+    const usos = [];
+    for (const [rel, t] of [...lerTudo(fontes()), ...lerTudo(arquivos(join(APP, 'conteudo-manual'), (p) => /\.mdx$/.test(p)))]) {
+      if (rel.endsWith('Imagem.tsx')) continue;
+      for (const m of t.matchAll(/\b(?:nome|imagem)[=:]\s*[{]?['"]([a-z-]+)['"]/g)) usos.push([rel, m[1]]);
+    }
+    assert.ok(usos.length >= 8);
+    for (const [rel, n] of usos) assert.ok(nomes.has(n), `${rel}: imagem ${n} fora da lista`);
+    assert.ok(usos.some(([, n]) => n === 'hero-alicerce'));
+  });
+
+  it('a meta Open Graph da imagem só entra se o arquivo existir', () => {
+    const t = readFileSync(join(APP, 'app/layout.tsx'), 'utf8');
+    assert.match(t, /temImagem\('og-alicerce\.png'\)/);
+  });
+
+  it('o sync lista as imagens presentes e a home chama Testar e Documentação', () => {
+    assert.ok(Array.isArray(JSON.parse(readFileSync(join(APP, 'lib/imagens.json'), 'utf8'))));
+    const home = readFileSync(join(APP, 'app/page.tsx'), 'utf8');
+    assert.match(home, /href="\/docs"/);
+    assert.match(home, /href="\/testar"/);
   });
 });

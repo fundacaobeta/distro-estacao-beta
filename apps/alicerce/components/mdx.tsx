@@ -4,6 +4,7 @@ import { CardGrid, LinkCard } from '@/components/LinkCard';
 import { DiagramaArquitetura } from '@/components/DiagramaArquitetura';
 import { Comandos, GradePecas, Passos, Peca, Pergunta } from '@/components/Blocos';
 import { IlustracaoDefesas, IlustracaoEstagios, IlustracaoInicio, IlustracaoPortes } from '@/components/Ilustracoes';
+import { Imagem } from '@/components/Imagem';
 import { Lastro, NivelEtiqueta } from '@/components/Lastro';
 
 export const componentesMdx = {
@@ -21,6 +22,7 @@ export const componentesMdx = {
   IlustracaoEstagios,
   IlustracaoInicio,
   IlustracaoPortes,
+  Imagem,
   Lastro,
   NivelEtiqueta,
   // eslint-disable-next-line @next/next/no-img-element

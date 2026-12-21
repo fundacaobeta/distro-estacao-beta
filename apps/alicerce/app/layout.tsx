@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import { RodapeGlobal } from '@/components/RodapeGlobal';
+import { temImagem } from '@/lib/imagens';
 import { DESCRICAO, EH_DEV, NOME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   description: DESCRICAO,
   applicationName: NOME,
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', locale: 'pt_BR', siteName: NOME, title: NOME, description: DESCRICAO },
+  // A imagem de compartilhamento só entra na meta se o arquivo existir neste build
+  openGraph: { type: 'website', locale: 'pt_BR', siteName: NOME, title: NOME, description: DESCRICAO, ...(temImagem('og-alicerce.png') ? { images: [{ url: '/img/og-alicerce.png', width: 1200, height: 630, alt: NOME }] } : {}) },
   robots: EH_DEV ? { index: false, follow: false } : { index: true, follow: true }
 };
 
