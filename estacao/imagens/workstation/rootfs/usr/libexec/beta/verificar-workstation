@@ -20,8 +20,12 @@ for par in freecad:freecad qgis:qgis blender:blender kdenlive:kdenlive inkscape:
   if tem "$b"; then ok "pacote-$n"; elif ausente_ok "$n"; then :; else nok "pacote-$n"; fi
 done
 tem auditctl && ok auditd || nok auditd
-# Editor de codigo: VSCodium (codium) ou, na falta, Kate/KDevelop
-if tem codium; then ok editor-codium; elif tem kate; then ok editor-kate; else nok editor; fi
+# Editor de codigo padrao da Workstation: Kate. O VSCodium e modulo opcional (estacao/vscodium-modulo-opcional)
+# e so e conferido quando o modulo esta presente (abaixo).
+tem kate && ok editor-kate || nok editor-kate
+# Modulo vscodium presente = marca do instalador (/etc/estacao-beta/modulos/vscodium) ou binario codium.
+vscodium=0
+if [ -e /etc/estacao-beta/modulos/vscodium ] || tem codium; then vscodium=1; fi
 
 # Mesa livre e o padrao (R6): ha driver DRI/Vulkan livre e nao ha driver proprietario da NVIDIA
 if existe /usr/lib/*/dri/*_dri.so /usr/lib64/dri/*_dri.so; then ok mesa-dri; else nok mesa-dri; fi
@@ -37,14 +41,19 @@ fi
 
 # As exportacoes das travas continuam: sem Flatpak, sem pacote de usuario, chrome-sandbox setuid
 tem flatpak && nok flatpak-ausente || ok flatpak-ausente
-# Electron (VSCodium) tambem precisa do helper setuid quando os user namespaces estao fechados
-if tem codium; then
+# Modulo vscodium (so se presente): Electron precisa do helper setuid com os user namespaces fechados, e o
+# product.json fica sem marketplace (extensionsGallery).
+if [ "$vscodium" = 1 ]; then
+  tem codium && ok codium-binario || nok codium-binario
   cs=$(ls /usr/share/codium/chrome-sandbox 2>/dev/null | head -1)
   [ -n "$cs" ] && [ -u "$cs" ] && ok codium-chrome-sandbox-setuid || nok codium-chrome-sandbox-setuid
-fi
-# VSCodium sem marketplace: product.json sem extensionsGallery
-if tem codium; then
-  grep -q extensionsGallery /usr/share/codium/resources/app/product.json 2>/dev/null && nok codium-sem-marketplace || ok codium-sem-marketplace
+  if [ -f /usr/share/codium/resources/app/product.json ] && ! grep -q extensionsGallery /usr/share/codium/resources/app/product.json; then
+    ok codium-sem-marketplace
+  else
+    nok codium-sem-marketplace
+  fi
+else
+  echo "info modulo-vscodium-ausente (opcional, nao verificado)"
 fi
 # Sem Firefox nem LibreOffice (escritorio e so ArtCraft; ADR aplicativos/escritorio-somente-artcraft)
 sem=1; for x in firefox firefox-esr libreoffice soffice; do tem $x && sem=0; done

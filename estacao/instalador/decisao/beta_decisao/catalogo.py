@@ -43,6 +43,10 @@ class Catalogo:
             and (familia is None or p["familia"] == familia)
         ]
 
+    def opcionais(self):
+        """Modulos que so entram por modulos_extra (TI): nenhum perfil os traz por padrao."""
+        return sorted(m for m, d in self.modulos.items() if (d or {}).get("opcional"))
+
     def exigir_modulos(self, modulos):
         for m in modulos:
             if m not in self.modulos:

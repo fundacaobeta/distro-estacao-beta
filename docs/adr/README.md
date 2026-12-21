@@ -20,8 +20,8 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Nome da distro e do ecossistema: Estação Beta e BETA Alicerce](produto/nome-do-ecossistema.md) | Aceito |
 | [Componentes críticos só com licença OSI ou FSF](produto/politica-de-licencas-osi-fsf.md) | Proposto |
 | [Produto nacional com Betim como ambiente de homologação](produto/produto-nacional-betim-homologacao.md) | Aceito |
-| [Versão 0.1.0 e esquema de versionamento](produto/versao-0-1-0-e-versionamento.md) | Aceito (delegado) |
 | [Dois sites públicos em `apps/`: um da Estação e um do BETA Alicerce](produto/dois-sites-estacao-e-alicerce.md) | Aceito |
+| [Versão 0.1.0 e esquema de versionamento](produto/versao-0-1-0-e-versionamento.md) | Aceito (delegado) |
 
 ## estacao
 
@@ -35,6 +35,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Workstation: desenho técnico (imagem própria, piso de 16 GB e GPU, camada de pacotes)](estacao/edicao-workstation.md) | Proposto |
 | [Workstation: exceções às travas só por perfil, com auditoria](estacao/workstation-excecoes-as-travas.md) | Proposto |
 | [Workstation: Mesa livre por padrão, driver proprietário da NVIDIA só por exceção](estacao/workstation-driver-nvidia.md) | Proposto |
+| [VSCodium é módulo opcional, ligado pela TI, e não padrão da Workstation](estacao/vscodium-modulo-opcional.md) | Aceito |
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
 | [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Aceito (delegado) |
 | [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |

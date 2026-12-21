@@ -199,10 +199,13 @@ def regras_entre_campos(doc: dict) -> list[str]:
         e.append(f"perfil: perfil {doc['perfil']!r} nao existe em perfis")
 
     modulos = set((doc.get("modulos") or {}).keys())
+    opcionais = {k for k, v in (doc.get("modulos") or {}).items() if (v or {}).get("opcional")}
     for slug, p in (doc.get("perfis") or {}).items():
         for m in p.get("modulos", []) or []:
             if m not in modulos:
                 e.append(f"perfis.{slug}.modulos: modulo {m!r} nao existe em modulos")
+            elif m in opcionais:
+                e.append(f"perfis.{slug}.modulos: modulo opcional {m!r} so entra por modulos_extra (TI), nunca por padrao do perfil")
         if p.get("edicao_preferida") == "lite":
             if (p.get("ram_min_gb") or 2) > 4:
                 e.append(f"perfis.{slug}: edicao lite com ram_min_gb acima de 4")

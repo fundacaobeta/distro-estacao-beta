@@ -1,4 +1,4 @@
 # Fixa a versao e o hash do nucleo Beta usado por este tenant (R1).
 # Em producao o bot de atualizacao abre o PR que muda este arquivo, a partir de tag assinada.
 versao: "1.0.0"
-sha256: "20f30020c6af038a11946fdfcf124f8bcc699b138574ee4f8b03422a7dad25e4"
+sha256: "8d422cb1c7260a561cff683f6e476b13560c5f46c1478d74065f8ae56ddb596c"

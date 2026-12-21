@@ -353,6 +353,7 @@ properties:
       required: [descricao]
       properties:
         descricao: { type: string, x-descricao: Para que serve o modulo., x-impacto: Texto do painel., x-risco: baixo }
+        opcional: { type: boolean, x-descricao: Modulo ligado pela TI por maquina ou por tenant; nenhum perfil o traz por padrao., x-impacto: O validador recusa perfil que liste um modulo opcional., x-risco: baixo }
         politicas:
           type: array
           items: { $ref: "#/$defs/caminho_politica" }

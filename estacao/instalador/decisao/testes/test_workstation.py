@@ -5,7 +5,7 @@ import unittest
 import sinteticos as S
 from _comum import CAT, REGRAS, TENANT, DATA, codigos, planejar
 from beta_decisao import validar
-from beta_decisao.decidir import decidir
+from beta_decisao.decidir import decidir, hash_configuracao
 
 GPU_DESCONHECIDA = {"fabricante": "Fabricante X", "modelo": "Placa Y", "driver": "x", "driver_versao": None}
 RAM_16 = 15800  # medido; 16 GB nominais
@@ -113,3 +113,46 @@ class TestWorkstationForcada(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestModuloOpcionalVscodium(unittest.TestCase):
+    """O VSCodium e modulo opcional (estacao/vscodium-modulo-opcional): a TI liga por maquina ou por tenant."""
+
+    def maquina(self):
+        return S.maquina(ram_mb=RAM_16, nivel=3, gpus=(S.GPU_INTEL,))
+
+    def test_esta_no_catalogo_como_opcional_e_fora_de_todo_perfil(self):
+        self.assertIn("vscodium", CAT.modulos)
+        self.assertEqual(CAT.opcionais(), ["vscodium"])
+        self.assertTrue(CAT.modulos["vscodium"]["opcional"])
+        usam = [p for p, v in CAT.perfis.items() if "vscodium" in v["modulos"]]
+        self.assertEqual(usam, [])
+
+    def test_desenvolvimento_sem_extra_nao_traz_o_vscodium(self):
+        m = planejar(self.maquina(), "desenvolvimento")
+        self.assertNotIn("vscodium", conf(m)["modulos"])
+
+    def test_modulos_extra_aceita_no_perfil_desenvolvimento(self):
+        base = planejar(self.maquina(), "desenvolvimento")
+        m = planejar(self.maquina(), "desenvolvimento", modulos_extra=["vscodium"])
+        c = conf(m)
+        self.assertEqual(c["edicao"], "workstation")
+        self.assertIn("vscodium", c["modulos"])
+        self.assertNotIn("vscodium", c["perfil"]["modulos"])
+        self.assertEqual(c["modulos"], sorted(conf(base)["modulos"] + ["vscodium"]))
+        self.assertNotEqual(m["hash_configuracao"], base["hash_configuracao"])
+        self.assertEqual(codigos(m, "aviso") | codigos(m, "bloqueio"), set())
+        validar.exigir_valido(m, CAT)
+
+    def test_modulos_extra_aceita_em_outro_perfil(self):
+        m = planejar(S.maquina(), "administrativo", modulos_extra=["vscodium"])
+        self.assertIn("vscodium", conf(m)["modulos"])
+        validar.exigir_valido(m, CAT)
+
+    def test_validador_recusa_modulo_opcional_como_padrao_do_perfil(self):
+        m = planejar(self.maquina(), "desenvolvimento", modulos_extra=["vscodium"])
+        c = conf(m)
+        c["perfil"]["modulos"] = sorted(c["perfil"]["modulos"] + ["vscodium"])
+        m["hash_configuracao"] = hash_configuracao(c)
+        erros = validar.validar_manifesto(m, CAT)
+        self.assertTrue(any("opcional" in e for e in erros), erros)

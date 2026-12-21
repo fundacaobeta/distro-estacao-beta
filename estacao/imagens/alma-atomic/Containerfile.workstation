@@ -41,22 +41,9 @@ RUN dnf install -y --setopt=install_weak_deps=False \
         mesa-dri-drivers mesa-vulkan-drivers libglvnd-egl mesa-libgbm mesa-demos \
     && dnf clean all
 
-# VSCodium (MIT): RPM do release oficial, com sha256 fixado por arquitetura (sem repositorio de terceiros).
-# Fonte: https://github.com/VSCodium/vscodium/releases/tag/1.143.17232 (arquivo LICENSE: MIT).
-ARG CODIUM_VERSAO=1.143.17232
-ARG CODIUM_SHA256_AARCH64=d8577b91499510db932ebece29953ecc55ab94e248923eabd8b20ca8dec16677
-ARG CODIUM_SHA256_X86_64=2e7a6ca072782a22f19deae29d9c6ded3b63c723565264c7d2ea38c295d14323
-RUN set -eu; arq=$(uname -m); \
-    case "$arq" in aarch64) esperado="$CODIUM_SHA256_AARCH64" ;; x86_64) esperado="$CODIUM_SHA256_X86_64" ;; *) echo "arquitetura sem pacote: $arq" >&2; exit 1 ;; esac; \
-    curl -fsSL -o /tmp/codium.rpm "https://github.com/VSCodium/vscodium/releases/download/${CODIUM_VERSAO}/codium-${CODIUM_VERSAO}-el8.${arq}.rpm"; \
-    echo "${esperado}  /tmp/codium.rpm" | sha256sum -c -; \
-    dnf install -y --setopt=install_weak_deps=False /tmp/codium.rpm; \
-    rm -f /tmp/codium.rpm; dnf clean all
-# Electron (VSCodium) com user namespaces fechados precisa do helper setuid, como o Chromium acima.
-RUN chmod 4755 /usr/share/codium/chrome-sandbox
-
-# Sem marketplace: remove extensionsGallery (Open VSX) do product.json. Extensoes so pelo catalogo da TI (T9 da spec).
-RUN python3 -c "import json;p='/usr/share/codium/resources/app/product.json';d=json.load(open(p));d.pop('extensionsGallery',None);json.dump(d,open(p,'w'),indent=2)"
+# VSCodium NAO esta nesta imagem: e modulo opcional (workstation/modulos/vscodium, ADR estacao/vscodium-modulo-opcional).
+# O editor padrao da Workstation e o Kate. Numa imagem bootc o modulo entra pelo Containerfile do tenant, numa camada propria
+# (Containerfile.vscodium) sobre esta imagem, e nunca por instalacao em runtime.
 
 COPY workstation/rootfs/ /
 # O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.

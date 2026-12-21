@@ -28,6 +28,21 @@ class TestCatalogoPerfis(unittest.TestCase):
             for m in p.get("modulos", []):
                 self.assertIn(m, mods, f"{slug} usa modulo inexistente {m}")
 
+    def test_vscodium_e_modulo_opcional_fora_de_todo_perfil(self):
+        """estacao/vscodium-modulo-opcional: a TI liga por modulos_extra; nenhum perfil o traz por padrao."""
+        self.assertTrue(self.cat["modulos"]["vscodium"].get("opcional"))
+        for slug, p in self.cat["perfis"].items():
+            for m, d in self.cat["modulos"].items():
+                if d.get("opcional"):
+                    self.assertNotIn(m, p.get("modulos", []), f"{slug} traz o modulo opcional {m}")
+
+    def test_validador_recusa_perfil_com_modulo_opcional(self):
+        import validar
+        doc = copy.deepcopy(self.cat)
+        doc["perfis"]["desenvolvimento"]["modulos"].append("vscodium")
+        erros = validar.regras_entre_campos(doc)
+        self.assertTrue(any("opcional" in e for e in erros), erros)
+
     def test_lite_respeita_hardware(self):
         for slug, p in self.cat["perfis"].items():
             if p.get("edicao_preferida") == "lite":

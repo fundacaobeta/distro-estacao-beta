@@ -44,22 +44,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers mesa-va-drivers libegl1 libgbm1 mesa-utils \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# VSCodium (MIT) nao esta no Debian: .deb do release oficial, com sha256 fixado por arquitetura (sem repositorio de terceiros).
-# Fonte: https://github.com/VSCodium/vscodium/releases/tag/1.143.17232 (arquivo LICENSE: MIT).
-ARG CODIUM_VERSAO=1.143.17232
-ARG CODIUM_SHA256_ARM64=7b0c60ea1592287d44669a63ac09092790f05bbd119e3bccc3f94d7722dcef79
-ARG CODIUM_SHA256_AMD64=988330df203f4d2dbfb9ee0052a0356a27af7c0a2a7ff606424c531ae4a7b538
-RUN set -eu; arq=$(dpkg --print-architecture); \
-    case "$arq" in arm64) esperado="$CODIUM_SHA256_ARM64" ;; amd64) esperado="$CODIUM_SHA256_AMD64" ;; *) echo "arquitetura sem pacote: $arq" >&2; exit 1 ;; esac; \
-    apt-get update && apt-get install -y --no-install-recommends ca-certificates curl; \
-    curl -fsSL -o /tmp/codium.deb "https://github.com/VSCodium/vscodium/releases/download/${CODIUM_VERSAO}/codium_${CODIUM_VERSAO}_${arq}.deb"; \
-    echo "${esperado}  /tmp/codium.deb" | sha256sum -c -; \
-    apt-get install -y --no-install-recommends /tmp/codium.deb; \
-    rm -f /tmp/codium.deb; apt-get purge -y curl; apt-get autoremove -y; \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Sem marketplace: remove extensionsGallery (Open VSX) do product.json. Extensoes so pelo catalogo da TI (T9 da spec).
-RUN python3 -c "import json;p='/usr/share/codium/resources/app/product.json';d=json.load(open(p));d.pop('extensionsGallery',None);json.dump(d,open(p,'w'),indent=2)"
+# VSCodium NAO esta nesta imagem: e modulo opcional (workstation/modulos/vscodium, ADR estacao/vscodium-modulo-opcional).
+# O editor padrao da Workstation e o Kate; a TI liga o VSCodium por maquina ou por tenant, numa camada propria sobre esta imagem.
 
 COPY workstation/rootfs/ /
 # O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.

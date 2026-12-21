@@ -12,16 +12,17 @@ Definir a Workstation como edição de imagem própria sobre o desktop da Comum,
 
 - **R1. Base e desktop.** A Workstation usa o Plasma da Comum. Não entra ambiente gráfico novo, e o limite de dois ambientes (D33, `estacao/edicoes-lite-comum-escolar`) continua valendo.
 - **R2. Piso.** Mínimo de 16 GB de RAM e GPU com aceleração 3D. Dedicada para `engenharia-cad`, `geoprocessamento` e `audiovisual`; a integrada basta para `desenvolvimento`, como está no catálogo. O instalador avisa, sem bloquear, quando a máquina não atende (comportamento atual do aviso `ram_abaixo_do_perfil`).
-- **R3. Pacotes.** FreeCAD, LibreCAD, QGIS, Blender, Kdenlive, Inkscape, GIMP, git, podman, bubblewrap, ferramentas de compilação, Kate e VSCodium. Cada licença conferida na fonte (plano, seção 2). Nenhum pacote do driver proprietário da NVIDIA.
+- **R3. Pacotes.** FreeCAD, LibreCAD, QGIS, Blender, Kdenlive, Inkscape, GIMP, git, podman, bubblewrap, ferramentas de compilação e Kate (o editor padrão). O VSCodium **não** faz parte da camada Workstation: é o módulo opcional `vscodium` (R13). Cada licença conferida na fonte (plano, seção 2). Nenhum pacote do driver proprietário da NVIDIA.
 - **R4. Camadas.** A imagem parte da Comum (mesmos digests, mesma camada comum) e acrescenta a Workstation em camada própria. O verificador da camada comum continua passando e a Workstation tem verificador próprio.
-- **R5. Trava de execução do VSCodium.** O Electron do VSCodium usa o helper `chrome-sandbox` setuid enquanto os namespaces de usuário estão fechados, como o Chromium.
+- **R5. Trava de execução do VSCodium (quando o módulo está presente).** O Electron do VSCodium usa o helper `chrome-sandbox` setuid enquanto os namespaces de usuário estão fechados, como o Chromium. O instalador do módulo confere o bit e o `verificar-workstation` o exige só se o módulo estiver na imagem.
 - **R6. GPU.** Mesa livre por padrão. O driver proprietário da NVIDIA só entra por exceção por perfil, instalado pela TI, com medição, responsável, versão, sha256 e data de revisão (`estacao/workstation-driver-nvidia`). Decisão do dono.
 - **R7. Namespaces de usuário.** Só com `perfil=desenvolvimento`, com auditoria. A Workstation instalada com `--userns permitir` para outro perfil é recusada.
 - **R8. Execução.** `/home`, `/tmp`, `/var/tmp`, `/dev/shm` e `/run/user` continuam negados ao fapolicyd e `noexec`. O perfil `desenvolvimento` tem uma única área com execução, `/srv/dev`, auditada, `nosuid,nodev`. Toolchains da TI ficam em `/opt/beta-toolchains` ou entram por arquivo de confiança com sha256.
 - **R9. USB.** Armazenamento somente leitura por padrão (D23). A escrita por exceção da TI tem teto de prazo por perfil (propostos: `engenharia-cad` 30 dias, `geoprocessamento` 30, `audiovisual` 90, `desenvolvimento` 7, demais 30). O USBGuard da Workstation é o da Comum (áudio, impressora, câmera e armazenamento de classe 08 pura, depois dos `reject`).
 - **R10. O que não muda.** O navegador gerenciado (Chromium, mesmas políticas da Comum) e o escritório só ArtCraft (`aplicativos/escritorio-somente-artcraft`). Nenhuma instalação pelo usuário (`estacao/nenhuma-instalacao-sem-ti`): extensões do VSCodium só do catálogo da TI.
 - **R11. Perfis.** Os quatro perfis preferem `workstation`, e o esquema do tenant aceita a edição. O tenant que não a lista em `edicoes.permitidas` recebe erro de composição ao usar um desses perfis.
-- **R12. Custo zero.** Nenhum componente com licença paga. O VSCodium é MIT, vem do release oficial com sha256 fixado e não de repositório de terceiros.
+- **R12. Custo zero.** Nenhum componente com licença paga. O VSCodium (módulo opcional) é MIT, vem do release oficial com sha256 fixado e não de repositório de terceiros.
+- **R13. VSCodium é módulo opcional** (`estacao/vscodium-modulo-opcional`, decisão do dono de 18/12/2026). Os desenvolvedores usam o Orca e não o VS Code, mas algumas máquinas precisam do VSCodium. Por isso o módulo `vscodium` existe no catálogo (`config/nucleo/perfis.yaml`, `opcional: true`), nenhum perfil o traz por padrão (nem `desenvolvimento`) e a TI o liga por máquina ou por tenant em `modulos_extra`. Na imagem ele é uma camada própria sobre a Workstation (`estacao/imagens/workstation/modulos/vscodium/`), que em imagem imutável (bootc) entra pelo Containerfile do tenant e não por instalação em runtime. Sem marketplace (`extensionsGallery` removido), extensões só do catálogo da TI (T9).
 
 ## 4. Critérios de aceite
 
@@ -54,7 +55,8 @@ Definir a Workstation como edição de imagem própria sobre o desktop da Comum,
 - O dono aceita a regra de GPU (Mesa por padrão, NVIDIA proprietária só por exceção com medição)?
 - O dono libera `/srv/dev` e os namespaces de usuário no perfil `desenvolvimento`, com auditoria, ou prefere manter o desenvolvimento só em máquina separada da rede?
 - Os tetos de prazo de escrita em USB (30, 30, 90, 7 dias) servem?
-- VSCodium (binário de terceiros fixado por sha256) ou só Kate e KDevelop, que vêm do repositório da base?
+- ~~VSCodium ou só Kate e KDevelop?~~ Respondida em 18/12/2026: Kate é o editor padrão e o VSCodium é módulo opcional (R13, `estacao/vscodium-modulo-opcional`).
+- O Orca (orquestrador de agentes e worktrees que os desenvolvedores usam) entra nas máquinas de desenvolvimento? Hoje **não** está na imagem e nada dele foi instalado. Antes de qualquer resposta é preciso conferir a licença e o custo zero (`produto/custo-zero-de-licenca`) na fonte, o que ainda não foi feito.
 - Quem desenvolve para web precisa de DevTools no Chromium?
 - Se a base escolhida for AlmaLinux 10, os seis aplicativos que faltam nos repositórios vêm de onde?
 - `ti-suporte`, `dados-bi`, `hospital-imagem` e `seguranca-cftv` também pedem 16 GB. Eles continuam na Comum?

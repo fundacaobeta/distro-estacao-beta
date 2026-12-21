@@ -35,6 +35,8 @@ def validar_manifesto(m, catalogo):
     for mod in c["modulos"]:
         if mod not in catalogo.modulos:
             erros.append("catalogo: modulo %r nao existe" % mod)
+    for mod in sorted(set(p["modulos"]) & set(catalogo.opcionais())):
+        erros.append("catalogo: modulo opcional %r nao pode ser padrao do perfil %s (so por modulos_extra)" % (mod, p["id"]))
     if not set(p["modulos"]) <= set(c["modulos"]):
         erros.append("coerencia: modulos do perfil ausentes de configuracao.modulos")
     if set(c["modulos_sugeridos"]) & set(c["modulos"]):

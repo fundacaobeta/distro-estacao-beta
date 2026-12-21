@@ -4,6 +4,7 @@
 #   familia, esferas (municipal|estadual|federal), edicao_preferida (lite|comum|escolar|workstation),
 #   ram_min_gb, gpu (nenhuma|integrada|dedicada), sessao (pessoal|compartilhada|efemera|quiosque),
 #   dados (comum|sensivel|sigiloso), rede (padrao|restrita|isolada), suporte_24x7, modulos, apps.
+# Campo de modulo: opcional (true = a TI liga por maquina ou por tenant, em modulos_extra; nenhum perfil o traz por padrao).
 # Apps são ids do catálogo (aplicativos/beta-apps-artcraft). Todos livres; os marcados "a-avaliar"
 # entram só depois da conferência de licença e do teste de laboratório.
 
@@ -35,6 +36,7 @@ modulos:
   wine-legado:          { descricao: "Aplicativo Windows homologado no Wine (compat-db)." }
   ferramentas-ti:       { descricao: "Ferramentas de administracao e suporte, com elevacao auditada." }
   desenvolvimento:      { descricao: "Ferramentas de desenvolvimento em conteiner, com excecao controlada as travas." }
+  vscodium:             { descricao: "Editor VSCodium (MIT), sem marketplace de extensoes; opcional, ligado pela TI por maquina ou por tenant, inclusive no perfil desenvolvimento.", opcional: true }
 
 perfis:
   # ---- Administracao e gestao ----

@@ -6,7 +6,8 @@
 imagem da base (estacao/base-e-build)
   └─ camada comum (estacao/imagens/comum/rootfs: noexec, polkit, Flatpak ausente)
        └─ Plasma + Chromium + fontes + fapolicyd + USBGuard      = Containerfile.comum
-            └─ camada Workstation (aplicativos, Mesa, podman, VSCodium, auditd)  = Containerfile.workstation
+            └─ camada Workstation (aplicativos, Mesa, podman, Kate, auditd)  = Containerfile.workstation
+            └─ módulo opcional vscodium (camada própria, só se a TI ligar) = workstation/modulos/vscodium/Containerfile.vscodium
 perfil (engenharia-cad | geoprocessamento | audiovisual | desenvolvimento) = política aplicada na instalação
 ```
 
@@ -30,7 +31,7 @@ perfil (engenharia-cad | geoprocessamento | audiovisual | desenvolvimento) = pol
 | git | Controle de versão | GPL-2.0 | `COPYING` do repositório git/git |
 | podman | Contêineres rootless | Apache-2.0 | `LICENSE` do repositório containers/podman |
 | bubblewrap | Sandbox | LGPL-2.1 | `LICENSE` do repositório containers/bubblewrap |
-| VSCodium 1.143.17232 | Editor de código | MIT | `LICENSE` do repositório VSCodium/vscodium. Binário do release oficial, sha256 fixado. O marketplace e a telemetria da Microsoft não fazem parte dele |
+| VSCodium 1.143.17232 | Editor de código | MIT | `LICENSE` do repositório VSCodium/vscodium. Módulo opcional (R13), fora da camada Workstation. Binário do release oficial, sha256 fixado. O marketplace e a telemetria da Microsoft não fazem parte dele |
 | Mesa (nouveau, NVK, radeonsi, Intel) | GPU livre | MIT | docs.mesa3d.org/license |
 | Driver NVIDIA proprietário | Fora da imagem | Proprietária, gratuita, fora de `main` no Debian | Debian (sources.debian.org, área non-free). Texto da licença NVIDIA não lido nesta rodada: **não verificado** |
 
@@ -48,7 +49,7 @@ Os pacotes Debian vêm de `main`, o que o apt mostrou ao resolver todos sem habi
 - **Exceção por perfil, não por edição.** Três dos quatro perfis não precisam de nenhuma exceção a trava de execução. O desenvolvimento é o único que compila.
 - **`/srv/dev` em vez de afrouxar `/home`.** `/home` continua `noexec`. Caches de cargo, go e npm vão para `/srv/dev/<usuário>` por `profile.d`.
 - **Teto de prazo no auxiliar existente.** Mudar o auxiliar com uma checagem opcional evita um segundo caminho para a escrita em USB.
-- **VSCodium com sha256 fixado.** Repositório apt ou rpm de terceiros trocaria o pacote sem aviso. O .deb e o .rpm do release têm sha256 por arquitetura nos `ARG` do Containerfile.
+- **VSCodium com sha256 fixado.** Repositório apt ou rpm de terceiros trocaria o pacote sem aviso. O .deb e o .rpm do release têm sha256 por arquitetura no `instalar-vscodium.sh` do módulo. Em imagem bootc o módulo entra pelo Containerfile do tenant (camada `Containerfile.vscodium` sobre a Workstation), nunca por instalação em runtime.
 - **Mesa só.** `estacao/workstation-driver-nvidia`.
 
 ## 5. Riscos

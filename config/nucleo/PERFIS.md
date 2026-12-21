@@ -4,7 +4,7 @@ Arquivo gerado por `config/ferramentas/gerar_doc_perfis.py` a partir de `perfis.
 
 O instalador pergunta o uso da máquina e aplica o **perfil** ([estacao/instalador-pergunta-o-uso](../../docs/adr/estacao/instalador-pergunta-o-uso.md)). Os **módulos** somam periféricos, apps e regras ao perfil. Uma prefeitura pode criar perfis próprios no `tenant.yaml`, mas não pode afrouxar as travas do núcleo.
 
-**Total:** 39 perfis e 27 módulos. **Esferas:** M = municipal, E = estadual e F = federal.
+**Total:** 39 perfis e 28 módulos. **Esferas:** M = municipal, E = estadual e F = federal.
 
 ## Administração e gestão
 
@@ -126,3 +126,4 @@ O instalador pergunta o uso da máquina e aplica o **perfil** ([estacao/instalad
 | `wine-legado` | Aplicativo Windows homologado no Wine (compat-db). | 1 |
 | `ferramentas-ti` | Ferramentas de administracao e suporte, com elevacao auditada. | 1 |
 | `desenvolvimento` | Ferramentas de desenvolvimento em conteiner, com excecao controlada as travas. | 1 |
+| `vscodium` | Editor VSCodium (MIT), sem marketplace de extensoes; opcional, ligado pela TI por maquina ou por tenant, inclusive no perfil desenvolvimento. | 0 |

@@ -16,7 +16,7 @@
 ## Fase 2: políticas
 
 - [x] T8 Exceções por perfil em `estacao/politicas/desktop/workstation/`, com `instalar.sh --edicao workstation --perfil` e `testes/test_workstation.py`. Resultado: invariantes I1 a I5 verdes e mutações em `ferramentas/avaliacao/mutacao/baterias.json`.
-- [ ] T9 Implementar o catálogo de extensões do VSCodium (marketplace desligado, extensões da TI). Resultado: `product.json` e teste.
+- [ ] T9 Catálogo de extensões do VSCodium, agora no módulo opcional `vscodium`. Marketplace desligado: feito (o `instalar-vscodium.sh` remove `extensionsGallery` do `product.json` e o `verificar-workstation` confere, com teste estático em `estacao/imagens/testar.sh`). Falta o catálogo de extensões da TI (extensões entregues por arquivo com sha256, sem marketplace). Resultado: lista versionada e teste.
 - [ ] T10 [humano] Aprovar os tetos de prazo de USB e a liberação de `/srv/dev`. Resultado: comentário "Decisão do dono" na #21.
 - [ ] T11 Testar em contêiner privilegiado e em VM: `podman run` rootless, `bwrap`, binário em `/srv/dev` e negação em `/home` (CA8). Resultado: log.
 
@@ -25,4 +25,6 @@
 - [ ] T12 Ensinar o motor de decisão do instalador a escolher `workstation` pelo perfil e pelo hardware (16 GB e GPU), com o esquema `beta.instalacao.v1`. Resultado: teste na `estacao/instalador/decisao`. Hoje o motor trata `workstation` como preferência desconhecida e escolhe Comum ou Lite.
 - [ ] T13 [humano] Medir nouveau/NVK contra o driver proprietário em máquina real (CA10) e decidir a exceção. Resultado: comentário "Decisão do dono" na #21 e ADR atualizada.
 - [ ] T14 [humano] RAM em repouso e login da Workstation em máquina real de 16 GB (CA9). Resultado: linha no laboratório.
+- [x] T16 Tornar o VSCodium módulo opcional (R13, decisão do dono de 18/12/2026): módulo `vscodium` no catálogo, aceito em `modulos_extra` pelo instalador, fora das três Containerfile.workstation, instalável por `estacao/imagens/workstation/modulos/vscodium/`. Resultado: `make test-config`, `make test-estacao` e a seção de 20/12/2026 do `ESTUDO.md`.
+- [ ] T17 [humano] Responder se o Orca entra nas máquinas de desenvolvimento. Antes, conferir licença e custo zero na fonte (não feito). Resultado: comentário "Decisão do dono" na #21.
 - [ ] T15 Adicionar `workstation` ao ROADMAP e as três ADRs ao índice `docs/adr/README.md`. Resultado: `ferramentas/docs/validar.py` sem erro.

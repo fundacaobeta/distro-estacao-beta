@@ -1,0 +1,19 @@
+# Estacao Beta, modulo opcional vscodium (ADR estacao/vscodium-modulo-opcional): camada propria SOBRE a imagem Workstation.
+# E o jeito de o modulo entrar numa maquina de imagem imutavel (bootc): a TI o liga no Containerfile do tenant, que
+# parte da Workstation e acrescenta esta camada. Nada e instalado em runtime (estacao/nenhuma-instalacao-sem-ti).
+# Contexto de build: o diretorio imagens/ (use: -f workstation/modulos/vscodium/Containerfile.vscodium .)
+# Exemplo (teste na Debian, que nao e bootc):
+#   docker build --build-arg BASE_WORKSTATION=beta-proto/debian-workstation:base \
+#     -f workstation/modulos/vscodium/Containerfile.vscodium -t beta-proto/debian-workstation-vscodium:base .
+# Exemplo (bootc, no repositorio do tenant): BASE_WORKSTATION=<registro>/estacao-beta-fedora-bootc:workstation.
+ARG BASE_WORKSTATION=beta-proto/debian-workstation:base
+FROM ${BASE_WORKSTATION}
+
+COPY workstation/modulos/vscodium/instalar-vscodium.sh /usr/libexec/beta/instalar-vscodium.sh
+RUN sh /usr/libexec/beta/instalar-vscodium.sh
+
+# O verificador da Workstation passa a exigir os itens do VSCodium porque o modulo marcou a presenca.
+# BETA_WS_AUSENTES_CONHECIDOS: repetir aqui o que a base Workstation ja declara (ex.: freecad no Fedora aarch64).
+ARG BETA_WS_AUSENTES_CONHECIDOS=""
+RUN BETA_WS_AUSENTES_CONHECIDOS="${BETA_WS_AUSENTES_CONHECIDOS}" /usr/libexec/beta/verificar-workstation
+# Em imagem bootc, acrescente na camada do tenant:  RUN bootc container lint
