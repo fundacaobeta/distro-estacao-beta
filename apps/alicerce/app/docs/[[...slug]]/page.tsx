@@ -35,7 +35,7 @@ export async function generateMetadata(props: PageProps) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
-  const url = `/tecnico${params.slug?.length ? `/${params.slug.join('/')}` : ''}`;
+  const url = `/docs${params.slug?.length ? `/${params.slug.join('/')}` : ''}`;
   return {
     title: page.data.title,
     description: page.data.description,

@@ -4,24 +4,24 @@ description: O que cada parte do Alicerce faz e como se liga à Estação Beta.
 icon: Blocks
 ---
 
-Cada peça é **opcional por prefeitura**. Uma prefeitura que já tem Microsoft 365 ou Google, por exemplo, mantém o que usa ([decisão `servidores/workspace-na-versao-1`](/tecnico/decisoes/servidores/workspace-na-versao-1)).
+Cada peça é **opcional por prefeitura**. Uma prefeitura que já tem Microsoft 365 ou Google, por exemplo, mantém o que usa ([decisão `servidores/workspace-na-versao-1`](/docs/especificacoes/decisoes/servidores/workspace-na-versao-1)).
 
 | Peça | Para que serve | Como se liga à Estação | Onde ler |
 |---|---|---|---|
-| Diretório e Keycloak | Cadastro de pessoas e login único (SSO) | A estação entra no domínio e valida o login pelo diretório, com cache para trabalhar sem rede | [Identidade](/tecnico/identidade) |
-| BETA Agente | Programa pequeno em Rust que envia inventário, saúde e conformidade | Roda na estação (Linux, Windows e macOS) | [Gestão](/tecnico/gestao) |
-| BETA Control (Fleet Free) | Painel de gestão das máquinas | Recebe os dados do agente | [Gestão](/tecnico/gestao) |
-| Repositório do tenant | Configuração como código de cada prefeitura, em pacote assinado | A estação busca e aplica o pacote | [Gestão](/tecnico/gestao) |
-| Dokploy (núcleo) | Hospeda aplicações em contêiner | Serve sistemas que a estação acessa | [Servidores](/tecnico/servidores) |
-| BETA Workspace | E-mail, arquivos, vídeo e chat (Stalwart, Nextcloud, Jitsi) | Acessado pelo navegador e pelo cliente de e-mail | [Servidores](/tecnico/servidores) |
-| Vaultwarden | Cofre de senhas compatível com o Bitwarden | Extensão do Bitwarden no navegador da estação | [Servidores](/tecnico/servidores) |
-| DNS com Blocky | Resolução de nomes com filtro por grupo | A estação usa o DNS do tenant | [Servidores](/tecnico/servidores) |
-| Wazuh 5 e CrowdSec | Detecção e resposta | Agente do Wazuh na estação, quando a edição o inclui | [Segurança](/tecnico/seguranca) |
-| ClamAV | Antivírus nos pontos de passagem (arquivos, e-mail, pendrive) | A varredura usa o servidor do tenant | [Segurança](/tecnico/seguranca) |
-| Cadeia de software | Assinatura e verificação de pacotes e imagens | O desenho prevê que pacotes e imagens cheguem assinados à estação | [Segurança](/tecnico/seguranca) |
+| Diretório e Keycloak | Cadastro de pessoas e login único (SSO) | A estação entra no domínio e valida o login pelo diretório, com cache para trabalhar sem rede | [Identidade](/docs/especificacoes/identidade) |
+| BETA Agente | Programa pequeno em Rust que envia inventário, saúde e conformidade | Roda na estação (Linux, Windows e macOS) | [Gestão](/docs/especificacoes/gestao) |
+| BETA Control (Fleet Free) | Painel de gestão das máquinas | Recebe os dados do agente | [Gestão](/docs/especificacoes/gestao) |
+| Repositório do tenant | Configuração como código de cada prefeitura, em pacote assinado | A estação busca e aplica o pacote | [Gestão](/docs/especificacoes/gestao) |
+| Dokploy (núcleo) | Hospeda aplicações em contêiner | Serve sistemas que a estação acessa | [Servidores](/docs/especificacoes/servidores) |
+| BETA Workspace | E-mail, arquivos, vídeo e chat (Stalwart, Nextcloud, Jitsi) | Acessado pelo navegador e pelo cliente de e-mail | [Servidores](/docs/especificacoes/servidores) |
+| Vaultwarden | Cofre de senhas compatível com o Bitwarden | Extensão do Bitwarden no navegador da estação | [Servidores](/docs/especificacoes/servidores) |
+| DNS com Blocky | Resolução de nomes com filtro por grupo | A estação usa o DNS do tenant | [Servidores](/docs/especificacoes/servidores) |
+| Wazuh 5 e CrowdSec | Detecção e resposta | Agente do Wazuh na estação, quando a edição o inclui | [Segurança](/docs/especificacoes/seguranca) |
+| ClamAV | Antivírus nos pontos de passagem (arquivos, e-mail, pendrive) | A varredura usa o servidor do tenant | [Segurança](/docs/especificacoes/seguranca) |
+| Cadeia de software | Assinatura e verificação de pacotes e imagens | O desenho prevê que pacotes e imagens cheguem assinados à estação | [Segurança](/docs/especificacoes/seguranca) |
 
-O nível de prova de cada uma está em [estado do projeto](/tecnico/estado).
+O nível de prova de cada uma está em [estado do projeto](/docs/especificacoes/estado).
 
 ## Quem manda em quê
 
-A **Fundação Beta** mantém o núcleo e **não recebe dado individual**: só contagens agregadas por tenant, como a versão do núcleo e o número de máquinas por edição ([decisão `gestao/telemetria-agregada-para-a-fundacao`](/tecnico/decisoes/gestao/telemetria-agregada-para-a-fundacao), Aceito (delegado)). Cada prefeitura é um **tenant**, com o próprio repositório de configuração e os próprios dados.
+A **Fundação Beta** mantém o núcleo e **não recebe dado individual**: só contagens agregadas por tenant, como a versão do núcleo e o número de máquinas por edição ([decisão `gestao/telemetria-agregada-para-a-fundacao`](/docs/especificacoes/decisoes/gestao/telemetria-agregada-para-a-fundacao), Aceito (delegado)). Cada prefeitura é um **tenant**, com o próprio repositório de configuração e os próprios dados.

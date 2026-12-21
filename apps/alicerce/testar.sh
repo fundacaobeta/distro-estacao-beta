@@ -11,7 +11,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 node scripts/sync-content.mjs
-echo "ok sync: content/tecnico, content/produto, lib/alicerce-data.json e lib/versao.json gerados"
+echo "ok sync: content/docs, content/produto, lib/alicerce-data.json e lib/versao.json gerados"
 
 node --test "test/*.test.mjs"
 echo "ok testes de conteúdo e de código"

@@ -8,7 +8,7 @@ import { sincroniza } from '../scripts/sync-content.mjs';
 
 const APP = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const REPO = resolve(APP, '..', '..');
-const CONTEUDO = join(APP, 'content', 'tecnico');
+const CONTEUDO = join(APP, 'content', 'docs');
 const PRODUTO = join(APP, 'content', 'produto');
 const DOMINIOS = ['identidade', 'gestao', 'servidores', 'seguranca'];
 
@@ -32,7 +32,7 @@ before(() => {
 
 describe('sync', () => {
   it('gera as páginas de início e de cada frente', () => {
-    for (const rel of ['index.mdx', 'inicio/index.mdx', 'inicio/arquitetura.mdx', 'inicio/baixar.mdx', 'estado/index.mdx', 'contribuir/index.mdx', 'decisoes/index.mdx', ...DOMINIOS.map((d) => `${d}/index.mdx`)]) {
+    for (const rel of ['index.mdx', 'comecar/index.mdx', 'comecar/testar.mdx', 'conceitos/arquitetura.mdx', 'guias/index.mdx', 'guias/baixar.mdx', 'guias/contribuir.mdx', 'referencia/index.mdx', 'estudos/index.mdx', 'especificacoes/index.mdx', 'especificacoes/estado.mdx', 'especificacoes/decisoes/index.mdx', ...DOMINIOS.map((d) => `especificacoes/${d}/index.mdx`)]) {
       assert.ok(existsSync(join(CONTEUDO, rel)), `falta ${rel}`);
     }
   });
@@ -43,7 +43,7 @@ describe('sync', () => {
       for (const f of readdirSync(join(REPO, 'docs/specs', d), { withFileTypes: true }).filter((e) => e.isDirectory())) {
         esperadas += 1;
         for (const nome of ['index.md', 'plano.md', 'tarefas.md']) {
-          assert.ok(existsSync(join(CONTEUDO, d, f.name, nome)), `falta ${d}/${f.name}/${nome}`);
+          assert.ok(existsSync(join(CONTEUDO, 'especificacoes', d, f.name, nome)), `falta ${d}/${f.name}/${nome}`);
         }
       }
     }
@@ -58,7 +58,7 @@ describe('sync', () => {
       assert.equal(geradas.length, fontes.length, `ADRs de ${d}`);
       for (const a of geradas) {
         assert.ok(a.status && a.status !== 'Sem status', `ADR sem status: ${a.slug}`);
-        assert.ok(existsSync(join(CONTEUDO, 'decisoes', d, `${a.slug}.md`)));
+        assert.ok(existsSync(join(CONTEUDO, 'especificacoes', 'decisoes', d, `${a.slug}.md`)));
       }
     }
   });
@@ -67,7 +67,7 @@ describe('sync', () => {
     const propostas = dados.adrs.filter((a) => a.classe === 'proposto');
     assert.ok(propostas.length >= 1, 'o teste espera ao menos uma proposta no repositório');
     for (const a of propostas) {
-      const md = readFileSync(join(CONTEUDO, 'decisoes', a.dominio, `${a.slug}.md`), 'utf8');
+      const md = readFileSync(join(CONTEUDO, 'especificacoes', 'decisoes', a.dominio, `${a.slug}.md`), 'utf8');
       assert.match(md.split('\n')[1], /\(proposta\)/, a.slug);
     }
   });
@@ -98,7 +98,7 @@ describe('links internos', () => {
     const r = new Set(['/', '/privacidade']);
     for (const p of paginas()) {
       const rel = relative(CONTEUDO, p).replace(/\.(md|mdx)$/, '').split('\\').join('/');
-      r.add(rel === 'index' ? '/tecnico' : rel.endsWith('/index') ? `/tecnico/${rel.slice(0, -6)}` : `/tecnico/${rel}`);
+      r.add(rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`);
     }
     for (const p of paginasProduto()) r.add(`/${relative(PRODUTO, p).replace(/\.mdx$/, '')}`);
     return r;
@@ -134,7 +134,7 @@ describe('links internos', () => {
       const t = readFileSync(f, 'utf8');
       for (const m of t.matchAll(/(?:href|url)[=:]\s*[{]?['"](\/[^'"#?]*)/g)) {
         const a = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1];
-        if (['/tecnico/decisoes'].includes(a) || existentes.has(a)) continue;
+        if ([].includes(a) || existentes.has(a)) continue;
         quebrados.push(`${relative(APP, f)} -> ${m[1]}`);
       }
     }
@@ -177,7 +177,7 @@ describe('texto do site', () => {
   });
 
   it('a página Baixar não publica link de imagem nem de pendrive', () => {
-    const t = readFileSync(join(CONTEUDO, 'inicio/baixar.mdx'), 'utf8');
+    const t = readFileSync(join(CONTEUDO, 'guias/baixar.mdx'), 'utf8');
     assert.doesNotMatch(t, /\.(iso|img|qcow2|raw\.xz)\b|releases\/download/i);
     assert.match(t, /minisign/);
   });
@@ -187,28 +187,38 @@ describe('estrutura de produto', () => {
   const menu = JSON.parse(readFileSync(join(APP, 'lib/menu.json'), 'utf8'));
   const produto = () => lerTudo(paginasProduto());
 
-  it('o menu principal não contém ADR nem spec e não aponta para a documentação técnica', () => {
-    assert.ok(menu.length >= 8);
-    for (const m of menu) {
-      assert.doesNotMatch(`${m.texto} ${m.curto} ${m.url}`, /\b(ADRs?|specs?|decis[õo]es)\b/i, m.texto);
-      assert.doesNotMatch(m.url, /^\/tecnico/);
-    }
+  it('o menu principal tem a Documentação apontando para /docs e não lista ADR nem spec', () => {
+    assert.ok(menu.length >= 9);
+    for (const m of menu) assert.doesNotMatch(`${m.texto} ${m.curto}`, /\b(ADRs?|specs?|decis[õo]es)\b/i, m.texto);
+    const doc = menu.find((m) => m.texto === 'Documentação');
+    assert.ok(doc, 'falta Documentação no menu');
+    assert.equal(doc.url, '/docs');
+    assert.ok(menu.every((m) => m.url === '/docs' || !m.url.startsWith('/docs')));
     const nomes = menu.map((m) => m.texto).join('|');
     for (const esperado of ['O produto', 'Como funciona', 'Testar', 'Estado e roteiro', 'Perguntas', 'Participar']) assert.match(nomes, new RegExp(esperado));
   });
 
-  it('todo item do menu tem página, e /tecnico existe fora do menu, no rodapé', () => {
-    for (const m of menu) assert.ok(existsSync(join(PRODUTO, `${m.url.slice(1)}.mdx`)), m.url);
+  it('todo item do menu tem página, e /docs existe e está no cabeçalho e no rodapé', () => {
+    for (const m of menu.filter((x) => x.url !== '/docs')) assert.ok(existsSync(join(PRODUTO, `${m.url.slice(1)}.mdx`)), m.url);
     assert.ok(existsSync(join(CONTEUDO, 'index.mdx')));
-    assert.ok(existsSync(join(APP, 'app/tecnico/[[...slug]]/page.tsx')));
-    assert.match(readFileSync(join(APP, 'components/SiteFooter.tsx'), 'utf8'), /href="\/tecnico"/);
-    assert.match(readFileSync(join(CONTEUDO, 'index.mdx'), 'utf8'), /Documentação técnica/);
-    assert.match(readFileSync(join(PRODUTO, 'estado.mdx'), 'utf8'), /\(\/tecnico/);
+    assert.ok(existsSync(join(APP, 'app/docs/[[...slug]]/page.tsx')));
+    assert.ok(!existsSync(join(APP, 'app/tecnico')));
+    assert.match(readFileSync(join(APP, 'components/SiteFooter.tsx'), 'utf8'), /menu\.map/);
+    assert.match(readFileSync(join(APP, 'lib/layout.shared.tsx'), 'utf8'), /menu\.map/);
+    assert.match(readFileSync(join(PRODUTO, 'estado.mdx'), 'utf8'), /\(\/docs/);
+  });
+
+  it('/tecnico redireciona para /docs, com os caminhos antigos mapeados', async () => {
+    const { REDIRECIONAMENTOS } = await import('../next.config.mjs');
+    const mapa = new Map(REDIRECIONAMENTOS);
+    assert.equal(mapa.get('/tecnico'), '/docs');
+    assert.equal(mapa.get('/tecnico/estado'), '/docs/especificacoes/estado');
+    for (const [, destino] of REDIRECIONAMENTOS) assert.match(destino, /^\/docs/);
   });
 
   it('o código do menu não lista specs nem ADRs', () => {
     const t = readFileSync(join(APP, 'lib/layout.shared.tsx'), 'utf8');
-    assert.doesNotMatch(t, /\/tecnico|\/docs/);
+    assert.doesNotMatch(t, /\/tecnico|\/docs\/(especificacoes|decisoes)/);
   });
 
   it('todo id de Lastro (spec, decisão e estudo) existe nos dados', () => {

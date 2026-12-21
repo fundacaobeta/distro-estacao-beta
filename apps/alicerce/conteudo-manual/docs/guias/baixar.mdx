@@ -12,10 +12,10 @@ Se você encontrar uma imagem ou um pendrive que diga ser da Estação Beta ou d
 
 ## Como a verificação vai funcionar
 
-O desenho está nas specs de [cadeia de software segura](/tecnico/seguranca/cadeia-de-software-segura) e de [configuração como código](/tecnico/gestao/configuracao-como-codigo). Em resumo:
+O desenho está nas specs de [cadeia de software segura](/docs/especificacoes/seguranca/cadeia-de-software-segura) e de [configuração como código](/docs/especificacoes/gestao/configuracao-como-codigo). Em resumo:
 
-1. Pacotes, ponteiros de canal e manifestos são assinados com **minisign** ([decisão `gestao/assinatura-minisign-e-segredos-age`](/tecnico/decisoes/gestao/assinatura-minisign-e-segredos-age)).
-2. Imagens de contêiner (OCI) são assinadas com **cosign** e chave própria, sem registro público de transparência ([decisão `seguranca/cosign-com-chave-propria-para-imagens-oci`](/tecnico/decisoes/seguranca/cosign-com-chave-propria-para-imagens-oci)).
+1. Pacotes, ponteiros de canal e manifestos são assinados com **minisign** ([decisão `gestao/assinatura-minisign-e-segredos-age`](/docs/especificacoes/decisoes/gestao/assinatura-minisign-e-segredos-age)).
+2. Imagens de contêiner (OCI) são assinadas com **cosign** e chave própria, sem registro público de transparência ([decisão `seguranca/cosign-com-chave-propria-para-imagens-oci`](/docs/especificacoes/decisoes/seguranca/cosign-com-chave-propria-para-imagens-oci)).
 3. Quem for instalar confere a assinatura com a chave pública publicada antes de usar o arquivo. Se a conferência falhar, não instale.
 
 Quando existir publicação, esta página trará a chave pública, o endereço oficial e os comandos de conferência. Até lá, o código-fonte e os laboratórios estão no [repositório](https://github.com/fundacaobeta/distro-estacao-beta).

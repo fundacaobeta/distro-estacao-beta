@@ -38,7 +38,7 @@ const publicos = [
   ['Gestor e secretário de administração', 'Entender o que o produto é, em que estágio está e o que ele não promete.', '/produto'],
   ['TI de prefeitura', 'Ver as peças, os portes e o que dá para testar hoje no laboratório.', '/pecas'],
   ['Escola e setores', 'O filtro de DNS tem um perfil mais restrito para a edição Escolar da Estação.', '/pecas'],
-  ['Integrador', 'Achar os contratos (tenant, telemetria) e os módulos OpenTofu na documentação técnica.', '/tecnico'],
+  ['Integrador', 'Achar os contratos (tenant, telemetria) e os módulos OpenTofu na documentação técnica.', '/docs'],
   ['Comunidade', 'Rodar os laboratórios, ler as decisões e abrir issue ou pull request.', '/participar']
 ];
 

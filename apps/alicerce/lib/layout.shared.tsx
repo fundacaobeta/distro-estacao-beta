@@ -15,7 +15,7 @@ function Marca() {
   );
 }
 
-/** O menu principal vem de lib/menu.json. Ele só tem páginas de produto: a documentação técnica fica fora dele (rodapé e página Estado). */
+/** O menu principal vem de lib/menu.json: páginas de produto e, por último, a Documentação (/docs). */
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
@@ -33,6 +33,7 @@ export function baseOptions(): BaseLayoutProps {
         active: 'url' as const,
         icon: createElement(icons[m.icone as keyof typeof icons])
       })),
+      // (a Documentação, em /docs, é o último item do menu e fica sempre visível no cabeçalho)
       { type: 'icon' as const, text: 'GitHub', label: 'GitHub', url: GITHUB, icon: <Github />, external: true }
     ]
   };

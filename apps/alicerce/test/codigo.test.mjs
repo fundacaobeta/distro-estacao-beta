@@ -56,7 +56,7 @@ describe('código do app', () => {
 
   it('o .gitignore cobre o que não deve ser versionado', () => {
     const g = readFileSync(join(APP, '.gitignore'), 'utf8');
-    for (const item of ['node_modules/', '.next/', '.open-next/', '.wrangler/', '.source/', 'content/tecnico/', 'content/produto/', '*.tsbuildinfo', '.dev.vars', '.env']) {
+    for (const item of ['node_modules/', '.next/', '.open-next/', '.wrangler/', '.source/', 'content/docs/', 'content/produto/', '*.tsbuildinfo', '.dev.vars', '.env']) {
       assert.ok(g.split('\n').includes(item), `falta ${item}`);
     }
   });

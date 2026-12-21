@@ -1,0 +1,27 @@
+---
+title: Testar no laboratório
+description: Os comandos mínimos para rodar os testes do Alicerce e subir uma peça em contêiner.
+icon: FlaskConical
+---
+
+Hoje o Alicerce se testa **no laboratório do repositório**. Não há imagem, instalador nem painel de demonstração. A explicação completa, com o que esperar de cada peça, está em [Testar](/testar). Aqui ficam só os comandos.
+
+<Callout type="aviso" title="Limite da prova">
+Os laboratórios foram feitos num Mac com Docker Desktop (arm64). Em outras máquinas não foram provados, e nada aqui serve para produção.
+</Callout>
+
+## 1. Clonar
+
+<Comandos>{`git clone https://github.com/fundacaobeta/distro-estacao-beta.git
+cd distro-estacao-beta`}</Comandos>
+
+## 2. Testes curtos, sem rede
+
+<Comandos>{`make test-alicerce
+make test-config`}</Comandos>
+
+## 3. Subir uma peça
+
+Cada peça tem o próprio roteiro de laboratório em contêiner. Os roteiros estão nos [guias](/docs/guias), e o nível de prova de cada uma em [Estado por spec](/docs/especificacoes/estado).
+
+Se algo falhar, abra uma issue com o resultado: veja [Como contribuir](/docs/guias/contribuir).

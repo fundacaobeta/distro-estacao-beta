@@ -1,5 +1,6 @@
-// Gera content/tecnico/** (documentação técnica: Markdown, MDX e meta.json), content/produto/** (páginas de produto, copiadas
-// de conteudo-manual/produto), lib/alicerce-data.json e lib/versao.json a partir do próprio repositório.
+// Gera content/docs/** (documentação em /docs: Markdown, MDX e meta.json), content/produto/** (páginas de produto, copiadas
+// de conteudo-manual/produto), lib/alicerce-data.json, lib/versao.json, lib/imagens.json
+// (lista das imagens presentes em public/img) a partir do próprio repositório.
 // Fonte única da parte técnica: docs/specs, docs/adr, ROADMAP, READMEs e ESTUDOs, config/ e lab/. Nada disso é escrito à mão.
 // As páginas de produto são escritas à mão em conteudo-manual/ e só recebem dados vivos por marcadores {/* SYNC:... */}
 // (níveis de prova, contagens, versão, novidades da versão).
@@ -11,10 +12,12 @@ import { fileURLToPath } from 'node:url';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(APP, '..', '..');
-const SAIDA = join(APP, 'content', 'tecnico');
+const SAIDA = join(APP, 'content', 'docs');
 const DADOS = join(APP, 'lib', 'alicerce-data.json');
 const SAIDA_PRODUTO = join(APP, 'content', 'produto');
 const VERSAO_JSON = join(APP, 'lib', 'versao.json');
+const IMAGENS_JSON = join(APP, 'lib', 'imagens.json');
+const PUBLIC_IMG = join(APP, 'public', 'img');
 const MANUAL = join(APP, 'conteudo-manual');
 /** Versão usada quando o arquivo VERSION da raiz do repositório ainda não existe. */
 export const VERSAO_PADRAO = '0.1.0';
@@ -75,6 +78,19 @@ const ESTUDOS = [
   ['seguranca', 'lab/deteccao/wazuh5/README.md', 'Wazuh 5: laboratório'],
   ['seguranca', 'lab/antivirus/README.md', 'Laboratório de antivírus'],
   ['seguranca', 'lab/antivirus/ESTUDO.md', 'Estudo: ClamAV nos pontos de passagem']
+];
+
+/** Categoria de uma leitura do repositório na documentação: estudos e medições, guias (como rodar) ou referência (o que é). */
+export function categoriaDe(rel) {
+  if (/(^|\/)(ESTUDO|RESULTADOS)\.md$/.test(rel)) return 'estudos';
+  if (/\/(poc|laboratorio-ad|imagem|wazuh5)\/README\.md$/.test(rel) || /^lab\//.test(rel) || rel === 'alicerce/agente/README.md') return 'guias';
+  return 'referencia';
+}
+
+// Contratos legíveis por máquina, mostrados na Referência como código: arquivo, domínio, título, linguagem.
+const CONTRATOS = [
+  ['gestao', 'alicerce/agente/contrato/beta.telemetria.v1.schema.json', 'Esquema da telemetria (beta.telemetria/v1)', 'json', 'Contrato do BETA Agente. Recusa campos que identifiquem pessoas, como URL, título de página, e-mail e usuário.'],
+  ['gestao', 'config/esquema/tenant.v1.schema.yaml', 'Esquema do tenant (beta.tenant/v1)', 'yaml', 'Contrato do repositório de configuração de cada prefeitura.']
 ];
 
 export const NIVEIS = {
@@ -236,7 +252,7 @@ function lerAdr(dominio, arquivo) {
           ? 'substituido'
           : 'outro';
   const slug = arquivo.replace(/\.md$/, '');
-  return { rel, dominio, slug, titulo: textoPuro(titulo), corpo, status, classe, data: campo('Data') ?? '', rota: `/tecnico/decisoes/${dominio}/${slug}` };
+  return { rel, dominio, slug, titulo: textoPuro(titulo), corpo, status, classe, data: campo('Data') ?? '', rota: `/docs/especificacoes/decisoes/${dominio}/${slug}` };
 }
 
 function lerSpecs() {
@@ -245,7 +261,7 @@ function lerSpecs() {
     for (const f of subpastas(`docs/specs/${d}`)) {
       const base = `docs/specs/${d}/${f}`;
       if (!existe(`${base}/spec.md`)) continue;
-      const spec = { dominio: d, feature: f, id: `${d}/${f}`, base, rota: `/tecnico/${d}/${f}`, arquivos: {} };
+      const spec = { dominio: d, feature: f, id: `${d}/${f}`, base, rota: `/docs/especificacoes/${d}/${f}`, arquivos: {} };
       for (const [arq, sufixo] of [['spec.md', ''], ['plan.md', '/plano'], ['tasks.md', '/tarefas']]) {
         if (existe(`${base}/${arq}`)) {
           registra(`${base}/${arq}`, `${spec.rota}${sufixo}`);
@@ -305,7 +321,7 @@ function limpaSaida() {
 }
 
 function copiaManual() {
-  if (existsSync(join(MANUAL, 'tecnico'))) cpSync(join(MANUAL, 'tecnico'), SAIDA, { recursive: true });
+  if (existsSync(join(MANUAL, 'docs'))) cpSync(join(MANUAL, 'docs'), SAIDA, { recursive: true });
   if (existsSync(join(MANUAL, 'produto'))) cpSync(join(MANUAL, 'produto'), SAIDA_PRODUTO, { recursive: true });
 }
 
@@ -355,15 +371,25 @@ export function sincroniza() {
   const usados = new Set();
   for (const [dominio, rel, titulo] of ESTUDOS) {
     if (!existe(rel)) continue;
+    const categoria = categoriaDe(rel);
     let slug = slugDe(rel);
-    while (usados.has(`${dominio}/${slug}`)) slug += '-2';
-    usados.add(`${dominio}/${slug}`);
-    const rota = `/tecnico/${dominio}/estudos/${slug}`;
+    while (usados.has(`${categoria}/${dominio}/${slug}`)) slug += '-2';
+    usados.add(`${categoria}/${dominio}/${slug}`);
+    const rota = `/docs/${categoria}/${dominio}/${slug}`;
     registra(rel, rota);
-    estudos.push({ dominio, rel, titulo, slug, rota });
+    estudos.push({ dominio, rel, titulo, slug, rota, categoria });
   }
-  registra('docs/specs/ROADMAP.md', '/tecnico/estado');
-  registra('CONTRIBUTING.md', '/tecnico/contribuir');
+  // contratos legíveis por máquina (esquemas), mostrados como código na Referência
+  const contratos = [];
+  for (const [dominio, rel, titulo, linguagem, descricao] of CONTRATOS) {
+    if (!existe(rel)) continue;
+    const slug = slugDe(rel);
+    const rota = `/docs/referencia/${dominio}/${slug}`;
+    registra(rel, rota);
+    contratos.push({ dominio, rel, titulo, linguagem, descricao, slug, rota });
+  }
+  registra('docs/specs/ROADMAP.md', '/docs/especificacoes/estado');
+  registra('CONTRIBUTING.md', '/docs/guias/contribuir');
 
   const paginas = {}; // rota -> metadados para o rodapé e as etiquetas
 
@@ -381,7 +407,7 @@ export function sincroniza() {
 
   // páginas de spec, plano e tarefas
   for (const s of specs) {
-    const pastaRel = `${s.dominio}/${s.feature}`;
+    const pastaRel = `especificacoes/${s.dominio}/${s.feature}`;
     const nv = nivelPorId.get(s.id);
     const paginasSpec = [];
     for (const [arq, nome, prefixo, sufixo] of [
@@ -401,11 +427,16 @@ export function sincroniza() {
     escreve(`${pastaRel}/meta.json`, `${JSON.stringify({ title: s.titulo, pages: paginasSpec }, null, 2)}\n`);
   }
 
-  // estudos
+  // estudos, guias e referência (leituras do repositório)
   for (const e of estudos) {
     const { corpo } = separaTitulo(ler(e.rel));
-    escreve(`${e.dominio}/estudos/${e.slug}.md`, `${cabecalho({ title: e.titulo, description: `Texto do repositório: ${e.rel}` })}${preparaMarkdown(corpo, e.rel)}\n`);
-    paginas[e.rota] = { tipo: 'estudo', dominio: e.dominio, fonte: e.rel };
+    escreve(`${e.categoria}/${e.dominio}/${e.slug}.md`, `${cabecalho({ title: e.titulo, description: `Texto do repositório: ${e.rel}` })}${preparaMarkdown(corpo, e.rel)}\n`);
+    paginas[e.rota] = { tipo: 'estudo', dominio: e.dominio, fonte: e.rel, categoria: e.categoria };
+  }
+  for (const c of contratos) {
+    const texto = ler(c.rel).trimEnd();
+    escreve(`referencia/${c.dominio}/${c.slug}.md`, `${cabecalho({ title: c.titulo, description: c.descricao })}Arquivo de origem: \`${c.rel}\`. O texto abaixo é uma cópia, gerada a cada build.\n\n\`\`\`${c.linguagem}\n${texto}\n\`\`\`\n`);
+    paginas[c.rota] = { tipo: 'contrato', dominio: c.dominio, fonte: c.rel, categoria: 'referencia' };
   }
 
   // ADRs
@@ -413,24 +444,43 @@ export function sincroniza() {
     const proposta = a.classe === 'proposto';
     const titulo = proposta ? `${a.titulo} (proposta)` : a.titulo;
     const descricao = `ADR ${a.dominio}: status ${a.status}`;
-    escreve(`decisoes/${a.dominio}/${a.slug}.md`, `${cabecalho({ title: titulo, description: descricao })}${preparaMarkdown(a.corpo, a.rel)}\n`);
+    escreve(`especificacoes/decisoes/${a.dominio}/${a.slug}.md`, `${cabecalho({ title: titulo, description: descricao })}${preparaMarkdown(a.corpo, a.rel)}\n`);
     paginas[a.rota] = { tipo: 'adr', dominio: a.dominio, fonte: a.rel, status: a.status, classe: a.classe, data: a.data };
   }
 
-  // meta.json das pastas geradas
-  for (const d of DOMINIOS) {
-    const features = specs.filter((s) => s.dominio === d.id).map((s) => s.feature);
-    const temEstudos = estudos.some((e) => e.dominio === d.id);
-    const pages = ['index', ...features, ...(temEstudos ? ['estudos'] : [])];
-    escreve(`${d.id}/meta.json`, `${JSON.stringify({ title: d.titulo, icon: d.icon, pages }, null, 2)}\n`);
-    if (temEstudos) {
-      escreve(`${d.id}/estudos/meta.json`, `${JSON.stringify({ title: 'Estudos e provas', pages: estudos.filter((e) => e.dominio === d.id).map((e) => e.slug) }, null, 2)}\n`);
+  // meta.json das pastas geradas. As seis seções da documentação são "raízes": cada uma vira uma aba da barra lateral.
+  const escreveMeta = (rel, meta) => escreve(`${rel}/meta.json`, `${JSON.stringify(meta, null, 2)}\n`);
+  const manual = (rel) => existsSync(join(MANUAL, 'docs', rel));
+  escreve('meta.json', `${JSON.stringify({ title: 'Documentação', pages: ['index', 'comecar', 'guias', 'conceitos', 'referencia', 'especificacoes', 'estudos'] }, null, 2)}\n`);
+  escreveMeta('comecar', { title: 'Começar', description: 'Por onde entrar e como testar hoje', icon: 'Rocket', root: true, pages: ['index', 'testar'] });
+  escreveMeta('conceitos', { title: 'Conceitos', description: 'Como o Alicerce funciona por dentro', icon: 'Lightbulb', root: true, pages: ['index', 'arquitetura', 'pecas', 'glossario'] });
+  escreveMeta('especificacoes', { title: 'Decisões e especificações', description: 'ADRs e specs, por assunto, com status', icon: 'Scale', root: true, pages: ['index', 'estado', ...IDS_DOMINIO, 'decisoes'] });
+  const porCategoria = (c) => estudos.filter((e) => e.categoria === c);
+  const dominiosCom = (c, extra = []) => IDS_DOMINIO.filter((d) => porCategoria(c).some((e) => e.dominio === d) || extra.some((x) => x.dominio === d));
+  const paginasManuais = (c) => (c === 'guias' ? ['baixar', 'contribuir'] : []);
+  const meta = {
+    guias: { title: 'Guias', description: 'Instalar, subir laboratórios, compilar, verificar', icon: 'BookOpenCheck' },
+    referencia: { title: 'Referência', description: 'Esquemas, contratos e módulos', icon: 'Braces' },
+    estudos: { title: 'Estudos e medições', description: 'O que foi medido e como', icon: 'FlaskConical' }
+  };
+  for (const c of ['guias', 'referencia', 'estudos']) {
+    const doms = dominiosCom(c, c === 'referencia' ? contratos : []);
+    escreveMeta(c, { ...meta[c], root: true, pages: ['index', ...paginasManuais(c), ...doms] });
+    for (const d of doms) {
+      const dom = DOMINIOS.find((x) => x.id === d);
+      const paginasDom = [...porCategoria(c).filter((e) => e.dominio === d).map((e) => e.slug), ...(c === 'referencia' ? contratos.filter((x) => x.dominio === d).map((x) => x.slug) : [])];
+      escreveMeta(`${c}/${d}`, { title: dom.titulo, icon: dom.icon, pages: paginasDom });
     }
   }
-  for (const d of [...DOMINIOS, { id: 'produto', titulo: 'Produto' }]) {
-    escreve(`decisoes/${d.id}/meta.json`, `${JSON.stringify({ title: d.titulo, pages: adrs.filter((a) => a.dominio === d.id).map((a) => a.slug) }, null, 2)}\n`);
+  for (const d of DOMINIOS) {
+    const features = specs.filter((s) => s.dominio === d.id).map((s) => s.feature);
+    escreveMeta(`especificacoes/${d.id}`, { title: d.titulo, icon: d.icon, pages: ['index', ...features] });
   }
-  escreve('decisoes/meta.json', `${JSON.stringify({ title: 'Decisões', icon: 'Scale', pages: ['index', ...IDS_DOMINIO, 'produto'] }, null, 2)}\n`);
+  for (const d of [...DOMINIOS, { id: 'produto', titulo: 'Produto' }]) {
+    escreveMeta(`especificacoes/decisoes/${d.id}`, { title: d.titulo, pages: adrs.filter((a) => a.dominio === d.id).map((a) => a.slug) });
+  }
+  escreveMeta('especificacoes/decisoes', { title: 'Decisões (ADRs)', icon: 'Scale', pages: ['index', ...IDS_DOMINIO, 'produto'] });
+  void manual;
 
   // índice das decisões
   const rotuloStatus = (a) => (a.classe === 'proposto' ? `**Proposta.** ${mdxSeguro(a.status)}` : mdxSeguro(a.status));
@@ -439,7 +489,7 @@ export function sincroniza() {
     .map((d) => `## ${d.titulo}\n\n${linhasAdr(adrs.filter((a) => a.dominio === d.id))}\n`)
     .join('\n');
   escreve(
-    'decisoes/index.mdx',
+    'especificacoes/decisoes/index.mdx',
     `${cabecalho({ title: 'Decisões (ADRs)', description: 'Cada decisão de arquitetura vira um registro curto, com contexto, decisão, status e consequências.' })}Uma ADR (registro de decisão de arquitetura) guarda uma decisão e o motivo dela. Cada arquivo tem um único status:\n\n- **Aceito**: decisão do dono do produto.\n- **Aceito (delegado)**: decisão tomada pelo coordenador por delegação expressa do dono, que pode revê-la a qualquer momento.\n- **Proposto**: recomendação que ainda depende de confirmação ou de medição. Aparece como proposta no título.\n- **Substituído**: trocada por outra ADR, citada no status.\n\nTotal: ${adrs.length} ADRs neste site (${adrs.filter((a) => a.classe === 'proposto').length} propostas).\n\n${blocosAdr}`
   );
 
@@ -557,6 +607,9 @@ export function sincroniza() {
     paginas
   };
   writeFileSync(DADOS, `${JSON.stringify(dados, null, 2)}\n`);
+  // imagens presentes em public/img: o componente Imagem usa o fallback da marca para as que ainda não chegaram
+  const imagens = existsSync(PUBLIC_IMG) ? readdirSync(PUBLIC_IMG).filter((f) => /\.(webp|png)$/.test(f)).sort() : [];
+  writeFileSync(IMAGENS_JSON, `${JSON.stringify(imagens, null, 2)}\n`);
   return dados;
 }
 
