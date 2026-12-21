@@ -1,8 +1,8 @@
 OK    antes da rajada: requisição válida passa do IP do NAT e do IP de fora
-OK    IP fora da faixa de NAT: senha velha em rajada leva a 429 também para requisição válida (proteção ligada) | {401: 13, 429: 47} em 0s; válida=429
-OK    IP na faixa de NAT: a mesma rajada de senha velha NÃO trava bruno nem ana | {401: 60} em 0s; bruno=207, ana=207
-OK    Keycloak: a conta carla é bloqueada pelas senhas velhas (brute force detection do realm) | antes=0/False, depois=2/True, códigos=[401, 401, 401, 401, 401, 401, 401]
-OK    Keycloak: com a conta bloqueada nem a senha certa da carla entra | 401 Invalid user credentials
+OK    IP fora da faixa de NAT: senha velha em rajada leva a 429 também para requisição válida (proteção ligada) | {401: 16, 429: 44} em 1s; válida=429
+OK    IP na faixa de NAT: a mesma rajada de senha velha NÃO trava bruno nem ana | {401: 60} em 1s; bruno=207, ana=207
+OK    Keycloak: a conta carla é bloqueada pelas senhas velhas (brute force detection do realm) | antes=0/False, depois=2/True, códigos=[400, 400, 400, 400, 400, 400, 400]
+OK    Keycloak: com a conta bloqueada nem a senha certa da carla entra | 400 Invalid user credentials
 OK    Keycloak: ana e bruno (mesmo IP) continuam entrando com a conta da carla bloqueada
 OK    Nextcloud: bruno segue acessando o WebDAV do mesmo IP
 OK    Keycloak: a administração libera a conta e a senha certa volta a valer

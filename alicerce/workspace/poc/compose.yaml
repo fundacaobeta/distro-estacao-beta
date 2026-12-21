@@ -17,7 +17,7 @@ volumes:
 services:
   keycloak:
     profiles: [base]
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
     container_name: beta-workspace-keycloak
     command: ["start-dev", "--import-realm", "--http-port=8080"]
     environment:
@@ -40,7 +40,7 @@ services:
 
   stalwart:
     profiles: [email]
-    image: stalwartlabs/stalwart:latest
+    image: stalwartlabs/stalwart:v1.3.2@sha256:387e8b7a1ff8b51356c67b7f9df2e4832d6f9015ed17237324a5d0207619028a
     container_name: beta-workspace-stalwart
     hostname: mail.teste.beta.test
     environment:
@@ -105,7 +105,7 @@ services:
 
   jitsi-prosody:
     profiles: [video]
-    image: jitsi/prosody:stable
+    image: jitsi/prosody:stable@sha256:926c508c0d9198bf9d0b6adb88ce9092461e9a79e2895fb57fe4ef5f44ff3523
     container_name: beta-workspace-jitsi-prosody
     env_file: [jitsi/jitsi.env]
     environment:
@@ -118,7 +118,7 @@ services:
 
   jitsi-jicofo:
     profiles: [video]
-    image: jitsi/jicofo:stable
+    image: jitsi/jicofo:stable@sha256:1f78fb0c0548ae5efd83a2b488df6aabbae4a70bc6f64c74395b6937b3aceb98  # Jicofo 1.0-1183
     container_name: beta-workspace-jitsi-jicofo
     env_file: [jitsi/jitsi.env]
     environment:
@@ -129,7 +129,7 @@ services:
 
   jitsi-jvb:
     profiles: [video]
-    image: jitsi/jvb:stable
+    image: jitsi/jvb:stable@sha256:3460de3541a8f96d007b8f2b4681ea8321cae64c17387338eabf776e73cd0f51  # Videobridge 2.3-295
     container_name: beta-workspace-jitsi-jvb
     env_file: [jitsi/jitsi.env]
     environment:
@@ -141,7 +141,7 @@ services:
 
   jitsi-web:
     profiles: [video]
-    image: jitsi/web:stable
+    image: jitsi/web:stable@sha256:2183593bbbe1b5e27c368e3737efc51915ce7742de93f594e5ca7950c864c233  # jitsi-meet-web 1.0.9268
     container_name: beta-workspace-jitsi-web
     env_file: [jitsi/jitsi.env]
     depends_on: [jitsi-prosody]

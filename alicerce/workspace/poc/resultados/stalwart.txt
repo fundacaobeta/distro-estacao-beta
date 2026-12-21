@@ -4,8 +4,8 @@ OK    JMAP sessão (ana) | 200
 OK    JMAP anuncia calendars e contacts
 OK    SMTP envio ana->bruno (465 TLS implícito, XOAUTH2) | ('aceita', {})
 OK    IMAP login XOAUTH2 (bruno, 993)
-OK    IMAP recebimento da mensagem de ana | prova-75125ea7
-OK    JMAP Email/query encontra a mensagem (bruno) | (200, ['qaaaaae'])
+OK    IMAP recebimento da mensagem de ana | prova-19d641ab
+OK    JMAP Email/query encontra a mensagem (bruno) | (200, ['maaaaad'])
 OK    SMTP porta 25 recebe de remetente externo
 OK    CalDAV PUT evento (ana) | 201
 OK    CalDAV GET evento (ana) | 200
