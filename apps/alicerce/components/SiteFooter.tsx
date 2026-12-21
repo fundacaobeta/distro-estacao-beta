@@ -24,7 +24,6 @@ export function SiteFooter() {
         </ul>
         <ul className="text-fd-muted-foreground mt-3 flex flex-wrap gap-x-6 gap-y-2">
           <li><a className={ext} href={GITHUB}>GitHub</a></li>
-          <li><Link className={ext} href="/docs">Documentação</Link></li>
           <li><Link className={ext} href="/privacidade">Privacidade</Link></li>
         </ul>
         <p className="text-fd-muted-foreground mt-4 text-xs">O site não usa cookies, rastreamento nem serviços de terceiros em tempo de execução.</p>
