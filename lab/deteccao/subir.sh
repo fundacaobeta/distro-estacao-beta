@@ -47,7 +47,7 @@ echo "== keycloak e agente da identidade"
 docker run --rm -v $P-kclog:/logs $P-estacao chmod 1777 /logs
 docker run -d --name $P-keycloak --hostname keycloak --network $P-rede --memory 1g -v $P-kclog:/logs \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$SENHA" \
-  quay.io/keycloak/keycloak:26.4 start-dev --log=console,file --log-file=/logs/keycloak.log >/dev/null
+  quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504 start-dev --log=console,file --log-file=/logs/keycloak.log >/dev/null
 agente identidade identidade-01 agente-identidade.conf -e BETA_SSHD=0 -v $P-kclog:/logs:ro
 echo "== atacante"
 docker run -d --name $P-atacante --hostname atacante --network $P-rede $P-atacante sleep infinity >/dev/null

@@ -5,7 +5,7 @@ set -eu
 [ "${BETA_COM_DOCKER:-}" = 1 ] || { echo "defina BETA_COM_DOCKER=1"; exit 0; }
 DIR=$(cd "$(dirname "$0")" && pwd)
 REDE=beta-senhas-rede; KC=beta-senhas-kc; VW=beta-senhas-vw
-KCV=${KC_IMG:-quay.io/keycloak/keycloak:26.4}
+KCV=${KC_IMG:-quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 KCADM_SENHA=$(openssl rand -hex 10); USR_SENHA=$(openssl rand -hex 10); MP=$(openssl rand -hex 10); SEGREDO=$(openssl rand -hex 16)
 CARLA="carla-$(openssl rand -hex 3)@teste.beta.local"  # unico por rodada: o volume de dados e reaproveitado

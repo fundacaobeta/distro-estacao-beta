@@ -7,7 +7,7 @@ K() { docker exec beta-control-keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
 [ -f segredos/keycloak-admin-senha ] || { openssl rand -hex 12 > segredos/keycloak-admin-senha; chmod 600 segredos/keycloak-admin-senha; }
 docker ps --format '{{.Names}}' | grep -qx beta-control-keycloak || docker run -d --name beta-control-keycloak --network beta-control-fleet \
   -p 127.0.0.1:8413:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$(cat segredos/keycloak-admin-senha)" \
-  -e KC_HOSTNAME=http://localhost:8413 quay.io/keycloak/keycloak:26.4 start-dev >/dev/null
+  -e KC_HOSTNAME=http://localhost:8413 quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504 start-dev >/dev/null
 until curl -fs localhost:8413/realms/master >/dev/null; do sleep 3; done
 K config credentials --server http://localhost:8080 --realm master --user admin --password "$(cat segredos/keycloak-admin-senha)"
 K get realms/beta >/dev/null 2>&1 || K create realms -s realm=beta -s enabled=true

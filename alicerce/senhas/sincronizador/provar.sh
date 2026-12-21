@@ -24,7 +24,7 @@ docker run -d --name $VW --network $REDE -v beta-senhas-dados:/data -v "$TMP:/ss
   -e SIGNUPS_ALLOWED=true -e SIGNUPS_VERIFY=false -e ROCKET_PORT=443 -e ROCKET_TLS='{certs="/ssl/cert.pem",key="/ssl/key.pem"}' \
   vaultwarden/server:1.37.5 >/dev/null
 docker run -d --name $KC --network $REDE --memory 1g -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$KCADM" \
-  -e KC_HTTP_ENABLED=true quay.io/keycloak/keycloak:26.4 start-dev >/dev/null
+  -e KC_HTTP_ENABLED=true quay.io/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504 start-dev >/dev/null
 N="docker run --rm --network $REDE -v $TMP:/ssl:ro -e NODE_EXTRA_CA_CERTS=/ssl/ca.pem -v $DIR:/senhas:ro beta-senhas-bw:1"
 i=0; until docker exec $KC /opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user admin --password "$KCADM" >/dev/null 2>&1; do
   i=$((i+1)); [ $i -lt 90 ] || { docker logs $KC | tail; exit 1; }; sleep 3; done
