@@ -28,6 +28,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | ADR | Status |
 |---|---|
 | [Base da distro](estacao/base-da-distro.md) | Proposto |
+| [Imagens Fedora bootc usam uma release suportada](estacao/fedora-bootc-release-suportada.md) | Proposto |
 | [Chromium como navegador padrão](estacao/chromium-navegador-padrao.md) | Aceito |
 | [Duas edições client: Lite e Comum](estacao/duas-edicoes-lite-e-comum.md) | Substituído por estacao/edicoes-lite-comum-escolar |
 | [Três edições client: Lite, Comum e Escolar](estacao/edicoes-lite-comum-escolar.md) | Aceito |
