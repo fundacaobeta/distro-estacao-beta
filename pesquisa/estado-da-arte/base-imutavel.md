@@ -4,7 +4,7 @@ Acesso às fontes em 21/12/2026. Escopo: a base da distro (`estacao/base-da-dist
 
 ## Resultado em poucas linhas
 - A direção está certa: imagem imutável gerada por CI (bootc) é o caminho mais ativo do ecossistema, e o repositório já constrói as três candidatas (`estacao/imagens/fedora-bootc`, `alma-atomic`, `debian`).
-- **Desatualizado:** as imagens do Fedora fixam `fedora-bootc:43`. O Fedora 43 chegou ao fim de vida em 02/12/2026, antes desta revisão. Há `44` e `45` no registro. Ver ADR proposta `estacao/fedora-bootc-migrar-para-release-suportado` e `atualizacoes-propostas.md`.
+- **Desatualizado:** as imagens do Fedora fixam `fedora-bootc:43`. O Fedora 43 chegou ao fim de vida em 02/12/2026, antes desta revisão. Há `44` e `45` no registro. Ver ADR proposta `estacao/fedora-bootc-release-suportada` e `atualizacoes-propostas.md`.
 - **Continua válido:** AlmaLinux 10 (suporte até 2035) e Debian 13 (suporte até 2030, com LTS estendido até 2035).
 - A base final continua dependendo da medição de CPU e RAM do parque no laboratório de Betim. Esta pesquisa não decide a base.
 
