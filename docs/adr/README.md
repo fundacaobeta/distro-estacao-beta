@@ -100,6 +100,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Hipervisor: a Beta é neutra, e o Proxmox é opção documentada](servidores/hipervisor-neutro.md) | Aceito (delegado) |
 | [Dokploy compilado pela Beta só com o núcleo Apache, com login pelo oauth2-proxy](servidores/dokploy-nucleo-compilado-pela-beta.md) | Aceito (delegado) |
 | [BETA Workspace: sem editor no navegador, exceção de NAT na força bruta e Jitsi por OIDC](servidores/workspace-sem-editor-nat-e-jitsi-por-oidc.md) | Aceito (delegado) |
+| [Reavaliar o Dokploy com uma prova de conceito do Coolify](servidores/reavaliar-dokploy-com-coolify.md) | Proposto |
 
 ## seguranca
 
