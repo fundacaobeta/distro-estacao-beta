@@ -26,3 +26,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 ## Fase 3 — Manutenção
 - [ ] T11 Revisar as páginas à mão (frentes e início) quando o ROADMAP mudar de nível uma spec.
 - [ ] T12 Quando a spec do site da Estação existir, ligar os dois sites por link.
+- [x] T18 Mover a documentação de `/tecnico` para `/docs` (seis seções), com redirecionamentos, menu, sitemap e testes.
+- [x] T19 Landing de produto e componente `Imagem` com fallback; meta Open Graph condicionada ao arquivo.
+- [x] T20 Barra de produto no topo da documentação; capturas em 1440 e 390 px sem rolagem horizontal.
+- [ ] T21 [humano] Integrar por merge os WebP e og-alicerce.png da outra worktree e rever as capturas com as imagens reais.
