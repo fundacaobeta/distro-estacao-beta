@@ -13,7 +13,7 @@ variable "rotulos" {
 
 variable "imagem_filtro" {
   type    = string
-  default = "ghcr.io/0xerr0r/blocky:v0.28.2"
+  default = "ghcr.io/0xerr0r/blocky:v0.38.0@sha256:04a5467be7b950b04e0070a50bf6d5e8b701f60ca58dc5753f514390dc884092"
 }
 
 variable "imagem_resolvedor" {
