@@ -7,29 +7,58 @@ import { PRODUTO, VERSAO_PADRAO, lerNovidades, lerVersao } from '../scripts/sync
 
 const menu = JSON.parse(ler(join(APP, 'lib', 'menu.json'))).itens;
 
-test('o menu principal só tem páginas de produto, sem ADR, spec nem documentação técnica', () => {
-  assert.ok(menu.length >= 8);
+test('o menu principal tem a Documentação apontando para /docs e nenhum termo de ADR nem spec', () => {
+  assert.ok(menu.length >= 9);
   for (const i of menu) {
     assert.ok(!/\bADRs?\b|spec/i.test(i.texto), `menu com termo técnico: ${i.texto}`);
-    assert.ok(!i.url.startsWith('/tecnico') && !/adr|spec/i.test(i.url), `menu aponta para a documentação técnica: ${i.url}`);
+    assert.ok(i.url === '/docs' || !i.url.startsWith('/docs'), `menu aponta para o interior da documentação: ${i.url}`);
+    assert.ok(!/adr|spec/i.test(i.url), i.url);
   }
   for (const nome of ['O produto', 'Como funciona', 'Edições', 'Segurança e privacidade', 'Testar', 'Estado e roteiro', 'Perguntas', 'Participar']) {
     assert.ok(menu.some((i) => i.texto === nome), `falta no menu: ${nome}`);
   }
+  const doc = menu.find((i) => i.texto === 'Documentação');
+  assert.ok(doc, 'falta Documentação no menu');
+  assert.equal(doc.url, '/docs');
 });
 
-test('cada item do menu e a documentação técnica existem', () => {
+test('cada item do menu e a documentação existem, com as seis seções de /docs', () => {
   const { saida, produto } = gerarTemporario();
   const rotas = rotasValidas(saida, produto);
   for (const i of menu) assert.ok(rotas.has(i.url), `menu aponta para rota inexistente: ${i.url}`);
-  assert.ok(rotas.has('/tecnico'), '/tecnico não existe');
-  assert.ok(existsSync(join(APP, 'app', 'tecnico', '[[...slug]]', 'page.tsx')));
+  for (const g of ['comecar', 'guias', 'conceitos', 'referencia', 'decisoes', 'estudos']) assert.ok(rotas.has(`/docs/${g}`), `falta /docs/${g}`);
+  assert.ok(existsSync(join(APP, 'app', 'docs', '[[...slug]]', 'page.tsx')));
+  assert.ok(!existsSync(join(APP, 'app', 'tecnico')), 'a rota /tecnico deve ter virado redirecionamento');
 });
 
-test('o rodapé e a página Estado levam link discreto para /tecnico', () => {
-  assert.match(ler(join(APP, 'components', 'SiteFooter.tsx')), /href="\/tecnico"/);
+test('/tecnico redireciona para /docs, com o mapa das páginas antigas', async () => {
+  const { redirecionamentos } = gerarTemporario();
+  assert.equal(redirecionamentos['/tecnico'], '/docs');
+  assert.equal(redirecionamentos['/tecnico/estado-do-projeto'], '/docs/referencia/estado-do-projeto');
+  assert.ok(Object.keys(redirecionamentos).length > 50);
+  const { saida, produto } = gerarTemporario();
+  const rotas = rotasValidas(saida, produto);
+  for (const [de, para] of Object.entries(redirecionamentos)) {
+    assert.ok(de.startsWith('/tecnico'), de);
+    assert.ok(rotas.has(para), `${de} -> ${para} não existe`);
+  }
+  const cfg = (await import('../next.config.mjs')).default;
+  const regras = await cfg.redirects();
+  assert.ok(regras.some((r) => r.source === '/tecnico/:resto*' && r.destination === '/docs'));
+  assert.ok(regras.every((r) => r.permanent));
+});
+
+test('o rodapé e a página Estado levam para a documentação', () => {
+  assert.match(ler(join(APP, 'components', 'SiteFooter.tsx')), /href="\/docs"/);
   const { produto } = gerarTemporario();
-  assert.match(ler(join(produto, 'estado.mdx')), /\]\(\/tecnico\/estado-do-projeto\)/);
+  assert.match(ler(join(produto, 'estado.mdx')), /\]\(\/docs\/referencia\/estado-do-projeto\)/);
+});
+
+test('a barra de produto da documentação tem o botão Documentação fixo', () => {
+  const t = ler(join(APP, 'components', 'BarraProduto.tsx'));
+  assert.match(t, /href="\/docs"/);
+  assert.match(t, /Documentação/);
+  assert.match(ler(join(APP, 'app', 'docs', 'layout.tsx')), /<BarraProduto \/>/);
 });
 
 test('todas as páginas de produto existem e a home não despeja tabela', () => {

@@ -23,14 +23,14 @@ Há duas formas de dizer o uso: por pré-cadastro (número de série associado a
 
 No primeiro boot, a máquina confere de novo o que o instalador registrou e grava o perfil no inventário.
 
-<Selo spec="estacao/instalador-e-provisionamento" /> O que ainda não existe: **nenhuma instalação em disco real**. Veja [o instalador na documentação técnica](/tecnico/instalador/instalador).
+<Selo spec="estacao/instalador-e-provisionamento" /> O que ainda não existe: **nenhuma instalação em disco real**. Veja [o instalador na documentação](/docs/guias/instalador).
 
 ## 3. O sistema é uma imagem
 
 A preferência do projeto é uma **imagem imutável**, gerada por integração contínua: o sistema base vem pronto, é atualizado por inteiro e volta ao estado anterior se a atualização der problema. Isso reduz chamados e máquinas diferentes entre si.
 
-- A preferência é decisão delegada pelo dono do produto ([imagem imutável](/tecnico/decisoes/estacao/imutavel-preferido)).
-- **A base da distro ainda não foi escolhida.** Três candidatas foram construídas e comparadas em contêiner: Debian 13, Fedora bootc 43 e AlmaLinux 10 ([proposta](/tecnico/decisoes/estacao/base-da-distro)). A escolha depende de medir o parque real e de testar em máquina física.
+- A preferência é decisão delegada pelo dono do produto ([imagem imutável](/docs/decisoes/adr/estacao/imutavel-preferido)).
+- **A base da distro ainda não foi escolhida.** Três candidatas foram construídas e comparadas em contêiner: Debian 13, Fedora bootc 43 e AlmaLinux 10 ([proposta](/docs/decisoes/adr/estacao/base-da-distro)). A escolha depende de medir o parque real e de testar em máquina física.
 
 <Selo spec="estacao/base-e-build" />
 
@@ -50,8 +50,8 @@ Um agente leve em cada máquina envia informações de inventário e estado ao p
 
 Nem todas as máquinas saem do Windows de uma vez. O **kit Windows** traz arquivos de instalação desatendida e políticas de grupo como código, para manter essas máquinas sob a mesma gestão. O Windows 11 e o 10 têm o nível completo, com prazo de saída por máquina para o 10. O Windows 7 e o XP ficam **isolados** da rede, sem o agente, com justificativa e data de saída.
 
-<Selo spec="estacao/kit-windows" /> Nada foi instalado num Windows real: os testes são análise estática e funções puras em PowerShell. Veja o [kit na documentação técnica](/tecnico/windows/kit-windows).
+<Selo spec="estacao/kit-windows" /> Nada foi instalado num Windows real: os testes são análise estática e funções puras em PowerShell. Veja o [kit na documentação](/docs/guias/kit-windows).
 
 <Callout type="info" title="Para ler mais fundo">
-Cada bloco acima tem especificação, decisões e estudos na [documentação técnica](/tecnico).
+Cada bloco acima tem especificação, decisões e estudos na [documentação](/docs).
 </Callout>

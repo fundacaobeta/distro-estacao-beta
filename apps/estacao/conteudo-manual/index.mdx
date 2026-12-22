@@ -1,9 +1,30 @@
 ---
-title: "Documentação técnica"
-description: "Especificações, decisões e estudos do repositório, por assunto, com o nível de prova e o status de cada decisão."
+title: "Documentação"
+description: "Guias, conceitos, referência, decisões e estudos da Estação Beta, organizados pelo que você quer fazer."
 ---
 
-Esta é a base técnica por trás do site. Se você procura o que a Estação é e como testá-la, comece por [O produto](/produto) e [Estado e roteiro](/estado). Aqui ficam o material de apoio para quem precisa conferir ou contribuir: as especificações (o que cada parte deve fazer), as decisões registradas, os estudos e os guias.
+Esta é a documentação da Estação Beta. Se você procura o que ela é e para quem serve, comece por [O produto](/produto). Aqui estão os detalhes para quem vai testar, instalar, conferir ou contribuir.
+
+<CardGrid cols={3}>
+  <LinkCard href="/docs/comecar" title="Começar" icon="Rocket" eyebrow="Para quem vai testar">
+    Como experimentar a Estação hoje e por que ainda não há imagem para baixar.
+  </LinkCard>
+  <LinkCard href="/docs/guias" title="Guias" icon="BookOpenCheck" eyebrow="Passo a passo">
+    Instalador, perfis de uso, kit Windows, pendrive e como contribuir.
+  </LinkCard>
+  <LinkCard href="/docs/conceitos" title="Conceitos" icon="Lightbulb" eyebrow="Para entender">
+    Edições, o que vem instalado, segurança, hardware e o resto, por assunto.
+  </LinkCard>
+  <LinkCard href="/docs/referencia" title="Referência" icon="Library" eyebrow="Para consultar">
+    Módulos, contratos entre módulos, políticas e o estado de cada especificação.
+  </LinkCard>
+  <LinkCard href="/docs/decisoes" title="Decisões e especificações" icon="Scale" eyebrow="Para conferir">
+    As ADRs (registros de decisão) com status e as especificações por assunto.
+  </LinkCard>
+  <LinkCard href="/docs/estudos" title="Estudos e medições" icon="FlaskConical" eyebrow="Evidências">
+    O que foi medido, onde e o que não foi verificado.
+  </LinkCard>
+</CardGrid>
 
 <Callout type="governance" title="Como ler o estágio">
 Cada especificação mostra o **nível de prova** do ROADMAP de @@DATA_ROADMAP@@. @@ESTADO_CONTAGEM@@ @@NENHUM_REAL@@ Cada decisão mostra o seu **status**: *Aceito* é decisão do dono, *Aceito (delegado)* foi tomada pelo coordenador por delegação e pode ser revista, e *Proposto* depende de confirmação ou de medição. Hoje, @@ADRS_PROPOSTAS@@ das @@ADRS_TOTAL@@ decisões estão como proposta.
@@ -11,16 +32,9 @@ Cada especificação mostra o **nível de prova** do ROADMAP de @@DATA_ROADMAP@@
 
 ## Índice por assunto
 
-@@INDICE_TECNICO@@
+@@INDICE_ASSUNTOS@@
 
-Para procurar por palavra, use a busca no alto da página. Ela cobre as páginas de produto e a documentação técnica.
-
-## Outras páginas
-
-- [Estado do projeto](/tecnico/estado-do-projeto): a tabela completa do ROADMAP, com a evidência de cada item.
-- [Decisões](/tecnico/decisoes): todas as decisões registradas, agrupadas pelo status.
-- [Baixar](/tecnico/baixar): por que ainda não há imagem publicada e como a verificação funcionará.
-- [Como contribuir](/tecnico/contribuir): o caminho de uma mudança, do texto ao pull request.
+Para procurar por palavra, use a busca no alto da página. Ela cobre as páginas do site e toda a documentação.
 
 ## Versão
 

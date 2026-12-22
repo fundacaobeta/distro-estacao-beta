@@ -32,7 +32,7 @@ export function SiteFooter() {
         <nav aria-label="Outros links">
           <p className="font-semibold">Mais</p>
           <ul className="text-fd-muted-foreground mt-2 space-y-1">
-            <li><Link className={ext} href="/tecnico">Documentação técnica</Link></li>
+            <li><Link className={ext} href="/docs">Documentação</Link></li>
             <li><a className={ext} href={GITHUB}>GitHub</a></li>
             <li><Link className={ext} href="/privacidade">Privacidade</Link></li>
             <li><a className={ext} href="https://fundacaobeta.com.br">Fundação Beta</a></li>

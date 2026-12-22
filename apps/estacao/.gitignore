@@ -22,3 +22,5 @@ content/docs/
 lib/dados.json
 lib/versao.json
 content/produto/
+lib/redirecionamentos.json
+lib/imagens.json

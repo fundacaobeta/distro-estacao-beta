@@ -1,12 +1,50 @@
 {
   "itens": [
-    { "texto": "O produto", "url": "/produto" },
-    { "texto": "Como funciona", "url": "/como-funciona" },
-    { "texto": "Edições", "url": "/edicoes" },
-    { "texto": "Segurança e privacidade", "url": "/seguranca" },
-    { "texto": "Testar", "url": "/testar" },
-    { "texto": "Estado e roteiro", "url": "/estado" },
-    { "texto": "Perguntas", "url": "/faq" },
-    { "texto": "Participar", "url": "/participar" }
+    {
+      "texto": "O produto",
+      "url": "/produto",
+      "curto": "O produto"
+    },
+    {
+      "texto": "Como funciona",
+      "url": "/como-funciona",
+      "curto": "Como funciona"
+    },
+    {
+      "texto": "Edições",
+      "url": "/edicoes",
+      "curto": "Edições"
+    },
+    {
+      "texto": "Segurança e privacidade",
+      "url": "/seguranca",
+      "curto": "Segurança"
+    },
+    {
+      "texto": "Testar",
+      "url": "/testar",
+      "curto": "Testar"
+    },
+    {
+      "texto": "Estado e roteiro",
+      "url": "/estado",
+      "curto": "Estado"
+    },
+    {
+      "texto": "Perguntas",
+      "url": "/faq",
+      "curto": "Perguntas"
+    },
+    {
+      "texto": "Participar",
+      "url": "/participar",
+      "curto": "Participar"
+    },
+    {
+      "texto": "Documentação",
+      "url": "/docs",
+      "curto": "Documentação",
+      "destaque": true
+    }
   ]
 }

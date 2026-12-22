@@ -41,7 +41,7 @@ test('nenhum nome de pessoa nem de máquina específica no texto publicado', () 
     assert.ok(!/danilo/i.test(t), `${p}: nome de pessoa`);
   }
   const { saida } = gerarTemporario();
-  for (const p of listar(join(saida, 'pendrive'), (f) => /guia-/.test(f))) {
+  for (const p of listar(saida, (f) => /guia-/.test(f))) {
     const t = ler(p);
     assert.ok(!/Acer A515|A515|Aspire|Insyde|#6[78]\b/.test(t), `${p}: dado de máquina específica`);
   }

@@ -1,6 +1,6 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
 
-/** Documentação técnica (specs, ADRs, estudos), gerada do repositório. Rota /tecnico. */
+/** Documentação técnica (specs, ADRs, estudos), gerada do repositório. Rota /docs. */
 export const docs = defineDocs({
   dir: 'content/docs'
 });

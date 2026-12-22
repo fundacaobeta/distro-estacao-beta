@@ -34,12 +34,12 @@ export function ler(p) {
   return readFileSync(p, 'utf8');
 }
 
-/** URL pública de cada página gerada: content/docs/a/b.md -> /tecnico/a/b; a/index.md -> /tecnico/a */
+/** URL pública de cada página gerada: content/docs/a/b.md -> /docs/a/b; a/index.md -> /docs/a */
 export function urlsDePaginas(saida) {
   const urls = new Set();
   for (const p of listar(saida, (f) => /\.mdx?$/.test(f))) {
     const rel = relative(saida, p).replace(/\.mdx?$/, '').split('\\').join('/');
-    const u = rel === 'index' ? '/tecnico' : rel.endsWith('/index') ? `/tecnico/${rel.slice(0, -6)}` : `/tecnico/${rel}`;
+    const u = rel === 'index' ? '/docs' : rel.endsWith('/index') ? `/docs/${rel.slice(0, -6)}` : `/docs/${rel}`;
     urls.add(u);
   }
   return urls;

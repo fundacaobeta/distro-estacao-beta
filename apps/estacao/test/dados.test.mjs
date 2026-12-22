@@ -11,7 +11,7 @@ test('o JSON de dados tem edições, specs e ADRs com status', () => {
   assert.ok(lido.edicoes.length === 4);
   assert.ok(lido.specs.length > 0 && lido.adrs.length > 0);
   for (const a of lido.adrs) {
-    assert.ok(a.status && a.rotulo && a.pagina.startsWith('/tecnico/decisoes/'), a.id);
+    assert.ok(a.status && a.rotulo && a.pagina.startsWith('/docs/decisoes/adr/'), a.id);
   }
   for (const s of lido.specs) assert.ok(s.nivel && s.estado && s.fonte.startsWith('docs/specs/'), s.id);
 });

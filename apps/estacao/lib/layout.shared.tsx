@@ -12,10 +12,11 @@ const icones: Record<string, ReactNode> = {
   '/testar': <FlaskConical />,
   '/estado': <MapPinned />,
   '/faq': <HelpCircle />,
-  '/participar': <Users />
+  '/participar': <Users />,
+  '/docs': <BookOpen />
 };
 
-/** Menu principal: só páginas de produto. A documentação técnica fica em /tecnico, fora do menu. */
+/** Menu principal (lib/menu.json): páginas de produto e, por último, a Documentação (/docs). */
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
@@ -28,14 +29,8 @@ export function baseOptions(): BaseLayoutProps {
       )
     },
     links: [
-      ...menu.itens.map((i) => ({ text: i.texto, url: i.url, active: 'url' as const, icon: icones[i.url] })),
+      ...menu.itens.map((i) => ({ text: i.curto, url: i.url, active: 'url' as const, icon: icones[i.url] })),
       { type: 'icon' as const, text: 'GitHub', label: 'GitHub', url: GITHUB, icon: <Github />, external: true }
     ]
   };
-}
-
-/** Layout da documentação técnica: sem o menu de produto, com volta ao site. */
-export function opcoesTecnicas(): BaseLayoutProps {
-  const b = baseOptions();
-  return { ...b, links: [{ text: 'Voltar ao site', url: '/', icon: <BookOpen /> }] };
 }

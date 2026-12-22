@@ -69,9 +69,9 @@ export const SECOES = [
     specs: ['estacao/instalador-e-provisionamento', 'estacao/base-e-build'],
     adrs: ['estacao/instalador-pergunta-o-uso', 'estacao/imutavel-preferido', 'estacao/base-da-distro'],
     docs: [
-      { fonte: 'estacao/instalador/README.md', slug: 'instalador' },
+      { fonte: 'estacao/instalador/README.md', slug: 'instalador', grupo: 'guias' },
       { fonte: 'estacao/instalador/ESTUDO.md', slug: 'instalador-estudo' },
-      { fonte: 'estacao/instalador/firstboot/README.md', slug: 'primeiro-boot' }
+      { fonte: 'estacao/instalador/firstboot/README.md', slug: 'primeiro-boot', grupo: 'guias' }
     ]
   },
   {
@@ -79,7 +79,7 @@ export const SECOES = [
     resumo: 'O kit de instalação e de políticas de grupo para as máquinas que continuam em Windows, e a compatibilidade com aplicativos Windows.',
     specs: ['estacao/kit-windows', 'aplicativos/compatibilidade-windows'],
     adrs: ['estacao/kit-windows-convivencia', 'estacao/kit-windows-niveis-por-versao', 'estacao/windows-7-e-xp-sem-agente', 'estacao/prazo-de-saida-do-windows-10', 'aplicativos/compatibilidade-windows-wine'],
-    docs: [{ fonte: 'estacao/windows/README.md', slug: 'kit-windows' }]
+    docs: [{ fonte: 'estacao/windows/README.md', slug: 'kit-windows', grupo: 'guias' }]
   },
   {
     slug: 'pendrive', titulo: 'Pendrive de teste e bancada x86', icon: 'Usb',
@@ -87,15 +87,15 @@ export const SECOES = [
     specs: ['laboratorio/pendrives-de-teste', 'laboratorio/bancada-x86'],
     adrs: ['laboratorio/pendrives-de-teste-bootaveis', 'laboratorio/pendrive-manifesto-v2'],
     docs: [
-      { fonte: 'lab/pendrive/GUIA-DANILO.md', slug: 'guia-de-teste-com-pendrive', titulo: 'Guia de teste com o pendrive da bancada', guia: 'pendrive' },
-      { fonte: 'lab/bancada-x86/GUIA-DANILO-8GB.md', slug: 'guia-de-instalacao-pendrive-8gb', titulo: 'Guia de instalação e teste com pendrive de 8 GB', guia: 'instalacao' },
-      { fonte: 'lab/pendrive/README.md', slug: 'pendrive' },
+      { fonte: 'lab/pendrive/GUIA-DANILO.md', slug: 'guia-de-teste-com-pendrive', titulo: 'Guia de teste com o pendrive da bancada', guia: 'pendrive', grupo: 'comecar' },
+      { fonte: 'lab/bancada-x86/GUIA-DANILO-8GB.md', slug: 'guia-de-instalacao-pendrive-8gb', titulo: 'Guia de instalação e teste com pendrive de 8 GB', guia: 'instalacao', grupo: 'comecar' },
+      { fonte: 'lab/pendrive/README.md', slug: 'pendrive', grupo: 'guias' },
       { fonte: 'lab/pendrive/ESTUDO.md', slug: 'pendrive-estudo' },
       { fonte: 'lab/pendrive/RESULTADOS-DO-MAC.md', slug: 'pendrive-resultados' },
-      { fonte: 'lab/bancada-x86/README.md', slug: 'bancada' },
+      { fonte: 'lab/bancada-x86/README.md', slug: 'bancada', grupo: 'guias' },
       { fonte: 'lab/bancada-x86/ESTUDO.md', slug: 'bancada-estudo' },
       { fonte: 'lab/bancada-x86/RESULTADOS-DO-MAC.md', slug: 'bancada-resultados' },
-      { fonte: 'lab/bancada-x86/instalar-debian/README.md', slug: 'instalar-debian' }
+      { fonte: 'lab/bancada-x86/instalar-debian/README.md', slug: 'instalar-debian', grupo: 'guias' }
     ]
   },
   {
@@ -111,6 +111,37 @@ export const SECOES = [
     ]
   }
 ];
+
+/** Grupos da documentação (/docs), organizados por tarefa e público, não por tipo de arquivo. */
+export const GRUPOS = [
+  { slug: 'comecar', titulo: 'Começar', icon: 'Rocket', resumo: 'O caminho mais curto para testar a Estação: os guias do pendrive e a explicação de por que ainda não há imagem para baixar.' },
+  { slug: 'guias', titulo: 'Guias', icon: 'BookOpenCheck', resumo: 'Passo a passo para instalar, configurar perfis, usar o kit Windows, montar o pendrive e contribuir.' },
+  { slug: 'conceitos', titulo: 'Conceitos', icon: 'Lightbulb', resumo: 'Como cada parte funciona, por assunto: edições, o que vem instalado, segurança, instalador, Windows, pendrive e hardware.' },
+  { slug: 'referencia', titulo: 'Referência', icon: 'Library', resumo: 'Módulos, contratos entre módulos, políticas e o estado de cada especificação (ROADMAP).' },
+  { slug: 'decisoes', titulo: 'Decisões e especificações', icon: 'Scale', resumo: 'As decisões registradas (ADRs) com o status de cada uma e as especificações, agrupadas por assunto.' },
+  { slug: 'estudos', titulo: 'Estudos e medições', icon: 'FlaskConical', resumo: 'Estudos, medições e resultados de laboratório, com o que foi e o que não foi verificado.' }
+];
+
+/** Grupo de um documento do repositório: guias e estudos por tipo de uso; o resto é referência. */
+export function grupoDoc(d) {
+  if (d.grupo) return d.grupo;
+  if (d.guia) return 'guias';
+  if (/(^|\/)(ESTUDO|RESULTADOS[^/]*)\.md$/.test(d.fonte)) return 'estudos';
+  return 'referencia';
+}
+
+/** Onde cada página escrita à mão vai parar dentro de /docs. As demais (por assunto) viram conceitos. */
+const DESTINO_MANUAL = {
+  index: 'index.mdx',
+  decisoes: 'decisoes/index.mdx',
+  'estado-do-projeto': 'referencia/estado-do-projeto.mdx',
+  baixar: 'comecar/baixar.mdx',
+  contribuir: 'guias/contribuir.mdx'
+};
+const urlDeDestino = (rel) => {
+  const u = '/docs/' + rel.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '');
+  return u.replace(/\/$/, '');
+};
 
 /** Páginas escritas à mão (conteudo-manual/<nome>.mdx), na ordem do menu. `secao` casa com SECOES. */
 const MANUAIS_RAIZ = ['index', 'edicoes', 'instalado', 'seguranca', 'instalador', 'windows', 'pendrive', 'hardware', 'estado-do-projeto', 'decisoes', 'baixar', 'contribuir'];
@@ -276,7 +307,7 @@ export function lerAdrs(raiz) {
         : /^Aceito/i.test(statusLinha) ? 'aceito'
         : /^Substituíd/i.test(statusLinha) ? 'substituido'
         : /^Rejeitad/i.test(statusLinha) ? 'rejeitado' : 'outro';
-      adrs.push({ id, dominio: dom, nome, titulo, data, status: statusLinha, classe, fonte: `docs/adr/${dom}/${arq}`, pagina: `/tecnico/decisoes/${dom}/${nome}`, texto });
+      adrs.push({ id, dominio: dom, nome, titulo, data, status: statusLinha, classe, fonte: `docs/adr/${dom}/${arq}`, pagina: `/docs/decisoes/adr/${dom}/${nome}`, paginaAntiga: `/tecnico/decisoes/${dom}/${nome}`, texto });
     }
   }
   return adrs;
@@ -447,7 +478,7 @@ export function lerNovidades(raiz, versao, ctxBase) {
   return { fonte, texto };
 }
 
-export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual'), saidaProduto = join(dirname(saida), 'produto'), versaoJson = join(dirname(dados), 'versao.json') } = {}) {
+export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual'), saidaProduto = join(dirname(saida), 'produto'), versaoJson = join(dirname(dados), 'versao.json'), redirecionamentos = join(dirname(dados), 'redirecionamentos.json') } = {}) {
   const avisos = [];
   const aviso = (m) => avisos.push(m);
   const roadmap = lerRoadmap(raiz);
@@ -465,17 +496,20 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     if (!roadmap.specs[id]) throw new Error(`sync: spec ${id} (seção ${s.slug}) não está no ROADMAP`);
     if (!existsSync(join(raiz, 'docs/specs', id, 'spec.md'))) throw new Error(`sync: falta docs/specs/${id}/spec.md`);
     const nome = id.split('/')[1];
-    const url = `/tecnico/${s.slug}/${nome}`;
+    const url = `/docs/decisoes/specs/${s.slug}/${nome}`;
     mapa.set(`docs/specs/${id}/spec.md`, url);
     mapa.set(`docs/specs/${id}`, url);
     addRef(id, url);
-    specsSite.push({ secao: s.slug, id, nome, url });
+    specsSite.push({ secao: s.slug, id, nome, url, antiga: `/tecnico/${s.slug}/${nome}` });
   }
   for (const a of adrs) { mapa.set(a.fonte, a.pagina); addRef(a.id, a.pagina); }
-  mapa.set('docs/specs/ROADMAP.md', '/tecnico/estado-do-projeto');
+  mapa.set('docs/specs/ROADMAP.md', '/docs/referencia/estado-do-projeto');
   for (const s of SECOES) for (const d of s.docs) {
     if (!existsSync(join(raiz, d.fonte))) throw new Error(`sync: falta ${d.fonte}`);
-    mapa.set(d.fonte, `/tecnico/${s.slug}/${d.slug}`);
+    const g = grupoDoc(d);
+    const url = `/docs/${g}/${d.slug}`;
+    if ([...mapa.values()].includes(url)) throw new Error(`sync: página duplicada ${url}`);
+    mapa.set(d.fonte, url);
   }
   // ambiguidade spec/ADR com o mesmo id: não vira link automático (ex.: estacao/edicao-workstation)
   const ambiguos = new Set([...refs].filter(([, v]) => v.length > 1).map(([k]) => k));
@@ -489,6 +523,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   const dadosSpecs = [];
   const dadosAdrs = [];
   const dadosDocs = [];
+  const antigas = new Map(); // URL antiga (/tecnico/...) -> URL nova (/docs/...), para os redirecionamentos
 
   // ----- páginas de spec
   for (const { secao: slug, id, nome, url } of specsSite) {
@@ -502,8 +537,8 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     const rm = roadmap.specs[id];
     const cab = bannerNivel(rm, dataRoadmap, nenhumReal)
       + `Fonte: ${linkFonte(fonte)}. Plano: ${linkFonte(`docs/specs/${id}/plan.md`)}. Tarefas: ${linkFonte(`docs/specs/${id}/tasks.md`)}.\n\n`;
-    escreve(join(saida, slug, `${nome}.md`), frontmatter(tituloLimpo, desc) + cab + corpo);
-    dadosSpecs.push({ id, secao: slug, titulo: tituloLimpo, pagina: url, onda: rm.onda, nivel: rm.nivel, nivelRotulo: NIVEIS[rm.nivel].rotulo, estado: rm.estado, evidencia: rm.evidencia, fonte });
+    escreve(join(saida, 'decisoes', 'specs', slug, `${nome}.md`), frontmatter(tituloLimpo, desc) + cab + corpo);
+    dadosSpecs.push({ id, secao: slug, titulo: tituloLimpo, pagina: url, onda: rm.onda, nivel: rm.nivel, nivelRotulo: NIVEIS[rm.nivel].rotulo, estado: rm.estado, evidencia: rm.evidencia, fonte, descricao: desc, antiga: specsSite.find((x) => x.id === id).antiga });
     paginas.push({ url, titulo: `Spec ${id}` });
   }
 
@@ -511,7 +546,8 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   for (const s of SECOES) for (const d of s.docs) {
     const bruto = lerTexto(join(raiz, d.fonte));
     const { titulo, resto } = tirarH1(bruto);
-    const url = `/tecnico/${s.slug}/${d.slug}`;
+    const grupo = grupoDoc(d);
+    const url = `/docs/${grupo}/${d.slug}`;
     const ctx = { raiz, fonte: d.fonte, mapa, refs, aviso, pagina: url, guia: d.guia };
     const corpo = converter(resto, ctx);
     const tituloFinal = anonimizar(d.titulo ?? (titulo ?? d.slug).replace(/`/g, ''));
@@ -521,8 +557,8 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
       ? `> **Nível de prova:** ${nivelSpec.map((x) => `${x.id}: ${NIVEIS[x.nivel].rotulo}`).join('; ')}${dataRoadmap ? ` (ROADMAP de ${dataRoadmap})` : ''}.${nenhumReal ? ' Nenhum resultado do repositório vem de máquina real.' : ''}\n\n`
       : '';
     const cab = `${nota}Fonte: ${linkFonte(d.fonte)}.\n\n`;
-    escreve(join(saida, s.slug, `${d.slug}.md`), frontmatter(tituloFinal, desc) + cab + corpo);
-    dadosDocs.push({ secao: s.slug, slug: d.slug, titulo: tituloFinal, pagina: url, fonte: d.fonte });
+    escreve(join(saida, grupo, `${d.slug}.md`), frontmatter(tituloFinal, desc) + cab + corpo);
+    dadosDocs.push({ secao: s.slug, grupo, slug: d.slug, titulo: tituloFinal, descricao: desc, pagina: url, fonte: d.fonte, antiga: `/tecnico/${s.slug}/${d.slug}` });
     paginas.push({ url, titulo: tituloFinal });
   }
 
@@ -534,8 +570,8 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     const desc = resumir(primeiroParagrafo(secao(resto, 'Decisão')) || primeiroParagrafo(secao(resto, 'Contexto')));
     const cab = bannerAdr(a) + `Fonte: ${linkFonte(a.fonte)}.\n\n`;
     const tituloAdr = (titulo ?? a.nome).replace(/`/g, '');
-    escreve(join(saida, 'decisoes', a.dominio, `${a.nome}.md`), frontmatter(tituloAdr, desc) + cab + corpo);
-    dadosAdrs.push({ id: a.id, dominio: a.dominio, titulo: tituloAdr, data: a.data, status: a.status, classe: a.classe, rotulo: ROTULO_STATUS[a.classe], pagina: a.pagina, fonte: a.fonte });
+    escreve(join(saida, 'decisoes', 'adr', a.dominio, `${a.nome}.md`), frontmatter(tituloAdr, desc) + cab + corpo);
+    dadosAdrs.push({ id: a.id, dominio: a.dominio, titulo: tituloAdr, data: a.data, status: a.status, classe: a.classe, rotulo: ROTULO_STATUS[a.classe], pagina: a.pagina, paginaAntiga: a.paginaAntiga, fonte: a.fonte });
     paginas.push({ url: a.pagina, titulo: tituloAdr });
   }
 
@@ -564,7 +600,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   tokens.NOVIDADES = novidades
     ? `${novidades.texto}\n\nTexto completo: [${novidades.fonte}](${urlGithub(raiz, novidades.fonte)}).`
     : `Esta versão não tem notas de lançamento no repositório.`;
-  tokens.INDICE_TECNICO = indiceTecnico(SECOES, dadosSpecs, dadosAdrs, dadosDocs);
+  tokens.INDICE_ASSUNTOS = indiceTecnico(SECOES, dadosSpecs, dadosAdrs, dadosDocs);
 
   function aplicar(texto, extra = {}) {
     let r = texto;
@@ -625,12 +661,12 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     let corpo;
     if (man) corpo = aplicar(man, { MEMBROS: membros(s) });
     else corpo = frontmatter(s.titulo, s.resumo) + `${s.resumo}\n\n${nenhumRealTexto(nenhumReal)}${membros(s)}`;
-    escreve(join(saida, s.slug, man ? 'index.mdx' : 'index.md'), corpo);
-    escreve(join(saida, s.slug, 'meta.json'), JSON.stringify({ title: s.titulo, icon: s.icon, pages: ['index', ...s.specs.map((i) => i.split('/')[1]), '...'] }, null, 2) + '\n');
-    paginas.push({ url: `/tecnico/${s.slug}`, titulo: s.titulo });
+    escreve(join(saida, 'conceitos', s.slug + (man ? '.mdx' : '.md')), corpo);
+    paginas.push({ url: `/docs/conceitos/${s.slug}`, titulo: s.titulo });
+    antigas.set(`/tecnico/${s.slug}`, `/docs/conceitos/${s.slug}`);
   }
 
-  // índice das decisões
+  // índice das decisões e especificações (por status e por assunto)
   {
     const man = lerManual('decisoes');
     const grupos = [['proposto', 'Propostas (ainda não são decisões)'], ['aceito', 'Aceitas pelo dono'], ['aceito-delegado', 'Aceitas por delegação'], ['substituido', 'Substituídas']];
@@ -638,33 +674,66 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     for (const [classe, rot] of grupos) {
       const lista = dadosAdrs.filter((a) => a.classe === classe);
       if (!lista.length) continue;
-      linhas.push(`## ${rot}\n`, '| Decisão | Domínio | Data | Status |', '|---|---|---|---|');
+      linhas.push(`### ${rot}\n`, '| Decisão | Domínio | Data | Status |', '|---|---|---|---|');
       for (const a of lista) linhas.push(linhaTabela(`[${a.titulo}](${a.pagina})`, a.dominio, a.data, a.status.replace(/\.$/, '')));
       linhas.push('');
     }
     const outras = dadosAdrs.filter((a) => !grupos.some(([c]) => c === a.classe));
     if (outras.length) {
-      linhas.push('## Outras\n', '| Decisão | Domínio | Data | Status |', '|---|---|---|---|');
+      linhas.push('### Outras\n', '| Decisão | Domínio | Data | Status |', '|---|---|---|---|');
       for (const a of outras) linhas.push(linhaTabela(`[${a.titulo}](${a.pagina})`, a.dominio, a.data, a.status));
       linhas.push('');
     }
     const tabela = linhas.join('\n');
-    escreve(join(saida, 'decisoes', 'index.mdx'), aplicar(man ?? '---\ntitle: Decisões\ndescription: ADRs\n---\n\n@@ADRS_TABELA@@', { ADRS_TABELA: tabela }));
+    const porAssunto = [];
+    for (const sec of SECOES) {
+      const lista = dadosSpecs.filter((x) => x.secao === sec.slug);
+      if (!lista.length) continue;
+      porAssunto.push(`### ${sec.titulo}\n`, '| Especificação | Nível de prova |', '|---|---|');
+      for (const d of lista) porAssunto.push(linhaTabela(`[${escMdx(d.titulo)}](${d.pagina})`, d.nivelRotulo));
+      porAssunto.push('');
+    }
+    escreve(join(saida, 'decisoes', 'index.mdx'), aplicar(man ?? '---\ntitle: Decisões e especificações\ndescription: ADRs e specs\n---\n\n@@ADRS_TABELA@@', { ADRS_TABELA: tabela, SPECS_TABELA: porAssunto.join('\n') }));
     const titulosDom = { estacao: 'Estação', aplicativos: 'Aplicativos', hardware: 'Hardware', laboratorio: 'Laboratório', produto: 'Produto' };
     const doms = [...new Set(dadosAdrs.map((a) => a.dominio))];
-    for (const d of doms) escreve(join(saida, 'decisoes', d, 'meta.json'), JSON.stringify({ title: titulosDom[d] ?? d }, null, 2) + '\n');
-    escreve(join(saida, 'decisoes', 'meta.json'), JSON.stringify({ title: 'Decisões', icon: 'Scale', pages: ['index', ...doms] }, null, 2) + '\n');
-    paginas.push({ url: '/tecnico/decisoes', titulo: 'Decisões' });
+    for (const d of doms) escreve(join(saida, 'decisoes', 'adr', d, 'meta.json'), JSON.stringify({ title: titulosDom[d] ?? d }, null, 2) + '\n');
+    escreve(join(saida, 'decisoes', 'adr', 'meta.json'), JSON.stringify({ title: 'Decisões (ADRs)', icon: 'Scale', pages: doms }, null, 2) + '\n');
+    const secoesComSpec = SECOES.filter((x) => dadosSpecs.some((d) => d.secao === x.slug));
+    for (const sec of secoesComSpec) escreve(join(saida, 'decisoes', 'specs', sec.slug, 'meta.json'), JSON.stringify({ title: sec.titulo }, null, 2) + '\n');
+    escreve(join(saida, 'decisoes', 'specs', 'meta.json'), JSON.stringify({ title: 'Especificações', icon: 'ClipboardList', pages: secoesComSpec.map((x) => x.slug) }, null, 2) + '\n');
+    escreve(join(saida, 'decisoes', 'meta.json'), JSON.stringify({ title: 'Decisões e especificações', icon: 'Scale', pages: ['index', 'adr', 'specs'] }, null, 2) + '\n');
+    paginas.push({ url: '/docs/decisoes', titulo: 'Decisões e especificações' });
+    antigas.set('/tecnico/decisoes', '/docs/decisoes');
   }
 
-  // demais páginas manuais da raiz
+  // demais páginas manuais da raiz (início, estado, baixar, contribuir)
   for (const nome of MANUAIS_RAIZ) {
     if (SECOES.some((s) => s.slug === nome) || nome === 'decisoes') continue;
     const man = lerManual(nome);
     if (!man) throw new Error(`sync: falta conteudo-manual/${nome}.mdx`);
-    const destino = nome === 'index' ? 'index.mdx' : `${nome}.mdx`;
+    const destino = DESTINO_MANUAL[nome];
+    if (!destino) throw new Error(`sync: sem destino para conteudo-manual/${nome}.mdx`);
     escreve(join(saida, destino), aplicar(man));
-    paginas.push({ url: nome === 'index' ? '/tecnico' : `/tecnico/${nome}`, titulo: nome });
+    paginas.push({ url: urlDeDestino(destino), titulo: nome });
+    antigas.set(nome === 'index' ? '/tecnico' : `/tecnico/${nome}`, urlDeDestino(destino));
+  }
+
+  // índice de cada grupo: texto do grupo (se houver em conteudo-manual/docs/<grupo>.mdx) e a lista das páginas
+  const paginasDoGrupo = (g) => {
+    if (g === 'conceitos') return SECOES.map((x) => ({ titulo: x.titulo, descricao: x.resumo, pagina: `/docs/conceitos/${x.slug}` }));
+    const lista = dadosDocs.filter((d) => d.grupo === g).map((d) => ({ titulo: d.titulo, descricao: d.descricao, pagina: d.pagina }));
+    const extra = { comecar: [{ titulo: 'Baixar e verificar', descricao: 'Por que ainda não há imagem publicada e como a verificação funcionará.', pagina: '/docs/comecar/baixar' }],
+      guias: [{ titulo: 'Como contribuir', descricao: 'O caminho de uma mudança, do texto ao pull request.', pagina: '/docs/guias/contribuir' }],
+      referencia: [{ titulo: 'Estado do projeto', descricao: 'A tabela do ROADMAP, com o nível de prova e a evidência de cada especificação.', pagina: '/docs/referencia/estado-do-projeto' }] }[g] ?? [];
+    return [...extra, ...lista];
+  };
+  for (const g of GRUPOS) {
+    if (g.slug === 'decisoes') continue;
+    const lista = paginasDoGrupo(g.slug).map((x) => `- [${escMdx(x.titulo)}](${x.pagina})${x.descricao ? `: ${escMdx(x.descricao)}` : ''}`).join('\n');
+    const man = lerManual(`docs/${g.slug}`);
+    escreve(join(saida, g.slug, 'index.mdx'), man ? aplicar(man, { LISTA: lista }) : frontmatter(g.titulo, g.resumo) + `${g.resumo}\n\n${lista}\n`);
+    escreve(join(saida, g.slug, 'meta.json'), JSON.stringify({ title: g.titulo, icon: g.icon, pages: g.slug === 'conceitos' ? ['index', ...SECOES.map((x) => x.slug)] : ['index', '...'] }, null, 2) + '\n');
+    paginas.push({ url: `/docs/${g.slug}`, titulo: g.titulo });
   }
 
   // páginas de produto (conteudo-manual/produto): texto à mão, dados vivos por marcador
@@ -675,7 +744,7 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     paginas.push({ url: `/${nome}`, titulo: nome });
   }
 
-  escreve(join(saida, 'meta.json'), JSON.stringify({ pages: MANUAIS_RAIZ.map((n) => (n === 'index' ? 'index' : n)) }, null, 2) + '\n');
+  escreve(join(saida, 'meta.json'), JSON.stringify({ pages: ['index', ...GRUPOS.map((g) => g.slug)] }, null, 2) + '\n');
 
   // ----- JSON de dados
   const niveis = Object.fromEntries(Object.keys(NIVEIS).map((k) => [k, Object.values(roadmap.specs).filter((s) => s.nivel === k).length]));
@@ -693,8 +762,12 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
     paginas: paginas.map((p) => p.url).sort()
   };
   escreve(dados, JSON.stringify(json, null, 2) + '\n');
+  for (const d of dadosSpecs) antigas.set(d.antiga, d.pagina);
+  for (const d of dadosDocs) antigas.set(d.antiga, d.pagina);
+  for (const a of dadosAdrs) antigas.set(a.paginaAntiga, a.pagina);
+  escreve(redirecionamentos, JSON.stringify(Object.fromEntries([...antigas].sort()), null, 2) + '\n');
   escreve(versaoJson, JSON.stringify({ versao, doArquivoVersion: doArquivo, novidades: novidades ? { fonte: novidades.fonte } : null }, null, 2) + '\n');
-  return { avisos, json, versao };
+  return { avisos, json, versao, redirecionamentos: Object.fromEntries(antigas) };
 }
 
 /** Índice da documentação técnica por assunto (a ordem e os rótulos vêm de SECOES). */
@@ -703,10 +776,10 @@ function indiceTecnico(secoes, specs, adrs, docs) {
   for (const s of secoes) {
     const ns = specs.filter((x) => x.secao === s.slug).length;
     const nd = docs.filter((x) => x.secao === s.slug).length;
-    linhas.push(linhaTabela(`[${s.titulo}](/tecnico/${s.slug})`, s.resumo, String(ns), String(nd)));
+    linhas.push(linhaTabela(`[${s.titulo}](/docs/conceitos/${s.slug})`, s.resumo, String(ns), String(nd)));
   }
   const propostas = adrs.filter((a) => a.classe === 'proposto').length;
-  linhas.push('', `Decisões: [${adrs.length} ADRs](/tecnico/decisoes), das quais ${propostas} estão como proposta.`);
+  linhas.push('', `Decisões: [${adrs.length} ADRs](/docs/decisoes), das quais ${propostas} estão como proposta.`);
   return linhas.join('\n');
 }
 
