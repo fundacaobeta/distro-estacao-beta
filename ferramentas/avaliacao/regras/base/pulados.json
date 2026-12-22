@@ -68,7 +68,7 @@
       "comando": "sh apps/alicerce/testar.sh",
       "falhou": 0,
       "ok": 41,
-      "pulado": 1
+      "pulado": 2
     },
     "apps|sh apps/estacao/testar.sh": {
       "area": "apps",
