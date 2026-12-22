@@ -46,7 +46,7 @@
       "area": "alicerce",
       "comando": "sh alicerce/servidor/imagem/testar.sh",
       "falhou": 0,
-      "ok": 35,
+      "ok": 44,
       "pulado": 0
     },
     "alicerce|sh alicerce/servidor/poc/testar.sh": {
@@ -63,11 +63,32 @@
       "ok": 40,
       "pulado": 1
     },
+    "apps|sh apps/alicerce/testar.sh": {
+      "area": "apps",
+      "comando": "sh apps/alicerce/testar.sh",
+      "falhou": 0,
+      "ok": 41,
+      "pulado": 0
+    },
+    "apps|sh apps/estacao/testar.sh": {
+      "area": "apps",
+      "comando": "sh apps/estacao/testar.sh",
+      "falhou": 0,
+      "ok": 42,
+      "pulado": 1
+    },
     "ci|sh ci/cadeia/testar.sh": {
       "area": "ci",
       "comando": "sh ci/cadeia/testar.sh",
       "falhou": 0,
       "ok": 25,
+      "pulado": 0
+    },
+    "ci|sh ci/release/testar.sh": {
+      "area": "ci",
+      "comando": "sh ci/release/testar.sh",
+      "falhou": 0,
+      "ok": 17,
       "pulado": 0
     },
     "config|sh config/assinatura/testar.sh": {
@@ -88,7 +109,7 @@
       "area": "config",
       "comando": "sh config/testar.sh",
       "falhou": 0,
-      "ok": 92,
+      "ok": 94,
       "pulado": 0
     },
     "docs|python3 ferramentas/docs/validar.py": {
@@ -116,7 +137,7 @@
       "area": "estacao",
       "comando": "sh estacao/instalador/testar.sh",
       "falhou": 0,
-      "ok": 136,
+      "ok": 159,
       "pulado": 0
     },
     "estacao|sh estacao/pacotes/fontes/testar.sh": {
@@ -158,14 +179,14 @@
       "area": "estacao",
       "comando": "sh estacao/politicas/testar.sh",
       "falhou": 0,
-      "ok": 407,
+      "ok": 415,
       "pulado": 1
     },
     "estacao|sh estacao/windows/testar.sh": {
       "area": "estacao",
       "comando": "sh estacao/windows/testar.sh",
       "falhou": 0,
-      "ok": 34,
+      "ok": 35,
       "pulado": 1
     },
     "ferramentas|sh ferramentas/avaliacao/mutacao/testar.sh": {
