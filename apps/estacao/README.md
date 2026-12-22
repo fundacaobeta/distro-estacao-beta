@@ -6,11 +6,11 @@ Site de produto da Estação Beta para gestor municipal, TI de prefeitura, escol
 
 ## De onde vem o conteúdo
 - **Produto (à mão):** `conteudo-manual/produto/*.mdx`. O texto é escrito a partir dos fatos de specs, ADRs e estudos, e diz o estágio de cada coisa. Dados vivos entram por marcadores `@@VERSAO@@`, `@@NOVIDADES@@`, `@@NENHUM_REAL@@`, `@@DATA_ROADMAP@@`, `@@STATUS:<adr>@@`, `@@NIVEL:<spec>@@` e por componentes que leem `lib/dados.json` (`<Selo spec="...">`, `<PainelNiveis />`, `<CartoesEdicoes />`). O menu principal vem de `lib/menu.json`.
-- **Documentação técnica (gerada):** `scripts/sync-content.mjs` (só Node, sem rede) lê `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, `docs/specs/ROADMAP.md` e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`, e grava `content/docs/**` (rota `/tecnico`).
+- **Documentação em `/docs` (gerada):** `scripts/sync-content.mjs` (só Node, sem rede) lê `docs/specs/<dominio>/<feature>/spec.md` das seções do site, `docs/adr/{estacao,aplicativos,hardware,laboratorio,produto}/`, `docs/specs/ROADMAP.md` e os README, ESTUDO e guias de `estacao/`, `lab/pendrive/`, `lab/bancada-x86/`, `ferramentas/inventario/` e `pesquisa/compras/`, e grava `content/docs/**` (rota `/tecnico`).
 - **Versão:** `lib/versao.json`, gerado de `VERSION` na raiz do repositório (ou `0.1.0` se não existir). "Novidades" vem de `docs/RELEASE-<versão>.md`, se existir.
 - Gerados e ignorados pelo git: `content/docs/`, `content/produto/`, `lib/dados.json`, `lib/versao.json`. O nível de prova de cada spec vem do ROADMAP, com a data do commit dele.
 - Os guias de quem testa saem sem nome de pessoa e sem o modelo da máquina de referência (`REGRAS_GUIA` e `NOMES_GERAIS`, no sync, que falha se uma regra deixar de casar). As ADRs de modelo comercial não entram.
-- As quatro edições estão em `conteudo-manual/edicoes.json`, e o status de cada decisão sai sempre da ADR. As páginas técnicas de seção ficam em `conteudo-manual/*.mdx`.
+- As quatro edições estão em `conteudo-manual/edicoes.json`, e o status de cada decisão sai sempre da ADR. As páginas de conceito ficam em `conteudo-manual/*.mdx`. `/docs` tem seis seções (Começar, Guias, Conceitos, Referência, Decisões e especificações, Estudos e medições); `/tecnico/**` redireciona para lá (`lib/redirecionamentos.json`, gerado). As ilustrações ficam em `public/img/` e o componente `Imagem` usa um bloco azul quando um arquivo falta.
 
 Para mudar o texto de uma spec, ADR ou README, mude o arquivo de origem. Nunca edite `content/`.
 
@@ -32,7 +32,7 @@ sh testar.sh        # tudo acima sem rede (usa node_modules se existir)
 `sh testar.sh` roda o sync e os testes sem precisar do Next. Com `node_modules`, roda também o `tsc` e o `eslint`; `BETA_COM_BUILD=1` acrescenta o `next build`. Sem `node_modules`, avisa "pulado". A última linha tem o formato `RESUMO ok=N falhou=N pulado=N`, que o `ci/testar.sh` conta.
 
 ## O que os testes garantem
-O menu principal sem ADR nem spec e `/tecnico` existente, versão e novidades, selos só de specs do ROADMAP, links internos sem quebra (produto, técnico e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), e dados coerentes com o ROADMAP.
+O menu principal com Documentação (`/docs`) e sem ADR nem spec, redirecionamento de `/tecnico`, fallback e `alt` das imagens, versão e novidades, selos só de specs do ROADMAP, links internos sem quebra (produto, técnico e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), e dados coerentes com o ROADMAP.
 
 ## Variáveis de ambiente
 Veja `.env.example`.

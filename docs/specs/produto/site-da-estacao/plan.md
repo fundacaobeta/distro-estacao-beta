@@ -11,7 +11,7 @@ content/produto/**   content/docs/** (técnico)   lib/dados.json, lib/versao.jso
    │                      │                            │
    └── fumadocs-mdx (.source: coleções produto e docs) ─┴─> Next 16 (app/) ── opennextjs-cloudflare (só documentado)
 ```
-Rotas: `/`, `/produto`, `/como-funciona`, `/edicoes`, `/seguranca`, `/testar`, `/estado`, `/faq` e `/participar` (grupo `app/(site)`, layout de página inicial com o menu de produto); `/privacidade`; `/tecnico/**` (layout de documentação com barra lateral, fora do menu). A busca (`/api/search`) indexa as duas coleções.
+Rotas: `/`, `/produto`, `/como-funciona`, `/edicoes`, `/seguranca`, `/testar`, `/estado`, `/faq` e `/participar` (grupo `app/(site)`, layout de página inicial com o menu de produto); `/privacidade`; `/docs/**` (layout de documentação com barra lateral, fora do menu). A busca (`/api/search`) indexa as duas coleções.
 
 Páginas geradas da documentação técnica são Markdown comum; as de produto são MDX, com os componentes `Selo` e `PainelNiveis` (estágio lido de `lib/dados.json`), `CartoesEdicoes`, `Passos`, `LinhaDoTempo`, `Pergunta` e seis ilustrações SVG próprias (`components/Ilustracoes.tsx`), que usam só as cores do tema.
 
@@ -33,7 +33,7 @@ As licenças acima vêm do que o modelo já usa e não foram reconferidas nos pa
 - **Marcadores nas páginas à mão.** `@@VERSAO@@`, `@@NOVIDADES@@`, `@@INDICE_TECNICO@@`, `@@MEMBROS@@`, `@@EDICOES_TABELA@@`, `@@ESTADO_TABELA@@`, `@@ESTADO_LEGENDA@@`, `@@ESTADO_RESUMO@@`, `@@ESTADO_CONTAGEM@@`, `@@DATA_ROADMAP@@`, `@@NENHUM_REAL@@`, `@@ADRS_TABELA@@`, `@@STATUS:<dominio/adr>@@` e `@@NIVEL:<dominio/spec>@@`. Marcador desconhecido derruba o sync.
 - **Edições.** `conteudo-manual/edicoes.json` cadastra nome, público, piso e imagem de cada edição e as ADRs que a definem. O status vem sempre da ADR.
 - **Versão.** `VERSION` na raiz (criado pelo release) com `X.Y.Z`; sem ele vale `VERSAO_PADRAO` (`0.1.0`). Vai para `lib/versao.json`. `@@NOVIDADES@@` traz o primeiro bloco de `docs/RELEASE-<versão>.md` (primeiro parágrafo e itens) com link para o texto completo.
-- **Menu.** `lib/menu.json` é a única fonte do menu principal; o teste verifica que ele não cita ADR nem spec nem aponta para `/tecnico`.
+- **Menu.** `lib/menu.json` é a única fonte do menu principal; o teste verifica que ele não cita ADR nem spec e que termina em Documentação (`/docs`). O sync grava `lib/redirecionamentos.json` (rotas antigas de `/tecnico` para as novas) e `lib/imagens.json`; `next.config.mjs` usa o primeiro, com um coringa `/tecnico/:resto*` para `/docs`. `components/Imagem.tsx` cai num SVG azul quando o WebP não existe; `components/BarraProduto.tsx` abre o layout da documentação.
 - **Saída.** `content/docs/**`, `content/produto/**`, `lib/versao.json` e `lib/dados.json` (`versao`, `roadmap`, `geradoDe`, `niveis`, `nenhumResultadoDeMaquinaReal`, `edicoes`, `specs`, `adrs`, `documentos`, `paginas`).
 - **Data.** A data do ROADMAP é a do último commit que o alterou (`git log`). Sem git, o site diz que a data não está disponível.
 
@@ -60,5 +60,5 @@ As licenças acima vêm do que o modelo já usa e não foram reconferidas nos pa
 - `test/links.test.mjs`: links internos do conteúdo e do código do app.
 - `test/conteudo.test.mjs`: caminhos absolutos, rastreadores, cookies, nomes, frases proibidas, parceria, preço, link de download.
 - `test/dados.test.mjs`: JSON de dados contra o ROADMAP.
-- `test/produto.test.mjs`: menu sem ADR nem spec, `/tecnico` existente, páginas de produto completas, selos válidos, versão e novidades, acessibilidade no CSS.
+- `test/produto.test.mjs`: menu com Documentação e sem ADR nem spec, redirecionamento de `/tecnico`, páginas de produto completas, selos válidos, versão e novidades, acessibilidade no CSS.
 - `yarn build`, `yarn typecheck`, `yarn lint` e uma checagem com `curl` em `yarn start`.

@@ -19,6 +19,9 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T17 Escrever as oito páginas de produto, a home, as ilustrações SVG e os componentes de selo, passos, linha do tempo e perguntas. Resultado: R2, R3, R15.
 - [x] T18 Versão e novidades (`lib/versao.json`, `VERSION`, `docs/RELEASE-<versão>.md`). Resultado: R19.
 - [x] T19 Testes novos (`test/produto.test.mjs`) e links de produto no teste de links. Resultado: R17.
+- [x] T21 Mover a documentação de `/tecnico` para `/docs` (seis seções), com redirecionamentos, menu, sitemap e testes. Resultado: R3, CA11.
+- [x] T22 Landing de produto, componente `Imagem` com fallback e as imagens reais nas páginas. Resultado: R20.
+- [x] T23 Barra de produto na documentação; capturas em 1440 e 390 px sem rolagem horizontal. Resultado: R3.
 - [ ] T20 `[humano]` Revisar o texto das páginas de produto (afirmações, estágio e tom) antes de publicar. Resultado: texto aprovado, ou ajustes pedidos.
 
 ## Fase 3: publicação (depende de pessoa)
