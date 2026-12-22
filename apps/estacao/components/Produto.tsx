@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { edicoes } from '@/lib/dados';
+import { Imagem } from './Imagem';
 import { Selo } from './Selo';
+
+const ALT_EDICAO: Record<string, string> = {
+  Lite: 'Ilustração: notebook antigo aberto, com colinas na tela e uma brisa leve ao redor',
+  Comum: 'Ilustração: balcão de atendimento com computador, cadeira, bandeja de documentos e uma planta',
+  Escolar: 'Ilustração: três mesas com computadores diante de um quadro vazio, com livros ao lado',
+  Workstation: 'Ilustração: gabinete potente, monitor com um modelo tridimensional e duas engrenagens'
+};
 
 /** Lista numerada visual, para passos curtos. */
 export function Passos({ children }: { children: ReactNode }) {
@@ -60,7 +68,9 @@ export function CartoesEdicoes() {
   return (
     <ul className="not-prose my-6 grid gap-4 sm:grid-cols-2">
       {edicoes.map((e) => (
-        <li key={e.nome} className="border-fd-border bg-fd-card flex flex-col rounded-2xl border p-5">
+        <li key={e.nome} className="border-fd-border bg-fd-card hover:border-fd-primary flex flex-col overflow-hidden rounded-2xl border transition-colors">
+          <Imagem nome={`edicao-${e.nome.toLowerCase()}`} alt={ALT_EDICAO[e.nome] ?? `Ilustração da edição ${e.nome}`} width={1200} height={900} className="rounded-none" />
+          <div className="flex flex-1 flex-col p-5">
           <h3 className="font-heading text-xl font-semibold">{e.nome}</h3>
           <p className="mt-2 text-sm leading-6">{e.publico}</p>
           <dl className="mt-4 space-y-2 text-sm">
@@ -84,6 +94,7 @@ export function CartoesEdicoes() {
                 {a.papel}: {a.rotulo}
               </Link>
             ))}
+          </div>
           </div>
         </li>
       ))}

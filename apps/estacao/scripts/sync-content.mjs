@@ -478,7 +478,7 @@ export function lerNovidades(raiz, versao, ctxBase) {
   return { fonte, texto };
 }
 
-export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual'), saidaProduto = join(dirname(saida), 'produto'), versaoJson = join(dirname(dados), 'versao.json'), redirecionamentos = join(dirname(dados), 'redirecionamentos.json') } = {}) {
+export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), dados = join(APP, 'lib/dados.json'), manual = join(APP, 'conteudo-manual'), saidaProduto = join(dirname(saida), 'produto'), versaoJson = join(dirname(dados), 'versao.json'), redirecionamentos = join(dirname(dados), 'redirecionamentos.json'), imagensJson = join(dirname(dados), 'imagens.json'), publicImg = join(APP, 'public', 'img') } = {}) {
   const avisos = [];
   const aviso = (m) => avisos.push(m);
   const roadmap = lerRoadmap(raiz);
@@ -766,6 +766,9 @@ export function gerar({ raiz = RAIZ_PADRAO, saida = join(APP, 'content/docs'), d
   for (const d of dadosDocs) antigas.set(d.antiga, d.pagina);
   for (const a of dadosAdrs) antigas.set(a.paginaAntiga, a.pagina);
   escreve(redirecionamentos, JSON.stringify(Object.fromEntries([...antigas].sort()), null, 2) + '\n');
+  // imagens presentes em public/img: o componente Imagem usa o fallback da marca para as que ainda não chegaram
+  const imagens = existsSync(publicImg) ? readdirSync(publicImg).filter((f) => /\.(webp|png)$/.test(f)).sort() : [];
+  escreve(imagensJson, JSON.stringify(imagens, null, 2) + '\n');
   escreve(versaoJson, JSON.stringify({ versao, doArquivoVersion: doArquivo, novidades: novidades ? { fonte: novidades.fonte } : null }, null, 2) + '\n');
   return { avisos, json, versao, redirecionamentos: Object.fromEntries(antigas) };
 }

@@ -1,9 +1,7 @@
 import { notFound } from 'next/navigation';
-import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/page';
 import { source } from '@/lib/source';
-import { Callout } from '@/components/Callout';
-import { CardGrid, LinkCard } from '@/components/LinkCard';
+import { componentesMdx } from '@/lib/mdx';
 
 type PageProps = {
   params: Promise<{ slug?: string[] }>;
@@ -25,7 +23,7 @@ export default async function Page(props: PageProps) {
         <DocsDescription>{page.data.description}</DocsDescription>
       </div>
       <DocsBody>
-        <MDX components={{ ...defaultMdxComponents, Callout, CardGrid, LinkCard }} />
+        <MDX components={componentesMdx} />
       </DocsBody>
     </DocsPage>
   );
