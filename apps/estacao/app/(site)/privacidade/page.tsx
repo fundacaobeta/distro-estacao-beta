@@ -14,7 +14,7 @@ const P = ({ children }: { children: ReactNode }) => <p className="mt-2 text-sm 
 export default function PrivacidadePage() {
   return (
     <>
-      <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
+      <div id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
         <div className="mx-auto max-w-3xl px-6 py-10 md:py-14">
           <h1 className="font-heading text-3xl font-semibold tracking-tight md:text-4xl">Privacidade</h1>
           <P>Este site não coleta dados pessoais. Ele só mostra páginas de leitura.</P>
@@ -43,7 +43,7 @@ export default function PrivacidadePage() {
             Voltar ao <Link className="underline underline-offset-4" href="/">início</Link>.
           </P>
         </div>
-      </main>
+      </div>
     </>
   );
 }

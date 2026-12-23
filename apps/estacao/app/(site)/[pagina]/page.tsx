@@ -28,7 +28,7 @@ export default async function PaginaProduto(props: Props) {
   if (!page) notFound();
   const MDX = page.data.body;
   return (
-    <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
+    <div id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
       <header className="border-fd-border from-estacao/10 border-b bg-gradient-to-b to-transparent">
         <div className="mx-auto max-w-3xl px-6 pb-10 pt-12 md:pt-16">
           <p className="text-fd-primary text-sm font-semibold uppercase tracking-wider">Estação Beta</p>
@@ -39,6 +39,6 @@ export default async function PaginaProduto(props: Props) {
       <article className="prose mx-auto max-w-3xl px-6 py-10 md:py-14 [&_h2]:mt-12 [&_h2]:text-2xl [&_p]:leading-8 [&_li]:leading-7">
         <MDX components={componentesMdx} />
       </article>
-    </main>
+    </div>
   );
 }

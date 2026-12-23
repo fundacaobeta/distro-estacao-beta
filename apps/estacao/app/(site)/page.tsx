@@ -86,7 +86,7 @@ const cartao = 'border-fd-border bg-fd-card hover:border-fd-primary rounded-2xl 
 export default function Home() {
   const total = Object.values(niveis).reduce((a, b) => a + b, 0);
   return (
-    <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
+    <div id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
       <section className="border-fd-border from-estacao/15 border-b bg-gradient-to-b to-transparent [&_.imagem-halo]:inset-[-6%_-4%]">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-2">
           <div>
@@ -280,6 +280,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -107,7 +107,7 @@ export function Mermaid({ chart }: { chart: string }) {
   const rotulo = titulo ? `Diagrama: ${titulo}` : `Diagrama: ${resumo}`;
 
   const codigo = (
-    <pre className="not-prose overflow-x-auto rounded-lg border border-fd-border bg-fd-card p-3 text-sm">
+    <pre tabIndex={0} className="not-prose overflow-x-auto rounded-lg border border-fd-border bg-fd-card p-3 text-sm">
       <code>{chart}</code>
     </pre>
   );
@@ -125,7 +125,7 @@ export function Mermaid({ chart }: { chart: string }) {
 
   return (
     <figure className="my-6">
-      <div className="max-w-full overflow-x-auto rounded-lg border border-fd-border bg-fd-card p-3" data-mermaid={estado.tipo}>
+      <div tabIndex={0} role="region" aria-label={`${rotulo} (rolável)`} className="max-w-full overflow-x-auto rounded-lg border border-fd-border bg-fd-card p-3" data-mermaid={estado.tipo}>
         {estado.tipo === 'pronto' ? (
           <div
             role="img"

@@ -14,7 +14,7 @@ const MUTED = 'var(--color-fd-muted-foreground)';
 function Figura({ id, titulo, descricao, largura, altura, children, legenda }: { id: string; titulo: string; descricao: string; largura: number; altura: number; children: ReactNode; legenda?: string }) {
   return (
     <figure className="not-prose my-8">
-      <div className="border-fd-border bg-fd-background overflow-x-auto rounded-2xl border p-3 sm:p-5">
+      <div tabIndex={0} role="region" aria-label={`${titulo} (rolável)`} className="border-fd-border bg-fd-background overflow-x-auto rounded-2xl border p-3 sm:p-5">
         <svg
           viewBox={`0 0 ${largura} ${altura}`}
           role="img"

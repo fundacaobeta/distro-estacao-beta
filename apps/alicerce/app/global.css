@@ -94,11 +94,7 @@ h4 {
   letter-spacing: -0.02em;
 }
 
-/* Tabelas largas dos textos copiados rolam na horizontal em vez de estourar a página */
-.prose table {
-  display: block;
-  overflow-x: auto;
-}
+/* Tabelas largas rolam dentro do componente Tabela (região com foco por teclado) */
 
 /* Acessibilidade: foco visível, link de pular e movimento reduzido */
 :focus-visible {

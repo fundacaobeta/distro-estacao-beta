@@ -104,7 +104,7 @@ export default function HomePage() {
   return (
     <HomeLayout {...baseOptions()}>
       <FaixaEstagio />
-      <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
+      <div id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
         <section className="border-fd-border from-fd-primary/15 border-b bg-gradient-to-b to-transparent">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-[1fr_1fr]">
             <div>
@@ -299,7 +299,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </HomeLayout>
   );
 }

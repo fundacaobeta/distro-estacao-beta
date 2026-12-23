@@ -35,7 +35,7 @@ export default async function PaginaProduto(props: PageProps) {
   return (
     <HomeLayout {...baseOptions()}>
       <FaixaEstagio />
-      <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
+      <div id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
         <header className="border-fd-border from-fd-primary/10 border-b bg-gradient-to-b to-transparent">
           <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
             <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance md:text-5xl">{page.data.title}</h1>
@@ -58,7 +58,7 @@ export default async function PaginaProduto(props: PageProps) {
             <MDX components={componentesMdx} />
           </DocsBody>
         </article>
-      </main>
+      </div>
     </HomeLayout>
   );
 }
