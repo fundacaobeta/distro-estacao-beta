@@ -29,4 +29,5 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T18 Mover a documentação de `/tecnico` para `/docs` (seis seções), com redirecionamentos, menu, sitemap e testes.
 - [x] T19 Landing de produto e componente `Imagem` com fallback; meta Open Graph condicionada ao arquivo.
 - [x] T20 Barra de produto no topo da documentação; capturas em 1440 e 390 px sem rolagem horizontal.
+- [x] T22 Diagramas Mermaid: plugin remark, componente cliente, diagrama de arquitetura em /como-funciona, testes e capturas (claro, escuro, 390 px) sem erro de console nem requisição externa.
 - [ ] T21 [humano] Integrar por merge os WebP e og-alicerce.png da outra worktree e rever as capturas com as imagens reais.

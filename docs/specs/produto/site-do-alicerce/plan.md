@@ -27,3 +27,5 @@
 - O nível de prova depende do formato do ROADMAP; mudança de formato cai em "Ver o ROADMAP" até o sync ser ajustado.
 
 - **Imagens.** `components/Imagem.tsx` consulta `lib/imagens.json` (via `lib/imagens.ts`) e cai num SVG da marca com `role="img"` e `aria-label` quando o WebP não existe.
+
+- **Diagramas Mermaid.** `lib/remark-mermaid.mjs` (remark próprio, sem dependência) troca ```mermaid por `<Mermaid chart={"..."}/>`, com o texto como literal JSON, e está ligado em `source.config.ts`. `components/Mermaid.tsx` é cliente: importa `mermaid` (13.0.0, MIT, versão fixa) por `import()` só quando a página tem diagrama, usa `securityLevel: 'strict'`, tema `base` com cores índigo, segue a classe `dark` do `<html>` e re-renderiza ao trocar. Falha ou JS desligado mostram o código em `<pre>` (`<noscript>` e erro capturado). O `aria-label` vem de `accTitle` ou `title`, ou do texto resumido. O sync não altera blocos de código. Testes em `test/mermaid.test.mjs`.

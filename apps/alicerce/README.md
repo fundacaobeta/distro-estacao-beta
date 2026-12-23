@@ -46,5 +46,8 @@ Nada disto foi executado, e o repositório não guarda conta nem domínio.
 O layout, os componentes de UI e a estrutura de sync foram adaptados do site do docs-license (`apps/site` daquele repositório). Não foram copiados o que é daquele produto (pedidos, banco D1, e-mail, pitch, gerador, os pacotes internos daquele repositório), a licença nem os textos jurídicos. **A licença do código deste app ainda depende da decisão do dono do repositório.**
 
 
+## Diagramas (Mermaid)
+Um bloco ```mermaid em qualquer página de `/docs` (gerada ou de `conteudo-manual`) ou de produto vira o componente `Mermaid` (`components/Mermaid.tsx`), pelo plugin `lib/remark-mermaid.mjs` ligado em `source.config.ts`. A biblioteca `mermaid` (versão fixa) é carregada só no navegador e só nas páginas com diagrama, do próprio site, sem CDN. O tema acompanha o do site. Sem JavaScript, ou se o desenho falhar, a página mostra o código do diagrama. Use `accTitle: ...` ou `title: ...` para dar nome acessível. Testes: `test/mermaid.test.mjs` (os que precisam de `node_modules` ou do build são pulados sem eles).
+
 ## Imagens
 As ilustrações WebP ficam em `public/img/` (hero-alicerce, identidade, gestao, servidores, workspace, deteccao, configuracao-como-codigo e og-alicerce.png) e chegam por merge. Enquanto não existem, o componente `Imagem` mostra um bloco da marca. O sync (`yarn sync`, também rodado por `yarn build`) atualiza `lib/imagens.json`.
