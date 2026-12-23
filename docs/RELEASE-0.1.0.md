@@ -76,6 +76,26 @@ Specs e ADRs por domínio, ROADMAP e índice de decisões. Os dois sites públic
 
 Os comandos de verificação da 0.1.0 estão em [produto/release-0-1-0](specs/produto/release-0-1-0/spec.md). O conjunto de testes do repositório prova que o código faz o que o teste afirma. Não prova benefício operacional.
 
+## Evidências de qualidade da 0.1.0 (medidas em 23/12/2026)
+Medições feitas sem alterar código de produto. Cada relatório diz o método, os limites e o que reprovou.
+
+| Verificação | Resultado | Relatório |
+|---|---|---|
+| OpenSSF Scorecard | 5,7 de 10 (linha de base 4,0). 0 em proteção de branch, revisão de código, licença, releases assinadas | [scorecard](../lab/resultados/avaliacoes/2026-12-23-scorecard.md) |
+| Acessibilidade dos sites (axe-core, claro e escuro, 1280 e 390 px) | 0 críticas, 6 sérias (Estação), 116 moderadas; contraste sem violações; causa principal: `main` aninhado | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
+| Links dos sites | 0 internos quebrados em 264 páginas; 8 externos inconclusivos por bloqueio de robô | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
+| Peso e requisições externas dos sites | 1,4 a 1,8 MB por página; 0 requisições externas | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
+| Metadados dos sites | title, description, lang e og:title presentes; `og:image` só na página inicial e com domínio de exemplo | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
+| Avisos de segurança nas dependências dos sites | 0 críticas, 0 altas, 1 moderada (`terser`); `ferramentas/docs` com 2 altas e 12 outras (`mermaid`, `lodash-es`, `parse5`) | [dependências](../lab/resultados/avaliacoes/2026-12-23-dependencias-sites.md) |
+| Licenças das dependências dos sites | 839 pacotes em cada site; nenhuma licença proprietária, Elastic, SSPL ou BUSL; os projetos próprios estão `UNLICENSED` (T9) | [dependências](../lab/resultados/avaliacoes/2026-12-23-dependencias-sites.md) |
+| Pendrive no CI | workflow `pendrive`, execução `50127270368` de 17/12/2026 (commit `d6de290`), sucesso; anterior à entrada Escolar e à Workstation no pendrive, então não vale para o commit da tag | [workflow](https://github.com/fundacaobeta/distro-estacao-beta/actions/runs/50127270368) |
+| Critérios de aceite | 448 critérios em 39 specs: 63 com teste automático (14,1%), 333 sem marca de teste (74,3%) | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
+| Perguntas de referência | 80 perguntas, 0 erros; última nota 93,75% (18/12/2026) | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
+| `make avaliar PULAR=mutacao` e `validar.py` | código 0 nos dois | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
+| `make test-docs` | **falha** na fixture Mermaid dos sites (`apps/estacao/test/fixtures/mermaid.md:4`) | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
+
+Os sites foram medidos num build do commit `HEAD` em ambiente local; nada foi publicado nem visto em navegador de usuário real.
+
 ## O que não está incluído
 - Boot, instalação ou atualização em máquina real, em x86 ou arm. A bancada x86 existe para produzir a primeira prova.
 - Imagens ou pendrives assinados e publicados. Não há chave minisign.
@@ -89,11 +109,11 @@ Os comandos de verificação da 0.1.0 estão em [produto/release-0-1-0](specs/pr
 
 ## Limites conhecidos
 - **Nenhum resultado vem de máquina real.** A contagem do [ROADMAP](specs/ROADMAP.md) é: 0 specs provadas em máquina real.
-- **O CI da `main` está vermelho no último estado conhecido.** Nas execuções do workflow `ci` listadas em 20/12/2026, o gate da cadeia reprova por achados novos do ShellCheck (SC2337, em `alicerce/servidor/imagem/`). Os workflows `codeql` e `sast` passaram. A 0.1.0 só sai com o gate verde ([produto/release-0-1-0](specs/produto/release-0-1-0/spec.md), R1).
-- **Scorecard:** a linha de base em `ci/cadeia/scorecard-linha-de-base.json` (16/12/2026) deu 4,0 de 10, com proteção de branch, revisão de código e arquivo de licença ausentes. Ela é anterior a várias correções e precisa ser medida de novo.
+- **CI da `main`:** em 22/12/2026 os workflows `ci`, `codeql` e `sast` concluíram com sucesso no commit `6643f75`, depois da correção dos achados de ShellCheck (SC2337). A 0.1.0 só sai com os três verdes no commit exato da tag ([produto/release-0-1-0](specs/produto/release-0-1-0/spec.md), R1, CA1), o que se confere de novo na hora.
+- **Scorecard:** medido de novo em 23/12/2026 (v5.7.0, commit remoto `6643f75`): **5,7 de 10**, contra 4,0 da linha de base de 16/12/2026. Ficaram em 0 a proteção de branch, a revisão de código (0 de 30 changesets aprovados), o arquivo de licença, as releases assinadas, o selo OpenSSF Best Practices, o fuzzing e a manutenção (projeto com menos de 90 dias). O que sobe depende do dono. Detalhe em [o relatório](../lab/resultados/avaliacoes/2026-12-23-scorecard.md).
 - **Arquitetura:** a maior parte das medições é arm64 emulado ou nativo no Mac. x86 só aparece no CI.
 - **Contornos de execução e elevação:** 9 de 23 passaram e estão registrados como lacuna.
-- **Qualidade medida:** os números de ArtCraft e de RAM vêm de contêiner com Xvfb, sem hardware de usuário. A bateria de mutação `config-travas` não mediu nada na última geração do placar.
+- **Qualidade medida:** os números de ArtCraft e de RAM vêm de contêiner com Xvfb, sem hardware de usuário. As seis baterias de mutação do placar (22/12/2026) mataram 100% das mutações; a `config-travas` agora mede (5 de 5).
 - **Idioma e pessoas:** o repositório é em português. A equipe é uma IA, uma ou duas pessoas e a comunidade, então revisão humana é escassa.
 
 ## Decisões do dono ainda pendentes

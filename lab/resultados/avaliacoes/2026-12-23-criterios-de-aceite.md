@@ -7,7 +7,7 @@ Comando: `make avaliar PULAR=mutacao` (log em `/tmp/beta-log/avaliar.log`, saíd
 - Última nota medida: **93,75% (75 de 80)** em 18/12/2026, com contrato 5/5, decisão 53/56, número 7/7 e processo 10/12 ([golden-nota](2026-12-18-golden-nota.md)). Esta rodada **não foi repetida** hoje, porque a nota exige um agente que responda sem acesso ao gabarito; o número vale para o repositório de 18/12.
 
 ## Rastreio de critérios de aceite (`ferramentas/avaliacao/rastreio`)
-Os 448 critérios de aceite de 40 specs, classificados pela evidência que o repositório tem para cada um:
+Os 448 critérios de aceite de 39 specs, classificados pela evidência que o repositório tem para cada um:
 
 | Classe | Critérios | Parcela |
 |---|---|---|
@@ -17,10 +17,10 @@ Os 448 critérios de aceite de 40 specs, classificados pela evidência que o rep
 | descoberto (sem teste nem marca) | 333 | 74,3% |
 | **Total** | 448 | 100% |
 
-Specs sem nenhum critério coberto por teste automático: 22 de 40 (por exemplo `aplicativos/beta-apps-artcraft`, `estacao/base-e-build`, `produto/site-da-estacao`, `produto/site-do-alicerce`, `produto/release-0-1-0`). Melhor cobertura automática: `estacao/kit-windows` (9 de 14), `gestao/extensao-navegador` (9 de 13), `estacao/navegador-gerenciado` e `estacao/travas-shadow-ti` (7 de 14).
+Specs sem nenhum critério coberto por teste automático: 25 de 39 (por exemplo `aplicativos/beta-apps-artcraft`, `estacao/base-e-build`, `produto/site-da-estacao`, `produto/site-do-alicerce`, `produto/release-0-1-0`). Melhor cobertura automática: `estacao/kit-windows` (9 de 14), `gestao/extensao-navegador` (9 de 13), `estacao/navegador-gerenciado` e `estacao/travas-shadow-ti` (7 de 14).
 Leitura honesta: "descoberto" significa que o rastreio não encontrou marca ligando o critério a um teste, e não prova que o critério falha. Os critérios de laboratório e de produto dependem de ambiente externo.
 
-Números com evidência no texto das specs: 75 marcas conferidas, 75 batem, 0 divergem; 6 números principais sem evidência versionada (`ram-lxqt-122`, `ram-osquery`, `ram-beta-agente`, `victorialogs-bytes-por-consulta`, `opentofu-tempos` e dois da ArtCraft: `artcraft-81-de-99`, `artcraft-layout-mediana-30`). Fatos externos com mais de 90 dias sem verificação: 7 de 53 (AWX, MicroMDM, NanoMDM, WireGuard, RustDesk Server, DFIR-IRIS e PacketFence), mais 9 sem data.
+Números com evidência no texto das specs: 75 marcas conferidas, 75 batem, 0 divergem; 6 números principais sem evidência versionada (`ram-lxqt-122`, `ram-beta-agente`, `victorialogs-bytes-por-consulta`, `opentofu-tempos` e `artcraft-81-de-99`, mais `artcraft-layout-mediana-30` e a citação do `ram-osquery`, que não está mais no texto, como avisos). Fatos externos com mais de 90 dias sem verificação: 7 de 53 (AWX, MicroMDM, NanoMDM, WireGuard, RustDesk Server, DFIR-IRIS e PacketFence), mais 9 sem data.
 
 ## Regras (`ferramentas/avaliacao/regras`)
 - Termos proibidos: 0 bloqueios, 0 avisos, 44 exceções registradas, 1 exceção sem uso (`fleet-pago`, `alicerce/control/poc/ferramentas/conferir-premium.sh`).
