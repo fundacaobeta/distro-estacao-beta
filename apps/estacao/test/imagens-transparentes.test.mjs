@@ -17,8 +17,7 @@ function alfaDoWebp(caminho) {
   return { erro: `chunk desconhecido ${tipo}` };
 }
 
-// TODO(tasks.md T25): tirar o `todo` depois do merge das imagens transparentes.
-test('as ilustrações WebP de public/img têm canal alfa (fundo transparente)', { todo: 'aguardando imagens transparentes' }, () => {
+test('as ilustrações WebP de public/img têm canal alfa (fundo transparente)', () => {
   const dir = join(APP, 'public', 'img');
   const arquivos = readdirSync(dir).filter((f) => f.endsWith('.webp') && !f.startsWith('og-')).sort();
   assert.ok(arquivos.length > 0, 'nenhum WebP em public/img');

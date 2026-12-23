@@ -15,7 +15,7 @@ export function temAlfa(buf) {
   return null;
 }
 
-test('ilustrações WebP têm fundo transparente (canal alfa)', { todo: 'aguardando imagens transparentes' }, () => {
+test('ilustrações WebP têm fundo transparente (canal alfa)', () => {
   const arquivos = readdirSync(dir).filter((n) => n.endsWith('.webp') && !n.startsWith('og-'));
   assert.ok(arquivos.length > 0, 'nenhum WebP em public/img');
   const sem = arquivos.filter((n) => temAlfa(readFileSync(join(dir, n))) !== true);

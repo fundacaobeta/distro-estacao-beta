@@ -48,9 +48,10 @@ test('toda <Imagem> e todo <img> do app tem alt descritivo', () => {
 });
 
 test('o Open Graph só aponta para og-estacao.png se o arquivo existir no build', () => {
-  const t = ler(join(APP, 'app', 'layout.tsx'));
-  assert.match(t, /temImagem\('og-estacao\.png'\)/);
-  assert.match(t, /\/img\/og-estacao\.png/);
+  const t = ler(join(APP, 'lib', 'metadados.ts'));
+  assert.match(t, /temImagem\(IMAGEM\)/);
+  assert.match(t, /const IMAGEM = 'og-estacao\.png'/);
+  assert.match(t, /\/img\/\$\{IMAGEM\}/);
 });
 
 test('a home tem hero, botões Testar e Documentação e cartões de edição com imagem', () => {

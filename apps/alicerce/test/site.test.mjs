@@ -305,8 +305,9 @@ describe('imagens', () => {
   });
 
   it('a meta Open Graph da imagem só entra se o arquivo existir', () => {
-    const t = readFileSync(join(APP, 'app/layout.tsx'), 'utf8');
-    assert.match(t, /temImagem\('og-alicerce\.png'\)/);
+    const t = readFileSync(join(APP, 'lib/metadados.ts'), 'utf8');
+    assert.match(t, /temImagem\(IMAGEM\)/);
+    assert.match(t, /const IMAGEM = 'og-alicerce\.png'/);
   });
 
   it('o sync lista as imagens presentes e a home chama Testar e Documentação', () => {
