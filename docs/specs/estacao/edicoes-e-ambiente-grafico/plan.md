@@ -13,6 +13,24 @@ imagem da base (estacao/base-e-build)
 perfil de uso (portaria, administrativo, arte, escola, saúde, quiosque) = configuração aplicada depois
 ```
 
+### Diagrama das edições
+
+```mermaid
+flowchart TD
+  BASE["Imagem da base"] --> LITE["Lite"]
+  BASE --> COMUM["Comum"]
+  LITE --- LD["Xfce ou LXQt, X11"]
+  COMUM --- CD["Plasma, Wayland com fallback X11"]
+  LITE -->|"desktop da Lite"| ESC["Escolar"]
+  COMUM -->|"ou desktop da Comum"| ESC
+  ESC --- ED["Perfil de laboratório e DNS mais restrito"]
+  COMUM --> WK["Workstation"]
+  WK --- WD["Imagem própria sobre o desktop da Comum"]
+  TEMA["Tema Beta, fontes e Chromium"] -.-> LITE
+  TEMA -.-> COMUM
+  PERFIL["Perfil de uso aplicado depois"] -.-> ESC
+```
+
 - O tema Beta é um pacote de "look and feel" com layouts salvos (Clássico, Moderno). O mesmo conceito vale nas sessões de todas as edições.
 - A edição é escolhida pelo instalador pelo hardware (regra em `estacao/instalador-e-provisionamento`).
 - Fontes e regra de fontconfig vão em um pacote da Beta, `fonts-estacao-beta-metricas`, com dependência dos pacotes de fonte da base.

@@ -21,6 +21,8 @@ Os testes rodaram em três ambientes: contêiner Docker no Mac do dono (arm64, s
 
 ## O que a 0.1.0 inclui, por área
 
+O desenho do conjunto está no [diagrama do README](../README.md#visão-geral-do-ecossistema).
+
 ### Estação (a distro)
 - **Imagens** (`estacao/imagens/`): construção de imagens em Debian 13, Fedora bootc 43 e AlmaLinux 10 bootc. A edição Lite foi medida nas três bases e a Comum no Debian (a Escolar tem política e configuração, sem imagem própria medida). A imagem Debian não é bootc (é uma imagem de contêiner para comparação). Evidência: [estacao/imagens/RESULTADOS.md](../estacao/imagens/RESULTADOS.md), em contêiner arm64. A edição Workstation (para engenharia, GIS e design) tem desenho e políticas; a imagem Debian arm64 foi construída e verificada em contêiner (8,71 GB), sem boot e sem desktop. O desenho técnico da Workstation é *Proposto*. Fedora e Alma da Workstation não foram construídas. Ver [ESTUDO da Workstation](../estacao/imagens/workstation/ESTUDO.md).
 - **Políticas** (`estacao/politicas/`): travas contra instalação sem a TI, regras de rede, auditoria, navegador Chromium gerenciado, certificados (ICP-Brasil, Kerberos, token simulado). Testadas em contêiner Debian 13 (por exemplo, 13 de 13 contornos de rede bloqueados na edição Comum). Nos testes de execução e elevação, 9 de 23 contornos passaram e estão registrados como lacuna ([PLACAR](PLACAR.md)).
