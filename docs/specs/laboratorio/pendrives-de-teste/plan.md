@@ -12,6 +12,24 @@ Detalhes e provas em `lab/pendrive/ESTUDO.md`. Resumo:
 - **Imagem de disco de 8 GB (R12):** `lab/pendrive/imagem-8gb.sh` baixa do release (ou lê de uma pasta) o manifesto, o ESP e as candidatas `debian-lite` e `debian-comum`, e chama o próprio `preparar-pendrive.sh --sem-assinatura --alvo-arquivo --tamanho-alvo-mib 7168 --ids debian-lite,debian-comum --entrada-padrao debian-lite`. Resultado: `BETA-BOOT` de 1761 MiB e `BETA-RES` de 5405 MiB (medido com o 8º build). A imagem é comprimida em `.xz` (um bloco, `-6`): o Rufus aceita `.xz` e `.zst` (extensões lidas no código-fonte do Rufus), e o balenaEtcher aceita `.xz`, então `.xz` é o formato comum mais antigo. O `.sha256` é `<hash>  <nome>`. Sem nenhum `rm`: a imagem bruta fica na pasta de saída.
 - **Construção:** CI em runner x86-64 (`workflow_dispatch`): `esp`, `candidatas` (6 em paralelo, cada uma com teste de boot em QEMU/OVMF), `montar`. No Mac arm64 só se provam as peças sem x86.
 
+Em diagrama (construção no CI e uso do pendrive):
+
+```mermaid
+flowchart TD
+  WD["CI x86-64: workflow_dispatch"] --> ESP["Job esp"]
+  WD --> CAN["Job candidatas: 6 em paralelo"]
+  CAN --> QEMU["Teste de boot em QEMU com OVMF"]
+  ESP --> MON["Job montar"]
+  QEMU --> MON
+  MON --> MAN["Manifesto beta.pendrive/v2 assinado com minisign"]
+  MAN --> GRV["preparar-pendrive.sh: confere assinatura e hash"]
+  GRV --> PEN["Pendrive: BETA-BOOT e BETA-RES"]
+  PEN --> BOOT["Boot: shim, GRUB, kernel e raiz em RAM"]
+  BOOT --> ISO["Isolamento dos discos internos"]
+  ISO --> SRV["beta-bancada.service"]
+  SRV --> RES["Resultado em BETA-RES: beta.bancada/v1"]
+```
+
 ## 2. Componentes e licenças
 | Peça | Candidato | Licença |
 |---|---|---|

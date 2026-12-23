@@ -15,6 +15,22 @@ detecção:    eventos de cada trava -> coletor neutro: BETA Agente na Comum (jo
 exceção:     política com prazo no repositório do tenant, evento próprio
 ```
 
+```mermaid
+flowchart TD
+  B["Boot: senha de firmware, Secure Boot, LUKS, imagem assinada"] --> S["Sistema: sem sudo local, polkit por ação, MAC"]
+  S --> X["Execução: noexec e fapolicyd"]
+  X --> I["Instalação: Flatpak do remote fixo da Beta"]
+  I --> D["Dispositivos: USBGuard"]
+  D --> R["Rede: nftables, DNS só do órgão"]
+  B -.->|"evento ao negar"| DET["Coletor: BETA Agente ou Wazuh"]
+  S -.-> DET
+  X -.-> DET
+  I -.-> DET
+  D -.-> DET
+  R -.-> DET
+  EXC["Exceção com prazo no repositório do tenant"] -.-> DET
+```
+
 Cada camada gera evento ao negar. O evento é entregue ao coletor de `seguranca/deteccao-e-resposta`.
 
 ## 2. Componentes escolhidos e licenças
