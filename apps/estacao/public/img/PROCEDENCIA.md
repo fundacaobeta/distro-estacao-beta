@@ -1,21 +1,23 @@
 # Procedência das ilustrações da Estação Beta
 
-Imagens geradas por inteligência artificial com a ferramenta nativa do Codex em 19 e 21/12/2026. A ferramenta não informou o modelo de imagem. As ilustrações não contêm marcas nem pessoas reais.
+Em 23/12/2026, a ferramenta nativa de inteligência artificial do Codex gerou todas as imagens desta pasta. A ferramenta não informou o modelo de imagem. As ilustrações não contêm marcas nem pessoas reais.
 
-O pedido comum foi uma ilustração editorial de formas arredondadas, com perspectiva isométrica suave, fundo claro e luz natural. A paleta combina azul (#2563EB), ciano e verde-água. As telas mostram formas abstratas, sem texto ou interfaces reais.
+O pedido comum foi criar ilustrações editoriais com formas arredondadas, perspectiva isométrica suave e luz natural. A paleta combina azul (#2563EB), ciano e verde-água. As telas exibem formas abstratas, sem texto ou interfaces reais.
 
-| Arquivo | Data de geração | Resumo do prompt |
-| --- | --- | --- |
-| `hero-estacao.webp` | 19/12/2026 | Mostrar uma repartição e uma sala de aula lado a lado, com janelas amplas e computadores antigos renovados. |
-| `edicao-lite.webp` | 19/12/2026 | Sugerir leveza com um notebook antigo aberto, colinas na tela e linhas finas de brisa. |
-| `edicao-comum.webp` | 21/12/2026 | Montar um balcão de atendimento com computador, cadeira, bandeja de documentos e planta. |
-| `edicao-escolar.webp` | 21/12/2026 | Dispor três mesas com computadores diante de um quadro vazio, com livros ao lado. |
-| `edicao-workstation.webp` | 21/12/2026 | Combinar gabinete potente, monitor com modelo tridimensional facetado e duas engrenagens. |
-| `seguranca.webp` | 21/12/2026 | Apoiar a chave da equipe de tecnologia sobre três camadas translúcidas acima de uma placa de circuitos. |
-| `instalador.webp` | 21/12/2026 | Encaixar um de três cartões de perfil em uma base diante do monitor. Usar livro, maleta e engrenagem como pictogramas. |
-| `pendrive.webp` | 21/12/2026 | Destacar um pendrive azul de teste conectado à porta lateral de um notebook. |
-| `windows-convivencia.webp` | 21/12/2026 | Ligar as plataformas de um computador antigo e de um notebook por uma ponte em arco. |
-| `hardware-antigo.webp` | 21/12/2026 | Representar a renovação de um computador com monitor de tubo por um broto e um nascer do sol na tela. |
-| `og-estacao.png` | 21/12/2026 | Compor uma capa panorâmica com monitor entre livros, planta e fichários. Estender a paisagem da tela pelas laterais. |
+As ilustrações WebP têm fundo transparente, com canal alfa preservado na conversão. O cartão para redes sociais em PNG tem fundo azul opaco.
+
+| Arquivo | Resumo do prompt |
+| --- | --- |
+| `hero-estacao.webp` | Mostrar uma repartição e uma sala de aula lado a lado, com janelas amplas, computadores antigos renovados e uma planta entre os ambientes. |
+| `edicao-lite.webp` | Abrir um notebook antigo com colinas na tela e sugerir leveza com dois traços finos de brisa. |
+| `edicao-comum.webp` | Montar um balcão de atendimento azul com computador, cadeiras, bandejas de documentos e uma planta. |
+| `edicao-escolar.webp` | Dispor três mesas com computadores diante de um quadro verde vazio, com livros e uma planta ao lado. |
+| `edicao-workstation.webp` | Combinar gabinete potente, monitor com modelo tridimensional facetado e duas engrenagens. |
+| `seguranca.webp` | Apoiar a chave da equipe de tecnologia sobre três camadas translúcidas acima de uma placa de circuitos. |
+| `instalador.webp` | Encaixar o cartão central de três perfis diante de um monitor. Usar livro, maleta e engrenagem como pictogramas. |
+| `pendrive.webp` | Destacar um pendrive azul com indicador verde-água ligado à porta lateral de um notebook. |
+| `windows-convivencia.webp` | Ligar as plataformas de um computador antigo e de um notebook por uma ponte em arco. |
+| `hardware-antigo.webp` | Representar a renovação de um computador com monitor de tubo por um broto e um nascer do sol na tela. |
+| `og-estacao.png` | Compor uma capa panorâmica com monitor entre livros, planta e fichários. Estender as colinas da tela pelas laterais sobre fundo azul. |
 
 > licença de uso das imagens ainda depende da decisão do dono do repositório
