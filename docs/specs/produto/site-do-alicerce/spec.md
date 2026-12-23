@@ -31,7 +31,7 @@ Publicar, a partir do próprio repositório, um **site de produto** em portuguê
 - **CA7 (R8, R9).** O teste falha com link de download, URL de rastreador, CDN ou fonte externa.
 - **CA8 (R11).** `yarn install`, `yarn typecheck`, `yarn lint`, `yarn build` e `yarn test` passam, e `curl` devolve 200 em `/`, `/produto`, `/testar`, `/estado` `/docs`, uma página de `/docs`, e redirecionamento de `/tecnico` com `yarn start`.
 - **CA9 (R12).** O teste de links falha com link interno ou âncora quebrados.
-- **CA10 (R13).** Blocos ```mermaid de `/docs` e das páginas de produto são desenhados no navegador, sem rede nem CDN, nos temas claro e escuro. Sem JavaScript ou com erro, a página mostra o código-fonte do diagrama. Os testes provam o plugin, o sync e o HTML gerado.
+- **CA10 (R12).** Blocos ```mermaid de `/docs` e das páginas de produto são desenhados no navegador, sem rede nem CDN, nos temas claro e escuro. Sem JavaScript ou com erro, a página mostra o código-fonte do diagrama. Os testes provam o plugin, o sync e o HTML gerado.
 
 ## Fora de escopo
 - O site da Estação Beta (`apps/estacao`).
