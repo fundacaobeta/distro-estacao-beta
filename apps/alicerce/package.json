@@ -39,5 +39,8 @@
     "eslint-config-next": "16.5.2",
     "tailwindcss": "^4.3.0",
     "typescript": "5.9.3"
+  },
+  "resolutions": {
+    "terser": "5.51.3"
   }
 }
