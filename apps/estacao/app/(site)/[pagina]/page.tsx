@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadadosDaPagina } from '@/lib/metadados';
 import { fonteProduto } from '@/lib/produto';
 import { componentesMdx } from '@/lib/mdx';
 
@@ -14,12 +15,7 @@ export async function generateMetadata(props: Props) {
   const { pagina } = await props.params;
   const page = fonteProduto.getPage([pagina]);
   if (!page) notFound();
-  return {
-    title: page.data.title,
-    description: page.data.description,
-    alternates: { canonical: `/${pagina}` },
-    openGraph: { title: page.data.title, description: page.data.description, url: `/${pagina}`, type: 'article', locale: 'pt_BR' }
-  };
+  return metadadosDaPagina({ titulo: page.data.title, descricao: page.data.description, caminho: `/${pagina}` });
 }
 
 export default async function PaginaProduto(props: Props) {

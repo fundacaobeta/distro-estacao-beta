@@ -3,19 +3,14 @@ import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import { SiteFooter } from '@/components/SiteFooter';
-import { EH_DEV, SITE_URL } from '@/lib/ambiente';
-import { temImagem } from '@/lib/imagens';
-
-const DESCRICAO =
-  'Estação Beta: distribuição Linux aberta da Fundação Beta para computadores do setor público. Edições, instalador, segurança, convivência com Windows e o estado de cada parte, com o nível de prova.';
+import { EH_DEV, URL_BASE } from '@/lib/ambiente';
+import { DESCRICAO, NOME, metadadosDaPagina } from '@/lib/metadados';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: 'Estação Beta', template: '%s | Estação Beta' },
-  description: DESCRICAO,
-  applicationName: 'Estação Beta',
-  alternates: { canonical: '/' },
-  openGraph: { type: 'website', locale: 'pt_BR', siteName: 'Estação Beta', title: 'Estação Beta', description: DESCRICAO, ...(temImagem('og-estacao.png') ? { images: [{ url: '/img/og-estacao.png', width: 1200, height: 630, alt: 'Estação Beta' }] } : {}) },
+  ...(URL_BASE ? { metadataBase: new URL(URL_BASE) } : {}),
+  ...metadadosDaPagina({ caminho: '/', tipo: 'website', descricao: DESCRICAO }),
+  title: { default: NOME, template: `%s | ${NOME}` },
+  applicationName: NOME,
   robots: EH_DEV ? { index: false, follow: false } : { index: true, follow: true }
 };
 

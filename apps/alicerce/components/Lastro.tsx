@@ -40,10 +40,12 @@ export function Lastro({ specs = [], adrs = [], estudos = [], titulo = 'Lastro e
   const linhasAdr = adrs.map((id) => dados.adrs.find((a) => `${a.dominio}/${a.slug}` === id)).filter((a): a is NonNullable<typeof a> => Boolean(a));
   const linhasEstudo = estudos.map((f) => dados.estudos.find((e) => e.fonte === f)).filter((e): e is NonNullable<typeof e> => Boolean(e));
   if (!linhasSpec.length && !linhasAdr.length && !linhasEstudo.length) return null;
+  const primeiro = specs[0] ?? adrs[0] ?? estudos[0] ?? '';
+  const nome = primeiro ? `${titulo}: ${primeiro.replace(/\.md$/, '')}` : titulo;
   const item = 'flex flex-wrap items-center gap-x-2 gap-y-1';
   const link = 'text-fd-primary underline underline-offset-4';
   return (
-    <aside className="not-prose border-fd-border bg-fd-card my-6 rounded-xl border p-4 text-sm leading-6" aria-label={titulo}>
+    <aside className="not-prose border-fd-border bg-fd-card my-6 rounded-xl border p-4 text-sm leading-6" aria-label={nome}>
       <p className="text-fd-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">{titulo}</p>
       <ul className="space-y-2">
         {linhasSpec.map((s) => (

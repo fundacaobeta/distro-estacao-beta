@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadadosDaPagina } from '@/lib/metadados';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/page';
 import { source } from '@/lib/source';
 import { componentesMdx } from '@/components/mdx';
@@ -36,10 +37,5 @@ export async function generateMetadata(props: PageProps) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
   const url = `/docs${params.slug?.length ? `/${params.slug.join('/')}` : ''}`;
-  return {
-    title: page.data.title,
-    description: page.data.description,
-    alternates: { canonical: url },
-    openGraph: { title: page.data.title, description: page.data.description, url, type: 'article', locale: 'pt_BR' }
-  };
+  return metadadosDaPagina({ titulo: page.data.title, descricao: page.data.description, caminho: url });
 }

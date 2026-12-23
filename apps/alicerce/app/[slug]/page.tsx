@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { metadadosDaPagina } from '@/lib/metadados';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { DocsBody } from 'fumadocs-ui/page';
 import { paginasProduto } from '@/lib/source';
@@ -18,12 +19,7 @@ export async function generateMetadata(props: PageProps) {
   const { slug } = await props.params;
   const page = paginasProduto.getPage([slug]);
   if (!page) notFound();
-  return {
-    title: page.data.title,
-    description: page.data.description,
-    alternates: { canonical: `/${slug}` },
-    openGraph: { title: page.data.title, description: page.data.description, url: `/${slug}`, type: 'article', locale: 'pt_BR' }
-  };
+  return metadadosDaPagina({ titulo: page.data.title, descricao: page.data.description, caminho: `/${slug}` });
 }
 
 export default async function PaginaProduto(props: PageProps) {

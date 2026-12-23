@@ -1,15 +1,16 @@
 import type { Metadata } from 'next';
+import { metadadosDaPagina } from '@/lib/metadados';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { baseOptions } from '@/lib/layout.shared';
 import { GITHUB } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Privacidade',
-  description: 'O site do BETA Alicerce não coleta dados, não usa cookies e não carrega serviços de terceiros.',
-  alternates: { canonical: '/privacidade' }
-};
+export const metadata: Metadata = metadadosDaPagina({
+  titulo: 'Privacidade',
+  descricao: 'O site do BETA Alicerce não coleta dados, não usa cookies e não carrega serviços de terceiros.',
+  caminho: '/privacidade'
+});
 
 const H2 = ({ children }: { children: ReactNode }) => <h2 className="font-heading mt-8 text-xl font-semibold">{children}</h2>;
 const P = ({ children }: { children: ReactNode }) => <p className="mt-2 text-sm leading-6">{children}</p>;
