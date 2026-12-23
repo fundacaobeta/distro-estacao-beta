@@ -23,6 +23,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T22 Landing de produto, componente `Imagem` com fallback e as imagens reais nas páginas. Resultado: R20.
 - [x] T23 Barra de produto na documentação; capturas em 1440 e 390 px sem rolagem horizontal. Resultado: R3.
 - [x] T24 Renderizar blocos mermaid (componente `Mermaid`, plugin remark, testes) e acrescentar o fluxo do instalador em `/como-funciona`. Resultado: R21, CA12; capturas em claro, escuro e 390 px conferidas, sem erro de console nem requisição externa.
+- [ ] T25 Tirar o `{ todo: 'aguardando imagens transparentes' }` de `apps/estacao/test/imagens-transparentes.test.mjs` depois do merge das ilustrações WebP com fundo transparente (Codex). O estilo (halo, `drop-shadow`, sem moldura) já está no componente `Imagem`. Resultado: o teste passa sem `todo`.
 - [ ] T20 `[humano]` Revisar o texto das páginas de produto (afirmações, estágio e tom) antes de publicar. Resultado: texto aprovado, ou ajustes pedidos.
 
 ## Fase 3: publicação (depende de pessoa)

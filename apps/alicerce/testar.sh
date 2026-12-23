@@ -13,7 +13,7 @@ fi
 node scripts/sync-content.mjs
 echo "ok sync: content/docs, content/produto, lib/alicerce-data.json e lib/versao.json gerados"
 
-node --test "test/*.test.mjs"
+node --test --test-concurrency=1 "test/*.test.mjs"
 echo "ok testes de conteúdo e de código"
 
 if [ -x node_modules/.bin/tsc ] && [ -x node_modules/.bin/eslint ]; then

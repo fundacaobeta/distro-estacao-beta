@@ -17,7 +17,7 @@ node scripts/sync-content.mjs
 
 SAIDA=$(mktemp "${TMPDIR:-/tmp}/beta-site-estacao.XXXXXX")
 trap 'rm -f "$SAIDA"' EXIT INT TERM
-if node --test "test/*.test.mjs" >"$SAIDA" 2>&1; then rc=0; else rc=$?; fi
+if node --test --test-concurrency=1 "test/*.test.mjs" >"$SAIDA" 2>&1; then rc=0; else rc=$?; fi
 cat "$SAIDA"
 P=$(awk '/^ℹ pass /{print $3}' "$SAIDA" | tail -1); F=$(awk '/^ℹ fail /{print $3}' "$SAIDA" | tail -1)
 OK=$((OK + ${P:-0})); FALHOU=$((FALHOU + ${F:-0}))
