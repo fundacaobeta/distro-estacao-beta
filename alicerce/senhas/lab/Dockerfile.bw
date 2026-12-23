@@ -1,4 +1,7 @@
-# Cliente oficial `bw` (CLI) em contêiner arm64. Versao fixada.
+# Cliente oficial `bw` (CLI) em contêiner arm64. Versão fixada em bw/package.json e bw/package-lock.json (integridade sha512).
+# Uso (contexto = alicerce/senhas/lab): docker build -t beta-senhas-bw:1 -f Dockerfile.bw .
+# node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
-ARG BW_VERSAO=2026.11.2
-RUN npm install -g @bitwarden/cli@${BW_VERSAO} && npm cache clean --force
+WORKDIR /opt/bw
+COPY bw/package.json bw/package-lock.json ./
+RUN npm ci --ignore-scripts && npm cache clean --force && ln -s /opt/bw/node_modules/.bin/bw /usr/local/bin/bw
