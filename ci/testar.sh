@@ -40,11 +40,12 @@ rodar() {
 
 case "$AREA" in
   docs)
-    rodar python3 ferramentas/docs/validar.py ;;
+    rodar python3 ferramentas/docs/validar.py
+    rodar sh ferramentas/docs/testar.sh ;;
   config|ferramentas|estacao|alicerce|lab|pesquisa|apps)
     # Cada subdiretório pode ter um testar.sh próprio; rodar todos os encontrados.
     achou=0
-    for t in $(find "$AREA" -name testar.sh -type f -not -path "*/node_modules/*" | sort); do
+    for t in $(find "$AREA" -name testar.sh -type f -not -path "*/node_modules/*" -not -path "ferramentas/docs/*" | sort); do
       achou=1; rodar sh "$t"
     done
     [ "$achou" = 1 ] || echo "==> [$AREA] sem testes ainda" ;;

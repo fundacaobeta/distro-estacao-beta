@@ -1,0 +1,13 @@
+{
+  "name": "beta-docs-ferramentas",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Validador de diagramas Mermaid da documentacao (sem rede em execucao)",
+  "packageManager": "yarn@4.9.2",
+  "type": "module",
+  "dependencies": {
+    "jsdom": "26.0.0",
+    "mermaid": "11.4.1"
+  }
+}
