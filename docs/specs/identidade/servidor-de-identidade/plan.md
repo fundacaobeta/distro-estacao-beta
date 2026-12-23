@@ -20,6 +20,22 @@
                  Estação Beta (SSSD)  → spec identidade/identidade-na-estacao
 ```
 
+Em diagrama (duas camadas: login da máquina e login de aplicação):
+
+```mermaid
+flowchart BT
+  EST["Estação Beta (SSSD)"]
+  DOM["Servidor de domínio: UCS ou Samba AD"]
+  KC["Keycloak (um realm por tenant)"]
+  ORI["Provedores de origem: AD, Entra, Google, SAML/OIDC, gov.br"]
+  APP["Aplicativos: Dokploy, portal, painel, BETA Control"]
+  EST -->|"Kerberos, LDAP, DNS SRV"| DOM
+  KC -->|"LDAP(S) leitura, conta de serviço"| DOM
+  ORI -->|"federação"| KC
+  KC -->|"SSO OIDC e SAML"| APP
+  EST -.->|"login da máquina com Entra ou Google passa pelo Keycloak"| KC
+```
+
 - **Dois níveis.** O diretório atende o login da máquina (Kerberos, LDAP, DNS SRV, SMB). O Keycloak atende o login de aplicação (OIDC e SAML) e faz a ponte para provedores de nuvem. O Keycloak lê o diretório por uma conta de serviço somente leitura.
 - **Provedores de nuvem.** Entra e Google entram no Keycloak como IdP externo. O login da máquina com Entra e Google é **suportado** e passa pelo Keycloak. O mecanismo é escolhido na PoC entre os candidatos do §3.9.
 - **Montagem por código.** O `tenant.yaml` (contrato em `gestao/configuracao-como-codigo`) escolhe diretório, provedores e realm. Os módulos OpenTofu (versão 1.0, junto da edição servidor) criam as VMs, o Ansible instala e configura o servidor de domínio, e o keycloak-config-cli aplica o realm. Tudo roda no pipeline do tenant. Uma instância de servidor de domínio por prefeitura.

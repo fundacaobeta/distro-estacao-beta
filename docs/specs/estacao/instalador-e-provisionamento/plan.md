@@ -22,6 +22,22 @@ primeiro boot: beta-firstboot -> ingresso (credencial temporária), certificados
 perfil aplicado a partir do repositório do tenant; trocas posteriores pelo BETA Control
 ```
 
+Fluxo em diagrama:
+
+```mermaid
+flowchart TD
+  M["Mídia: ISO, PXE ou imagem de fábrica"] --> P["beta-probe: inventário de hardware"]
+  M --> E["beta-enroll: órgão e perfil de uso"]
+  P --> PL["beta-plan"]
+  E --> PL
+  PL -->|"hardware escolhe a edição"| MAN["Manifesto assinado"]
+  MAN --> I["Motor de instalação"]
+  I --> FB["Primeiro boot: beta-firstboot"]
+  FB --> ING["Ingresso, certificados, políticas"]
+  ING --> TEN["Perfil aplicado do repositório do tenant"]
+  TEN --> CTL["Trocas depois: BETA Control"]
+```
+
 O `beta-probe`, o `beta-enroll` e o `beta-plan` são neutros quanto à base. Só o motor de instalação depende dela. Isso isola a Beta de uma troca de base e mantém a lógica de decisão testável em VM.
 
 Fluxo OEM: a fábrica instala a imagem base e sela a máquina (sem usuário, sem rede, sem órgão). O primeiro boot no órgão roda o assistente.
