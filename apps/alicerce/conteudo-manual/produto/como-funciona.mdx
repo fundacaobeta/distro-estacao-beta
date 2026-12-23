@@ -13,6 +13,32 @@ Cada prefeitura (ou órgão) é um **tenant**: tem o próprio repositório de co
 
 <Lastro specs={['gestao/beta-control-uem', 'identidade/servidor-de-identidade']} />
 
+## Visão geral das peças
+
+As estações da prefeitura falam com as peças do Alicerce. Cada peça cuida de uma tarefa, e a configuração de todas vem do repositório do tenant.
+
+```mermaid
+---
+title: Como as estações se ligam às peças do Alicerce
+---
+flowchart LR
+  E["Estações<br/>(Estação Beta)"]
+  I["Identidade<br/>diretório e Keycloak"]
+  G["Gestão<br/>BETA Control"]
+  D["DNS<br/>Blocky"]
+  A["Aplicações<br/>Dokploy"]
+  W["Workspace<br/>e-mail, arquivos, agenda"]
+  S["Detecção<br/>Wazuh e ClamAV"]
+  E -->|login| I
+  E -->|telemetria sem dado pessoal| G
+  E -->|nomes e bloqueios| D
+  E -->|usa| A
+  E -->|usa| W
+  E -->|eventos| S
+  I -.->|login único| A
+  I -.->|login único| W
+```
+
 ## Entrar no computador e nos sistemas
 
 <Imagem nome="identidade" alt="Ilustração: uma chave única abre a estação e os sistemas da prefeitura" width={1200} height={675} className="my-6" />

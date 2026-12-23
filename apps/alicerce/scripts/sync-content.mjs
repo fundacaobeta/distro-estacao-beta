@@ -191,7 +191,7 @@ function reescreveLink(alvo, deRel) {
  * Prepara um texto do repositório para o site: reescreve links relativos (rota do site, GitHub ou texto puro),
  * troca imagens por link e escapa "<" que abriria um elemento HTML. Blocos de código ficam intactos.
  */
-function preparaMarkdown(md, deRel, { mdx = false } = {}) {
+export function preparaMarkdown(md, deRel, { mdx = false } = {}) {
   const saida = [];
   let cerca = null;
   for (const linha of md.split('\n')) {

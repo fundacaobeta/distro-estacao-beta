@@ -1,0 +1,24 @@
+---
+title: Fixture de diagramas
+---
+
+Texto antes.
+
+```mermaid
+accTitle: Fluxo de teste
+flowchart TD
+  A["Início {chave}"] --> B{Decide <b>?}
+  B -->|sim| C[Fim]
+```
+
+```mermaid
+sequenceDiagram
+  participant U as Usuário
+  participant S as Servidor
+  U->>S: pede {x}
+  S-->>U: responde <ok>
+```
+
+```js
+const a = { b: 1 };
+```
