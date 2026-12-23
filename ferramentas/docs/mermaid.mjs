@@ -54,6 +54,7 @@ const { JSDOM } = req("jsdom");
 const dom = new JSDOM("<!doctype html><body></body>");
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
+for (const n of ["Element", "SVGElement", "HTMLElement", "Node", "DOMParser"]) globalThis[n] = dom.window[n]; // accTitle/accDescr usam Element
 const mermaid = (await import(req.resolve("mermaid").replace(/\/dist\/.*$/, "/dist/mermaid.core.mjs"))).default;
 
 let arquivos = process.argv.slice(2);
