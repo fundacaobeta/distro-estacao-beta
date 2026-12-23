@@ -41,3 +41,13 @@ Sem decisão do dono, um agente pode fazer:
 - A pontuação mede o estado remoto; o que existe só localmente não conta.
 - CI-Tests e Packaging não pontuam (n/d) e ficam fora da média.
 - Fuzzing (0) não tem ação planejada na 0.1.0.
+
+## Depois das correções
+
+Medição não repetida: o Scorecard só reflete o remoto depois do push.
+
+- **Pinned-Dependencies, `alicerce/senhas/lab/Dockerfile.bw`:** a imagem base já tinha digest. O `npm install -g` foi trocado por `npm ci --ignore-scripts` sobre `bw/package.json` e `bw/package-lock.json` (versão exata 2026.11.2, integridade sha512 em todos os pacotes). O lock tem `overrides` (jsdom, multer, node-forge, papaparse, parse5, tmp) que eliminam as 11 vulnerabilidades altas do `npm audit`; restam koa (baixa) e semver (moderada). A imagem foi construída e `provar-servidor.sh` passou ponta a ponta.
+- **Pinned-Dependencies, `lab/office/Dockerfile.layout:5`:** não corrigido. `FROM ${ARTCRAFT}` aponta para a imagem local `beta-lab:artcraft`, que não tem digest de registro e depende dos `.deb` não versionados; não foi possível construir nem fixar aqui.
+- **Vulnerabilities (`ferramentas/docs`):** mermaid 11.4.1 para 13.0.0 (mesma versão dos sites) e jsdom 26.0.0 para 29.1.1, com `yarn.lock`. `yarn npm audit --all --recursive` sem achados; 15 diagramas válidos, 0 erros.
+- **Gate da cadeia:** 0 novos achados, 0 permanentes.
+- **Nota esperada:** Pinned-Dependencies sobe de 8 para cerca de 9 (restam `Dockerfile.layout` e as fixtures plantadas); Vulnerabilities sobe com o fim das 2 altas do validador. A nota só é confirmada por nova medição após o push.
