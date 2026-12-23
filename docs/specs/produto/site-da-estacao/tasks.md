@@ -22,6 +22,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T21 Mover a documentação de `/tecnico` para `/docs` (seis seções), com redirecionamentos, menu, sitemap e testes. Resultado: R3, CA11.
 - [x] T22 Landing de produto, componente `Imagem` com fallback e as imagens reais nas páginas. Resultado: R20.
 - [x] T23 Barra de produto na documentação; capturas em 1440 e 390 px sem rolagem horizontal. Resultado: R3.
+- [x] T24 Renderizar blocos mermaid (componente `Mermaid`, plugin remark, testes) e acrescentar o fluxo do instalador em `/como-funciona`. Resultado: R21, CA12; capturas em claro, escuro e 390 px conferidas, sem erro de console nem requisição externa.
 - [ ] T20 `[humano]` Revisar o texto das páginas de produto (afirmações, estágio e tom) antes de publicar. Resultado: texto aprovado, ou ajustes pedidos.
 
 ## Fase 3: publicação (depende de pessoa)

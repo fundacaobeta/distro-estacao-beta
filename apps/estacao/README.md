@@ -31,8 +31,11 @@ sh testar.sh        # tudo acima sem rede (usa node_modules se existir)
 
 `sh testar.sh` roda o sync e os testes sem precisar do Next. Com `node_modules`, roda também o `tsc` e o `eslint`; `BETA_COM_BUILD=1` acrescenta o `next build`. Sem `node_modules`, avisa "pulado". A última linha tem o formato `RESUMO ok=N falhou=N pulado=N`, que o `ci/testar.sh` conta.
 
+## Diagramas Mermaid
+Blocos ```` ```mermaid ```` em specs, ADRs, README, estudos (copiados pelo sync) e em `conteudo-manual/**/*.mdx` viram `<Mermaid chart="..." />` pelo plugin `lib/remark-mermaid.mjs` (ligado em `source.config.ts`). O componente cliente `components/Mermaid.tsx` importa o pacote `mermaid` (MIT, versão fixa) só na página que tem diagrama, sem CDN nem rede. Segue o tema claro/escuro, usa `securityLevel: 'strict'` e a cor azul da marca, rola na horizontal em tela pequena e, sem JavaScript ou com erro, mostra o código em `<pre>`. Para nomear o diagrama para leitor de tela, use `accTitle:` (e `accDescr:`) no próprio bloco. Teste a fixture em `test/fixtures/mermaid.md`.
+
 ## O que os testes garantem
-O menu principal com Documentação (`/docs`) e sem ADR nem spec, redirecionamento de `/tecnico`, fallback e `alt` das imagens, versão e novidades, selos só de specs do ROADMAP, links internos sem quebra (produto, técnico e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), e dados coerentes com o ROADMAP.
+O menu principal com Documentação (`/docs`) e sem ADR nem spec, redirecionamento de `/tecnico`, fallback e `alt` das imagens, versão e novidades, selos só de specs do ROADMAP, links internos sem quebra (produto, técnico e código do app), nenhum caminho absoluto, nenhuma URL de rastreador ou de fonte externa, nenhum cookie, nenhum nome de pessoa, nenhuma frase que afirme prova em máquina real, ADR proposta rotulada, Workstation com *Aceito* (a edição existe) e *Proposto* (o desenho), dados coerentes com o ROADMAP e os diagramas Mermaid (plugin, sync e, depois do build, o componente nas páginas; sem `node_modules` ou sem build esses testes são pulados).
 
 ## Variáveis de ambiente
 Veja `.env.example`.

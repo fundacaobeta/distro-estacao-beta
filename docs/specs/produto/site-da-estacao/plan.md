@@ -22,9 +22,13 @@ Páginas geradas da documentação técnica são Markdown comum; as de produto s
 | Fumadocs (core, mdx, ui) | Docs, busca e navegação | MIT | Mesma versão do modelo |
 | React 19, Tailwind 4, lucide-react | Interface | MIT, MIT, ISC | |
 | `@opennextjs/cloudflare`, `wrangler` | Empacotar para Cloudflare | MIT, MIT ou Apache-2.0 | Só ferramenta de build; deploy é `[humano]` |
+| `mermaid` 13.0.0 | Diagramas no navegador | MIT (conferido no registro npm) | Versão fixa; import dinâmico só no cliente; sem CDN |
 | `scripts/sync-content.mjs` | Gerar conteúdo | Autoria própria | Só biblioteca padrão do Node |
 
 As licenças acima vêm do que o modelo já usa e não foram reconferidas nos pacotes: **não verificado** nesta spec. O `yarn.lock` fixa as versões. O app não leva a licença do modelo.
+
+### Diagramas (R21)
+`lib/remark-mermaid.mjs` (remark, sem dependências) troca cada bloco `mermaid` por `<Mermaid chart="..." />`, com o texto como atributo de string no AST, o que evita reanálise de `{`, `<` e `>`. Está em `remarkPlugins` do `source.config.ts` e vale para `content/docs` e `content/produto`. `components/Mermaid.tsx` (cliente) segue a classe `dark` do `<html>` com `useSyncExternalStore`, renderiza uma vez por vez (a configuração do Mermaid é global) e mostra `<pre>` em caso de erro ou sem JS. Mesmos nomes de arquivo do `apps/alicerce`, para extração futura a um pacote comum.
 
 ## 3. Contratos
 - **Entrada.** `docs/specs/ROADMAP.md`: linhas de tabela com três colunas (spec com link, dependências e estado) sob `## Onda N: ...`, a seção `## Estado` (legenda) e a linha `Resumo (...)`. O nível sai do início do estado: `só documento`, `protótipo provado em contêiner`, `provado em máquina real`, `bloqueado` ou `desenho...`. Estado não reconhecido vira "não classificado" e o teste falha.
