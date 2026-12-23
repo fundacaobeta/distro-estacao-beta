@@ -15,6 +15,16 @@ Um processo residente por estação, escrito em Rust, dividido em crates que já
 
 Fluxo: coletores e a extensão (via `nativo`) produzem eventos. O núcleo valida contra o contrato, completa o envelope, grava na fila e o `envio` drena a fila para o BETA Control. A extensão é iniciada pelo navegador e conversa com um processo curto do mesmo binário (modo host), que repassa ao serviço residente por canal local (socket Unix, named pipe no Windows) com permissão restrita. Assim, o navegador não mantém um segundo processo residente.
 
+```mermaid
+flowchart LR
+  COL["coletores: hardware, software, saúde"] --> NUC["agente: valida e completa o envelope"]
+  EXT["Extensão do navegador"] -->|"mensagem nativa"| NAT["nativo: br.beta.agente"]
+  NAT --> NUC
+  NUC --> FIL["fila durável em disco"]
+  FIL --> ENV["envio: HTTPS com mTLS"]
+  ENV -->|"beta.telemetria/v1"| CTL["BETA Control"]
+```
+
 ## 2. Componentes escolhidos e licenças
 
 | Componente | Uso | Licença |

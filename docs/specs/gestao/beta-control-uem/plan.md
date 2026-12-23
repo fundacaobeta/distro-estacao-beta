@@ -19,6 +19,29 @@
    (timer) │  (se AD)  │           │
 ```
 
+Em diagrama:
+
+```mermaid
+flowchart BT
+  subgraph LIN["Estações"]
+    L["Linux: osquery e BETA Agente"]
+    W["Windows: agente do painel e GPO"]
+    M["macOS: Fleet ou OpenUEM e MDM"]
+    MB["Android e iOS: Headwind CE ou MDM Apple"]
+  end
+  subgraph INS["Instância da prefeitura (tenant)"]
+    UEM["Painel UEM: Fleet Free"]
+    REM["Acesso remoto sob demanda"]
+  end
+  KC["Keycloak do tenant"] -->|"login SAML"| UEM
+  L --> UEM
+  W --> UEM
+  M --> UEM
+  MB --> UEM
+  UEM --- REM
+  UEM -->|"API somente leitura, contagens"| AGG["Painel agregado da Fundação"]
+```
+
 - **Uma instância por prefeitura.** O multi-tenant do Fleet é pago e o do OpenUEM não tem papéis por prefeitura, então a separação é física. Cada instância é implantada por código (módulo OpenTofu e catálogo do Dokploy, `servidores/servidor-de-aplicacao`), e um tenant novo é um pull request.
 - **Painel agregado da Fundação.** Lê só contadores de cada instância (dispositivos, versão do pacote, conformidade) por API somente leitura. Dado pessoal e inventário individual não saem do tenant por padrão.
 - **Linux.** Aplicação de política é feita pelo agente de pull (timer, não residente, definido em `gestao/configuracao-como-codigo`). O osquery (com o fleetd/orbit do painel, que conta como parte dele) é o agente residente de observação e confere o estado aplicado, ao lado do BETA Agente. Wazuh só entra se a T3 retirar o osquery.

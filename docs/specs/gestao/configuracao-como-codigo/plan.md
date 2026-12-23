@@ -20,6 +20,24 @@
         └─► relato (hash aplicado, itens alterados, falhas) → painel UEM / log do tenant
 ```
 
+Em diagrama:
+
+```mermaid
+flowchart TD
+  NUC["Núcleo da Fundação (tag assinada)"] --> REPO
+  TEC["Pessoa técnica"] --> REPO["Repositório do tenant"]
+  FORM["Órgão sem TI: formulário"] --> PR
+  PAIN["Painel (bot só abre PR)"] --> PR
+  TEC --> PR["Pull request"]
+  PR --> CI["CI: validar, regras de trava, renderizar, testar"]
+  REPO --> CI
+  CI --> ASS["Empacotar e assinar com a chave do tenant"]
+  ASS --> ESP["Espelho HTTP: canais dev, piloto, estável"]
+  ESP --> EST["Estação: agente de pull"]
+  ESP --> SRV["Servidores: pull e OpenTofu aprovado"]
+  EST -->|"relato do hash aplicado"| UEM["Painel UEM ou log do tenant"]
+```
+
 - **Git é a verdade humana, o pacote assinado é a verdade da máquina** (#43, princípio 1). A imagem muda pouco e a configuração muda sempre. Regra de corte: o que protege o sistema contra o próprio usuário ou exige recompilar (Secure Boot, kernel, pacotes base) fica na imagem. O que varia por órgão ou secretaria fica no pacote.
 - **Destino por alvo.** Estações: pull de pacote assinado. Servidores: pull do mesmo pacote mais OpenTofu por pipeline a partir de um bastion do consórcio. Infraestrutura (VMs, DNS, Workers e Access, Keycloak): push por pipeline com `plan` no pull request e `apply` aprovado (#44).
 - **Camadas e travas.** A combinação das camadas ocorre na validação, antes de existir pacote. Uma trava só é reforçada.
