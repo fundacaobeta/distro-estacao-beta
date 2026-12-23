@@ -31,3 +31,5 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [x] T20 Barra de produto no topo da documentação; capturas em 1440 e 390 px sem rolagem horizontal.
 - [x] T22 Diagramas Mermaid: plugin remark, componente cliente, diagrama de arquitetura em /como-funciona, testes e capturas (claro, escuro, 390 px) sem erro de console nem requisição externa.
 - [ ] T21 [humano] Integrar por merge os WebP e og-alicerce.png da outra worktree e rever as capturas com as imagens reais.
+- [x] T23 `Imagem` para ilustrações com fundo transparente: sem caixa, sombra de caixa nem cantos arredondados; `object-contain`, `drop-shadow` e halo índigo em CSS. Teste `test/imagens-transparentes.test.mjs` exige alfa nos WebP.
+- [ ] T24 Após o merge das imagens transparentes (T21), retirar `{ todo: 'aguardando imagens transparentes' }` de `apps/alicerce/test/imagens-transparentes.test.mjs` para o teste passar a valer.

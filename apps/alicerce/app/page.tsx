@@ -126,7 +126,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <Imagem nome="hero-alicerce" alt="Ilustração: camadas de identidade, gestão e servidores sustentando as estações de uma prefeitura" width={1200} height={900} prioridade className="shadow-2xl" />
+            <Imagem nome="hero-alicerce" alt="Ilustração: camadas de identidade, gestão e servidores sustentando as estações de uma prefeitura" width={1200} height={900} prioridade />
           </div>
         </section>
 
@@ -152,7 +152,7 @@ export default function HomePage() {
           {frentes.map((f, i) => (
             <div key={f.id} id={f.id} className="grid items-center gap-10 lg:grid-cols-2">
               <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-                <Imagem nome={f.imagem} alt={f.alt} width={1200} height={800} className="shadow-xl" />
+                <Imagem nome={f.imagem} alt={f.alt} width={1200} height={800} />
               </div>
               <div>
                 <h3 className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">{f.titulo}</h3>
@@ -181,7 +181,7 @@ export default function HomePage() {
             <ul className="grid gap-6 md:grid-cols-3">
               {pecas.map((p) => (
                 <li key={p.titulo} className={`${cartao} bg-fd-background overflow-hidden`}>
-                  <Imagem nome={p.imagem} alt={p.alt} width={800} height={500} className="rounded-none" />
+                  <Imagem nome={p.imagem} alt={p.alt} width={800} height={500} className="px-4 pt-4" />
                   <div className="p-6">
                     <h3 className="font-heading mb-2 flex items-center gap-2 text-lg font-semibold">
                       <p.Icon className="text-fd-primary size-5" aria-hidden />

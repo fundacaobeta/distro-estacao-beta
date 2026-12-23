@@ -14,23 +14,30 @@ type Props = {
 
 /**
  * Ilustração do produto. Usa public/img/<nome>.webp quando o arquivo existe neste build; senão mostra um bloco da marca
- * (gradiente índigo com camadas), sem ícone de imagem quebrada e sem quebrar o build.
+ * (gradiente índigo com camadas). As ilustrações têm fundo transparente: sem borda, sombra de caixa nem cantos arredondados, sem ícone de imagem quebrada e sem quebrar o build.
  */
 export function Imagem({ nome, alt, width, height, prioridade = false, className = '' }: Props) {
   const estilo = { aspectRatio: `${width} / ${height}` };
   if (temImagem(`${nome}.webp`)) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`/img/${nome}.webp`}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={prioridade ? 'eager' : 'lazy'}
-        decoding="async"
-        style={estilo}
-        className={`h-auto w-full rounded-2xl object-cover ${className}`}
-      />
+      <div data-imagem="transparente" className={`relative isolate ${className}`}>
+        {/* Halo índigo em CSS, atrás da ilustração: dá profundidade nos dois temas sem moldura. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[6%] -z-10 bg-[radial-gradient(closest-side,rgb(99_102_241/0.30),rgb(99_102_241/0.10)_55%,transparent)] blur-2xl"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/img/${nome}.webp`}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={prioridade ? 'eager' : 'lazy'}
+          decoding="async"
+          style={estilo}
+          className="h-auto w-full bg-transparent object-contain drop-shadow-[0_10px_18px_rgb(15_23_42/0.22)]"
+        />
+      </div>
     );
   }
   return (
