@@ -10,27 +10,32 @@ type Props = {
   /** Imagem acima da dobra: carrega na hora. As demais são lazy. */
   prioridade?: boolean;
   className?: string;
+  /** Halo da marca atrás da ilustração (CSS). Padrão: ligado. */
+  halo?: boolean;
 };
 
 /**
- * Ilustração do produto. Usa public/img/<nome>.webp quando o arquivo existe neste build; senão mostra um bloco da marca
+ * Ilustração do produto (WebP com fundo transparente: sem caixa, borda ou sombra de retângulo; a profundidade vem do halo e do drop-shadow em CSS). Usa public/img/<nome>.webp quando o arquivo existe neste build; senão mostra um bloco da marca
  * (gradiente azul com camadas), sem ícone de imagem quebrada e sem quebrar o build.
  */
-export function Imagem({ nome, alt, width, height, prioridade = false, className = '' }: Props) {
+export function Imagem({ nome, alt, width, height, prioridade = false, className = '', halo = true }: Props) {
   const estilo = { aspectRatio: `${width} / ${height}` };
   if (temImagem(`${nome}.webp`)) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={`/img/${nome}.webp`}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={prioridade ? 'eager' : 'lazy'}
-        decoding="async"
-        style={estilo}
-        className={`h-auto w-full rounded-2xl object-cover ${className}`}
-      />
+      <span className={`imagem-moldura relative isolate block ${className}`} data-halo={halo ? 'sim' : 'nao'}>
+        {halo ? <span className="imagem-halo" aria-hidden /> : null}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/img/${nome}.webp`}
+          alt={alt}
+          width={width}
+          height={height}
+          loading={prioridade ? 'eager' : 'lazy'}
+          decoding="async"
+          style={estilo}
+          className="imagem-ilustracao h-auto w-full object-contain"
+        />
+      </span>
     );
   }
   return (

@@ -69,7 +69,7 @@ export function CartoesEdicoes() {
     <ul className="not-prose my-6 grid gap-4 sm:grid-cols-2">
       {edicoes.map((e) => (
         <li key={e.nome} className="border-fd-border bg-fd-card hover:border-fd-primary flex flex-col overflow-hidden rounded-2xl border transition-colors">
-          <Imagem nome={`edicao-${e.nome.toLowerCase()}`} alt={ALT_EDICAO[e.nome] ?? `Ilustração da edição ${e.nome}`} width={1200} height={900} className="rounded-none" />
+          <Imagem nome={`edicao-${e.nome.toLowerCase()}`} alt={ALT_EDICAO[e.nome] ?? `Ilustração da edição ${e.nome}`} width={1200} height={900} />
           <div className="flex flex-1 flex-col p-5">
           <h3 className="font-heading text-xl font-semibold">{e.nome}</h3>
           <p className="mt-2 text-sm leading-6">{e.publico}</p>

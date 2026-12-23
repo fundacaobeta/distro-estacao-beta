@@ -87,7 +87,7 @@ export default function Home() {
   const total = Object.values(niveis).reduce((a, b) => a + b, 0);
   return (
     <main id="conteudo" tabIndex={-1} className="bg-fd-background text-fd-foreground outline-none">
-      <section className="border-fd-border from-estacao/15 border-b bg-gradient-to-b to-transparent">
+      <section className="border-fd-border from-estacao/15 border-b bg-gradient-to-b to-transparent [&_.imagem-halo]:inset-[-6%_-4%]">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:py-20 lg:grid-cols-2">
           <div>
             <p className="text-fd-primary mb-4 text-sm font-semibold tracking-wide uppercase">Fundação Beta · distro Linux para o setor público</p>
@@ -106,7 +106,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <Imagem nome="hero-estacao" alt="Ilustração: uma repartição e uma sala de aula lado a lado, com janelas amplas e computadores antigos renovados" width={1600} height={900} prioridade className="shadow-2xl" />
+          <Imagem nome="hero-estacao" alt="Ilustração: uma repartição e uma sala de aula lado a lado, com janelas amplas e computadores antigos renovados" width={1600} height={900} prioridade />
         </div>
       </section>
 
@@ -132,7 +132,7 @@ export default function Home() {
         {frentes.map((f, i) => (
           <div key={f.id} id={f.id} className="grid items-center gap-10 lg:grid-cols-2">
             <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-              <Imagem nome={f.imagem} alt={f.alt} width={1200} height={900} className="shadow-xl" />
+              <Imagem nome={f.imagem} alt={f.alt} width={1200} height={900} />
             </div>
             <div>
               <h3 className="font-heading mb-3 text-2xl font-semibold tracking-tight md:text-3xl">{f.titulo}</h3>
@@ -174,7 +174,7 @@ export default function Home() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {edicoes.map((e) => (
               <li key={e.nome} className={`${cartao} bg-fd-background overflow-hidden`}>
-                <Imagem nome={`edicao-${e.nome.toLowerCase()}`} alt={altEdicao[e.nome] ?? `Ilustração da edição ${e.nome}`} width={1200} height={900} className="rounded-none" />
+                <Imagem nome={`edicao-${e.nome.toLowerCase()}`} alt={altEdicao[e.nome] ?? `Ilustração da edição ${e.nome}`} width={1200} height={900} />
                 <div className="p-5">
                   <h3 className="font-heading mb-1 text-lg font-semibold"><Link className="hover:underline" href="/edicoes">{e.nome}</Link></h3>
                   <p className="text-fd-muted-foreground text-sm leading-6">{legendaEdicao[e.nome] ?? e.publico}</p>
