@@ -1,4 +1,5 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
+import { Mermaid } from '@/components/Mermaid';
 import { Callout } from '@/components/Callout';
 import { CardGrid, LinkCard } from '@/components/LinkCard';
 import { Imagem } from '@/components/Imagem';
@@ -8,6 +9,6 @@ import { DiagramaDegraus, DiagramaEdicoes, DiagramaInstalacao, DiagramaPendrive,
 
 export const componentesMdx = {
   ...defaultMdxComponents,
-  Callout, Imagem, CardGrid, LinkCard, Selo, PainelNiveis, CartoesEdicoes, LinhaDoTempo, Passo, Passos, Pergunta,
+  Mermaid, Callout, Imagem, CardGrid, LinkCard, Selo, PainelNiveis, CartoesEdicoes, LinhaDoTempo, Passo, Passos, Pergunta,
   DiagramaDegraus, DiagramaEdicoes, DiagramaInstalacao, DiagramaPendrive, DiagramaTravas, DiagramaVisaoGeral
 };

@@ -23,6 +23,26 @@ O instalador lê o hardware e sugere a edição. Depois pergunta o **uso** da m�
 
 Há duas formas de dizer o uso: por pré-cadastro (número de série associado a um perfil, sem perguntar nada) ou por pergunta à TI, protegida por PIN. As duas devem produzir a mesma configuração.
 
+```mermaid
+flowchart TD
+  accTitle: Fluxo do instalador por perfil de uso
+  accDescr: A sonda lê o hardware e sugere uma edição. O técnico de TI ou o pré-cadastro informa o uso, que define o perfil. O instalador escolhe a edição, gera o manifesto assinado, instala e, no primeiro boot, confere e registra o perfil no inventário.
+  A["Sonda de hardware<br/>(RAM, CPU, GPU, disco, UEFI)"] --> B["Hardware sugere a edição"]
+  U["Uso da máquina<br/>(pergunta à TI ou pré-cadastro)"] --> P["Perfil de uso<br/>(catálogo do núcleo)"]
+  B --> E{"Edição"}
+  P --> E
+  E -->|"pouca RAM ou sem aceleração"| L["Lite"]
+  E -->|"demais casos"| C["Comum"]
+  E -->|"uso escola ou laboratório"| S["Escolar"]
+  E -->|"perfil pede e hardware atende"| W["Workstation"]
+  L --> M["Manifesto assinado"]
+  C --> M
+  S --> M
+  W --> M
+  M --> I["Instalação"]
+  I --> F["Primeiro boot<br/>(confere e grava o perfil no inventário)"]
+```
+
 No primeiro boot, a máquina confere de novo o que o instalador registrou e grava o perfil no inventário.
 
 <Selo spec="estacao/instalador-e-provisionamento" /> O que ainda não existe: **nenhuma instalação em disco real**. Veja [o instalador na documentação](/docs/guias/instalador).

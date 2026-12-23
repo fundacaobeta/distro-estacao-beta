@@ -1,4 +1,5 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import remarkMermaid from './lib/remark-mermaid.mjs';
 
 /** Documentação técnica (specs, ADRs, estudos), gerada do repositório. Rota /docs. */
 export const docs = defineDocs({
@@ -12,7 +13,7 @@ export const produto = defineDocs({
 
 export default defineConfig({
   mdxOptions: {
-    remarkPlugins: [],
+    remarkPlugins: [remarkMermaid],
     rehypePlugins: []
   }
 });
