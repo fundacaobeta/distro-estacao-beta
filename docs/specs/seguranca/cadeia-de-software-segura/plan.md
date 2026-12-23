@@ -16,6 +16,21 @@ Operação: Nuclei semanal e de baixa taxa nos domínios da Beta
 Opcional: Dependency-Track recebe SBOM e reavalia contra CVEs novos
 ```
 
+Diagrama da cadeia:
+
+```mermaid
+flowchart TD
+  PR["Pull request"] --> J1["Job sem segredos: gitleaks, ShellCheck, hadolint, Semgrep, CodeQL, Checkov, Syft e Grype"]
+  PR --> J2["DAST de PR: ZAP baseline e Nuclei"]
+  REL["Release"] --> RUN["Runner isolado e efêmero"]
+  RUN --> V["Reexecuta verificações e política de bloqueio"]
+  V --> D["debsecan na imagem e ZAP ativo em pré-produção"]
+  D --> A["SBOM, assinatura minisign e proveniência in-toto"]
+  A --> PUB["Artefato e pacote de verificação offline"]
+  OPS["Operação: Nuclei semanal"] -.-> PUB
+  PUB -.->|"opcional"| DT["Dependency-Track"]
+```
+
 - A lógica está em scripts. O CI só chama.
 - Scanner e assinatura ficam separados: o job que lê código de PR nunca tem a chave de assinatura nem segredo.
 - O gate de CVE de pacote Debian fica no build. Na frota, a detecção é de `seguranca/deteccao-e-resposta`.

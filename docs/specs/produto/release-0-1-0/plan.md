@@ -7,6 +7,19 @@ Sem código novo de produto. A versão tem quatro peças:
 - **Conferência:** `ci/release/preparar.sh` lê as três fontes e os manifestos de componente, confere a árvore limpa, roda os testes rápidos e imprime o comando de tag. `ci/release/testar.sh` testa o próprio script em repositórios temporários.
 - **Decisão:** ADR [produto/versao-0-1-0-e-versionamento](../../../adr/produto/versao-0-1-0-e-versionamento.md).
 
+Fluxo da versão:
+
+```mermaid
+flowchart TD
+  F["VERSION, CHANGELOG.md e docs/RELEASE-0.1.0.md"] --> PRE["ci/release/preparar.sh"]
+  MAN["Manifestos de componente"] --> PRE
+  PRE --> C1["Confere árvore limpa"]
+  C1 --> C2["Roda testes rápidos"]
+  C2 --> OUT["Imprime o comando da tag"]
+  OUT --> H["Pessoa cria a tag assinada vX.Y.Z"]
+  H --> PUBL["Publicação: depende de pessoa"]
+```
+
 ## 2. Contratos
 - **Versão do repositório:** `VERSION`, SemVer 0.y.z, tag `vX.Y.Z`.
 - **Núcleo do tenant e contratos:** inalterados (1.0.0, `beta.*/v1`, `beta.pendrive/v2`). Os contratos continuam definidos nas specs dos seus domínios donos.
