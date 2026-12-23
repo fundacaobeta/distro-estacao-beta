@@ -62,6 +62,24 @@ Cada número abaixo é uma **RAM medida em PoC** (fonte na coluna) acrescida de 
 | Detecção | Wazuh 5 (indexador, manager, painel) | 3,5 GiB com 1 agente e heap do indexador de 1,5 GiB (com 1 GiB estourou). 2,1 GiB só no arranjo reduzido (heap de 768 MiB, detectores desligados, API parada), que não serve de base para compra. Detector de vulnerabilidades desligado (enchia 8,7 GB em 40 min) | `docs/adr/seguranca/wazuh-5-agpl.md`, `lab/deteccao/ESTUDO.md` | P: sem nó local, SIEM no consórcio (`seguranca/deteccao-e-resposta` R3). M: 4 vCPU, 8 GiB e 200 GB; G: 16 GiB |
 | Gestão | Fleet sem `ee/`, MySQL, Valkey | Fleet 340 a 400 MiB para 7 mil agentes; MySQL com buffer pool de 1 a 2 GiB | `alicerce/control/poc/ESTUDO.md` | 4 vCPU, 6 GiB |
 
+Composição por porte:
+
+```mermaid
+flowchart LR
+  IMG["Mesma imagem do servidor"] --> P
+  IMG --> MG
+  subgraph P["Porte P: um nó, até 100 PCs"]
+    P1["Identidade, aplicação, DNS e gestão"]
+    P2["Workspace, só se contratado"]
+  end
+  subgraph MG["Portes M e G: um papel por máquina"]
+    M1["Identidade e DNS: dois nós"]
+    M2["Aplicação: Swarm, um ou mais nós"]
+    M3["Detecção: indexador em disco dedicado"]
+  end
+  P -->|"agente Wazuh"| CONS["Manager do consórcio"]
+```
+
 **Porte P (um nó, até 100 PCs).** Identidade, aplicação, DNS e gestão no mesmo nó; Workspace só se contratado. A detecção do P é o agente Wazuh nas máquinas, enviando ao manager do consórcio (`seguranca/deteccao-e-resposta` R3, `seguranca/wazuh-5-agpl`); não há indexador no nó P.
 
 | Composição no P | Soma estimada | Mínimo recomendado |
@@ -82,6 +100,23 @@ Feita em contêiner com systemd e Docker da imagem Debian (`compor-p.sh`, `resul
 O módulo `aplicacao` rodou sem Keycloak (`oidc = null`): o oauth2-proxy não sobe e o painel não tem acesso externo, que é o comportamento do módulo. O Blocky devolve NXDOMAIN para domínios de uso especial como `.test`, então a prova usa `.lab` (T21).
 
 ## 4. Instalação
+
+Instalação e provisionamento (pendrive nos portes P e M pequeno; PXE nos portes M e G):
+
+```mermaid
+sequenceDiagram
+  participant O as Pessoa da TI
+  participant B as Boot: pendrive ou PXE
+  participant V as Ambiente vivo
+  participant S as Servidor
+  O->>B: inicia a máquina
+  B->>V: sobe o ambiente vivo
+  V->>V: confere o hash do manifesto beta.pendrive/v2
+  V->>S: bootc install to-disk
+  V->>S: grava /etc/beta do tenant
+  S->>S: docker swarm init
+  S->>S: módulos OpenTofu do papel
+```
 
 1. **Imagem para o disco, bases bootc.** `bootc install to-disk --source-imgref <ref> /dev/sdX` (ou `bootc install to-existing-root`), executado de dentro da própria imagem (`podman run --rm --privileged --pid=host -v /dev:/dev -v /var/lib/containers:/var/lib/containers <imagem> bootc install to-disk ...`). O `--root-ssh-authorized-keys` não serve aqui, porque o root não entra por SSH: a chave do `beta-admin` entra pelo provisionamento em `/etc/ssh/authorized_keys.d/beta-admin`. Argumentos do kernel (por exemplo `apparmor=1 security=apparmor` no Debian) entram em `/usr/lib/bootc/kargs.d/`.
 2. **Pendrive universal** (portes P e M pequeno, máquina física ou VM com disco virtual). O pendrive sobe um ambiente vivo que traz a imagem como arquivo OCI (`containers-storage` ou `oci-archive`), confere o hash do manifesto `beta.pendrive/v2`, escolhe o perfil de uso "servidor" (`estacao/instalador-e-provisionamento`), roda o passo 1 e grava a configuração do tenant em `/etc/beta`. **Não implementado aqui.** A tarefa para a frente do pendrive é T11.
