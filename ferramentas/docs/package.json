@@ -7,7 +7,7 @@
   "packageManager": "yarn@4.9.2",
   "type": "module",
   "dependencies": {
-    "jsdom": "26.0.0",
-    "mermaid": "11.4.1"
+    "jsdom": "29.1.1",
+    "mermaid": "13.0.0"
   }
 }
