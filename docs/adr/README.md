@@ -15,6 +15,7 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Custo zero de licença, com custos obrigatórios de plataforma aceitos](produto/custo-zero-de-licenca.md) | Aceito |
 | [Desenvolver o mínimo e integrar projetos existentes](produto/desenvolver-o-minimo.md) | Aceito |
 | [Equipe mínima: uma IA, uma ou duas pessoas e a comunidade](produto/equipe-ia-e-comunidade.md) | Aceito |
+| [Licença MIT para o código e CC BY 4.0 para o conteúdo](produto/licenca-mit-para-o-codigo.md) | Aceito |
 | [Modelo comercial: software aberto e operação gerenciada a 20% da nuvem](produto/modelo-comercial-aberto-20-por-cento.md) | Aceito |
 | [Monorepo para a Estação Beta e o BETA Alicerce](produto/monorepo.md) | Aceito |
 | [Nome da distro e do ecossistema: Estação Beta e BETA Alicerce](produto/nome-do-ecossistema.md) | Aceito |

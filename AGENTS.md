@@ -50,6 +50,7 @@ Todo o núcleo vive neste repositório ([produto/monorepo](docs/adr/produto/mono
 
 ## Regras do produto que valem para qualquer mudança
 - Custo zero de licença. Só se aceitam taxas obrigatórias de plataforma ([produto/custo-zero-de-licenca](docs/adr/produto/custo-zero-de-licenca.md)).
+- Código sob MIT e conteúdo (imagens geradas, textos, docs) sob CC BY 4.0; terceiros mantêm a própria licença ([produto/licenca-mit-para-o-codigo](docs/adr/produto/licenca-mit-para-o-codigo.md)).
 - Desenvolver o mínimo e integrar o existente ([produto/desenvolver-o-minimo](docs/adr/produto/desenvolver-o-minimo.md)).
 - O escritório é só ArtCraft. O LibreOffice serve apenas como régua de laboratório ([aplicativos/escritorio-somente-artcraft](docs/adr/aplicativos/escritorio-somente-artcraft.md)).
 - Nenhuma instalação pelo usuário sem a TI ([estacao/nenhuma-instalacao-sem-ti](docs/adr/estacao/nenhuma-instalacao-sem-ti.md)).
