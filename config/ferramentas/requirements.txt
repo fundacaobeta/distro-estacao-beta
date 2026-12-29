@@ -1,4 +1,4 @@
 # Dependencias das ferramentas (todas livres: MIT)
-PyYAML>=6.0
+PyYAML>=6.0.5
 jsonschema>=4.26.0
 pytest>=9.2.0
