@@ -3,6 +3,7 @@ name = "nativo"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Host de mensagens nativas (br.beta.agente) para Chromium e Firefox"
 
 [dependencies]

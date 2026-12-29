@@ -3,6 +3,7 @@ name = "agente"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "BETA Agente: daemon de coleta, fila e envio, e host de mensagens nativas"
 
 [lib]

@@ -1,6 +1,7 @@
 {
   "name": "site-alicerce",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Site do BETA Alicerce: servidor, identidade, gestão e segurança ao redor da Estação Beta. Conteúdo gerado das specs, ADRs e estudos do repositório.",
   "packageManager": "yarn@4.15.0",

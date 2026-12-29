@@ -3,6 +3,7 @@ name = "coletores"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Coletores de inventario e saude do BETA Agente"
 
 [dependencies]

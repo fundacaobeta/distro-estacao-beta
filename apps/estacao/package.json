@@ -1,6 +1,7 @@
 {
   "name": "@beta/site-estacao",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "packageManager": "yarn@4.15.0",
   "description": "Site público da Estação Beta: conteúdo gerado das specs, ADRs e READMEs do repositório.",

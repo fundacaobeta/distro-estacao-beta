@@ -3,6 +3,7 @@ name = "contrato"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+license.workspace = true
 description = "Tipos do contrato beta.telemetria/v1 e das mensagens nativas"
 
 [dependencies]

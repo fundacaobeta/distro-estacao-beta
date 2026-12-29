@@ -2,7 +2,7 @@
   "name": "beta-docs-ferramentas",
   "version": "0.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "Validador de diagramas Mermaid da documentacao (sem rede em execucao)",
   "packageManager": "yarn@4.9.2",
   "type": "module",
