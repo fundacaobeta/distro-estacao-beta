@@ -30,7 +30,7 @@ ADR nova, ainda *Proposta*: [Imagens Fedora bootc usam uma release suportada](..
 - Os digests fixos. O Dependabot não os atualiza sozinho, e eles congelam as correções de segurança da base.
 
 **O que está desatualizado**
-- `fedora-bootc:43`: o Fedora 43 saiu de suporte em 02/12/2026. Proposta de troca na ADR acima.
+- `fedora-bootc:43`: o Fedora 43 saiu de suporte em 02/12/2026. Trocado por `fedora-bootc:45` em 22/12/2026 (ADR acima, Aceito (delegado)).
 - O `ESTUDO.md` do instalador cita o bootc 1.17.1. A versão atual é a 1.17.7.
 - Referências do `fedora:42` (fim de vida em 27/05/2026) no arquivo de digests.
 - Notas de ferramenta: o `bootc-image-builder` agora tem fontes em `osbuild/image-builder`, e o Calamares migrou do GitHub para o Codeberg.

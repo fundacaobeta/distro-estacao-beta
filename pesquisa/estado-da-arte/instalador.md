@@ -4,7 +4,7 @@ Acesso às fontes em 21/12/2026. Escopo: o motor de instalação e as ferramenta
 
 ## Resultado em poucas linhas
 - **Bem escolhido:** o desenho do `ESTUDO.md` (chamar `bootc install` no `motor/instalar.sh` e gerar o kickstart ou o preseed a partir do manifesto) integra o que já existe, conforme `produto/desenvolver-o-minimo`. Nenhuma ferramenta nova encontrada muda isso.
-- **Merece revisão:** o `ESTUDO.md` e as imagens de teste usam o bootc 1.17.1 num contêiner Fedora 43. O bootc está em 1.17.7. O Fedora 43 já saiu de suporte (ver `base-imutavel.md`).
+- **Merece revisão:** o `ESTUDO.md` e as imagens de teste usam o bootc 1.17.1 num contêiner Fedora 43. O bootc está em 1.17.7. O Fedora 43 já saiu de suporte (as imagens passaram para a 45 em 22/12/2026, o estudo continua datado da 43) (ver `base-imutavel.md`).
 - **Desatualizado (aviso):** o `bootc-image-builder` virou só configuração de imagem de contêiner. Os fontes agora estão em `osbuild/image-builder`, e o `osbuild/image-builder-cli` foi arquivado. Quem chama `bootc-image-builder` em script deve acompanhar a mudança de nome. Não há ADR a propor, porque o repositório não fixa a ferramenta por digest nem por nome de repositório (busca por `centos-bootc`, `osbuild/` e `image-builder-cli` em `estacao/`, `docs/`, `.github/`, `ci/` e Makefile: nenhuma ocorrência).
 - O Calamares só serve como plano B, e seu repositório mudou de forja.
 

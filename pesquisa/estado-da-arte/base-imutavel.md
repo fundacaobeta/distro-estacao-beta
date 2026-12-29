@@ -4,7 +4,7 @@ Acesso às fontes em 21/12/2026. Escopo: a base da distro (`estacao/base-da-dist
 
 ## Resultado em poucas linhas
 - A direção está certa: imagem imutável gerada por CI (bootc) é o caminho mais ativo do ecossistema, e o repositório já constrói as três candidatas (`estacao/imagens/fedora-bootc`, `alma-atomic`, `debian`).
-- **Desatualizado:** as imagens do Fedora fixam `fedora-bootc:43`. O Fedora 43 chegou ao fim de vida em 02/12/2026, antes desta revisão. Há `44` e `45` no registro. Ver ADR proposta `estacao/fedora-bootc-release-suportada` e `atualizacoes-propostas.md`.
+- **Corrigido em 22/12/2026:** as imagens do Fedora fixavam `fedora-bootc:43`, que chegou ao fim de vida em 02/12/2026. Passaram para `fedora-bootc:45` com digest fixo (ADR `estacao/fedora-bootc-release-suportada`, Aceito (delegado)).
 - **Continua válido:** AlmaLinux 10 (suporte até 2035) e Debian 13 (suporte até 2030, com LTS estendido até 2035).
 - A base final continua dependendo da medição de CPU e RAM do parque no laboratório de Betim. Esta pesquisa não decide a base.
 
@@ -53,7 +53,7 @@ As etiquetas das imagens no registro conferem: `quay.io/fedora/fedora-bootc` tem
 - Usa transactional-update e btrfs, não bootc. Fica fora da trilha (não há imagem em contêiner OCI para construir por CI no mesmo modelo).
 
 ## Decisão sugerida
-1. **Corrigir já:** trocar o `fedora-bootc:43` por `44` ou `45` (ADR proposta, uma decisão). Isso não depende da escolha da base.
+1. **Feito em 22/12/2026:** `fedora-bootc:43` trocado por `45` (ADR `estacao/fedora-bootc-release-suportada`). Isso não dependia da escolha da base.
 2. **Manter:** Alma 10 e Debian 13 como candidatas. A pergunta de aceitar a base continua com o laboratório.
 3. **Peso da integração:** pela regra `desenvolver o mínimo`, as duas bases bootc oficiais (Fedora e Alma) têm vantagem sobre o Debian, que precisa de imagem não oficial. O peso real só vale se o parque tiver CPU abaixo de x86-64-v2.
 

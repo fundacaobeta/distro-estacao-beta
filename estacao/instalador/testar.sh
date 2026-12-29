@@ -1,6 +1,6 @@
 #!/bin/sh
 # Testes do instalador para `make test-estacao`. Sem rede e sem Docker por padrao.
-#   BETA_COM_DOCKER=1            usa Docker (imagem LOCAL BETA_IMAGEM_BOOTC, padrao quay.io/fedora/fedora-bootc:43; nao baixa nada):
+#   BETA_COM_DOCKER=1            usa Docker (imagem LOCAL BETA_IMAGEM_BOOTC, padrao quay.io/fedora/fedora-bootc:45; nao baixa nada):
 #                                 - confere no bootc que NAO existe --dry-run, que existem --via-loopback e `install mount`;
 #                                 - constroi a imagem de teste beta-instalador-teste:fedora43 (base + firstboot, Containerfile.trecho);
 #                                 - roda a beta-firstboot.service sob um systemd de verdade (3 casos), em conteiner.
@@ -29,7 +29,7 @@ for f in motor/instalar.sh motor/entregar.sh motor/testes/prova-disco.sh firstbo
 "$PY" decisao/beta_plan.py validar decisao/exemplos/manifesto-exemplo.json
 
 if [ "${BETA_COM_DOCKER:-0}" = 1 ]; then
-  IMG=${BETA_IMAGEM_BOOTC:-quay.io/fedora/fedora-bootc:43}
+  IMG=${BETA_IMAGEM_BOOTC:-quay.io/fedora/fedora-bootc:45}
   TESTE=beta-instalador-teste:fedora43
   AJUDA=$(docker run --rm --name beta-instalador-ajuda "$IMG" sh -c 'bootc install to-filesystem --help; bootc install to-disk --help; bootc install mount --help')
   if echo "$AJUDA" | grep -q -- '--dry-run'; then echo "FALHA: este bootc passou a ter --dry-run; atualize o ESTUDO.md e o motor" >&2; exit 1; fi

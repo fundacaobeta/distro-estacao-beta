@@ -4,7 +4,7 @@ Lista de verificação de 21/12/2026. Nada aqui foi aplicado: `estacao/**` não 
 
 | Item fixado | Onde | Valor atual | Proposta | Comando de verificação |
 |---|---|---|---|---|
-| `fedora-bootc` | `estacao/imagens/fedora-bootc/Containerfile*` (`ARG BASE`) | `:43@sha256:836e4f50...` (Fedora 43, fim de vida em 02/12/2026) | `:45` (ver ADR `estacao/fedora-bootc-release-suportada`) | `docker buildx imagetools inspect quay.io/fedora/fedora-bootc:45` |
+| `fedora-bootc` | `estacao/imagens/fedora-bootc/Containerfile*` (`ARG BASE`) | **Aplicado em 22/12/2026:** `:45@sha256:84d3b4c6...` (antes `:43`, fim de vida em 02/12/2026) | nada a fazer; renovar antes de 08/12/2027 (ver ADR `estacao/fedora-bootc-release-suportada`) | `docker buildx imagetools inspect quay.io/fedora/fedora-bootc:45` |
 | `fedora:42` | `.github/DIGESTS-PROPOSTOS.md` e Containerfiles que o usam | Fedora 42, fim de vida em 27/05/2026 | `fedora:44` ou `fedora:45`, conforme o uso (contêiner de ferramenta) | `docker buildx imagetools inspect fedora:45` e `grep -rn "fedora:42" estacao lab .github` |
 | `almalinux-bootc:10` | `estacao/imagens/alma-atomic/Containerfile*` | digest de `:10` fixado em 17/12/2026 | manter a série 10; renovar o digest | `docker buildx imagetools inspect quay.io/almalinuxorg/almalinux-bootc:10` e comparar com `10.3` |
 | `debian:13-slim` | `estacao/imagens/debian/Containerfile*` | digest fixado em 17/12/2026; Debian 13.8 saiu em 21/11/2026 | renovar o digest | `docker buildx imagetools inspect debian:13-slim` |
