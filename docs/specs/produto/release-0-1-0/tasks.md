@@ -13,7 +13,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [ ] T6 Rodar `make test`, `make avaliar PULAR=mutacao` e `python3 ferramentas/docs/validar.py` no commit final. Resultado: R2, CA2. Parcial em 23/12/2026: `validar.py` e `make avaliar PULAR=mutacao` com código 0; `make test-docs` falha na fixture Mermaid dos sites e `make test` completo não foi rodado ([relatório](../../../../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md)). Fica aberta para o commit final.
 - [x] T7 Medir o Scorecard de novo e registrar a nota em `docs/RELEASE-0.1.0.md`. Resultado: R3, CA3. Feito em 23/12/2026: 5,7 de 10, sem queda frente à linha de base de 4,0 ([relatório](../../../../lab/resultados/avaliacoes/2026-12-23-scorecard.md)).
 - [ ] T8 `[humano]` Decidir ou manter pendentes as ADRs *Proposto* listadas nas notas. Resultado: R7, CA6.
-- [ ] T9 `[humano]` Decidir a licença do repositório e dos sites. Resultado: arquivo de licença na raiz.
+- [x] T9 `[humano]` Decidir a licença do repositório e dos sites. Resultado: arquivo de licença na raiz. Feito em 28/12/2026 por decisão do dono: MIT para o código e CC BY 4.0 para o conteúdo ([ADR](../../../adr/produto/licenca-mit-para-o-codigo.md)).
 
 ## Fase 3: publicação (depende de pessoa)
 - [ ] T10 `[humano]` Rodar `sh ci/release/preparar.sh` e executar o comando de tag assinada que ele imprime. Resultado: tag `v0.1.0` assinada, local.

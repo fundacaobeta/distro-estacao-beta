@@ -81,13 +81,13 @@ Medições feitas sem alterar código de produto. Cada relatório diz o método,
 
 | Verificação | Resultado | Relatório |
 |---|---|---|
-| OpenSSF Scorecard | 5,7 de 10 (linha de base 4,0). 0 em proteção de branch, revisão de código, licença, releases assinadas | [scorecard](../lab/resultados/avaliacoes/2026-12-23-scorecard.md) |
+| OpenSSF Scorecard | 5,7 de 10 (linha de base 4,0). 0 em proteção de branch, revisão de código, licença (o arquivo `LICENSE` entrou em 28/12/2026, depois da medição) e releases assinadas | [scorecard](../lab/resultados/avaliacoes/2026-12-23-scorecard.md) |
 | Acessibilidade dos sites (axe-core, claro e escuro, 1280 e 390 px) | 0 críticas, 6 sérias (Estação), 116 moderadas; contraste sem violações; causa principal: `main` aninhado | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
 | Links dos sites | 0 internos quebrados em 264 páginas; 8 externos inconclusivos por bloqueio de robô | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
 | Peso e requisições externas dos sites | 1,4 a 1,8 MB por página; 0 requisições externas | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
 | Metadados dos sites | title, description, lang e og:title presentes; `og:image` só na página inicial e com domínio de exemplo | [sites](../lab/resultados/avaliacoes/2026-12-23-sites.md) |
 | Avisos de segurança nas dependências dos sites | 0 críticas, 0 altas, 1 moderada (`terser`); `ferramentas/docs` com 2 altas e 12 outras (`mermaid`, `lodash-es`, `parse5`) | [dependências](../lab/resultados/avaliacoes/2026-12-23-dependencias-sites.md) |
-| Licenças das dependências dos sites | 839 pacotes em cada site; nenhuma licença proprietária, Elastic, SSPL ou BUSL; os projetos próprios estão `UNLICENSED` (T9) | [dependências](../lab/resultados/avaliacoes/2026-12-23-dependencias-sites.md) |
+| Licenças das dependências dos sites | 839 pacotes em cada site; nenhuma licença proprietária, Elastic, SSPL ou BUSL; os projetos próprios estavam `UNLICENSED` na medição e passaram a `MIT` depois (T9, decisão do dono em 28/12/2026) | [dependências](../lab/resultados/avaliacoes/2026-12-23-dependencias-sites.md) |
 | Pendrive no CI | workflow `pendrive`, execução `50127270368` de 17/12/2026 (commit `d6de290`), sucesso; anterior à entrada Escolar e à Workstation no pendrive, então não vale para o commit da tag | [workflow](https://github.com/fundacaobeta/distro-estacao-beta/actions/runs/50127270368) |
 | Critérios de aceite | 448 critérios em 39 specs: 63 com teste automático (14,1%), 333 sem marca de teste (74,3%) | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
 | Perguntas de referência | 80 perguntas, 0 erros; última nota 93,75% (18/12/2026) | [critérios](../lab/resultados/avaliacoes/2026-12-23-criterios-de-aceite.md) |
@@ -104,7 +104,7 @@ Os sites foram medidos num build do commit `HEAD` em ambiente local; nada foi pu
 - Operação gerenciada (modelo de negócio): só documento, com a pergunta Q6 aberta.
 - Inventário, auditoria e LGPD: só documento. Retenção e base legal dependem do encarregado e do jurídico.
 - Código próprio de DNS e filtragem.
-- Sites no ar, domínio, conta Cloudflare e licença do código dos sites.
+- Sites no ar, domínio e conta Cloudflare.
 - Fedora e Alma da Workstation.
 
 ## Limites conhecidos
@@ -125,8 +125,9 @@ ADRs com status *Proposto* (índice em [adr/README.md](adr/README.md)):
 - [Telemetria: regras de dados](adr/gestao/telemetria-regras-de-dados.md)
 - [Pendrive: manifesto `beta.pendrive/v2`](adr/laboratorio/pendrive-manifesto-v2.md)
 
+**Licença:** código MIT (`LICENSE`) e conteúdo CC BY 4.0 (`LICENSE-CONTEUDO`), decisão do dono em 28/12/2026 ([ADR](adr/produto/licenca-mit-para-o-codigo.md)). Não é parecer jurídico (issue #94).
+
 Outras decisões e ações que dependem de pessoa:
-- Licença do repositório e do código dos sites (não há arquivo de licença na raiz).
 - Chave de assinatura minisign e a cerimônia de geração.
 - Domínio e conta da Cloudflare para os sites; revisão da página de privacidade pelo encarregado ou jurídico.
 - Renomear o repositório no GitHub, hoje mais estreito que o conteúdo.

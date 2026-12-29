@@ -23,5 +23,8 @@ Resumo das regras do [AGENTS.md](AGENTS.md), que é a fonte canônica.
 ## Regras do produto
 Custo zero de licença, desenvolver o mínimo e integrar o existente, toda configuração é código. No ArtCraft vale a sala limpa: sem medições de outras suítes e sem capturas.
 
+## Licença
+O código é MIT ([`LICENSE`](LICENSE)) e o conteúdo (textos, documentação, ilustrações) é CC BY 4.0 ([`LICENSE-CONTEUDO`](LICENSE-CONTEUDO)). Ao contribuir, você aceita que sua contribuição entre sob essas mesmas licenças. Veja [docs/LICENCAS.md](docs/LICENCAS.md).
+
 ## Vulnerabilidades
 Não use issue pública. Veja [SECURITY.md](SECURITY.md).

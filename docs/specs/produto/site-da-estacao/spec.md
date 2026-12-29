@@ -65,6 +65,6 @@ Entregar um site de **produto** (Next, Fumadocs, publicável no Cloudflare) que 
 
 ## 7. Perguntas em aberto
 1. **Domínio e hospedagem:** qual endereço e qual conta da Cloudflare? Sem resposta, o site fica com marcador e sem indexação.
-2. **Licença do código do app:** segue a decisão de licença do código do repositório.
+2. **Licença do código do app:** resolvida em 28/12/2026 (MIT; ver `produto/licenca-mit-para-o-codigo`).
 3. **Cor e tipografia definitivas:** a ADR `estacao/visual-inspirado-no-zorin` está Proposta. O site usa azul e fontes do sistema até haver decisão.
 4. **Revisão da página de privacidade** pelo encarregado ou pelo jurídico.

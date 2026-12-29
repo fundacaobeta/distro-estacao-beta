@@ -8,6 +8,8 @@ Primeira versão do ecossistema Estação Beta e BETA Alicerce. É um protótipo
 
 ### Adicionado
 
+- Licença MIT para o código (`LICENSE`) e CC BY 4.0 para imagens geradas e textos (`LICENSE-CONTEUDO`), por decisão do dono em 28/12/2026. Escopo em `docs/LICENCAS.md`.
+
 #### Estação
 - Imagens em Debian 13, Fedora bootc 43 e AlmaLinux 10 bootc (edição Lite nas três bases, Comum no Debian) e desenho da edição Workstation, com imagem Debian arm64 construída e verificada em contêiner.
 - Políticas da estação: travas contra instalação sem a TI, regras de rede, auditoria, Chromium gerenciado e certificados (ICP-Brasil, Kerberos).

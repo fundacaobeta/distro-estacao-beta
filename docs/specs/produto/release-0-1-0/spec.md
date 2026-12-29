@@ -35,4 +35,4 @@ Deixar o repositório pronto para o dono etiquetar a 0.1.0: notas honestas, vers
 
 ## 6. Perguntas abertas
 1. O dono quer alinhar o núcleo do tenant a 0.1.0? A recomendação é não (ADR de versionamento).
-2. Qual é a licença do repositório? Não há arquivo de licença na raiz, e isso pesa no Scorecard.
+2. Qual é a licença do repositório? Resolvida em 28/12/2026 por decisão do dono: MIT para o código e CC BY 4.0 para o conteúdo (`LICENSE`, `LICENSE-CONTEUDO`).
