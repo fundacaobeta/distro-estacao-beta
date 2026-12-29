@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { svgDecorativo } from '@/lib/svg-mermaid.mjs';
 
 // Diagrama Mermaid desenhado no navegador. A biblioteca é importada só quando a página tem diagrama,
 // vem do próprio site (sem CDN) e não faz requisição externa.
@@ -58,7 +59,8 @@ async function desenha(id: string, chart: string, escuro: boolean) {
     flowchart: { useMaxWidth: true },
     sequence: { useMaxWidth: true }
   });
-  const { svg } = await mermaid.render(id, chart);
+  const { svg: bruto } = await mermaid.render(id, chart);
+  const svg = svgDecorativo(bruto);
   const m = svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+) [\d.]+"/);
   return { svg, largura: m ? Math.ceil(Number(m[1])) : 600 };
 }
