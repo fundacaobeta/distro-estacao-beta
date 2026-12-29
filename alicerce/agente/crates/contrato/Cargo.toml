@@ -13,4 +13,4 @@ uuid = { version = "1", features = ["v7"] }
 time = { version = "0.3", features = ["formatting", "parsing"] }
 
 [dev-dependencies]
-jsonschema = { version = "0.30", default-features = false }
+jsonschema = { version = "0.67", default-features = false }
