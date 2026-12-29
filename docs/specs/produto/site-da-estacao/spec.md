@@ -54,7 +54,7 @@ Entregar um site de **produto** (Next, Fumadocs, publicável no Cloudflare) que 
 - Publicação: domínio, conta, deploy e DNS são tarefas `[humano]`. O repositório não faz deploy nem contata a Cloudflare.
 - Link de download de imagem ou de pendrive (publicação externa depende do dono).
 - Texto jurídico da página de privacidade além do que o site faz de fato. A revisão é `[humano]`.
-- Licença do código do app: depende da decisão do dono do repositório. O app não copia a licença do modelo.
+- Licença do código do app: MIT, e CC BY 4.0 para textos e ilustrações (decisão do dono em 28/12/2026, `produto/licenca-mit-para-o-codigo`). O app não copia a licença do modelo.
 - Tradução, comentários, formulários e qualquer coleta de dados.
 - Páginas de plano e tarefas de cada spec (ficam no GitHub, com link).
 

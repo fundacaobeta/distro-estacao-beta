@@ -40,6 +40,13 @@ export default function PrivacidadePage() {
             ficam sob as regras do provedor de hospedagem e não passam por este projeto.
           </P>
 
+          <H2>Licença</H2>
+          <P>
+            O código deste site e do repositório está sob a licença{' '}
+            <a className="underline underline-offset-4" href={`${GITHUB}/blob/main/LICENSE`}>MIT</a>. Os textos e as ilustrações, geradas por IA, estão sob{' '}
+            <a className="underline underline-offset-4" href={`${GITHUB}/blob/main/LICENSE-CONTEUDO`}>CC BY 4.0</a>. Componentes de terceiros mantêm a própria licença.
+          </P>
+
           <H2>Links para outros sites</H2>
           <P>
             Algumas páginas apontam para o repositório no <a className="text-fd-primary underline underline-offset-4" href={GITHUB}>GitHub</a>. Ao abrir um desses links, você passa a seguir as regras do GitHub.

@@ -43,7 +43,7 @@ Nada disto foi executado, e o repositório não guarda conta nem domínio.
 
 ## Origem
 
-O layout, os componentes de UI e a estrutura de sync foram adaptados do site do docs-license (`apps/site` daquele repositório). Não foram copiados o que é daquele produto (pedidos, banco D1, e-mail, pitch, gerador, os pacotes internos daquele repositório), a licença nem os textos jurídicos. **A licença do código deste app ainda depende da decisão do dono do repositório.**
+O layout, os componentes de UI e a estrutura de sync foram adaptados do site do docs-license (`apps/site` daquele repositório). Não foram copiados o que é daquele produto (pedidos, banco D1, e-mail, pitch, gerador, os pacotes internos daquele repositório), a licença nem os textos jurídicos. **Licença: código MIT (`LICENSE`) e textos e ilustrações CC BY 4.0 (`LICENSE-CONTEUDO`), decisão do dono em 28/12/2026.**
 
 
 ## Diagramas (Mermaid)

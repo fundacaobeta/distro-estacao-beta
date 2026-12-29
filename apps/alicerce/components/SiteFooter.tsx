@@ -26,7 +26,11 @@ export function SiteFooter() {
           <li><a className={ext} href={GITHUB}>GitHub</a></li>
           <li><Link className={ext} href="/privacidade">Privacidade</Link></li>
         </ul>
-        <p className="text-fd-muted-foreground mt-4 text-xs">O site não usa cookies, rastreamento nem serviços de terceiros em tempo de execução.</p>
+        <p className="text-fd-muted-foreground mt-4 text-xs">
+          Licenças: código sob <a className={ext} href={`${GITHUB}/blob/main/LICENSE`}>MIT</a>; textos e ilustrações sob{' '}
+          <a className={ext} href={`${GITHUB}/blob/main/LICENSE-CONTEUDO`}>CC BY 4.0</a>.
+        </p>
+        <p className="text-fd-muted-foreground mt-1 text-xs">O site não usa cookies, rastreamento nem serviços de terceiros em tempo de execução.</p>
       </div>
       {EH_DEV ? (
         <p className="border-fd-border bg-fd-background text-fd-muted-foreground border-t px-6 py-2 text-center text-xs" role="note">

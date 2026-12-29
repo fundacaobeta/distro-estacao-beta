@@ -17,4 +17,4 @@ As ilustrações WebP têm fundo transparente, com canal alfa preservado na conv
 | `configuracao-como-codigo.webp` | Traçar a infraestrutura a partir de uma pasta de repositório com diagrama de ramificações. Mostrar um servidor em contorno e dois já montados. |
 | `og-alicerce.png` | Compor uma capa panorâmica com prefeitura de três arcos entre duas torres de servidores e circuitos âmbar sobre fundo índigo. |
 
-> licença de uso das imagens ainda depende da decisão do dono do repositório
+> Licença das imagens: CC BY 4.0, ver `LICENSE-CONTEUDO` na raiz do repositório.

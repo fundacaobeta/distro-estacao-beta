@@ -29,7 +29,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 ## Fase 3: publicação (depende de pessoa)
 - [ ] T9 `[humano]` Revisar a página de privacidade (encarregado ou jurídico). Resultado: texto aprovado, ou ajustes pedidos.
 - [ ] T10 `[humano]` Decidir o domínio e a conta da Cloudflare. Resultado: endereço definido e `CLOUDFLARE_ACCOUNT_ID` configurado fora do repositório.
-- [ ] T11 `[humano]` Decidir a licença do código do app. Resultado: arquivo de licença no app, na regra do repositório.
+- [x] T11 `[humano]` Decidir a licença do código do app (feito em 28/12/2026: MIT, ver `produto/licenca-mit-para-o-codigo`). Resultado: arquivo de licença no app, na regra do repositório.
 - [ ] T12 `[humano]` Aprovar a publicação externa e fazer o deploy (`yarn deploy`, com `NEXT_PUBLIC_AMBIENTE=producao` e `NEXT_PUBLIC_SITE_URL`). Resultado: site no ar. O agente não faz deploy.
 - [ ] T13 `[humano]` Conferir no site publicado o contraste, a navegação por teclado e a leitura com leitor de tela. Resultado: lista de ajustes.
 

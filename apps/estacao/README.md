@@ -57,4 +57,4 @@ Este repositório não faz deploy e nada aqui contata a Cloudflare. Publicar é 
 Sem rastreamento, sem cookies, sem fontes nem scripts de terceiros. Fontes do sistema, contraste AA, foco visível, link de pular para o conteúdo, `lang="pt-BR"` e `prefers-reduced-motion` respeitado. O texto da página `/privacidade` descreve só o que o site faz e depende de revisão humana (tarefa `[humano]` da spec).
 
 ## Origem do modelo e licença
-A estrutura (Next, Fumadocs, OpenNext, o `sync-content` e os testes `node --test`) segue o modelo do repositório `docs-license` (`apps/site`). Código, textos e identidade visual deste app são próprios; não foram copiados a licença nem os textos jurídicos do modelo. **A licença do código deste app ainda depende da decisão do dono do repositório.**
+A estrutura (Next, Fumadocs, OpenNext, o `sync-content` e os testes `node --test`) segue o modelo do repositório `docs-license` (`apps/site`). Código, textos e identidade visual deste app são próprios; não foram copiados a licença nem os textos jurídicos do modelo. **Licença: código MIT (`LICENSE`) e textos e ilustrações CC BY 4.0 (`LICENSE-CONTEUDO`), decisão do dono em 28/12/2026.**

@@ -20,4 +20,4 @@ As ilustrações WebP têm fundo transparente, com canal alfa preservado na conv
 | `hardware-antigo.webp` | Representar a renovação de um computador com monitor de tubo por um broto e um nascer do sol na tela. |
 | `og-estacao.png` | Compor uma capa panorâmica com monitor entre livros, planta e fichários. Estender as colinas da tela pelas laterais sobre fundo azul. |
 
-> licença de uso das imagens ainda depende da decisão do dono do repositório
+> Licença das imagens: CC BY 4.0, ver `LICENSE-CONTEUDO` na raiz do repositório.

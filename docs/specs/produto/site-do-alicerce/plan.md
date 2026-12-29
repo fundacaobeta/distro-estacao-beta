@@ -16,7 +16,7 @@
 - Afirmação de produto sempre com lastro visível e estágio; o texto fala em "desenho" quando algo só está em spec.
 - ADRs do domínio produto entram só as que afetam o Alicerce (lista fixa no sync).
 - O modelo foi copiado só no que serve: layout, componentes de UI e CSS. Fora: pedidos, D1, e-mail, pitch, gerador, pacotes de outros repositórios, licença e logo do modelo.
-- Licença do código do app: depende do dono do repositório.
+- Licença do código do app: MIT; textos e ilustrações CC BY 4.0 (decisão do dono em 28/12/2026).
 
 ## 3. Testes
 `test/site.test.mjs` (sync, links e âncoras, texto, estrutura de produto) e `test/codigo.test.mjs` (código do app). `testar.sh` roda sync, testes, `tsc` e `eslint` quando há `node_modules`, e avisa "pulado" quando não há.

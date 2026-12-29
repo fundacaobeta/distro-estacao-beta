@@ -39,7 +39,11 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <p className="border-fd-border text-fd-muted-foreground border-t px-6 py-3 text-center text-xs">O site não usa cookies, rastreamento nem serviços de terceiros.</p>
+      <p className="border-fd-border text-fd-muted-foreground border-t px-6 pt-3 text-center text-xs">
+        Licenças: código sob <a className={ext} href={`${GITHUB}/blob/main/LICENSE`}>MIT</a>; textos e ilustrações sob{' '}
+        <a className={ext} href={`${GITHUB}/blob/main/LICENSE-CONTEUDO`}>CC BY 4.0</a>.
+      </p>
+      <p className="text-fd-muted-foreground px-6 py-3 text-center text-xs">O site não usa cookies, rastreamento nem serviços de terceiros.</p>
       {EH_DEV ? (
         <p className="border-fd-border bg-fd-background text-fd-muted-foreground border-t px-6 py-2 text-center text-xs" role="note">
           Ambiente de desenvolvimento. O conteúdo pode mudar.

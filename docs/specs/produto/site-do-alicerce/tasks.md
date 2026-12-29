@@ -19,7 +19,7 @@ Marca `[humano]`: tarefa que um agente de IA não executa sozinho.
 - [ ] T5 [humano] Escolher o domínio e a conta de hospedagem (nome de marca e verificação de domínio, ver `produto/nome-do-ecossistema`).
 - [ ] T6 [humano] Aprovar a primeira publicação externa e executar o deploy com credencial própria.
 - [ ] T7 [humano] Revisão jurídica da página de privacidade.
-- [ ] T8 [humano] Decidir a licença do código do app.
+- [x] T8 [humano] Decidir a licença do código do app (feito em 28/12/2026: MIT, ver `produto/licenca-mit-para-o-codigo`).
 - [ ] T9 Acrescentar o app ao CI de forma que rode só quando `apps/alicerce/**` ou as fontes do conteúdo mudarem.
 - [ ] T10 [humano] Gerar a chave minisign e publicar a primeira imagem assinada; só então atualizar a página Baixar.
 

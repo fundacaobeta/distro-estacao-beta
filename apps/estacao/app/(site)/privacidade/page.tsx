@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { metadadosDaPagina } from '@/lib/metadados';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { GITHUB } from '@/lib/ambiente';
 
 export const metadata: Metadata = metadadosDaPagina({
   titulo: 'Privacidade',
@@ -36,6 +37,13 @@ export default function PrivacidadePage() {
 
           <H2>Hospedagem</H2>
           <P>Como qualquer site, o servidor que entrega as páginas recebe o endereço de rede (IP) de quem acessa durante a conexão. Este repositório não guarda nem lê esses registros. Quem hospeda o site é definido pelo dono do projeto.</P>
+
+          <H2>Licença</H2>
+          <P>
+            O código deste site e do repositório está sob a licença{' '}
+            <a className="underline underline-offset-4" href={`${GITHUB}/blob/main/LICENSE`}>MIT</a>. Os textos e as ilustrações, geradas por IA, estão sob{' '}
+            <a className="underline underline-offset-4" href={`${GITHUB}/blob/main/LICENSE-CONTEUDO`}>CC BY 4.0</a>. Componentes de terceiros mantêm a própria licença.
+          </P>
 
           <H2>Links para outros sites</H2>
           <P>Os links para o GitHub e para outros endereços levam a sites de terceiros, que têm as suas próprias regras de privacidade.</P>
