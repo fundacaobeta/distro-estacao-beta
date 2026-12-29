@@ -69,3 +69,10 @@ Decisões do dono (spec, seção 7), medição de nouveau/NVK contra o propriet�
 - Repositórios e arquivos de licença: `gh api repos/<org>/<repo>/license` e `contents/<arquivo>` em 17/12/2026.
 - Debian: sources.debian.org (`debian/copyright` do inkscape 1.4-6 e do kate 25.04.3; área do `nvidia-graphics-drivers`). Mesa: docs.mesa3d.org/license.
 - NVIDIA `open-gpu-kernel-modules`: `COPYING` (MIT, com GPL-2.0 quando ligado ao kernel).
+
+## Rodada de 22/12/2026: troca para Fedora bootc 45 (build não concluído)
+
+- Base nova: `quay.io/fedora/fedora-bootc:45@sha256:84d3b4c6a7420f123f4c233fd468dc66fc9a9f0def243b7ea37c711b8e48dc82` (a `46` existe no quay.io mas não é release estável). ADR `estacao/fedora-bootc-release-suportada`.
+- `EDICAO=comum ./construir.sh fedora-bootc` (arm64) foi iniciado com 25 GB livres no disco do Mac e interrompido por mim depois de cerca de 3 minutos na instalação de pacotes, quando o livre caiu para 19 GB, abaixo do piso de 20 GB. Não há tamanho, tempo, `verificar-camada-comum` nem `verificar-workstation` na 45. Também não foi tentada a Workstation. Nenhum cache ou imagem foi apagado.
+- Pendente `[humano]` ou nova rodada com disco livre: liberar espaço (a lista a apagar precisa de aprovação) e rodar `EDICAO=comum` e `EDICAO=workstation` do `fedora-bootc`. O FreeCAD continua ausência conhecida no Fedora.
+- Os testes estáticos passaram (ver relatório do commit): `estacao/imagens/testar.sh`, `workstation/testar.sh`, `make test-estacao`, `validar.py`, `make avaliar PULAR=mutacao` e o gate de cadeia (0 achados novos).
