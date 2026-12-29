@@ -1,9 +1,11 @@
-# Estacao Beta, prototipo da base Fedora bootc 43, edicao Workstation (Plasma da Comum + camada Workstation).
+# Estacao Beta, prototipo da base Fedora bootc 45, edicao Workstation (Plasma da Comum + camada Workstation).
 # Contexto de build: o diretorio imagens/ (use: -f fedora-bootc/Containerfile.workstation .)
 # Parte do Containerfile.comum (mesmos digests, mesmos pacotes e a mesma camada comum) e acrescenta a camada Workstation
 # (docs/specs/estacao/edicao-workstation). Sem driver proprietario da NVIDIA: a GPU usa Mesa (ADR estacao/workstation-driver-nvidia).
 # As excecoes as travas (userns, fapolicyd, USB) sao politicas por perfil (estacao/politicas) e nao entram na imagem.
-ARG BASE=quay.io/fedora/fedora-bootc:43@sha256:836e4f50ba2840c7bd01639ebcddc3f85b9e1c32388d83442065a216b133aff7
+# Fedora 43 (fim de vida em 02/12/2026) trocado pela 45 (suportada ate 08/12/2027), ADR estacao/fedora-bootc-release-suportada.
+# Tag: quay.io/fedora/fedora-bootc:45 (indice multi-arquitetura, digest fixo abaixo).
+ARG BASE=quay.io/fedora/fedora-bootc:45@sha256:84d3b4c6a7420f123f4c233fd468dc66fc9a9f0def243b7ea37c711b8e48dc82
 FROM ${BASE}
 
 # O verificar-camada-comum no fim e o portao: reprova se algum item faltar, mesmo com o '|| true' do remove.

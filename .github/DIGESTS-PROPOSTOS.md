@@ -9,7 +9,7 @@ Aplicados em 17/12/2026 em todos os Dockerfile/Containerfile do produto e de `la
 | `debian:bookworm-slim` | `sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e` |
 | `node:22-slim` | `sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070` |
 | `fedora:42` | `sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814` |
-| `quay.io/fedora/fedora-bootc:43` | `sha256:836e4f50ba2840c7bd01639ebcddc3f85b9e1c32388d83442065a216b133aff7` |
+| `quay.io/fedora/fedora-bootc:45` | `sha256:84d3b4c6a7420f123f4c233fd468dc66fc9a9f0def243b7ea37c711b8e48dc82` |
 | `quay.io/almalinuxorg/almalinux-bootc:10` | `sha256:883cec05fa46a443476388685f35becef7d2debb8e6de0498ac4619314809cc5` |
 
 ## Atualização
