@@ -6,6 +6,7 @@ Distribuição Linux aberta da Fundação Beta para o setor público brasileiro.
 - **Testes:** `make test`, ou `make test-<area>`.
 - **Decisões:** [docs/adr/](docs/adr/README.md)
 - **Specs e ordem de entrega:** [docs/specs/ROADMAP.md](docs/specs/ROADMAP.md)
+- **Dossiê jurídico:** [docs/juridico/dossie-0.1.0.md](docs/juridico/dossie-0.1.0.md)
 - **Regras para contribuir, inclusive para agentes de IA:** [AGENTS.md](AGENTS.md)
 - **Discussões:** issues #1 a #60 (épico #13)
 
