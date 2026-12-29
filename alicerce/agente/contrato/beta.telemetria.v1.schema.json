@@ -51,7 +51,8 @@
         "conformidade.politica",
         "saas.uso",
         "saas.login",
-        "agente.estado"
+        "agente.estado",
+        "evento_trava"
       ]
     },
     "dados": {
@@ -188,6 +189,25 @@
         "properties": {
           "dados": {
             "$ref": "#/$defs/agente_estado"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "evento_trava"
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dados": {
+            "$ref": "#/$defs/evento_trava"
           }
         }
       }
@@ -546,6 +566,31 @@
         "janela_inicio",
         "janela_fim",
         "metodo"
+      ]
+    },
+    "evento_trava": {
+      "type": "object",
+      "description": "Acrescimo aditivo de gestao/agente-beta (R12/CA8 de estacao/travas-shadow-ti). Maquina = dispositivo e horario = ts do envelope. Sem conteudo de arquivo e sem usuario.",
+      "additionalProperties": false,
+      "properties": {
+        "trava": {
+          "enum": ["fapolicyd", "usbguard", "sudo", "polkit", "politica", "boot_usb"]
+        },
+        "fonte": {
+          "enum": ["journal", "audit_log"]
+        },
+        "codigo": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z._:-]{1,64}$"
+        },
+        "ocorrencias": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "trava",
+        "fonte"
       ]
     },
     "agente_estado": {

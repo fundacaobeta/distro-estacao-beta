@@ -42,6 +42,7 @@ fn exemplos() -> Vec<Value> {
         envelope("saas.uso", uso),
         envelope("saas.login", login),
         envelope("agente.estado", json!({"versao":"0.1.0","fila_eventos":3,"fila_bytes":900,"erros_envio":0,"descartados":0,"uptime_s":60})),
+        envelope("evento_trava", json!({"trava":"fapolicyd","fonte":"audit_log","codigo":"deny_audit","ocorrencias":3})),
     ]
 }
 
@@ -157,4 +158,35 @@ fn mensagens_nativas() {
     assert!(!schema_def("resposta_config").is_valid(&json!({"v":1,"catalogo_aprovado":["https://x.com/a"],"coleta":{"saas":true}})));
     assert!(!schema_def("resposta_eventos").is_valid(&json!({"v":1,"ok":false})));
     assert!(schema_def("resposta_eventos").is_valid(&json!({"v":1,"ok":true})));
+}
+
+#[test]
+// R12/CA8 estacao/travas-shadow-ti: acrescimo aditivo `evento_trava`
+fn evento_trava_aceita_o_minimo_e_recusa_conteudo_e_usuario() {
+    let raiz = schema_raiz();
+    let ok = envelope("evento_trava", json!({"trava":"usbguard","fonte":"journal"}));
+    assert!(raiz.is_valid(&ok));
+    assert!(serde_json::from_value::<Evento>(ok).unwrap().validar().is_ok());
+    let ruins = [
+        json!({"trava":"outra","fonte":"journal"}),
+        json!({"trava":"sudo","fonte":"arquivo"}),
+        json!({"trava":"sudo"}),
+        json!({"trava":"sudo","fonte":"journal","caminho":"/home/x/doc.odt"}),
+        json!({"trava":"sudo","fonte":"journal","usuario":"maria"}),
+        json!({"trava":"sudo","fonte":"journal","codigo":"com espaco"}),
+        json!({"trava":"sudo","fonte":"journal","ocorrencias":0}),
+    ];
+    for d in ruins {
+        let e = envelope("evento_trava", d);
+        assert!(!raiz.is_valid(&e), "schema aceitou {e}");
+        assert!(serde_json::from_value::<Evento>(e).unwrap().validar().is_err());
+    }
+}
+
+#[test]
+fn tipos_anteriores_seguem_validos_sem_evento_trava() {
+    // compatibilidade: so o enum foi ampliado; os sete tipos de antes continuam presentes
+    for t in ["inventario.hardware","inventario.software","saude.recursos","conformidade.politica","saas.uso","saas.login","agente.estado"] {
+        assert!(contrato::TIPOS.contains(&t));
+    }
 }

@@ -153,3 +153,33 @@ pub struct AgenteEstado {
     pub descartados: u64,
     pub uptime_s: u64,
 }
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TipoTrava {
+    Fapolicyd,
+    Usbguard,
+    Sudo,
+    Polkit,
+    Politica,
+    BootUsb,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FonteTrava {
+    Journal,
+    AuditLog,
+}
+
+/// Evento de trava (acrescimo aditivo ao v1). Maquina e horario vem do envelope.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct EventoTrava {
+    pub trava: TipoTrava,
+    pub fonte: FonteTrava,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codigo: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ocorrencias: Option<u64>,
+}

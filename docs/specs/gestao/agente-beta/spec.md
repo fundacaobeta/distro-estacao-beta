@@ -11,7 +11,7 @@ Entregar um binário único por sistema, pequeno e seguro, que coleta inventári
 ## Requisitos
 
 - **R1. Contrato único.** Todo evento segue o envelope `beta.telemetria/v1` (uma linha JSON). O esquema JSON versionado em `alicerce/agente/contrato/beta.telemetria.v1.schema.json` é a fonte, e o agente rejeita evento que não o cumpra.
-- **R2. Categorias.** O agente produz `inventario.hardware`, `inventario.software`, `saude.recursos`, `conformidade.politica` e `agente.estado`. Os tipos `saas.uso` e `saas.login` só chegam pela extensão.
+- **R2. Categorias.** O agente produz `inventario.hardware`, `inventario.software`, `saude.recursos`, `conformidade.politica`, `agente.estado` e `evento_trava`. O `evento_trava` é acréscimo aditivo ao `beta.telemetria/v1` (tipo da trava, máquina e horário, sem conteúdo de arquivo nem usuário em claro), lido do journal e do `audit.log` para R12 e CA8 de `estacao/travas-shadow-ti`. Os tipos `saas.uso` e `saas.login` só chegam pela extensão.
 - **R3. Privacidade por esquema.** Nenhum campo de `dados` aceita nome de pessoa, e-mail, usuário, URL completa, título de página, conteúdo ou texto digitado. O esquema usa `additionalProperties: false` em todos os níveis, e um teste de privacidade falha se um campo proibido for aceito.
 - **R4. Identificação.** O dispositivo é identificado por um ID estável gerado no registro, que não é serial nem hostname. O evento não carrega usuário (`gestao/inventario-auditoria-lgpd` R8).
 - **R5. Mensagens nativas.** O agente é o host `br.beta.agente` (formato do Chromium: 4 bytes de tamanho + UTF-8) para Chromium, Chrome e Edge. Aceita as operações `eventos` (máximo 256 por mensagem) e `config`, e completa `id`, `ts`, `tenant`, `dispositivo` e `origem`.

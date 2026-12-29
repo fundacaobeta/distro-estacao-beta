@@ -69,6 +69,7 @@ Uma linha JSON por evento (NDJSON). Esquema em `alicerce/agente/contrato/beta.te
 | `saas.uso` | extensão | janela de 15 minutos | `dominio` (eTLD+1), `contagem`, `janela_inicio`, `janela_fim` |
 | `saas.login` | extensão | janela de 15 minutos | os de `saas.uso` mais `metodo`: `senha`, `oauth`, `sso`, `desconhecido` |
 | `agente.estado` | agente | a cada hora e em erro | `versao`, `fila_eventos`, `fila_bytes`, `erros_envio`, `descartados`, `uptime_s` |
+| `evento_trava` | agente | a cada evento lido, agrupado por trava | `trava` (`fapolicyd`, `usbguard`, `sudo`, `polkit`, `politica`, `boot_usb`), `fonte` (`journal`, `audit_log`), `codigo` e `ocorrencias` opcionais. A máquina é o `dispositivo` e o horário é o `ts` do envelope. Aditivo: campo novo no enum de `tipo`, sem alterar os tipos existentes |
 
 Categoria nova entra por alteração desta spec e do esquema, no mesmo PR dos consumidores.
 

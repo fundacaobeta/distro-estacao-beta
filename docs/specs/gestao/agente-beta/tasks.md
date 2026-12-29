@@ -43,3 +43,5 @@
 - [ ] T27 Integrar com o BETA Control (ingestão de `/v1/eventos`, autoridade certificadora do tenant). Resultado: evento do agente aparece no painel do tenant de exemplo.
 - [ ] T28 Redigir, com o encarregado, o texto de transparência e a base legal da telemetria (R15). Resultado: documento aprovado `[humano]` (jurídico e encarregado).
 - [ ] T29 Piloto em uma secretaria de Betim, com onda sorteada por perfil de hardware. Resultado: relatório de RAM, CPU, falhas de envio e rollbacks `[humano]` (acesso físico e aprovação).
+- [x] T30 Acrescentar o tipo `evento_trava` ao `beta.telemetria/v1` (esquema, tipos Rust e testes), sem quebrar os tipos existentes. Resultado: `make test-alicerce` e `make test-config` verdes.
+- [ ] T31 Implementar o coletor que lê o journal e o `audit.log` e emite `evento_trava`, junto da medição T3 de `estacao/travas-shadow-ti`. Resultado: CA8 de `estacao/travas-shadow-ti` com evento no coletor de teste.

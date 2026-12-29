@@ -16,6 +16,7 @@ pub const TIPOS: &[&str] = &[
     "saas.uso",
     "saas.login",
     "agente.estado",
+    "evento_trava",
 ];
 
 /// Nomes de campo que nunca podem aparecer em `dados`, em qualquer nivel (privacidade).
@@ -135,6 +136,10 @@ pub fn validar_dados(tipo: &str, dados: &Value) -> Result<(), ErroContrato> {
         "saude.recursos" => p::<SaudeRecursos>(dados),
         "conformidade.politica" => p::<ConformidadePolitica>(dados),
         "agente.estado" => p::<AgenteEstado>(dados),
+        "evento_trava" => {
+            p::<EventoTrava>(dados)?;
+            evento_trava_valido(dados)
+        }
         "saas.uso" => {
             p::<SaasUso>(dados)?;
             dominio_valido(dados)
@@ -144,6 +149,18 @@ pub fn validar_dados(tipo: &str, dados: &Value) -> Result<(), ErroContrato> {
             dominio_valido(dados)
         }
         outro => erro(format!("tipo desconhecido: {outro}")),
+    }
+}
+
+fn evento_trava_valido(d: &Value) -> Result<(), ErroContrato> {
+    let codigo_ok = d.get("codigo").and_then(Value::as_str).map_or(true, |c| {
+        (1..=64).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:-".contains(&b))
+    });
+    let ocorr_ok = d.get("ocorrencias").and_then(Value::as_u64).map_or(true, |n| n >= 1);
+    if codigo_ok && ocorr_ok {
+        Ok(())
+    } else {
+        erro("evento_trava: codigo fora do padrao ou ocorrencias menor que 1")
     }
 }
 
