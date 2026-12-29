@@ -2,7 +2,7 @@
 
 - **Domínio:** estacao
 - **Data:** 2026-12-17
-- **Status:** Proposto
+- **Status:** Aceito (delegado)
 - **Fontes:** issue #21 (fundacaobeta/distro-estacao-beta); ADRs `produto/politica-de-licencas-osi-fsf` e `produto/custo-zero-de-licenca`; spec `estacao/edicoes-e-ambiente-grafico` (R5)
 
 ## Contexto
@@ -15,10 +15,10 @@ Os perfis `engenharia-cad`, `geoprocessamento` e `audiovisual` pedem GPU dedicad
 4. **Firmware** de GPU (AMD, Intel, NVIDIA GSP) não é driver e segue a regra geral de firmware redistribuível da base, listado no SBOM.
 
 ## Status
-Proposto. É **decisão do dono**: ela abre uma exceção à linha "só livre" para um componente que não está na lista de críticos da ADR de licenças.
+Aceito (delegado), em 2026-12-28, por delegação expressa do dono de 17/12/2026, revisável por ele a qualquer momento. A exceção à linha "só livre" vale só para um componente que não está na lista de críticos da ADR de licenças, com Mesa por padrão e medição antes de qualquer exceção.
 
 ## Consequências
-- Recomendação deste desenho: aceitar a exceção por perfil, com medição. Sem ela, os perfis de CAD e audiovisual com GPU NVIDIA ficam em nouveau e NVK, que não têm CUDA e podem ser mais lentos. Isso não foi medido nesta rodada.
+- Aceita a exceção por perfil, com medição. Sem ela, os perfis de CAD e audiovisual com GPU NVIDIA ficam em nouveau e NVK, que não têm CUDA e podem ser mais lentos. Isso não foi medido nesta rodada.
 - GPU legada (Maxwell, Pascal, Volta) segue a regra R5 de `estacao/edicoes-e-ambiente-grafico`, que já cita o ramo 580. Esta ADR só a enquadra como exceção registrada.
 - No Fedora e no AlmaLinux, o driver não está nos repositórios oficiais. Ele exige um repositório de terceiros, que a política de supply chain (digests fixados) não aceita sem decisão própria.
 - `Secure Boot` com módulo fora da árvore pede cadastro de chave (MOK) na máquina. Isso é passo de pessoa `[humano]`.

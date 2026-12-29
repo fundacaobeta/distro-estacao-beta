@@ -35,8 +35,10 @@ Cada ADR tem um único status. Quando uma decisão tem partes com status diferen
 | [Quarta edição client: a Workstation existe](estacao/quarta-edicao-workstation.md) | Aceito |
 | [Workstation: desenho técnico (imagem própria, piso de 16 GB e GPU, camada de pacotes)](estacao/edicao-workstation.md) | Proposto |
 | [Workstation: exceções às travas só por perfil, com auditoria](estacao/workstation-excecoes-as-travas.md) | Proposto |
-| [Workstation: Mesa livre por padrão, driver proprietário da NVIDIA só por exceção](estacao/workstation-driver-nvidia.md) | Proposto |
+| [Workstation: Mesa livre por padrão, driver proprietário da NVIDIA só por exceção](estacao/workstation-driver-nvidia.md) | Aceito (delegado) |
 | [VSCodium é módulo opcional, ligado pela TI, e não padrão da Workstation](estacao/vscodium-modulo-opcional.md) | Aceito |
+| [Prazo de correção do Chromium gerenciado: 7 dias, 48 horas se explorada, 30 dias sem correção](estacao/prazo-de-correcao-do-chromium.md) | Aceito (delegado) |
+| [Orca fora da imagem Workstation: cada pessoa o instala no próprio ambiente](estacao/orca-fora-da-imagem-workstation.md) | Aceito (delegado) |
 | [Fontes métricas livres e substitutas do Zorin](estacao/fontes-metricas-livres.md) | Aceito |
 | [Imagem imutável gerada por CI é preferida](estacao/imutavel-preferido.md) | Aceito (delegado) |
 | [O instalador pergunta o uso da máquina e aplica um perfil](estacao/instalador-pergunta-o-uso.md) | Aceito |

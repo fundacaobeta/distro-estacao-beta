@@ -33,3 +33,4 @@
 - [ ] T20 Colocar o teste de `chrome://policy` na CI a cada versão do pacote no canal de teste. Resultado: CI falha se uma política some ou gera erro.
 - [ ] T21 Integrar o estado do navegador ao relatório de conformidade de `gestao/inventario-auditoria-lgpd`. Resultado: relatório com o estado de cada máquina da onda piloto.
 - [ ] T22 [humano] Aprovar o catálogo inicial de extensões e web apps. Resultado: lista aprovada com ID e versão.
+- [ ] T23 Implementar o gate de CI do prazo de correção do Chromium (`estacao/prazo-de-correcao-do-chromium`): compara a versão da imagem com a do upstream e falha após 7 dias (48 horas se explorada, 30 dias sem correção de segurança), com aviso no painel da TI. Resultado: gate verde em imagem em dia e vermelho em imagem atrasada simulada.
