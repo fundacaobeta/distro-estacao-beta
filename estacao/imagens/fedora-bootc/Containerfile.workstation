@@ -48,6 +48,10 @@ RUN dnf install -y --setopt=install_weak_deps=False \
 # (Containerfile.vscodium) sobre esta imagem, e nunca por instalacao em runtime.
 
 COPY workstation/rootfs/ /
+
+# newuidmap/newgidmap usam capabilities de arquivo no Fedora (cap_setuid/cap_setgid), e a base puxada pelo Docker as perde.
+# Reaplica o que o proprio RPM declara (numa imagem bootc implantada o ostree ja preserva).
+RUN rpm --setcaps shadow-utils
 # O verificador da camada comum continua sendo o primeiro portao; o da Workstation vem depois.
 RUN BETA_WS_AUSENTES_CONHECIDOS="freecad" /usr/libexec/beta/verificar-camada-comum \
     && BETA_WS_AUSENTES_CONHECIDOS="freecad" /usr/libexec/beta/verificar-workstation \
